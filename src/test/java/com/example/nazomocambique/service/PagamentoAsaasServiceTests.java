@@ -21,6 +21,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import com.example.nazomocambique.config.AsaasProperties;
 import com.example.nazomocambique.model.Categoria;
+import com.example.nazomocambique.model.ConfiguracaoCashback;
 import com.example.nazomocambique.model.DadosEntrega;
 import com.example.nazomocambique.model.Genero;
 import com.example.nazomocambique.model.ItemCarrinho;
@@ -28,6 +29,8 @@ import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.model.StatusPedido;
 import com.example.nazomocambique.model.Usuario;
+import com.example.nazomocambique.repository.ConfiguracaoCashbackRepository;
+import com.example.nazomocambique.repository.MovimentoCarteiraRepository;
 import com.example.nazomocambique.repository.PedidoRepository;
 import com.example.nazomocambique.repository.ProdutoRepository;
 import com.example.nazomocambique.repository.UsuarioRepository;
@@ -50,6 +53,10 @@ class PagamentoAsaasServiceTests {
 	private UsuarioRepository usuarioRepository;
 	@Autowired
 	private PlatformTransactionManager transactionManager;
+	@Autowired
+	private ConfiguracaoCashbackRepository cashbackConfig;
+	@Autowired
+	private MovimentoCarteiraRepository movimentos;
 
 	private GatewayFalso gateway;
 	private PagamentoAsaasService servico;
@@ -59,6 +66,7 @@ class PagamentoAsaasServiceTests {
 	/** Gateway sem internet: conta quantos Pix foram criados e devolve o pagamento que o teste mandar. */
 	private static class GatewayFalso implements GatewayPagamento {
 		int pixCriados;
+		int cobrancasCriadas;
 		int consultas;
 		boolean falhar;
 		Pagamento pagamento;
@@ -67,6 +75,14 @@ class PagamentoAsaasServiceTests {
 		public Pix criarPix(SolicitacaoPix s) {
 			pixCriados++;
 			return new Pix(ID_ASAAS, "PENDING", "00020126COPIAECOLA", "iVBORw0KGgo=", OffsetDateTime.now().plusMinutes(60));
+		}
+
+		@Override
+		public Cobranca criarCobrancaHospedada(SolicitacaoCobranca s) {
+			cobrancasCriadas++;
+			return new Cobranca("pay_hosted_" + cobrancasCriadas, "PENDING",
+				s.billingType().equals("CREDIT_CARD") ? "https://sandbox.asaas.com/i/teste" : null,
+				s.billingType().equals("BOLETO") ? "https://sandbox.asaas.com/b/pdf/teste" : null);
 		}
 
 		@Override
@@ -109,7 +125,9 @@ class PagamentoAsaasServiceTests {
 		return usuarioRepository.save(u).getId();
 	}
 
-	private Pedido vender() {
+	private Pedido vender() { return vender("PIX"); }
+
+	private Pedido vender(String formaPagamento) {
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Comprador Pix");
 		d.setTelefone("(51) 99999-9999");
@@ -119,7 +137,7 @@ class PagamentoAsaasServiceTests {
 		d.setBairro("Centro");
 		d.setCidade("Porto Alegre");
 		d.setUf("RS");
-		d.setFormaPagamento("PIX");
+		d.setFormaPagamento(formaPagamento);
 		return pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
 	}
 
@@ -137,6 +155,28 @@ class PagamentoAsaasServiceTests {
 		assertEquals(ID_ASAAS, lido.getAsaasPaymentId());
 		assertEquals("00020126COPIAECOLA", lido.getPixCopiaECola());
 		assertTrue(lido.isPixAtivo());
+	}
+
+	@Test
+	void cartaoGeraFaturaHospedadaSemArmazenarDadosDoCartao() {
+		Pedido p = vender("CARTAO");
+		servico.gerarCobrancaHospedada(p.getId(), usuarioId);
+
+		Pedido lido = ler(p);
+		assertEquals("pay_hosted_1", lido.getAsaasPaymentId());
+		assertEquals("https://sandbox.asaas.com/i/teste", lido.getAsaasInvoiceUrl());
+		assertEquals(1, gateway.cobrancasCriadas);
+	}
+
+	@Test
+	void boletoGravaLinkDoPdfParaOCliente() {
+		Pedido p = vender("BOLETO");
+		servico.gerarCobrancaHospedada(p.getId(), usuarioId);
+
+		Pedido lido = ler(p);
+		assertEquals("pay_hosted_1", lido.getAsaasPaymentId());
+		assertEquals("https://sandbox.asaas.com/b/pdf/teste", lido.getAsaasBankSlipUrl());
+		assertEquals(1, gateway.cobrancasCriadas);
 	}
 
 	@Test
@@ -174,6 +214,63 @@ class PagamentoAsaasServiceTests {
 		assertEquals("Asaas", ler(p).getHistoricoRecente().get(0).getResponsavel());
 	}
 
+	/** Liga o cashback só durante o teste e devolve a configuração como estava (o banco é compartilhado). */
+	private void comCashbackAtivo(Runnable teste) {
+		ConfiguracaoCashback c = cashbackConfig.findById(1L).orElseGet(ConfiguracaoCashback::new);
+		boolean estava = c.isAtivo();
+		c.setAtivo(true);
+		cashbackConfig.save(c);
+		try {
+			teste.run();
+		} finally {
+			c.setAtivo(estava);
+			cashbackConfig.save(c);
+		}
+	}
+
+	@Test
+	void pagamentoComValorDiferenteNaoGeraCashback() {
+		comCashbackAtivo(() -> {
+			Pedido p = vender();
+			servico.gerarPix(p.getId(), usuarioId);
+
+			gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal().subtract(BigDecimal.ONE));
+			servico.processarNotificacao(ID_ASAAS);
+
+			assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, ler(p).getStatus());
+			assertTrue(movimentos.findByReferencia("CASHBACK-PEDIDO-" + p.getId()).isEmpty());
+		});
+	}
+
+	@Test
+	void pagamentoComValorMaiorQueOPedidoTambemNaoGeraCashback() {
+		comCashbackAtivo(() -> {
+			Pedido p = vender();
+			servico.gerarPix(p.getId(), usuarioId);
+
+			gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal().add(BigDecimal.TEN));
+			servico.processarNotificacao(ID_ASAAS);
+
+			assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, ler(p).getStatus());
+			assertTrue(movimentos.findByReferencia("CASHBACK-PEDIDO-" + p.getId()).isEmpty());
+		});
+	}
+
+	@Test
+	void pagamentoComValorExatoGeraCashbackUmaVezSo() {
+		comCashbackAtivo(() -> {
+			Pedido p = vender();
+			servico.gerarPix(p.getId(), usuarioId);
+
+			gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal());
+			servico.processarNotificacao(ID_ASAAS);
+			servico.processarNotificacao(ID_ASAAS); // aviso repetido
+
+			assertEquals(StatusPedido.PAGO, ler(p).getStatus());
+			assertTrue(movimentos.findByReferencia("CASHBACK-PEDIDO-" + p.getId()).isPresent());
+		});
+	}
+
 	@Test
 	void pagamentoPendenteOuComValorDiferenteNaoConfirma() {
 		Pedido p = vender();
@@ -201,7 +298,31 @@ class PagamentoAsaasServiceTests {
 		Pedido lido = ler(p);
 		assertEquals(StatusPedido.CANCELADO, lido.getStatus());
 		assertNotNull(lido.getHistoricoRecente().get(0).getObservacao());
-		assertTrue(lido.getHistoricoRecente().get(0).getObservacao().contains("Devolver"));
+		// O gateway falso não sabe estornar: o pedido guarda a pendência de estorno para nova tentativa.
+		assertTrue(lido.getHistoricoRecente().get(0).getObservacao().contains("estorno automático falhou"));
+		assertEquals("approved_refund_pending", lido.getAsaasStatus());
+	}
+
+	@Test
+	void segundoPagamentoAprovadoNaoTrocaACobrancaDoPedidoPagoEAvisaUmaVezSo() {
+		Pedido p = vender();
+		servico.gerarPix(p.getId(), usuarioId);
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal());
+		servico.processarNotificacao(ID_ASAAS);
+		assertEquals(StatusPedido.PAGO, ler(p).getStatus());
+
+		// Outra cobrança do mesmo pedido, também paga (duplicidade): o pedido segue com a cobrança original.
+		gateway.pagamento = new GatewayPagamento.Pagamento("pay_777", "RECEIVED", p.getCodigo(), p.getTotal());
+		servico.processarNotificacao("pay_777");
+
+		Pedido lido = ler(p);
+		assertEquals(StatusPedido.PAGO, lido.getStatus());
+		assertEquals(ID_ASAAS, lido.getAsaasPaymentId());
+		assertTrue(lido.getHistoricoRecente().get(0).getObservacao().contains("Pagamento adicional #pay_777"));
+		int linhas = lido.getHistorico().size();
+
+		servico.processarNotificacao("pay_777"); // aviso repetido
+		assertEquals(linhas, ler(p).getHistorico().size());
 	}
 
 	@Test

@@ -180,7 +180,15 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
 
 - [x] Adicionar proteção CSRF por padrão e exceção restrita para webhook assinado do Asaas
       (conforme `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`).
+      ♻️ REABERTO em 2026-12-01: no código a proteção só cobria 4 rotas POST; corrigido no mesmo dia
+      (ver histórico). Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
 - [x] Alterar logout para POST protegido por CSRF.
+      ♻️ REABERTO em 2026-12-01: o logout ainda era GET (link no menu); agora é formulário POST com token.
+      Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [x] Recuperação de senha: limite de erros somado entre códigos (10/hora), máximo de 3 códigos por hora por conta,
+      linha do código travada contra requisições simultâneas e conta desativada sem redefinição (item novo, solicitado
+      em 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`). Ver `docs/EMAIL-RECUPERACAO-SENHA.md`.
+- [ ] Recuperação de senha: limite por IP (exige ler o IP real atrás do proxy do Render; decisão pendente).
 - [x] Criar perfil PostgreSQL de produção com credenciais por ambiente e validação do schema.
 - [ ] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas.
 - [ ] Revisar autorização por papel em todas as rotas administrativas e de cliente.
@@ -188,12 +196,20 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
 - [ ] Garantir configuração segura de cookies, sessões, headers, HTTPS e gestão de segredos.
 - [ ] Revisar logs para não expor tokens, senhas, dados pessoais ou payloads sensíveis.
 - [ ] Adicionar testes de integração para autenticação, autorização, CSRF e webhook inválido.
+      Parte do webhook escrita em 2026-12-01 (`AsaasWebhookSegurancaTests`: sem token, token errado, JSON inválido sem
+      token, corpo grande, id fora do formato, evento ignorado) — `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`; o item
+      segue aberto até a suíte rodar e cobrir também autenticação e autorização.
+- [x] Webhook do Asaas: token conferido ANTES de o corpo ser lido (`AsaasWebhookTokenFilter`, antes do CSRF), limite de
+      64 KB no corpo declarado, id da cobrança validado por formato, comparação do token centralizada em
+      `AsaasProperties.tokenWebhookValido` (item novo, revisão de 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`).
+- [ ] Webhook do Asaas: limite de tentativas com token inválido e alerta (hoje só `log.warn`, sem IP e sem contagem;
+      depende de ler o IP real atrás do proxy do Render — mesma decisão pendente da recuperação de senha por IP).
 
 Critério de aceite: suíte pertinente verde, rotas sensíveis cobertas e checklist de segurança revisado.
 Não marcar a fase como concluída antes da execução dos testes.
 
 ### Fase 2 — Banco de dados, migrações e persistência de produção
-Status geral: `⬜ NÃO INICIADO`
+Status geral: `⬜ NÃO INICIADO` (revisão parcial em 2026-12-01: itens marcados abaixo; migração versionada continua pendente)
 
 - [ ] Adotar Flyway ou Liquibase (escolher uma ferramenta e documentar a decisão).
 - [ ] Criar migração inicial reproduzível para PostgreSQL, incluindo constraints e índices.
@@ -203,6 +219,21 @@ Status geral: `⬜ NÃO INICIADO`
 - [ ] Validar chaves estrangeiras, unicidade, precisão monetária e timestamps/timezone.
 - [ ] Testar instalação do banco do zero e atualização a partir de uma versão anterior.
 - [ ] Documentar backup, retenção, restauração e teste periódico de recuperação.
+- [x] Revisão de 2026-12-01: `SQL-PRODUCAO.sql` não trazia `asaas_invoice_url` e `asaas_bank_slip_url` (só estavam em
+      `sql/asaas-cartao-boleto-postgresql.sql`); quem rodasse apenas o arquivo principal subia com `ddl-auto=validate` e o
+      Hibernate recusava o schema. Colunas incluídas (idempotentes). `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (nenhum PostgreSQL
+      disponível para executar o script).
+- [x] Revisão de 2026-12-01: `application.properties` ligava console H2 e log de SQL por padrão; agora ficam desligados no
+      arquivo base e só o perfil `dev` os liga. `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [ ] Schema-base de produção: `SQL-PRODUCAO.sql` e `sql/*.sql` são só alterações incrementais; não existe script que crie
+      o banco do zero com `ddl-auto=validate`. Subir PostgreSQL novo hoje exige gerar o schema com outro perfil à mão.
+      (Já listado acima como "migração inicial"; registrado aqui como risco de deploy.)
+- [ ] `spring.jpa.open-in-view=false` só vale em `prod`; `dev`, `render` e os testes rodam com o padrão do Spring (ligado).
+      Uma tela que leia relação preguiçosa (`Pedido.usuario`, `Pedido.historico`, `ItemPedido.produto`) fora de transação
+      só falharia em produção. Criar testes de renderização com o recurso desligado e alinhar os perfis.
+- [ ] `pedido.asaas_payment_id` sem índice (a consulta da sincronização filtra por status e por esta coluna); avaliar índice
+      não único e a migração correspondente. `prod` usa `hibernate.jdbc.time_zone=UTC` e `dev`/`render` não: conferir que
+      `LocalDateTime.now()` e os parâmetros de data das consultas se comportam igual nos três.
 
 Critério de aceite: banco PostgreSQL novo sobe por migrações; atualização preserva dados;
 restauração de backup é testada.
@@ -223,6 +254,19 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
       passar a ser o total; hoje a confirmação do pagamento é manual (o Pix estático não tem webhook).
 - [ ] Revisar atomicidade e concorrência: impedir que duas compras gastem o mesmo saldo.
 - [ ] Garantir idempotência em todos os eventos de pagamento, crédito, débito e estorno.
+      Avanço em 2026-12-01 (`🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): aviso repetido já era ignorado e o cashback tem
+      referência única (`movimento_carteira.referencia`); faltava o caso de DUAS cobranças aprovadas para o mesmo pedido —
+      a segunda sobrescrevia `asaasPaymentId`, e o estorno posterior só alcançaria a segunda. Agora a cobrança de
+      referência é mantida e fica um aviso único no histórico ("Pagamento adicional #… Conferir e estornar no Asaas").
+      Teste: `PagamentoAsaasServiceTests.segundoPagamentoAprovadoNaoTrocaACobrancaDoPedidoPagoEAvisaUmaVezSo`.
+      Continua aberto: estorno automático do pagamento em duplicidade e eventos de carteira/estorno fora de ordem.
+- [x] Sincronização de pagamentos agendada duas vezes: `PagamentoAsaasService.sincronizarPeriodicamente()` e
+      `SincronizacaoPagamentosJob` rodavam juntos a cada 2 minutos (cada cobrança era consultada duas vezes por ciclo).
+      Ficou só o `SincronizacaoPagamentosJob` (2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`).
+- [ ] Janela da sincronização: `sincronizarPendentes()` olha só pedidos criados nas últimas 24 h, mas boleto e cartão são
+      criados com vencimento em 3 dias. Com o webhook perdido, um boleto pago no 2º ou 3º dia só é confirmado se o cliente
+      abrir o pedido. Opções: janela de ~5 dias para boleto/cartão consultada com menos frequência (ex.: a cada 15 ciclos)
+      para não gastar a cota da API com pedidos abandonados. Precisa de decisão do responsável.
 - [ ] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou.
 - [ ] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite.
 - [ ] Criar rotina de conciliação entre pedidos, pagamentos, reembolsos e lançamentos da carteira.
@@ -320,6 +364,7 @@ Status geral: `⬜ NÃO INICIADO`
 - [ ] Configurar health checks e métricas sem expor dados sensíveis.
 - [ ] Centralizar logs estruturados e correlação por pedido/operação.
 - [ ] Configurar alertas para falha de webhook, pagamento, estorno, e-mail e banco.
+      (Webhook com token inválido, corpo grande, id inválido e erro 502 por falha do Asaas hoje só geram linha de log.)
 - [ ] Revisar índices e consultas lentas; medir desempenho antes de otimizar.
 - [ ] Definir cache apenas para dados apropriados, sem cachear carteira/checkout de forma insegura.
 - [ ] Configurar HTTPS, domínio, CORS se necessário, política de backup e recuperação.
@@ -341,6 +386,24 @@ Status geral: `⬜ NÃO INICIADO`
 
 Critério de aceite: cada recurso deve ter hipótese de negócio, métrica de sucesso, avaliação
 de privacidade e custo de manutenção antes de ser aprovado.
+
+### Fase 12 — Fiscal: nota fiscal eletrônica (NF-e) (item novo, solicitado em 2026-11-30)
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+Justificativa: a loja vende mercadoria (roupas); o Asaas só emite NFS-e (serviço), então a NF-e (modelo 55) usa
+provedor fiscal próprio (Focus NFe, atrás de `EmissorNotaFiscal`). Ver `docs/NOTA-FISCAL.md`.
+
+- [x] Entidade `NotaFiscal` (uma por pedido), repositório, propriedades `fiscal.*` (desligado e em homologação por padrão).
+- [x] Montagem e conferência do JSON da NF-e (`NfePayloadBuilder`): CPF, endereço, NCM por categoria, valores, rateio do frete.
+- [x] Cliente Focus NFe (emitir, consultar, cancelar) e `NotaFiscalService` (emissão manual, sincronização, cancelamento).
+- [x] Telas: seção "Nota fiscal" no pedido do admin (emitir/atualizar/cancelar/DANFE/XML) e DANFE no pedido do cliente.
+- [x] DDL de produção (`SQL-PRODUCAO.sql`), `.env.example`, `render.yaml`, documentação.
+- [ ] Rodar `./mvnw test` em JDK 25 (testes novos: `NfePayloadBuilderTests`, `FocusNfeClientTests`, `NotaFiscalServiceTests`).
+- [ ] Emissão ponta a ponta em HOMOLOGAÇÃO do Focus NFe (exige CNPJ, certificado A1 e token) e conferir os campos do JSON.
+- [ ] Contador validar NCM por categoria, CFOP, CSOSN/CST PIS-COFINS e premissas listadas em `docs/NOTA-FISCAL.md`.
+- [ ] Decidir emissão automática após pagamento, webhook do provedor, carta de correção e inutilização.
+
+Critério de aceite: nota autorizada em homologação, DANFE/XML acessíveis, cancelamento testado, rejeição reemitível,
+nenhuma nota emitida em produção sem `fiscal.ambiente=producao` explícito.
 
 ## 4. Registro obrigatório de conclusão por etapa
 
@@ -371,6 +434,60 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
 - 2026-11-21 — Fases 1, 3 e 9 / baseline: código e documentação existentes identificados,
   mas validação completa pendente. Não promover os status dessas fases para concluído sem
   executar os testes e critérios descritos acima.
+
+- 2026-11-30 — Fase 12 / NF-e: módulo de nota fiscal (Focus NFe) implementado. Evidência: a suíte Maven NÃO foi
+  executada (sem JDK 25/Maven/rede). Compilados e executados fora do Maven, com os fontes reais (JDK 21 + stub da
+  anotação `@ConfigurationProperties`): `FiscalProperties`, `NfePayloadBuilder`, `DadosNota` — 9 cenários passaram
+  (validação, CFOP interno/interestadual, rateio do frete, meios de pagamento, ambiente homologação/produção). As
+  classes Spring (`FocusNfeClient`, `NotaFiscalService`, controllers, templates) só foram revisadas estaticamente.
+  Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE. Arquivos principais: `model/NotaFiscal.java`,
+  `config/FiscalProperties.java`, `service/{FocusNfeClient,NfePayloadBuilder,NotaFiscalService}.java`,
+  `controller/NotaFiscalController.java`, `templates/admin/pedido/detalhes.html`, `templates/pedido.html`,
+  `SQL-PRODUCAO.sql`, `docs/NOTA-FISCAL.md`. Sem alteração de CSS (reaproveita classes existentes; versão `v=` mantida).
+
+- 2026-12-01 — Fase 1 / CSRF global e logout POST (reabre os dois itens acima): `SecurityConfig` deixou de usar
+  `requireCsrfProtectionMatcher` com 4 rotas e passou ao padrão do Spring (todo POST/PUT/PATCH/DELETE), com exceção só
+  para `POST /webhooks/asaas` e `/h2-console/**`; logout passou a ser POST (`logoutUrl("/logout")`, sem matcher GET) e
+  o menu lateral usa formulário; formulário com token vencido vai para `/acesso-negado?motivo=csrf`. Todos os formulários
+  já usavam `th:action` (token automático) e o único `fetch` de escrita já enviava o cabeçalho. Evidência: a suíte Maven
+  NÃO foi executada (ambiente sem Maven/JDK 25/rede, só JRE 21); alterações revisadas estaticamente. Testes novos/ajustados:
+  `CsrfProtecaoTests` (novo), `CarteiraAcessoTests` (POST passa a levar `csrf()` para testar o perfil e não o token).
+  Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE. Arquivos principais: `securityconfig/SecurityConfig.java`,
+  `controller/AcessoNegadoController.java`, `templates/acesso-negado.html`, `templates/fragments/fragmentos.html`,
+  `static/css/site.css` (botão Sair; `v=` do CSS aumentado para `20261201-csrf`), `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`.
+- 2026-12-01 — Fase 1 / limite de tentativas da recuperação de senha: pedir um código novo apagava a linha e zerava as
+  tentativas (5 por minuto, indefinidamente); contadores de janela agora ficam na mesma linha e sobrevivem à troca de
+  código; leitura com `PESSIMISTIC_WRITE`. Evidência: suíte Maven NÃO executada (mesmo motivo). Testes novos:
+  `RedefinicaoSenhaLimitesTests`. Migração de produção (4 colunas): `SQL-PRODUCAO.sql`. Status: 🟡 IMPLEMENTADO —
+  VALIDAÇÃO PENDENTE. Arquivos principais: `model/CodigoRedefinicaoSenha.java`,
+  `repository/CodigoRedefinicaoSenhaRepository.java`, `service/RedefinicaoSenhaService.java`,
+  `controller/RecuperacaoSenhaController.java`, `docs/EMAIL-RECUPERACAO-SENHA.md`.
+
+- 2026-12-01 — Fases 1, 2 e 3 / revisão de segurança dos webhooks e da persistência do banco. Achados corrigidos:
+  (1) `PagamentoAsaasService` usava `notaFiscalService` sem declarar o campo — o projeto não compilava desde a entrada de
+  2026-11-30 (reabre a "NF-e automática"); (2) `POST /webhooks/asaas` só conferia o token dentro do controlador, depois de o
+  Spring já ter lido o JSON de quem chamava — criado `AsaasWebhookTokenFilter`, registrado antes do CSRF, que confere o
+  token primeiro (401) e recusa corpo declarado acima de 64 KB (413); o controlador mantém a conferência como segunda
+  barreira e passou a aceitar só id de cobrança no formato `[A-Za-z0-9_-]{1,64}` (o id entra na URL da consulta ao Asaas);
+  (3) segunda cobrança aprovada do mesmo pedido sobrescrevia `asaasPaymentId`; agora mantém a cobrança de referência e
+  deixa aviso único no histórico; (4) sincronização de pagamentos agendada em dois lugares — removida a duplicada;
+  (5) `SQL-PRODUCAO.sql` sem as colunas `asaas_invoice_url`/`asaas_bank_slip_url`; (6) `application.properties` com console H2
+  e log de SQL ligados por padrão; (7) teste `pagamentoAprovadoDepoisDoCancelamentoNaoReabreOPedido` esperava o texto
+  "Devolver", que não existe mais no código (o pedido grava "estorno automático falhou…" quando o gateway não estorna);
+  ajustado ao comportamento atual. Documentação: `docs/ASAAS.md`, `ASAAS.md`, `DEPLOY-RENDER.md`,
+  `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`. Testes novos: `AsaasWebhookSegurancaTests` (5) e
+  `PagamentoAsaasServiceTests.segundoPagamentoAprovadoNaoTrocaACobrancaDoPedidoPagoEAvisaUmaVezSo`.
+  Evidência: a suíte Maven NÃO foi executada (sem Maven, sem dependências em cache e sem rede; só JDK 21 via módulo
+  `jdk.compiler`). Executados fora do Maven, com o fonte real de `AsaasProperties` (+ stub da anotação
+  `@ConfigurationProperties`): 15 verificações do token do webhook (ausente, vazio, maior, menor, caixa diferente, token
+  configurado curto, sem token configurado) e do formato do id (`../`, `/`, vazio, 65 caracteres, quebra de linha) — todas
+  passaram. `AsaasWebhookTokenFilter`, `SecurityConfig`, `AsaasWebhookController`, `PagamentoAsaasService` e os testes
+  Spring só foram revisados estaticamente (não compilados). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+  Arquivos principais: `securityconfig/AsaasWebhookTokenFilter.java`, `securityconfig/SecurityConfig.java`,
+  `controller/AsaasWebhookController.java`, `config/AsaasProperties.java`, `service/PagamentoAsaasService.java`,
+  `SQL-PRODUCAO.sql`, `src/main/resources/application.properties`.
+  Pendências desta revisão (não corrigidas, ver Fases 2, 3 e 10): schema-base de produção, `open-in-view`, índice em
+  `asaas_payment_id`, janela de sincronização de boleto/cartão, limite e alerta de tentativas inválidas no webhook.
 
 ## 5. Ritual obrigatório para todo agente em cada tarefa
 
@@ -453,3 +570,39 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
 - `data.sql`: o bloco de estoque e o de guia de tamanhos foram movidos para o FIM do arquivo (depois de todos os `MERGE INTO produto`, inclusive Vice City); antes, produtos criados depois dele nasciam sem estoque e sem guia num banco novo. Marcador do estoque subiu para `estoque-v3` (a carga se reaplica uma vez por banco, substituindo as quantidades atuais).
 - Sidebar (`fragments/fragmentos.html`): grupo "Geral" no formato da "Área do usuário" (`sidebar-conta`), reunindo Início, Coleção Vice City, Imortal Tricolor, Nazo · Urban Culture, Outlet e, só para visitante, Entrar e Criar conta. Classe nova `.sidebar-geral` em `site.css`; versão `v=` do CSS aumentada para `20261125-geral`.
 - Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (sem JDK 25/Maven; sem inspeção visual).
+
+
+## Emissão automática de NF-e e e-mail de recuperação (2026-11-30)
+
+### NF-e automática após pagamento
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Disparar tentativa de emissão depois da confirmação de pagamento Asaas e após o commit da atualização do pedido.
+      ♻️ REABERTO em 2026-12-01: `PagamentoAsaasService` chamava `notaFiscalService` sem declarar o campo (erro de
+      compilação; a entrada de 2026-11-30 foi feita só com revisão estática). Campo declarado
+      (`@Autowired(required = false)`, como `carteiraService`). Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [x] Respeitar a configuração fiscal, a confirmação efetiva do pagamento e as validações de dados já existentes.
+- [x] Não reenviar notas em andamento/autorizadas em notificações repetidas; manter emissão manual para correção/reenvio de rejeitadas.
+- [x] Falha fiscal não desfaz nem bloqueia o pagamento; registrar erro no log para acompanhamento.
+- [x] Atualizar `docs/NOTA-FISCAL.md`.
+- [ ] Executar testes Maven e validar ponta a ponta com Focus NFe em homologação.
+
+### Serviço SMTP de recuperação de senha
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Validar configuração mínima de SMTP antes de gerar/gravar o código de recuperação.
+- [x] Manter hash do código, validade de 15 minutos, uso único, limite de tentativas e intervalo de reenvio.
+- [x] Documentar variáveis SMTP em `docs/EMAIL-RECUPERACAO-SENHA.md`.
+- [ ] Configurar credenciais reais do provedor no ambiente de execução e testar entrega na caixa de entrada/spam.
+
+Arquivos alterados: `service/PagamentoAsaasService.java`, `service/NotaFiscalService.java`, `service/RedefinicaoSenhaService.java`, `docs/NOTA-FISCAL.md`, `docs/EMAIL-RECUPERACAO-SENHA.md`, `AGENTS.md`.
+Validação: revisão estática; `./mvnw test -q` não executou porque o wrapper não conseguiu baixar Maven 3.9.9 (falha de acesso a `repo.maven.apache.org`). Nenhuma credencial SMTP ou Focus NFe foi fornecida; envio real e autorização fiscal permanecem pendentes.
+
+
+## Checkout: cartão e boleto (30/11/2026)
+- [x] Exibir instruções contextuais na seleção de cartão e boleto no checkout.
+- [x] Criar cobrança `CREDIT_CARD` e `BOLETO` no Asaas usando a página de fatura hospedada, sem capturar nem armazenar número/CVV do cartão na loja.
+- [x] Persistir `asaasInvoiceUrl` e `asaasBankSlipUrl` no pedido e disponibilizar a continuação do cartão / PDF do boleto na tela do pedido.
+- [x] Adicionar endpoint autenticado para (re)gerar a cobrança e sincronização de pagamentos pendentes de todas as formas Asaas.
+- [x] Documentar migração SQL necessária em produção (`sql/asaas-cartao-boleto-postgresql.sql`).
+- [ ] Executar build/testes Maven e validar os fluxos no Asaas Sandbox; este ambiente não conseguiu baixar Maven 3.9.9.

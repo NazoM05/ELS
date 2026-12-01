@@ -16,3 +16,21 @@ services:
         sync: false
       - key: ASAAS_WEBHOOK_TOKEN
         sync: false
+      # Primeiro administrador: o Render pede na tela; sem isso nenhuma conta admin é criada
+      - key: ADMIN_INICIAL_EMAIL
+        sync: false
+      - key: ADMIN_INICIAL_SENHA
+        sync: false
+      # Nota fiscal (NF-e): desligada; ligue só em HOMOLOGAÇÃO até o contador validar NCM/CFOP/CSOSN
+      - key: FISCAL_ENABLED
+        value: "false"
+      - key: FISCAL_AMBIENTE
+        value: homologacao
+      - key: FISCAL_TOKEN
+        sync: false
+      - key: FISCAL_CNPJ_EMITENTE
+        sync: false
+      - key: FISCAL_UF_EMITENTE
+        sync: false
+      - key: FISCAL_NCM_PADRAO
+        sync: false

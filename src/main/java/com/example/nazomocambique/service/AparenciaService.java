@@ -120,32 +120,8 @@ public class AparenciaService {
 		if (arquivo.getSize() > TAMANHO_MAXIMO_LOGO) {
 			throw new IllegalArgumentException("A logo deve ter no máximo 2 MB.");
 		}
-		byte[] bytes = arquivo.getBytes();
-		String extensao = detectarExtensao(bytes);
-		if (extensao == null) {
-			throw new IllegalArgumentException("Formato não aceito. Envie a logo em PNG, JPG, WEBP ou GIF.");
-		}
-		String nome = UUID.randomUUID() + "." + extensao;
-		Files.createDirectories(PASTA_LOGO);
-		Files.write(PASTA_LOGO.resolve(nome), bytes);
-		return nome;
+		return ImagemUpload.gravar(arquivo, PASTA_LOGO, TAMANHO_MAXIMO_LOGO, "logo");
 	}
-
-	private static String detectarExtensao(byte[] b) {
-		if (b.length >= 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') {
-			return "png";
-		}
-		if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
-			return "jpg";
-		}
-		if (b.length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
-				&& b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') {
-			return "webp";
-		}
-		if (b.length >= 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8') {
-			return "gif";
-		}
-		return null; // SVG fica de fora de propósito: pode carregar script
 	}
 
 	private void apagarLogo(String nome) {

@@ -63,4 +63,6 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 		BigDecimal getTotalGasto();
 	}
+
+	List<Pedido> findAllByStatusAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(StatusPedido status, LocalDateTime criadoEm);
 }

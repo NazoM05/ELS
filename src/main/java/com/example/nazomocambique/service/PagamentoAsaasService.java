@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,10 +27,12 @@ import com.example.nazomocambique.repository.PedidoRepository;
 import com.example.nazomocambique.service.GatewayPagamento.Pagamento;
 import com.example.nazomocambique.service.GatewayPagamento.Pix;
 import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoPix;
+import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoCobranca;
+import com.example.nazomocambique.service.GatewayPagamento.Cobranca;
 
 /**
- * Pagamento por Pix pelo Asaas: gera a cobrança do pedido e, quando o webhook avisa, confirma o
- * pagamento consultando a API (o aviso em si nunca é usado como prova) e passa o pedido para "Pagamento confirmado".
+ * Pagamentos Pix, cartão e boleto pelo Asaas. Webhooks nunca são usados como prova isolada: o serviço consulta
+ * a API do gateway antes de confirmar o pedido e liberar as próximas etapas.
  * As chamadas HTTP ficam fora das transações do banco.
  */
 @Service
@@ -51,6 +52,7 @@ public class PagamentoAsaasService {
 	private final Map<Long, Long> ultimaConsulta = new ConcurrentHashMap<>();
     private final Environment environment;
 	@Autowired(required = false) private CarteiraService carteiraService;
+	@Autowired(required = false) private NotaFiscalService notaFiscalService;
 
 	public PagamentoAsaasService(AsaasProperties props, @Qualifier("asaasClient") GatewayPagamento gateway,
 			PedidoRepository pedidoRepository, PlatformTransactionManager transactionManager, Environment environment) {
@@ -82,6 +84,48 @@ public class PagamentoAsaasService {
 		}
 		Pix pix = gateway.criarPix(solicitacao);
 		tx.executeWithoutResult(status -> gravar(pedidoId, pix));
+	}
+
+	/** Gera fatura hospedada para cartão ou boleto. Os dados sensíveis do cartão são digitados somente no Asaas. */
+	public void gerarCobrancaHospedada(Long pedidoId, Long usuarioId) {
+		if (!disponivel()) throw new PagamentoIndisponivelException("O pagamento online não está disponível no momento.");
+		SolicitacaoCobranca solicitacao = tx.execute(status -> prepararCobranca(pedidoId, usuarioId));
+		if (solicitacao == null) return;
+		Cobranca cobranca = gateway.criarCobrancaHospedada(solicitacao);
+		tx.executeWithoutResult(status -> gravarCobranca(pedidoId, cobranca, solicitacao.billingType()));
+	}
+
+	private SolicitacaoCobranca prepararCobranca(Long pedidoId, Long usuarioId) {
+		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(pedidoId, usuarioId)
+				.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
+		if (pedido.getStatus() != StatusPedido.AGUARDANDO_PAGAMENTO)
+			throw new PagamentoIndisponivelException("Este pedido não está aguardando pagamento.");
+		if (pedido.getFormaPagamento() != FormaPagamento.CARTAO && pedido.getFormaPagamento() != FormaPagamento.BOLETO)
+			throw new PagamentoIndisponivelException("Este pedido não foi feito com cartão ou boleto.");
+		if (pedido.getAsaasPaymentId() != null && !pedido.getAsaasPaymentId().isBlank()
+				&& ((pedido.getFormaPagamento() == FormaPagamento.CARTAO && pedido.getAsaasInvoiceUrl() != null)
+				|| (pedido.getFormaPagamento() == FormaPagamento.BOLETO && pedido.getAsaasBankSlipUrl() != null))) return null;
+		Usuario usuario = pedido.getUsuario();
+		String email = usuario.getEmail();
+		if (email == null || email.isBlank()) email = usuario.getUsername();
+		if (email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) email = null;
+		String billing = pedido.getFormaPagamento() == FormaPagamento.CARTAO ? "CREDIT_CARD" : "BOLETO";
+		return new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), "Pedido " + pedido.getCodigo(),
+			email, usuario.getNome() == null ? pedido.getNomeDestinatario() : usuario.getNome(), usuario.getCpf(),
+			pedido.getTelefone(), pedido.getCep(), pedido.getEndereco(), pedido.getNumero(), pedido.getComplemento(),
+			pedido.getBairro(), billing, java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(3));
+	}
+
+	private void gravarCobranca(Long pedidoId, Cobranca cobranca, String billingType) {
+		Pedido pedido = pedidoRepository.findById(pedidoId)
+				.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
+		pedido.setAsaasPaymentId(cobranca.paymentId());
+		pedido.setAsaasStatus(cobranca.status());
+		pedido.setAsaasInvoiceUrl(cobranca.invoiceUrl());
+		pedido.setAsaasBankSlipUrl(cobranca.bankSlipUrl());
+		pedido.registrarAlteracao(pedido.getStatus(), pedido.getStatus(), false, null, null, RESPONSAVEL, null,
+			"Cobrança " + billingType + " gerada no Asaas (" + cobranca.paymentId() + ").");
+		pedidoRepository.save(pedido);
 	}
 
 	private SolicitacaoPix preparar(Long pedidoId, Long usuarioId) {
@@ -170,7 +214,7 @@ public class PagamentoAsaasService {
 	}
 
 	/**
-	 * Sincroniza os pedidos Pix pendentes criados nas últimas 24 h (usado pela tarefa agendada). Para na primeira
+	 * Sincroniza os pedidos com cobrança Asaas pendentes criados nas últimas 24 h (usado pela tarefa agendada). Para na primeira
 	 * falha de comunicação, para não esperar o tempo limite de cada pedido quando o Asaas está fora do ar.
 	 *
 	 * @return quantos pedidos foram consultados
@@ -180,8 +224,8 @@ public class PagamentoAsaasService {
 			return 0;
 		}
 		List<String> ids = tx.execute(status -> pedidoRepository
-				.findAllByStatusAndFormaPagamentoAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(
-						StatusPedido.AGUARDANDO_PAGAMENTO, FormaPagamento.PIX, LocalDateTime.now().minusHours(24))
+				.findAllByStatusAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(
+						StatusPedido.AGUARDANDO_PAGAMENTO, LocalDateTime.now().minusHours(24))
 				.stream().map(Pedido::getAsaasPaymentId).toList());
 		int consultados = 0;
 		for (String paymentId : ids == null ? List.<String>of() : ids) {
@@ -191,16 +235,6 @@ public class PagamentoAsaasService {
 			consultados++;
 		}
 		return consultados;
-	}
-
-	/**
-	 * Rede de segurança do webhook: a cada 2 minutos confere no Asaas os pedidos Pix ainda pendentes, para que um
-	 * aviso perdido (túnel fora do ar, falha de rede) não deixe um pedido pago como "Aguardando pagamento".
-	 * O intervalo pode ser trocado com a propriedade asaas.sincronizacao-intervalo-ms.
-	 */
-	@Scheduled(initialDelay = 60_000, fixedDelayString = "${asaas.sincronizacao-intervalo-ms:120000}")
-	public void sincronizarPeriodicamente() {
-		sincronizarPendentes();
 	}
 
 	private boolean consultarSemFalhar(String paymentId) {
@@ -242,6 +276,22 @@ public class PagamentoAsaasService {
 			return;
 		}
 		tx.executeWithoutResult(status -> aplicar(pagamento.get()));
+        // A emissão fiscal acontece somente depois do commit da confirmação do pagamento.
+        // NotaFiscalService valida configuração, dados fiscais e impede duplicidade por pedido.
+        emitirNotaFiscalSeElegivel(pagamento.get().referencia());
+	}
+
+    private void emitirNotaFiscalSeElegivel(String referencia) {
+        if (notaFiscalService == null || referencia == null || referencia.isBlank()) {
+            return;
+        }
+        try {
+            notaFiscalService.emitirAutomaticamente(referencia);
+        } catch (RuntimeException e) {
+            // A falha fiscal não desfaz um pagamento já confirmado. O pedido permanece pago
+            // e a equipe pode corrigir os dados e emitir pela tela administrativa.
+            log.error("Não foi possível emitir automaticamente a NF-e do pedido {}: {}", referencia, e.getMessage());
+        }
 	}
 
 	private void aplicar(Pagamento pg) {
@@ -267,10 +317,22 @@ public class PagamentoAsaasService {
 		if (pedido.getAsaasPaymentId() != null && pedido.getAsaasPaymentId().equals(pg.id()) && (APROVADO.equals(pedido.getAsaasStatus()) || "CONFIRMED".equals(pedido.getAsaasStatus()))) {
 			return; // aviso repetido: já tratado
 		}
+		StatusPedido atual = pedido.getStatus();
+		// Outra cobrança aprovada para um pedido que já foi pago (ou já está em andamento): pagamento em duplicidade.
+		// Mantém a cobrança de referência do pedido (é a que o estorno usa) e deixa um aviso único para a equipe conferir.
+		if (pedido.getAsaasPaymentId() != null && !pedido.getAsaasPaymentId().equals(pg.id())
+				&& atual != StatusPedido.AGUARDANDO_PAGAMENTO && atual != StatusPedido.CANCELADO) {
+			String aviso = "Pagamento adicional #" + pg.id() + " aprovado para um pedido que já estava pago. Conferir e estornar no Asaas.";
+			log.warn("Pagamento {} aprovado em duplicidade para o pedido {} ({}).", pg.id(), pedido.getCodigo(), atual);
+			if (pedido.getHistorico().stream().noneMatch(h -> aviso.equals(h.getObservacao()))) {
+				pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null, aviso);
+				pedidoRepository.save(pedido);
+			}
+			return;
+		}
 		pedido.setAsaasPaymentId(pg.id());
 		pedido.setAsaasStatus(pg.status());
 
-		StatusPedido atual = pedido.getStatus();
 		if (pg.valor() == null || pg.valor().compareTo(pedido.getTotal()) != 0) {
 			log.warn("Pagamento {} aprovado com valor {} diferente do pedido {} ({}).", pg.id(), pg.valor(),
 					pedido.getCodigo(), pedido.getTotal());
@@ -293,7 +355,9 @@ public class PagamentoAsaasService {
 						"Pagamento #" + pg.id() + " aprovado após cancelamento; estorno automático falhou e requer nova tentativa.");
 			}
 		}
-		if (atual == StatusPedido.AGUARDANDO_PAGAMENTO && carteiraService != null) {
+		// Cashback só quando ESTE pagamento fez o pedido virar PAGO. Pagamento com valor diferente do pedido
+		// (acima ou abaixo) deixa o pedido aguardando conferência e não gera cashback.
+		if (atual == StatusPedido.AGUARDANDO_PAGAMENTO && pedido.getStatus() == StatusPedido.PAGO && carteiraService != null) {
 			carteiraService.creditarCashback(pedido.getUsuario().getId(), pedido.getSubtotal(), "CASHBACK-PEDIDO-" + pedido.getId());
 		}
 		pedidoRepository.save(pedido);

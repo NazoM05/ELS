@@ -23,9 +23,16 @@
 
     <main class="institucional institucional-unica">
         <article class="institucional-texto">
-            <h1 class="adm-titulo">Acesso negado</h1>
-            <p>O seu perfil não tem permissão para abrir esta página.</p>
-            <p>Se você acha que deveria ter acesso, fale com o administrador da loja.</p>
+            <th:block th:if="${formularioExpirado}">
+                <h1 class="adm-titulo">Não foi possível concluir a ação</h1>
+                <p>A página ficou aberta por muito tempo ou a sua sessão expirou, e por segurança o envio foi recusado.</p>
+                <p>Volte, recarregue a página e tente de novo.</p>
+            </th:block>
+            <th:block th:unless="${formularioExpirado}">
+                <h1 class="adm-titulo">Acesso negado</h1>
+                <p>O seu perfil não tem permissão para abrir esta página.</p>
+                <p>Se você acha que deveria ter acesso, fale com o administrador da loja.</p>
+            </th:block>
             <p><a th:href="@{/}">Voltar para a loja</a></p>
         </article>
     </main>

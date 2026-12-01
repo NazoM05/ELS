@@ -2,6 +2,7 @@ package com.example.nazomocambique.securityconfig;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -17,7 +18,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Regra: carteira, checkout e pagamento de pedidos não são do SEPARADOR; ADMIN e cliente seguem como antes. */
-// Banco próprio: o data.sql roda de novo neste contexto (usuários "admin", "separador" e "user")
+// Banco próprio: as contas "admin", "separador" e "user" vêm do UsuariosDeTesteRunner
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:carteira-acesso")
 @AutoConfigureMockMvc
 class CarteiraAcessoTests {
@@ -38,14 +39,15 @@ class CarteiraAcessoTests {
 	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorNaoUsaOCheckout() throws Exception {
 		mvc.perform(get("/checkout")).andExpect(redirectedUrl("/acesso-negado"));
-		mvc.perform(post("/checkout").param("item", "1:M:1")).andExpect(status().isForbidden());
+		// Com token CSRF válido: o que barra aqui é o perfil, não a falta de token
+		mvc.perform(post("/checkout").param("item", "1:M:1").with(csrf())).andExpect(status().isForbidden());
 	}
 
 	@Test
 	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorNaoVePedidoNemPagamentoDeCliente() throws Exception {
 		mvc.perform(get("/pedido/1")).andExpect(redirectedUrl("/acesso-negado"));
-		mvc.perform(post("/pedido/1/pix")).andExpect(status().isForbidden());
+		mvc.perform(post("/pedido/1/pix").with(csrf())).andExpect(status().isForbidden());
 		mvc.perform(get("/pedido/1/status").accept(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
 	}
 

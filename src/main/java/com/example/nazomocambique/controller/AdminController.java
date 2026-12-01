@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.nazomocambique.service.ImagemUpload;
+
 import com.example.nazomocambique.model.Categoria;
 import com.example.nazomocambique.model.Genero;
 import com.example.nazomocambique.model.Produto;
@@ -28,6 +30,7 @@ public class AdminController {
 
 	// Pasta onde as imagens enviadas são gravadas (servida em /img/** pelo ImagensWebConfig)
 	private static final Path PASTA_IMAGENS = Paths.get("uploads/img");
+	private static final long TAMANHO_MAXIMO_IMAGEM = 5L * 1024 * 1024; // 5 MB
 
 	ProdutoService produtoService;
 
@@ -129,22 +132,8 @@ public class AdminController {
 		return (nomeAtual == null || nomeAtual.isBlank()) ? null : nomeAtual;
 	}
 
+	// Valida pelo CONTEÚDO (ImagemUpload): Content-Type e nome do arquivo são do cliente e não contam.
 	private String gravarImagem(MultipartFile arquivo) throws IOException {
-		String tipo = arquivo.getContentType();
-		if (tipo == null || !tipo.startsWith("image/")) {
-			throw new IllegalArgumentException("O arquivo enviado não é uma imagem.");
-		}
-		String original = arquivo.getOriginalFilename();
-		String extensao = (original != null && original.contains("."))
-				? original.substring(original.lastIndexOf('.')).toLowerCase() : "";
-		if (!extensao.matches("\\.[a-z0-9]{1,5}")) {
-			extensao = ""; // evita extensões estranhas no nome do arquivo gravado
-		}
-		String nome = UUID.randomUUID() + extensao;
-		Files.createDirectories(PASTA_IMAGENS);
-		try (InputStream entrada = arquivo.getInputStream()) {
-			Files.copy(entrada, PASTA_IMAGENS.resolve(nome));
-		}
-		return nome;
+		return ImagemUpload.gravar(arquivo, PASTA_IMAGENS, TAMANHO_MAXIMO_IMAGEM, "imagem");
 	}
 }

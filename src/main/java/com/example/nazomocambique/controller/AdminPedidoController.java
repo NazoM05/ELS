@@ -39,6 +39,7 @@ import com.example.nazomocambique.service.EtiquetaEnvioService;
 import com.example.nazomocambique.service.FreteService;
 import com.example.nazomocambique.service.GestaoPedidoService;
 import com.example.nazomocambique.service.GestaoPedidoService.AtualizacaoPedidoException;
+import com.example.nazomocambique.service.NotaFiscalService;
 
 /**
  * Telas do administrador sobre pedidos, todas no mesmo controller:
@@ -69,13 +70,16 @@ public class AdminPedidoController {
 	private final ContaService contaService;
 	private final HistoricoPedidoRepository historicoRepository;
 	private final EtiquetaEnvioService etiquetaService;
+	private final NotaFiscalService notaFiscalService;
 
 	public AdminPedidoController(GestaoPedidoService gestaoPedidoService, ContaService contaService,
-			HistoricoPedidoRepository historicoRepository, EtiquetaEnvioService etiquetaService) {
+			HistoricoPedidoRepository historicoRepository, EtiquetaEnvioService etiquetaService,
+			NotaFiscalService notaFiscalService) {
 		this.gestaoPedidoService = gestaoPedidoService;
 		this.contaService = contaService;
 		this.historicoRepository = historicoRepository;
 		this.etiquetaService = etiquetaService;
+		this.notaFiscalService = notaFiscalService;
 	}
 
 	public record CartaoPedido(String codigo, String cliente, String destino, String confirmadoEm, String confirmadoEmTexto,
@@ -112,6 +116,7 @@ public class AdminPedidoController {
 		model.addAttribute("statusPedido", StatusPedido.values());
 		model.addAttribute("pedido", pedido);
 		model.addAttribute("whatsappUrl", montarWhatsappUrl(pedido));
+		model.addAttribute("fiscal", notaFiscalService.situacao(pedido.getCodigo()));
 		return "admin/pedido/detalhes";
 	}
 

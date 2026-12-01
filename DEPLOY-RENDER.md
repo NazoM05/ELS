@@ -3,18 +3,18 @@
 O Render não tem ambiente Java pronto, então o projeto sobe por Docker (`Dockerfile` na raiz). O arquivo `render.yaml` descreve o serviço.
 
 ## Antes de subir
-1. Crie o repositório no GitHub como **privado**: o `data.sql` contém o usuário admin (e-mail, CPF e hash da senha).
+1. Crie o repositório no GitHub como **privado**. O `data.sql` não traz mais conta de administrador nem senha de teste.
 2. Envie com `git push` (não arraste arquivos pelo site). O `.gitignore` já deixa de fora `target/`, `dados/`, `uploads/` e `secrets-local.properties`.
 3. Gere uma **API Key nova** no painel Sandbox do Asaas (a antiga já passou por arquivo de projeto e conversa) e um token de webhook novo, de 32+ caracteres.
 
 ## Criar o serviço
-1. Render > New > **Blueprint** > escolha o repositório. O Render lê o `render.yaml` e pede `KEY_ASAAS` e `ASAAS_WEBHOOK_TOKEN`.
+1. Render > New > **Blueprint** > escolha o repositório. O Render lê o `render.yaml` e pede `KEY_ASAAS`, `ASAAS_WEBHOOK_TOKEN`, `ADMIN_INICIAL_EMAIL` e `ADMIN_INICIAL_SENHA` (senha com 8 a 64 caracteres, letra e número).
    (Alternativa manual: New > Web Service > Docker > Free, e cadastre as variáveis do `render.yaml`.)
 2. Aguarde o build (alguns minutos). A URL será `https://nazo-mo-ambique.onrender.com` (ou parecida).
-3. No painel Sandbox do Asaas, cadastre o webhook `https://SUA-URL.onrender.com/webhooks/asaas` com o **mesmo token**, eventos `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` e `PAYMENT_OVERDUE`.
+3. No painel Sandbox do Asaas, cadastre o webhook `https://SUA-URL.onrender.com/webhooks/asaas` com o **mesmo token**, eventos `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` e `PAYMENT_REFUNDED` (os dois primeiros confirmam o pedido; os demais só atualizam a situação da cobrança). No Render, `/webhooks/asaas` é público: o único controle de acesso é o token, por isso use um valor aleatório de 32+ caracteres e troque-o se vazar.
 
 ## Como funciona neste perfil (`render`)
-- Banco **H2 em memória**: a cada início o `data.sql` recria os produtos, o admin e o cliente de teste. **Pedidos, cadastros novos e uploads do admin somem** quando o serviço reinicia ou hiberna (15 min sem acesso).
+- Banco **H2 em memória**: a cada início o `data.sql` recria os produtos e o `AdministradorInicial` recria o admin a partir de `ADMIN_INICIAL_EMAIL`/`ADMIN_INICIAL_SENHA` (nenhuma credencial fica no Git). **Pedidos, cadastros novos e uploads do admin somem** quando o serviço reinicia ou hiberna (15 min sem acesso).
 - O `data.sql` usa `MERGE ... KEY`, que só existe no H2. Para usar PostgreSQL seria preciso converter esse arquivo (perfil `prod`).
 - Imagens dos produtos devem ficar em `src/main/resources/static/img` (vão no repositório).
 - Console H2 desligado.

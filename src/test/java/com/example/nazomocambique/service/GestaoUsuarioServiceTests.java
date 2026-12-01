@@ -26,7 +26,7 @@ import com.example.nazomocambique.service.GestaoUsuarioService.GestaoUsuarioExce
 import com.example.nazomocambique.service.GestaoUsuarioService.ResumoUsuario;
 
 /** Gestão de usuários do admin: totais de compra, ficha com histórico e ativar/desativar com as travas. */
-// Banco próprio: o data.sql roda de novo neste contexto (um único administrador: "admin")
+// Banco próprio: as contas "admin", "user" e "separador" vêm do UsuariosDeTesteRunner (um único administrador: "admin")
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:gestao-usuarios")
 @Transactional
 class GestaoUsuarioServiceTests {

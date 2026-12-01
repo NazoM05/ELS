@@ -72,7 +72,7 @@
                             <p class="campo-erro" th:if="${erros.containsKey('nome')}" th:text="${erros['nome']}" role="alert"></p>
                         </div>
                         <div class="cadastro-campo adm-c2">
-                            <label for="cpf">CPF (necessário para o Pix)</label>
+                            <label for="cpf">CPF</label>
                             <input type="text" id="cpf" name="cpf" maxlength="14" inputmode="numeric"
                                    placeholder="000.000.000-00" autocomplete="off" required
                                    th:value="${dados.cpf}" th:attr="aria-invalid=${erros.containsKey('cpf')}">
@@ -159,11 +159,27 @@
                                 <strong th:text="${f.rotulo}">Pix</strong>
                                 <small th:switch="${f.name()}">
                                     <th:block th:case="'PIX'">Aprovação imediata</th:block>
-                                    <th:block th:case="'CARTAO'">Em até 3x sem juros</th:block>
-                                    <th:block th:case="*">Vencimento em 3 dias úteis</th:block>
+                                    <th:block th:case="'CARTAO'">Crédito pelo ambiente seguro Asaas</th:block>
+                                    <th:block th:case="*">Vencimento em 3 dias corridos</th:block>
                                 </small>
                             </span>
                         </label>
+                    </div>
+                    <div class="checkout-pagamento-detalhe" id="detalheCartao" hidden>
+                        <div class="checkout-pagamento-icone" aria-hidden="true">▣</div>
+                        <div>
+                            <strong>Pagamento seguro com cartão</strong>
+                            <p>Ao confirmar o pedido, você será direcionado à página segura do Asaas para informar os dados do cartão. Os dados do cartão não são armazenados nesta loja.</p>
+                            <small>Crédito à vista ou parcelamento conforme as condições habilitadas na sua conta Asaas.</small>
+                        </div>
+                    </div>
+                    <div class="checkout-pagamento-detalhe" id="detalheBoleto" hidden>
+                        <div class="checkout-pagamento-icone" aria-hidden="true">▤</div>
+                        <div>
+                            <strong>Boleto bancário</strong>
+                            <p>O boleto será gerado pelo Asaas após a confirmação do pedido. Você poderá abrir o PDF e copiar a linha digitável na próxima tela.</p>
+                            <small>Vencimento previsto: 3 dias corridos após a emissão. A compensação pode levar até 3 dias úteis.</small>
+                        </div>
                     </div>
                     <p class="campo-erro" th:if="${erros.containsKey('formaPagamento')}" th:text="${erros['formaPagamento']}" role="alert"></p>
                 </section>
@@ -245,6 +261,18 @@
     <script>
         (() => {
             const pagina = document.getElementById('checkoutPagina');
+            if (pagina) {
+                const radiosPagamento = pagina.querySelectorAll('input[name="formaPagamento"]');
+                const detalheCartao = document.getElementById('detalheCartao');
+                const detalheBoleto = document.getElementById('detalheBoleto');
+                const atualizarFormaPagamento = () => {
+                    const selecionado = pagina.querySelector('input[name="formaPagamento"]:checked')?.value;
+                    if (detalheCartao) detalheCartao.hidden = selecionado !== 'CARTAO';
+                    if (detalheBoleto) detalheBoleto.hidden = selecionado !== 'BOLETO';
+                };
+                radiosPagamento.forEach(radio => radio.addEventListener('change', atualizarFormaPagamento));
+                atualizarFormaPagamento();
+            }
             const carrinho = window.EstiloLondonCarrinho;
             if (!pagina || !carrinho) return;
 

@@ -54,7 +54,7 @@ public class RecuperacaoSenhaController {
             return "redirect:/login?senhaRedefinida=true";
         }
         model.addAttribute("email", email == null ? "" : email.trim());
-        model.addAttribute("erro", "Código inválido, expirado, já utilizado ou dados de senha incorretos. Confira o código e os requisitos da senha.");
+        model.addAttribute("erro", "Código inválido, expirado, já utilizado ou dados de senha incorretos. Confira o código e os requisitos da senha. Depois de várias tentativas erradas, aguarde um pouco antes de tentar de novo ou de pedir outro código.");
         return "redefinir-senha";
     }
 }

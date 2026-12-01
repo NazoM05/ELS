@@ -1588,6 +1588,18 @@ body.zoom-aberto { overflow: hidden; }
 .checkout-pagamento:hover span { border-color: var(--ink); }
 .checkout-pagamento input:checked + span { border-color: var(--primary-color); box-shadow: inset 0 0 0 2px var(--primary-color); }
 .checkout-pagamento input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.checkout-pagamento-detalhe {
+    display: flex; align-items: flex-start; gap: 14px; margin-top: 16px; padding: 16px;
+    border: 1px solid var(--line); border-left: 3px solid var(--primary-color); border-radius: 6px; background: var(--soft);
+}
+.checkout-pagamento-detalhe[hidden] { display: none; }
+.checkout-pagamento-detalhe strong { display: block; margin-bottom: 5px; font: 800 13px var(--font-body); }
+.checkout-pagamento-detalhe p { margin: 0 0 6px; color: var(--ink); font: 500 13px/1.55 var(--font-body); }
+.checkout-pagamento-detalhe small { color: var(--muted); font: 500 12px/1.5 var(--font-body); }
+.checkout-pagamento-icone { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); font-size: 20px; }
+.pedido-cobranca > p { max-width: 760px; color: var(--muted); line-height: 1.6; }
+.pedido-cobranca .btn-comprar { display: inline-flex; width: fit-content; margin: 8px 0 12px; text-decoration: none; }
+.pedido-cobranca small { display: block; color: var(--muted); line-height: 1.5; }
 
 .checkout-resumo {
     position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px;
@@ -2084,6 +2096,40 @@ body.zoom-aberto { overflow: hidden; }
 }
 
 .sidebar nav .sidebar-conta a.sidebar-conta-link.sidebar-sair:hover {
+    color: #df8282;
+}
+
+/* Sair é um formulário POST (token CSRF): o botão fica idêntico aos links da "Área do usuário" */
+.sidebar nav .sidebar-conta .sidebar-sair-form {
+    margin: 0;
+}
+
+.sidebar nav .sidebar-conta button.sidebar-conta-link {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 9px 28px;
+    border: 0;
+    background: transparent;
+    color: var(--primary-soft);
+    font: 400 18px/1.2 var(--font-display);
+    letter-spacing: .02em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.sidebar nav .sidebar-conta button.sidebar-conta-link:hover {
+    background: var(--primary-hover);
+    color: var(--primary-contrast);
+}
+
+.sidebar nav .sidebar-conta button.sidebar-conta-link.sidebar-sair {
+    color: #c96a6a;
+}
+
+.sidebar nav .sidebar-conta button.sidebar-conta-link.sidebar-sair:hover {
     color: #df8282;
 }
 
@@ -3730,7 +3776,8 @@ input, select, textarea { min-width: 0; }
         font-size: 19px;
     }
 
-    .sidebar nav .sidebar-conta a.sidebar-conta-link {
+    .sidebar nav .sidebar-conta a.sidebar-conta-link,
+    .sidebar nav .sidebar-conta button.sidebar-conta-link {
         padding: 10px 22px;
         font-size: 16px;
     }

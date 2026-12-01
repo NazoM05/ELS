@@ -132,6 +132,13 @@ public class Pedido {
 	@Column(length = 40)
 	private String asaasStatus;
 
+	/** URL da fatura hospedada pelo Asaas (cartão) e PDF do boleto, sem armazenar dados de cartão. */
+	@Column(length = 500)
+	private String asaasInvoiceUrl;
+
+	@Column(length = 500)
+	private String asaasBankSlipUrl;
+
 	/** Código "copia e cola" do Pix. */
 	@Column(length = 1024)
 	private String pixCopiaECola;

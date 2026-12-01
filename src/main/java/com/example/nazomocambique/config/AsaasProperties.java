@@ -14,4 +14,9 @@ public record AsaasProperties(boolean enabled, String baseUrl, String apiKey, St
     }
     public boolean configurado() { return enabled && !apiKey.isBlank(); }
     public boolean webhookConfigurado() { return webhookToken.length() >= 32; }
+    /** Confere o token recebido no cabeçalho do webhook, em tempo constante. Sem token configurado (32+ caracteres), nada é aceito. */
+    public boolean tokenWebhookValido(String recebido) {
+        return webhookConfigurado() && recebido != null
+            && java.security.MessageDigest.isEqual(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8), recebido.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
 }

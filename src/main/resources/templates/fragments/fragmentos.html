@@ -201,7 +201,9 @@
                 <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('ADMIN')">Minha carteira</a>
                 <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('USUARIO')" th:if="${cashbackAtivo}">Minha carteira</a>
                 <a class="sidebar-conta-link" th:href="@{/perfil}" th:text="${txt['geral.menuPerfil']}">Perfil</a>
-                <a class="sidebar-conta-link sidebar-sair" th:href="@{/logout}" th:text="${txt['geral.menuSair']}">Sair</a>
+                <form class="sidebar-sair-form" th:action="@{/logout}" method="post">
+                    <button type="submit" class="sidebar-conta-link sidebar-sair" th:text="${txt['geral.menuSair']}">Sair</button>
+                </form>
             </div>
         </nav>
     </div>
@@ -280,10 +282,8 @@
 
                 if (!drawer || !backdrop || !listaEl || !subtotalEl) return;
 
-                const escaparHtml = (t) => String(t).replace(/[&<>"']/g, (c) =>
-                    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-                const textoVazio = escaparHtml(drawer.dataset.textoVazio || "Seu carrinho está vazio.");
-                const textoRemover = escaparHtml(drawer.dataset.textoRemover || "Remover");
+                // Mesmo limite do servidor (PedidoService.MAX_QUANTIDADE_POR_ITEM); o servidor confere de novo.
+                const MAX_QTD_ITEM = 50;
 
                 const formatarBRL = (valor) =>
                     Number(valor || 0).toLocaleString("pt-BR", {
@@ -291,11 +291,38 @@
                         currency: "BRL",
                     });
 
+                // O localStorage pode ser editado pelo usuário (ou por script de outra origem): nada dele é confiável.
+                // Só imagens do próprio site (/img/...) e itens com formato válido chegam à tela.
+                const IMAGEM_PERMITIDA = /^\/img\/[^\s"'<>\\]*$/;
+
+                function normalizarItem(bruto) {
+                    if (!bruto || typeof bruto !== "object") return null;
+                    const id = String(bruto.id == null ? "" : bruto.id).trim();
+                    const preco = Number(bruto.preco);
+                    const quantidade = Math.floor(Number(bruto.quantidade));
+                    if (!/^\d{1,18}$/.test(id)) return null;
+                    if (!Number.isFinite(preco) || preco < 0) return null;
+                    if (!Number.isFinite(quantidade) || quantidade < 1) return null;
+                    const tamanho = String(bruto.tamanho == null ? "UNICO" : bruto.tamanho).trim().toUpperCase().slice(0, 20) || "UNICO";
+                    const estoque = bruto.estoque === null || bruto.estoque === undefined || !Number.isFinite(Number(bruto.estoque))
+                        ? null : Math.max(0, Math.floor(Number(bruto.estoque)));
+                    return {
+                        chave: id + "__" + tamanho,
+                        id: id,
+                        nome: String(bruto.nome == null ? "" : bruto.nome).slice(0, 200),
+                        preco: preco,
+                        tamanho: tamanho,
+                        imagem: IMAGEM_PERMITIDA.test(String(bruto.imagem || "")) ? String(bruto.imagem) : "",
+                        quantidade: Math.min(quantidade, MAX_QTD_ITEM),
+                        estoque: estoque,
+                    };
+                }
+
                 function lerCarrinho() {
                     try {
                         const raw = localStorage.getItem(STORAGE_KEY);
                         const parsed = raw ? JSON.parse(raw) : [];
-                        return Array.isArray(parsed) ? parsed : [];
+                        return Array.isArray(parsed) ? parsed.map(normalizarItem).filter(Boolean) : [];
                     } catch {
                         return [];
                     }
@@ -385,7 +412,11 @@
                             return false;
                         }
                     }
-                    const limite = estoqueNum === null ? Infinity : estoqueNum;
+                    if (existente && existente.quantidade >= MAX_QTD_ITEM) {
+                        mostrarToast("Máximo de " + MAX_QTD_ITEM + " unidades por item");
+                        return false;
+                    }
+                    const limite = Math.min(estoqueNum === null ? Infinity : estoqueNum, MAX_QTD_ITEM);
 
                     if (existente) {
                         existente.quantidade = Math.min(existente.quantidade + qtdAdd, limite);
@@ -415,6 +446,10 @@
                     if (idx === -1) return;
 
                     const novaQtd = itens[idx].quantidade + delta;
+                    if (delta > 0 && novaQtd > MAX_QTD_ITEM) {
+                        mostrarToast("Máximo de " + MAX_QTD_ITEM + " unidades por item");
+                        return;
+                    }
                     const maximo = Number(itens[idx].estoque);
                     if (delta > 0 && Number.isFinite(maximo) && itens[idx].estoque !== null && novaQtd > maximo) {
                         mostrarToast("Só temos " + maximo + (maximo === 1 ? " unidade" : " unidades") + " neste tamanho");
@@ -455,38 +490,63 @@
                         btnFinalizar.setAttribute("href", urlCheckout());
                     }
 
+                    listaEl.replaceChildren();
                     if (itens.length === 0) {
-                        listaEl.innerHTML = `<p class="el-cart-empty">${textoVazio}</p>`;
+                        const vazio = document.createElement("p");
+                        vazio.className = "el-cart-empty";
+                        vazio.textContent = drawer.dataset.textoVazio || "Seu carrinho está vazio.";
+                        listaEl.appendChild(vazio);
                         return;
                     }
 
-                    listaEl.innerHTML = itens
-                        .map((item) => {
-                            const totalItem = item.preco * item.quantidade;
-                            const imgHtml = item.imagem
-                                ? `<img src="${item.imagem}" alt="${item.nome}">`
-                                : `<div class="el-cart-thumb-vazio"></div>`;
+                    // Tudo é montado com createElement/textContent: nome, tamanho e imagem nunca são interpretados como HTML.
+                    const criar = (tag, classe, texto) => {
+                        const el = document.createElement(tag);
+                        if (classe) el.className = classe;
+                        if (texto !== undefined) el.textContent = texto;
+                        return el;
+                    };
+                    itens.forEach((item) => {
+                        const linha = criar("div", "el-cart-item");
+                        linha.setAttribute("data-chave", item.chave);
 
-                            return `
-                                <div class="el-cart-item" data-chave="${item.chave}">
-                                    ${imgHtml}
-                                    <div class="el-cart-item-info">
-                                        <h4>${item.nome}</h4>
-                                        <div class="el-cart-item-meta">Tamanho: <strong>${item.tamanho}</strong> · Unit.: ${formatarBRL(item.preco)}</div>
-                                        <div class="el-cart-item-price">${formatarBRL(totalItem)}</div>
-                                    </div>
-                                    <div class="el-cart-item-controls">
-                                        <div class="el-cart-qty-box">
-                                            <button type="button" class="js-qty-menos" aria-label="Diminuir quantidade">-</button>
-                                            <span>${item.quantidade}</span>
-                                            <button type="button" class="js-qty-mais" aria-label="Aumentar quantidade">+</button>
-                                        </div>
-                                        <button type="button" class="el-cart-remove js-remover-item">${textoRemover}</button>
-                                    </div>
-                                </div>
-                            `;
-                        })
-                        .join("");
+                        if (item.imagem) {
+                            const img = document.createElement("img");
+                            img.src = item.imagem;
+                            img.alt = item.nome;
+                            linha.appendChild(img);
+                        } else {
+                            linha.appendChild(criar("div", "el-cart-thumb-vazio"));
+                        }
+
+                        const info = criar("div", "el-cart-item-info");
+                        info.appendChild(criar("h4", "", item.nome));
+                        const meta = criar("div", "el-cart-item-meta", "Tamanho: ");
+                        meta.appendChild(criar("strong", "", item.tamanho));
+                        meta.appendChild(document.createTextNode(" · Unit.: " + formatarBRL(item.preco)));
+                        info.appendChild(meta);
+                        info.appendChild(criar("div", "el-cart-item-price", formatarBRL(item.preco * item.quantidade)));
+                        linha.appendChild(info);
+
+                        const controles = criar("div", "el-cart-item-controls");
+                        const caixa = criar("div", "el-cart-qty-box");
+                        const menos = criar("button", "js-qty-menos", "-");
+                        menos.type = "button";
+                        menos.setAttribute("aria-label", "Diminuir quantidade");
+                        const mais = criar("button", "js-qty-mais", "+");
+                        mais.type = "button";
+                        mais.setAttribute("aria-label", "Aumentar quantidade");
+                        caixa.appendChild(menos);
+                        caixa.appendChild(criar("span", "", String(item.quantidade)));
+                        caixa.appendChild(mais);
+                        controles.appendChild(caixa);
+                        const remover = criar("button", "el-cart-remove js-remover-item", drawer.dataset.textoRemover || "Remover");
+                        remover.type = "button";
+                        controles.appendChild(remover);
+                        linha.appendChild(controles);
+
+                        listaEl.appendChild(linha);
+                    });
                 }
 
                 btnAbrir?.addEventListener("click", abrirCarrinho);

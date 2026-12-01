@@ -153,6 +153,66 @@ public class AsaasClient implements GatewayPagamento {
         return first instanceof Map<?,?> map ? (Map<String,Object>) map : null;
     }
 
+    @Override public Cobranca criarCobrancaHospedada(SolicitacaoCobranca s) {
+        try {
+            String customerReference = "NAZO-" + s.referencia();
+            Map<String,Object> customerResp = localizarCliente(customerReference);
+            if (customerResp == null) {
+                Map<String,Object> customer = new LinkedHashMap<>();
+                customer.put("name", s.nome() == null || s.nome().isBlank() ? "Cliente Nazo" : s.nome().trim());
+                if (s.email() != null && !s.email().isBlank()) customer.put("email", s.email().trim());
+                preencherDadosCliente(customer, s);
+                customer.put("externalReference", customerReference);
+                customerResp = http.post().uri("/customers").headers(h -> h.set("access_token", props.apiKey()))
+                    .contentType(MediaType.APPLICATION_JSON).body(customer).retrieve().body(MAP);
+            }
+            String customerId = text(customerResp == null ? null : customerResp.get("id"));
+            if (customerId.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o cadastro do cliente.");
+            if (customerResp != null) {
+                Map<String,Object> atualizacao = new LinkedHashMap<>();
+                preencherDadosCliente(atualizacao, s);
+                if (!atualizacao.isEmpty()) {
+                    http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
+                        .contentType(MediaType.APPLICATION_JSON).body(atualizacao).retrieve().toBodilessEntity();
+                }
+            }
+
+            Map<String,Object> payment = localizarCobranca(s.referencia());
+            if (payment == null) {
+                Map<String,Object> charge = new LinkedHashMap<>();
+                charge.put("customer", customerId);
+                charge.put("billingType", s.billingType());
+                charge.put("value", s.valor().setScale(2, RoundingMode.HALF_UP));
+                charge.put("dueDate", s.vencimento().toString());
+                charge.put("description", s.descricao());
+                charge.put("externalReference", s.referencia());
+                payment = http.post().uri("/payments").headers(h -> h.set("access_token", props.apiKey()))
+                    .contentType(MediaType.APPLICATION_JSON).body(charge).retrieve().body(MAP);
+            }
+            String id = text(payment == null ? null : payment.get("id"));
+            if (id.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o identificador da cobrança.");
+            return new Cobranca(id, text(payment.get("status")), text(payment.get("invoiceUrl")), text(payment.get("bankSlipUrl")));
+        } catch (RestClientResponseException e) {
+            log.warn("Asaas recusou a cobrança {} do pedido {}: HTTP {} - {}", s.billingType(), s.referencia(), e.getStatusCode().value(), resumo(e.getResponseBodyAsString()));
+            throw new PagamentoIndisponivelException("Não foi possível gerar a cobrança no Asaas. Confira os dados do cliente e tente novamente.", e);
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao gerar cobrança do pedido {}: {}", s.referencia(), e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    private static void preencherDadosCliente(Map<String,Object> customer, SolicitacaoCobranca s) {
+        String cpf = s.cpf() == null ? "" : s.cpf().replaceAll("\\D", "");
+        if (cpf.length() == 11 || cpf.length() == 14) customer.put("cpfCnpj", cpf);
+        String phone = s.telefone() == null ? "" : s.telefone().replaceAll("\\D", "");
+        if (!phone.isBlank()) customer.put("mobilePhone", phone);
+        if (s.cep() != null && !s.cep().isBlank()) customer.put("postalCode", s.cep().replaceAll("\\D", ""));
+        if (s.endereco() != null && !s.endereco().isBlank()) customer.put("address", s.endereco().trim());
+        if (s.numero() != null && !s.numero().isBlank()) customer.put("addressNumber", s.numero().trim());
+        if (s.complemento() != null && !s.complemento().isBlank()) customer.put("complement", s.complemento().trim());
+        if (s.bairro() != null && !s.bairro().isBlank()) customer.put("province", s.bairro().trim());
+    }
+
     @Override public Optional<Pagamento> consultar(String paymentId) {
         try {
             Map<String,Object> r = http.get().uri("/payments/{id}", paymentId)
