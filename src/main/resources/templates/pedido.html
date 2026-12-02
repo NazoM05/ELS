@@ -96,10 +96,18 @@
             <h2>Boleto bancário</h2>
             <p class="campo-erro" th:if="${pagamentoErro}" role="alert">Não foi possível gerar o boleto. Confira a configuração do Asaas e tente novamente.</p>
             <p>O boleto é emitido pelo Asaas. Após o pagamento, a confirmação ocorre automaticamente quando o banco compensar o título.</p>
+            <dl class="checkout-boleto-resumo">
+                <div><dt>Subtotal</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+                <div th:if="${pedido.frete != null}">
+                    <dt th:text="${pedido.servicoFrete != null and !#strings.isEmpty(pedido.servicoFrete)} ? |Frete (${pedido.servicoFrete}${pedido.prazoFreteDias != null ? ', ' + pedido.prazoFreteDias + ' dias úteis' : ''})| : 'Frete'">Frete</dt>
+                    <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                </div>
+                <div><dt>Valor do boleto</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+            </dl>
             <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
             <a class="btn-comprar" th:if="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
                th:href="${pedido.asaasBankSlipUrl}" target="_blank" rel="noopener noreferrer">Abrir / imprimir boleto (PDF)</a>
-            <form th:unless="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
+            <form id="formGerarBoleto" th:unless="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
                   th:action="@{'/pedido/' + ${pedido.id} + '/cobranca'}" method="post">
                 <button class="btn-comprar" type="submit" th:disabled="${!asaasDisponivel}">Gerar boleto</button>
             </form>
@@ -183,6 +191,11 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:if="${asaasDisponivel and !pagamentoErro and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO' and (pedido.asaasBankSlipUrl == null or #strings.isEmpty(pedido.asaasBankSlipUrl))}">
+        // O boleto ainda não existe (o Asaas não respondeu na confirmação): tenta gerar sozinho, uma vez.
+        // Se falhar, a página volta com ?pagamento=erro e o botão manual continua disponível.
+        document.getElementById('formGerarBoleto')?.submit();
+    </script>
     <script th:if="${pedidoNovo}">
         // Compra concluída: esvazia o carrinho guardado no navegador
         window.EstiloLondonCarrinho?.limpar();

@@ -47,7 +47,8 @@ public class ContaController {
 	public String criarConta(@RequestParam(defaultValue = "") String nome,
 			@RequestParam(defaultValue = "") String email,
 			@RequestParam(defaultValue = "") String senha,
-			@RequestParam(defaultValue = "") String confirmarSenha, Model model) {
+			@RequestParam(defaultValue = "") String confirmarSenha, HttpServletRequest request,
+			HttpServletResponse response, Model model) {
 
 		Map<String, String> erros = contaService.cadastrar(nome, email, senha, confirmarSenha);
 		if (!erros.isEmpty()) {
@@ -57,7 +58,17 @@ public class ContaController {
 			model.addAttribute("email", email.trim());
 			return "criar-conta";
 		}
-		return "redirect:/login?conta=criada";
+
+		// Conta criada: já entra logada e vai direto para a home, sem passar pela tela de login
+		Usuario criado = contaService.buscarPorUsername(ContaService.normalizarEmail(email)).orElse(null);
+		if (criado == null) {
+			return "redirect:/login?conta=criada";
+		}
+		if (request.getSession(false) != null) {
+			request.changeSessionId(); // evita fixação de sessão
+		}
+		atualizarSessao(criado, request, response);
+		return "redirect:/";
 	}
 
 	// ---------------------------------------------------------------- perfil

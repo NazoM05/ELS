@@ -110,10 +110,39 @@ public class PagamentoAsaasService {
 		if (email == null || email.isBlank()) email = usuario.getUsername();
 		if (email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) email = null;
 		String billing = pedido.getFormaPagamento() == FormaPagamento.CARTAO ? "CREDIT_CARD" : "BOLETO";
-		return new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), "Pedido " + pedido.getCodigo(),
+		return new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), descricaoCobranca(pedido),
 			email, usuario.getNome() == null ? pedido.getNomeDestinatario() : usuario.getNome(), usuario.getCpf(),
 			pedido.getTelefone(), pedido.getCep(), pedido.getEndereco(), pedido.getNumero(), pedido.getComplemento(),
 			pedido.getBairro(), billing, java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(3));
+	}
+
+	/**
+	 * Texto da cobrança. No boleto leva os dados de frete do pedido (subtotal, serviço, prazo, valor do frete e
+	 * destino), para o cliente conferir o que está pagando. O Asaas aceita até 500 caracteres.
+	 */
+	static String descricaoCobranca(Pedido pedido) {
+		StringBuilder sb = new StringBuilder("Pedido ").append(pedido.getCodigo());
+		if (pedido.getFormaPagamento() == FormaPagamento.BOLETO && pedido.getFrete() != null) {
+			sb.append(" | Subtotal ").append(moeda(pedido.getSubtotal()));
+			sb.append(" | Frete");
+			if (pedido.getServicoFrete() != null && !pedido.getServicoFrete().isBlank()) {
+				sb.append(" (").append(pedido.getServicoFrete().trim());
+				if (pedido.getPrazoFreteDias() != null) {
+					sb.append(", ").append(pedido.getPrazoFreteDias()).append(" dias uteis");
+				}
+				sb.append(')');
+			}
+			sb.append(' ').append(pedido.isFreteGratis() ? "gratis" : moeda(pedido.getFrete()));
+			sb.append(" | Total ").append(moeda(pedido.getTotal()));
+			if (pedido.getCidade() != null && pedido.getUf() != null) {
+				sb.append(" | Entrega: ").append(pedido.getCidade().trim()).append('/').append(pedido.getUf().trim());
+			}
+		}
+		return sb.length() > 500 ? sb.substring(0, 500) : sb.toString();
+	}
+
+	private static String moeda(java.math.BigDecimal valor) {
+		return "R$ " + (valor == null ? "0,00" : valor.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString().replace('.', ','));
 	}
 
 	private void gravarCobranca(Long pedidoId, Cobranca cobranca, String billingType) {

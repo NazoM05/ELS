@@ -281,14 +281,15 @@ public class PedidoService {
 					item.quantidade(), BigDecimal.ZERO, 0, "Este produto não existe mais na loja.");
 		}
 		BigDecimal preco = precoDe(produto);
+		BigDecimal cheio = precoCheioDe(produto);
 		if (!produto.isStatus()) {
 			return new ResumoCheckout.Linha(produto.getId(), produto.getNome(), produto.getImagemFrente(),
-					item.tamanho(), item.quantidade(), preco, 0, "Este produto não está mais à venda.");
+					item.tamanho(), item.quantidade(), preco, 0, "Este produto não está mais à venda.").comPrecoOriginal(cheio);
 		}
 		String tamanho = produto.resolverTamanho(item.tamanho());
 		if (tamanho == null) {
 			return new ResumoCheckout.Linha(produto.getId(), produto.getNome(), produto.getImagemFrente(),
-					item.tamanho(), item.quantidade(), preco, 0, "Este tamanho não está disponível para o produto.");
+					item.tamanho(), item.quantidade(), preco, 0, "Este tamanho não está disponível para o produto.").comPrecoOriginal(cheio);
 		}
 		int disponivel = Math.max(produto.estoqueDoTamanho(tamanho) - jaReservado, 0);
 		String erro = null;
@@ -302,7 +303,7 @@ public class PedidoService {
 			erro = disponivel == 1 ? "Só resta 1 unidade neste tamanho." : "Só restam " + disponivel + " unidades neste tamanho.";
 		}
 		return new ResumoCheckout.Linha(produto.getId(), produto.getNome(), produto.getImagemFrente(), tamanho,
-				item.quantidade(), preco, disponivel, erro);
+				item.quantidade(), preco, disponivel, erro).comPrecoOriginal(cheio);
 	}
 
 	private ResumoCheckout resumir(List<ResumoCheckout.Linha> linhas, Pacote pacote, DadosEntrega dados) {
@@ -355,6 +356,11 @@ public class PedidoService {
 			return BigDecimal.ZERO.setScale(2);
 		}
 		return VALOR_FRETE;
+	}
+
+	/** Preço sem o desconto do Outlet (mostrado riscado no resumo quando o item está em promoção). */
+	private static BigDecimal precoCheioDe(Produto produto) {
+		return new BigDecimal(Float.toString(produto.getPreco())).setScale(2, RoundingMode.HALF_UP);
 	}
 
 	// float -> BigDecimal pelo texto, para 74.9f virar 74.90 (e não 74.9000015...)

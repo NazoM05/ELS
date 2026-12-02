@@ -121,6 +121,8 @@ public final class CatalogoPersonalizacao {
 						opc("geral.rodapeWhatsapp", "Texto do WhatsApp", "WhatsApp (SAC)"),
 						opc("geral.rodapeEmail", "E-mail de contato", "contato@seudominio.com.br"),
 						t("geral.rodapeColecoes", "Título da coluna de coleções", "Coleções"),
+						t("geral.rodapeViceCity", "Link: coleção Vice City", "Coleção Vice City"),
+						t("geral.rodapeTricolor", "Link: coleção Tricolor", "Coleção Tricolor"),
 						t("geral.rodapeNovidades", "Link: novidades", "Novidades"),
 						t("geral.rodapeCamisetas", "Link: camisetas", "Camisetas"),
 						t("geral.rodapeOversized", "Link: oversized", "Oversized"),

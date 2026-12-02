@@ -42,6 +42,28 @@ public class ResumoCheckout {
 	public List<OpcaoFrete> getOpcoesFrete() { return opcoesFrete; }
 	public OpcaoFrete getFreteEscolhido() { return freteEscolhido; }
 
+	/** Soma dos itens vendáveis a preço cheio. */
+	public BigDecimal getSubtotalOriginal() {
+		return linhas.stream().filter(l -> l.getErro() == null).map(Linha::getTotalOriginal)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	/** Quanto o cliente economiza com as promoções (zero quando nenhum item está em promoção). */
+	public BigDecimal getDesconto() { return getSubtotalOriginal().subtract(subtotal).max(BigDecimal.ZERO); }
+	public boolean isTemDesconto() { return getDesconto().signum() > 0; }
+
+	/**
+	 * Progresso (0 a 100) da barra de frete grátis. null = ainda não dá para medir (estado não informado).
+	 * Sem "faltaParaFreteGratis" o frete grátis já foi conquistado.
+	 */
+	public Integer getProgressoFreteGratis() {
+		if (frete == null) return null;
+		if (faltaParaFreteGratis == null) return 100;
+		BigDecimal meta = subtotal.add(faltaParaFreteGratis);
+		if (meta.signum() <= 0) return 100;
+		return Math.min(99, subtotal.multiply(BigDecimal.valueOf(100)).divide(meta, 0, java.math.RoundingMode.DOWN).intValue());
+	}
+
 	public boolean isVazio() { return linhas.isEmpty(); }
 	public boolean isTemErros() { return linhas.stream().anyMatch(l -> l.getErro() != null); }
 	public boolean isFreteGratis() { return frete != null && frete.signum() == 0; }
@@ -70,6 +92,22 @@ public class ResumoCheckout {
 			this.precoUnitario = precoUnitario;
 			this.disponivel = disponivel;
 			this.erro = erro;
+		}
+
+		/** Preço cheio (antes do desconto do Outlet); null quando o item não está em promoção. */
+		private BigDecimal precoOriginal;
+
+		public Linha comPrecoOriginal(BigDecimal original) {
+			this.precoOriginal = original != null && precoUnitario != null && original.compareTo(precoUnitario) > 0 ? original : null;
+			return this;
+		}
+
+		public BigDecimal getPrecoOriginal() { return precoOriginal; }
+		public boolean isEmPromocao() { return precoOriginal != null; }
+
+		/** Total da linha a preço cheio (igual ao total quando não há promoção). */
+		public BigDecimal getTotalOriginal() {
+			return precoOriginal == null ? getTotal() : precoOriginal.multiply(BigDecimal.valueOf(quantidade));
 		}
 
 		public Long getProdutoId() { return produtoId; }

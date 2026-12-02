@@ -122,7 +122,6 @@ public class AparenciaService {
 		}
 		return ImagemUpload.gravar(arquivo, PASTA_LOGO, TAMANHO_MAXIMO_LOGO, "logo");
 	}
-	}
 
 	private void apagarLogo(String nome) {
 		if (nome == null || !NOME_LOGO.matcher(nome).matches()) {

@@ -376,18 +376,17 @@
                     window.dispatchEvent(new CustomEvent("carrinho:fechado"));
                 }
 
-                // Visitante sem login pode navegar por tudo (inclusive coleções), mas ao tentar
-                // colocar algo no carrinho é levado para o login.
+                // Visitante sem login pode navegar por tudo (inclusive coleções). O produto escolhido é guardado
+                // no carrinho (localStorage) e, em seguida, ele é levado ao login: o item continua lá depois de entrar.
                 function exigirLogin() {
                     const marcador = document.getElementById("carrinhoExigeLogin");
                     if (!marcador) return false;
-                    mostrarToast("Entre na sua conta para adicionar ao carrinho");
-                    setTimeout(() => { window.location.href = marcador.dataset.url || "/login"; }, 900);
+                    mostrarToast("Produto salvo no carrinho. Entre na sua conta para finalizar a compra");
+                    setTimeout(() => { window.location.href = marcador.dataset.url || "/login"; }, 1400);
                     return true;
                 }
 
-                function adicionarItem({ id, nome, preco, tamanho, imagem, quantidade = 1, estoque = null }) {
-                    if (exigirLogin()) return null;
+                function adicionarItem({ id, nome, preco, tamanho, imagem, quantidade = 1, estoque = null, irCheckout = false }) {
                     const precoNum = Number(String(preco).replace(",", "."));
                     const qtdAdd = Math.max(1, parseInt(quantidade, 10) || 1);
                     const tamNorm = String(tamanho || "UNICO").trim().toUpperCase();
@@ -436,6 +435,10 @@
 
                     salvarCarrinho(itens);
                     renderizarCarrinho();
+                    // Visitante: o item já está salvo. Em "Comprar agora" o próprio fluxo segue para o checkout
+                    // (o Spring Security pede o login e volta ao checkout com os itens); nos demais casos vai ao login.
+                    if (!irCheckout && exigirLogin()) return true;
+                    if (irCheckout && document.getElementById("carrinhoExigeLogin")) return true;
                     // Só avisa e atualiza o número sobre a sacola; o carrinho abre apenas quando o cliente clica nele.
                     mostrarToast("Produto adicionado");
                 }
@@ -605,6 +608,7 @@
                         tamanho,
                         quantidade,
                         estoque: estoqueTam,
+                        irCheckout: btn.hasAttribute("data-ir-checkout"),
                     });
 
                     // false = bloqueado por estoque: não segue para o checkout
@@ -734,11 +738,8 @@
 
                 <div class="rodape-col">
                     <h4 th:text="${txt['geral.rodapeColecoes']}">Coleções</h4>
-                    <a th:href="@{/home(ordem='novidades')}" th:text="${txt['geral.rodapeNovidades']}">Novidades</a>
-                    <a th:href="@{/home(categoria='CAMISETA')}" th:text="${txt['geral.rodapeCamisetas']}">Camisetas</a>
-                    <a th:href="@{/home(busca='oversized')}" th:text="${txt['geral.rodapeOversized']}">Oversized</a>
-                    <a th:href="@{/home(categoria='CALCA')}" th:text="${txt['geral.rodapeCalcas']}">Calças</a>
-                    <a th:href="@{/home(categoria='ACESSORIOS')}" th:text="${txt['geral.rodapeAcessorios']}">Acessórios</a>
+                    <a th:href="@{/colecao/vice-city}" th:text="${txt['geral.rodapeViceCity']}">Coleção Vice City</a>
+                    <a th:href="@{/colecao/tricolor}" th:text="${txt['geral.rodapeTricolor']}">Coleção Tricolor</a>
                     <a th:href="@{/outlet}" th:text="${txt['geral.rodapeOutlet']}">Outlet</a>
                 </div>
             </div>
