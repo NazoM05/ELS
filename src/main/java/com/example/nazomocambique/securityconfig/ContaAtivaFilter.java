@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ContaAtivaFilter extends OncePerRequestFilter {
 
 	/** Arquivos estáticos não precisam da checagem (evita uma consulta por imagem/CSS). */
-	private static final List<String> PREFIXOS_ESTATICOS = List.of("/css/", "/img/", "/brand/", "/logo-site/",
+	private static final List<String> PREFIXOS_ESTATICOS = List.of("/css/", "/js/", "/img/", "/brand/", "/logo-site/",
 			"/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/favicon.ico");
 
 	private final UsuarioRepository usuarioRepository;
