@@ -163,8 +163,8 @@
             <img th:src="${site.logoPersonalizada} ? @{'/logo-site/' + ${site.logoArquivo}} : @{/brand/logo-el-branca.png}" th:alt="${txt['geral.nomeCurto']}">
         </a>
         <nav>
-            <!-- Geral: abas públicas da loja + Login (visitante), no mesmo formato da "Área do usuário" -->
-            <div class="sidebar-conta sidebar-geral" sec:authorize="!(hasRole('SEPARADOR') and !hasRole('ADMIN'))">
+            <!-- Na loja pública, inclusive o administrador visualiza a mesma navegação do cliente. -->
+            <div class="sidebar-conta sidebar-geral" sec:authorize="!hasRole('SEPARADOR') or hasRole('ADMIN')">
                 <p class="sidebar-conta-titulo">Geral</p>
                 <a class="sidebar-conta-link" th:href="@{/home}" th:text="${txt['geral.menuInicio']}">Início</a>
                 <a class="sidebar-conta-link sidebar-vice" th:href="@{/colecao/vice-city}"><span class="sidebar-vice-texto">Coleção Vice City</span></a>
@@ -174,26 +174,10 @@
                 <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()" th:text="${txt['geral.menuEntrar']}">Login</a>
             </div>
 
-            <div class="sidebar-admin" sec:authorize="hasRole('ADMIN')">
-                <p class="sidebar-admin-titulo" th:text="${txt['geral.menuAdminTitulo']}">Opções de administrador</p>
-                <a th:href="@{/admin/configuracoes}" th:text="${txt['geral.menuConfiguracoes']}">Configurações</a>
-                <a th:href="@{/admin/comercial}">Pix e Cashback</a>
-                <a th:href="@{/admin/usuarios}">Gerenciar Usuários</a>
-                <a th:href="@{/admin/produto/listar}" th:text="${txt['geral.menuProdutos']}">Gerenciar produtos</a>
-                <a th:href="@{/admin/historico}">Auditoria</a>
-                <a th:href="@{/admin/pedidos}" th:text="${txt['geral.menuPedidos']}">Pedidos</a>
-            </div>
-
-            <div class="sidebar-admin" sec:authorize="hasRole('ADMIN')">
-                <p class="sidebar-admin-titulo">Área do separador</p>
-                <a th:href="@{/admin/separacao}">Separação de pedidos</a>
-            </div>
-
             <div class="sidebar-admin" sec:authorize="hasRole('SEPARADOR') and !hasRole('ADMIN')">
                 <p class="sidebar-admin-titulo">Área do separador</p>
                 <a th:href="@{/admin/separacao}">Separação de pedidos</a>
             </div>
-
 
             <div class="sidebar-conta" sec:authorize="isAuthenticated()">
                 <p class="sidebar-conta-titulo" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')">Área do usuário</p>
