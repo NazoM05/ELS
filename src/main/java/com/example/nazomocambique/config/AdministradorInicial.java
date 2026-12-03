@@ -35,13 +35,21 @@ public class AdministradorInicial implements ApplicationRunner {
 			@Value("${app.admin-inicial.email:}") String email, @Value("${app.admin-inicial.senha:}") String senha) {
 		this.usuarioRepository = usuarioRepository;
 		this.passwordEncoder = passwordEncoder;
-		this.email = email == null ? "" : email;
-		this.senha = senha == null ? "" : senha;
+		// Valores colados no painel do Render costumam vir com espaço ou quebra de linha nas pontas
+		this.email = email == null ? "" : email.trim();
+		this.senha = senha == null ? "" : senha.trim();
 	}
 
 	@Override
 	public void run(ApplicationArguments args) {
 		if (email.isBlank() && senha.isBlank()) {
+			log.warn("Administrador inicial NÃO criado: ADMIN_INICIAL_EMAIL e ADMIN_INICIAL_SENHA não estão definidos "
+					+ "(no Render: Environment do serviço). Sem eles, a conta admin não existe.");
+			return;
+		}
+		if (email.isBlank() || senha.isBlank()) {
+			log.warn("Administrador inicial NÃO criado: defina ADMIN_INICIAL_EMAIL e ADMIN_INICIAL_SENHA juntos "
+					+ "(falta {}).", email.isBlank() ? "ADMIN_INICIAL_EMAIL" : "ADMIN_INICIAL_SENHA");
 			return;
 		}
 		if (usuarioRepository.countByRoleAndAtivoTrue("ROLE_ADMIN") > 0) {

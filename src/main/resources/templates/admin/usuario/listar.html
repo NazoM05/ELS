@@ -77,7 +77,18 @@
                             <a class="listagem-col-nome usuario-link" th:href="@{'/admin/usuarios/' + ${u.id}}" th:text="${u.nomeExibicao}">Nome</a>
                             <small class="listagem-meta" th:if="${!#strings.isEmpty(u.nome)}" th:text="${u.username}">email@exemplo.com</small>
                         </td>
-                        <td th:text="${u.rotuloPerfil}">Cliente</td>
+                        <td>
+                            <form th:if="${r.bloqueioPerfil == null}" method="post" class="usuario-perfil-form"
+                                  th:action="@{'/admin/usuarios/' + ${u.id} + '/perfil'}"
+                                  th:attr="data-confirmar='Alterar o perfil de ' + ${u.nomeExibicao} + '? A pessoa será desconectada para o novo perfil valer.'">
+                                <select name="perfil" th:attr="aria-label='Perfil de ' + ${u.nomeExibicao}">
+                                    <option th:each="p : ${perfis}" th:value="${p.key}" th:text="${p.value}"
+                                            th:selected="${p.key == u.role}">Cliente</option>
+                                </select>
+                                <button type="submit" class="adm-btn adm-btn-sec">Salvar</button>
+                            </form>
+                            <span th:if="${r.bloqueioPerfil != null}" th:text="${u.rotuloPerfil}" th:title="${r.bloqueioPerfil}">Administrador</span>
+                        </td>
                         <td>
                             <span class="status-pedido" th:classappend="${u.ativo} ? 'status-usuario-ativo' : 'status-usuario-inativo'"
                                   th:text="${u.ativo} ? 'Ativo' : 'Desativado'">Ativo</span>

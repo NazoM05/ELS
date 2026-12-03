@@ -4008,7 +4008,7 @@ input, select, textarea { min-width: 0; }
 @media (max-width: 640px) {
     .cartao-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cartao-c-numero, .cartao-c-nome { grid-column: span 2; }
-
+}
 
 /* =====================================================================
    9. Redesign da página de detalhes (galeria lateral + botões vermelhos)
@@ -5414,3 +5414,8 @@ input, select, textarea { min-width: 0; }
   .tema-previa-btn, .paginacao-item.atual, .sep-filtro.ativo, .mp-filtro-ativo) {
   border-color: var(--primary-line-forte);
 }
+
+/* Gestão de usuários: troca de perfil (select + botão na lista e na ficha) */
+.usuario-perfil-form { display: flex; align-items: center; gap: 6px; margin: 0; flex-wrap: wrap; }
+.usuario-perfil-form select { min-width: 130px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }
+

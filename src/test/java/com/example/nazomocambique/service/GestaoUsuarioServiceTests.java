@@ -197,4 +197,60 @@ class GestaoUsuarioServiceTests {
 		assertNull(linhaDe("livre@teste.com", "admin").getBloqueioDesativar());
 		assertEquals(linhas.size(), linhas.stream().map(r -> r.getUsuario().getId()).distinct().count());
 	}
+
+	// ------------------------------------------------------------ trocar perfil
+
+	@Test
+	void adminTrocaOPerfilDeUmClienteParaSeparadorEAdministrador() {
+		Usuario chefe = novoUsuario("chefe-perfil@teste.com", "ROLE_ADMIN");
+		Usuario cliente = novoUsuario("cliente-perfil@teste.com", "ROLE_USUARIO");
+
+		assertTrue(gestao.alterarPerfil(cliente.getId(), "ROLE_SEPARADOR", chefe.getUsername()));
+		assertEquals("ROLE_SEPARADOR", usuarioRepository.findById(cliente.getId()).orElseThrow().getRole());
+
+		assertTrue(gestao.alterarPerfil(cliente.getId(), "ROLE_ADMIN", chefe.getUsername()));
+		assertEquals("ROLE_ADMIN", usuarioRepository.findById(cliente.getId()).orElseThrow().getRole());
+
+		// Mesmo perfil de novo: nada muda
+		assertFalse(gestao.alterarPerfil(cliente.getId(), "ROLE_ADMIN", chefe.getUsername()));
+	}
+
+	@Test
+	void perfilInvalidoEhRecusado() {
+		Usuario chefe = novoUsuario("chefe-invalido@teste.com", "ROLE_ADMIN");
+		Usuario cliente = novoUsuario("cliente-invalido@teste.com", "ROLE_USUARIO");
+
+		assertThrows(GestaoUsuarioException.class, () -> gestao.alterarPerfil(cliente.getId(), "ROLE_GESTOR", chefe.getUsername()));
+		assertThrows(GestaoUsuarioException.class, () -> gestao.alterarPerfil(cliente.getId(), null, chefe.getUsername()));
+		assertEquals("ROLE_USUARIO", usuarioRepository.findById(cliente.getId()).orElseThrow().getRole());
+	}
+
+	@Test
+	void adminNaoAlteraOProprioPerfil() {
+		Usuario chefe = novoUsuario("proprio-perfil@teste.com", "ROLE_ADMIN");
+		novoUsuario("outro-admin-perfil@teste.com", "ROLE_ADMIN");
+
+		GestaoUsuarioException e = assertThrows(GestaoUsuarioException.class,
+				() -> gestao.alterarPerfil(chefe.getId(), "ROLE_USUARIO", chefe.getUsername()));
+
+		assertTrue(e.getMessage().contains("próprio perfil"));
+		assertEquals("ROLE_ADMIN", usuarioRepository.findById(chefe.getId()).orElseThrow().getRole());
+		assertNotNull(linhaDe(chefe.getUsername(), chefe.getUsername()).getBloqueioPerfil());
+	}
+
+	@Test
+	void naoRebaixaOUltimoAdministradorAtivo() {
+		Usuario ultimo = novoUsuario("ultimo-admin-perfil@teste.com", "ROLE_ADMIN");
+		Usuario quemAltera = novoUsuario("separador-perfil@teste.com", "ROLE_SEPARADOR");
+		// Deixa só "ultimo" como administrador ativo (a transação do teste é desfeita no fim)
+		usuarioRepository.findAll().stream()
+				.filter(u -> "ROLE_ADMIN".equals(u.getRole()) && !u.getId().equals(ultimo.getId()))
+				.forEach(u -> u.setAtivo(false));
+
+		GestaoUsuarioException e = assertThrows(GestaoUsuarioException.class,
+				() -> gestao.alterarPerfil(ultimo.getId(), "ROLE_USUARIO", quemAltera.getUsername()));
+
+		assertTrue(e.getMessage().contains("último administrador"));
+		assertEquals("ROLE_ADMIN", usuarioRepository.findById(ultimo.getId()).orElseThrow().getRole());
+	}
 }
