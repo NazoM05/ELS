@@ -489,6 +489,18 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Pendências desta revisão (não corrigidas, ver Fases 2, 3 e 10): schema-base de produção, `open-in-view`, índice em
   `asaas_payment_id`, janela de sincronização de boleto/cartão, limite e alerta de tentativas inválidas no webhook.
 
+- 2026-12-02 — Checkout / boleto: ao escolher "Boleto bancário" em `checkout.html`, o painel `#detalheBoleto`
+  mostra o passo a passo de pagamento (como pagar, vencimento em 3 dias corridos, compensação em até 3 dias úteis,
+  aviso de conferência do beneficiário) e o botão "Gerar boleto", que confirma o pedido e emite o boleto pelo Asaas
+  (fluxo já existente em `CheckoutController`; a tela do pedido mostra o PDF e a linha digitável). O botão também é
+  desabilitado ao enviar, contra clique duplo. Evidência: a suíte Maven NÃO foi executada (sem JDK/Maven/rede no
+  ambiente de trabalho); conferido que não há `<style>` nem `style="` novos. Status: 🟡 IMPLEMENTADO — VALIDAÇÃO
+  PENDENTE. Arquivos principais: `templates/checkout.html`, `static/css/site.css` (classes `checkout-boleto-*`),
+  `templates/fragments/css.html` (`v=20261202-boleto`).
+- 2026-12-02 — Correção de compilação: removida uma chave `}` a mais ao final de `gravarLogo` em
+  `service/AparenciaService.java` (fechava a classe antes de `apagarLogo`). Evidência: balanço de chaves conferido;
+  Maven NÃO executado (sem JDK/Maven). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+
 ## 5. Ritual obrigatório para todo agente em cada tarefa
 
 ### Antes de editar
