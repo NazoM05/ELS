@@ -146,7 +146,7 @@ public class PagamentoAsaasService {
 		if (email == null || !email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"))
 			throw new PagamentoIndisponivelException("Cadastre um e-mail válido na sua conta para pagar com cartão.");
 		email = email.trim();
-		String cpf = usuario.getCpf() == null ? "" : usuario.getCpf().replaceAll("\\D", "");
+		String cpf = pedido.getCpfParaCobranca() == null ? "" : pedido.getCpfParaCobranca().replaceAll("\\D", "");
 		if (cpf.length() != 11 && cpf.length() != 14)
 			throw new PagamentoIndisponivelException("Informe um CPF válido para pagar com cartão.");
 		String nome = usuario.getNome() == null || usuario.getNome().isBlank() ? pedido.getNomeDestinatario() : usuario.getNome();
@@ -226,7 +226,7 @@ public class PagamentoAsaasService {
 		if (email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) email = null;
 		String billing = pedido.getFormaPagamento() == FormaPagamento.CARTAO ? "CREDIT_CARD" : "BOLETO";
 		return new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), descricaoCobranca(pedido),
-			email, usuario.getNome() == null ? pedido.getNomeDestinatario() : usuario.getNome(), usuario.getCpf(),
+			email, usuario.getNome() == null ? pedido.getNomeDestinatario() : usuario.getNome(), pedido.getCpfParaCobranca(),
 			pedido.getTelefone(), pedido.getCep(), pedido.getEndereco(), pedido.getNumero(), pedido.getComplemento(),
 			pedido.getBairro(), billing, java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(3));
 	}
@@ -306,7 +306,7 @@ public class PagamentoAsaasService {
 		}
 		
 		return new SolicitacaoPix(pedido.getCodigo(), pedido.getTotal(), "Pedido " + pedido.getCodigo(),
-				email, nome, usuario.getCpf(), props.pixExpiracaoMinutos(), UUID.randomUUID().toString());
+				email, nome, pedido.getCpfParaCobranca(), props.pixExpiracaoMinutos(), UUID.randomUUID().toString());
 	}
 
 	private void gravar(Long pedidoId, Pix pix) {

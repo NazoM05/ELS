@@ -191,39 +191,77 @@ class PedidoServiceTests {
 		assertEquals(0, PedidoService.calcularFrete(new BigDecimal("250.00"), "RJ").signum());
 	}
 
-	@Test
-	void salvar_dados_marcado_guarda_endereco_no_cadastro() {
-		pedidoService.finalizar(usuarioId, entrega(), List.of(new ItemCarrinho(produtoId, "M", 1)));
+	private static final String CPF_DO_PERFIL = "52998224725";
+	private static final String CPF_DIGITADO = "85369144087";
+
+	private Usuario comPerfilPreenchido() {
 		Usuario u = usuarioRepository.findById(usuarioId).orElseThrow();
-		assertEquals("Rua das Flores", u.getEndereco());
-		assertEquals("90000000", u.getCep());
+		u.setCpf(CPF_DO_PERFIL);
+		u.setTelefone("11988887777");
+		u.setCep("01001000");
+		u.setEndereco("Praça da Sé");
+		u.setNumero("1");
+		u.setBairro("Sé");
+		u.setCidade("São Paulo");
+		u.setUf("SP");
+		return usuarioRepository.save(u);
 	}
 
 	@Test
-	void salvar_dados_desmarcado_nao_altera_o_cadastro() {
-		DadosEntrega d = entrega();
-		d.setSalvarDados(false);
-		pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
-		Usuario u = usuarioRepository.findById(usuarioId).orElseThrow();
-		assertEquals(null, u.getEndereco());
-		assertEquals(null, u.getCep());
-	}
-
-	@Test
-	void cpf_de_outra_conta_e_recusado_com_erro_no_campo() {
-		// O CPF é único no banco: só cria o "outro" cliente se ainda não existir (o banco de testes pode ser reaproveitado).
-		if (!usuarioRepository.existsByCpfAndIdNot("85369144087", -1L)) {
-			Usuario outro = new Usuario();
-			outro.setUsername("outro" + System.nanoTime() + "@teste.com");
-			outro.setNome("Outro Cliente");
-			outro.setRole("ROLE_USUARIO");
-			outro.setCpf("85369144087");
-			usuarioRepository.save(outro);
-		}
+	void cpf_diferente_no_checkout_nao_sobrescreve_o_cpf_do_perfil() {
+		comPerfilPreenchido();
 		DadosEntrega d = entrega();
 		d.setCpf("853.691.440-87");
-		CheckoutException e = assertThrows(CheckoutException.class,
-				() -> pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1))));
-		assertEquals(true, e.getErrosCampos().containsKey("cpf"));
+
+		Pedido pedido = pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
+
+		assertEquals(CPF_DO_PERFIL, usuarioRepository.findById(usuarioId).orElseThrow().getCpf());
+		assertEquals(CPF_DIGITADO, pedido.getCpfPagador());
+		assertEquals(CPF_DIGITADO, pedido.getCpfParaCobranca());
+	}
+
+	@Test
+	void checkout_nao_grava_nenhum_dado_no_perfil() {
+		comPerfilPreenchido();
+		DadosEntrega d = entrega();
+		d.setCpf(CPF_DIGITADO);
+
+		pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
+
+		Usuario u = usuarioRepository.findById(usuarioId).orElseThrow();
+		assertEquals("Cliente Teste", u.getNome());
+		assertEquals("11988887777", u.getTelefone());
+		assertEquals("01001000", u.getCep());
+		assertEquals("Praça da Sé", u.getEndereco());
+		assertEquals("1", u.getNumero());
+		assertEquals("Sé", u.getBairro());
+		assertEquals("São Paulo", u.getCidade());
+		assertEquals("SP", u.getUf());
+	}
+
+	@Test
+	void checkout_nao_preenche_um_perfil_vazio() {
+		DadosEntrega d = entrega();
+		d.setCpf(CPF_DIGITADO);
+
+		Pedido pedido = pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
+
+		Usuario u = usuarioRepository.findById(usuarioId).orElseThrow();
+		assertEquals(null, u.getCpf());
+		assertEquals(null, u.getEndereco());
+		assertEquals(null, u.getCep());
+		assertEquals(null, u.getTelefone());
+		// Os dados da compra ficam no pedido
+		assertEquals("Rua das Flores", pedido.getEndereco());
+		assertEquals(CPF_DIGITADO, pedido.getCpfPagador());
+	}
+
+	@Test
+	void pedido_antigo_sem_cpf_proprio_usa_o_cpf_do_cadastro() {
+		Usuario u = comPerfilPreenchido();
+		Pedido antigo = new Pedido();
+		antigo.setUsuario(u);
+
+		assertEquals(CPF_DO_PERFIL, antigo.getCpfParaCobranca());
 	}
 }
