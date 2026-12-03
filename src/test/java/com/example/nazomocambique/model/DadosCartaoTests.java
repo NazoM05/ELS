@@ -59,4 +59,12 @@ class DadosCartaoTests {
 		assertFalse(texto.contains("987"));
 		assertFalse(texto.contains("Maria"));
 	}
+
+	@Test
+	void bandeiraEhReconhecidaPeloInicioDoNumero() {
+		assertEquals("Visa", DadosCartao.deFormulario("Maria Silva", VISA_TESTE, "12/99", "123").bandeira());
+		assertEquals("Mastercard", DadosCartao.deFormulario("Maria Silva", "5555 5555 5555 4444", "12/99", "123").bandeira());
+		assertEquals("Amex", DadosCartao.deFormulario("Maria Silva", "3782 822463 10005", "12/99", "1234").bandeira());
+		assertEquals("", DadosCartao.deFormulario("Maria Silva", "9999 9999 9999 9995", "12/99", "123").bandeira());
+	}
 }

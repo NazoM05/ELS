@@ -61,6 +61,14 @@ class CarteiraAcessoTests {
 		assertFalse(quadro.contains("/carteira"));
 	}
 
+	@Test
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
+	void separadorNaoMexeNosCartoesDaCarteira() throws Exception {
+		mvc.perform(post("/carteira/cartoes").param("cartaoNumero", "4111111111111111").with(csrf())).andExpect(status().isForbidden());
+		mvc.perform(post("/carteira/cartoes/1/padrao").with(csrf())).andExpect(status().isForbidden());
+		mvc.perform(post("/carteira/cartoes/1/remover").with(csrf())).andExpect(status().isForbidden());
+	}
+
 	// ------------------------------------------------------------ sem login
 
 	@Test
@@ -78,6 +86,22 @@ class CarteiraAcessoTests {
 		mvc.perform(get("/carteira")).andExpect(status().isOk()).andExpect(view().name("carteira"));
 		String html = mvc.perform(get("/home")).andReturn().getResponse().getContentAsString();
 		assertTrue(html.contains("Minha carteira"));
+	}
+
+	@Test
+	@WithMockUser(username = "user", roles = "USUARIO")
+	void clienteComCartaoInvalidoVoltaParaACarteiraSemChamarOGateway() throws Exception {
+		// Número que não passa no algoritmo de Luhn: barrado no servidor antes de qualquer chamada ao Asaas
+		mvc.perform(post("/carteira/cartoes").param("cartaoNome", "Cliente Teste").param("cartaoNumero", "4111 1111 1111 1112")
+				.param("cartaoValidade", "12/99").param("cartaoCvv", "123").with(csrf()))
+				.andExpect(redirectedUrl("/carteira#cartoes"));
+	}
+
+	@Test
+	@WithMockUser(username = "user", roles = "USUARIO")
+	void postDeCartaoSemTokenCsrfEhBarrado() throws Exception {
+		mvc.perform(post("/carteira/cartoes").param("cartaoNumero", "4111 1111 1111 1111"))
+				.andExpect(redirectedUrl("/acesso-negado?motivo=csrf"));
 	}
 
 	@Test

@@ -48,6 +48,17 @@ public record DadosCartao(String nome, String numero, String mesValidade, String
 		return erros;
 	}
 
+	/** Bandeira pelo início do número (mesma regra de /js/cartao.js). Vazio quando não reconhece. */
+	public String bandeira() {
+		if (numero.matches("^4.*")) return "Visa";
+		if (numero.matches("^(5[1-5]|2(2[2-9]|[3-6]|7[01]|720)).*")) return "Mastercard";
+		if (numero.matches("^3[47].*")) return "Amex";
+		if (numero.matches("^(606282|3841).*")) return "Hipercard";
+		if (numero.matches("^(401178|401179|431274|438935|451416|457393|457631|457632|504175|506699|5067|509|627780|636297|636368|650|6516|6550).*")) return "Elo";
+		if (numero.matches("^3(0[0-5]|[68]).*")) return "Diners";
+		return "";
+	}
+
 	private boolean validadeOk() {
 		if (mesValidade.length() != 2 || anoValidade.length() != 4) {
 			return false;

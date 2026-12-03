@@ -38,8 +38,44 @@ public interface GatewayPagamento {
 			String titularComplemento, String titularTelefone, String ip) {
 	}
 
+	/**
+	 * Guardar um cartão na carteira (tokenização): o gateway valida o cartão, devolve um token e a loja guarda só o
+	 * token. Os dados do cartão só passam pela requisição. "usuarioId" amarra o token a um cliente fixo do gateway
+	 * (o token só serve para cobranças desse cliente); os demais campos são o titular exigido pelo Asaas.
+	 */
+	record SolicitacaoTokenizacao(Long usuarioId, com.example.nazomocambique.model.DadosCartao cartao, String nome,
+			String email, String cpf, String telefone, String cep, String endereco, String numero, String complemento,
+			String bairro, String ip) {
+	}
+
+	/** Cartão tokenizado: token, bandeira e 4 últimos dígitos (nunca o número completo). */
+	record CartaoTokenizado(String token, String bandeira, String finalCartao) {
+	}
+
+	/** Cobrança paga com um cartão já guardado na carteira (só o token, sem número nem CVV). */
+	record SolicitacaoCartaoSalvo(SolicitacaoCobranca cobranca, Long usuarioId, String token, String ip) {
+	}
+
 	/** @throws PagamentoIndisponivelException se o gateway recusou ou não respondeu */
 	Pix criarPix(SolicitacaoPix solicitacao);
+
+	/**
+	 * Valida o cartão no gateway e devolve o token para guardar na carteira.
+	 * @throws CartaoRecusadoException se o cartão não foi aceito
+	 * @throws PagamentoIndisponivelException se o gateway não respondeu
+	 */
+	default CartaoTokenizado tokenizarCartao(SolicitacaoTokenizacao solicitacao) {
+		throw new PagamentoIndisponivelException("Guardar cartão não está disponível neste gateway.");
+	}
+
+	/**
+	 * Cria (ou reaproveita) a cobrança do pedido e paga com o token de um cartão da carteira.
+	 * @throws CartaoRecusadoException se o cartão não foi aprovado
+	 * @throws PagamentoIndisponivelException se o gateway não respondeu
+	 */
+	default Pagamento pagarComCartaoSalvo(SolicitacaoCartaoSalvo solicitacao) {
+		throw new PagamentoIndisponivelException("Pagamento com cartão salvo não disponível neste gateway.");
+	}
 
 	/**
 	 * Cria (ou reaproveita) a cobrança do pedido e paga com o cartão informado.

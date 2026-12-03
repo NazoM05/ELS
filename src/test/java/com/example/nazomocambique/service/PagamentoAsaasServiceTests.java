@@ -17,9 +17,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import com.example.nazomocambique.config.AsaasProperties;
+import com.example.nazomocambique.model.CartaoSalvo;
 import com.example.nazomocambique.model.Categoria;
 import com.example.nazomocambique.model.ConfiguracaoCashback;
 import com.example.nazomocambique.model.DadosCartao;
@@ -30,6 +32,7 @@ import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.model.StatusPedido;
 import com.example.nazomocambique.model.Usuario;
+import com.example.nazomocambique.repository.CartaoSalvoRepository;
 import com.example.nazomocambique.repository.ConfiguracaoCashbackRepository;
 import com.example.nazomocambique.repository.MovimentoCarteiraRepository;
 import com.example.nazomocambique.repository.PedidoRepository;
@@ -58,6 +61,8 @@ class PagamentoAsaasServiceTests {
 	private ConfiguracaoCashbackRepository cashbackConfig;
 	@Autowired
 	private MovimentoCarteiraRepository movimentos;
+	@Autowired
+	private CartaoSalvoRepository cartaoSalvoRepository;
 
 	private GatewayFalso gateway;
 	private PagamentoAsaasService servico;
@@ -70,6 +75,9 @@ class PagamentoAsaasServiceTests {
 		int cobrancasCriadas;
 		int consultas;
 		int cartoesCobrados;
+		int cartoesSalvosCobrados;
+		String ultimoToken;
+		Long ultimoUsuarioDoToken;
 		boolean recusarCartao;
 		boolean falhar;
 		Pagamento pagamento;
@@ -99,6 +107,19 @@ class PagamentoAsaasServiceTests {
 			return pagamento;
 		}
 
+		/** Cartão salvo: só o token chega ao gateway. Aprova ou recusa conforme o teste mandar. */
+		@Override
+		public Pagamento pagarComCartaoSalvo(SolicitacaoCartaoSalvo s) {
+			cartoesSalvosCobrados++;
+			ultimoToken = s.token();
+			ultimoUsuarioDoToken = s.usuarioId();
+			if (recusarCartao) {
+				throw new CartaoRecusadoException("Transação não autorizada (teste).");
+			}
+			pagamento = new Pagamento("pay_card_salvo_1", "CONFIRMED", s.cobranca().referencia(), s.cobranca().valor());
+			return pagamento;
+		}
+
 		@Override
 		public Optional<Pagamento> consultar(String paymentId) {
 			consultas++;
@@ -115,6 +136,8 @@ class PagamentoAsaasServiceTests {
 		AsaasProperties props = new AsaasProperties(true, null, "TOKEN", "01234567890123456789012345678901", 60, null);
 		servico = new PagamentoAsaasService(props, gateway, pedidoRepository, transactionManager,
 				new MockEnvironment());
+		// O serviço é montado à mão neste teste: injeta o repositório de cartões salvos (no Spring ele vem por @Autowired)
+		ReflectionTestUtils.setField(servico, "cartaoSalvoRepository", cartaoSalvoRepository);
 
 		Produto p = new Produto();
 		p.setNome("Produto pix " + System.nanoTime());
@@ -274,6 +297,72 @@ class PagamentoAsaasServiceTests {
 		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
 
 		assertEquals(1, gateway.cartoesCobrados);
+	}
+
+	// ---------------------------------------------------------------- cartão salvo na carteira
+
+	private Long salvarCartao(Long donoId, String token, String anoValidade) {
+		Usuario dono = usuarioRepository.findById(donoId).orElseThrow();
+		return cartaoSalvoRepository.save(new CartaoSalvo(dono, token, "Visa", "1111", "Comprador Cartao", "12", anoValidade, true)).getId();
+	}
+
+	@Test
+	void cartaoSalvoPagaSoComOTokenEConfirmaOPedido() {
+		Pedido p = venderComCartao();
+		Long cartaoId = salvarCartao(usuarioId, "tok_abc", "2099");
+
+		assertTrue(servico.pagarComCartaoSalvo(p.getId(), usuarioId, cartaoId, "200.10.10.10"));
+
+		Pedido lido = ler(p);
+		assertEquals(StatusPedido.PAGO, lido.getStatus());
+		assertEquals("pay_card_salvo_1", lido.getAsaasPaymentId());
+		assertEquals("tok_abc", gateway.ultimoToken);
+		assertEquals(usuarioId, gateway.ultimoUsuarioDoToken);
+		assertEquals(1, gateway.cartoesSalvosCobrados);
+		assertEquals(0, gateway.cartoesCobrados); // o caminho do cartão digitado não foi usado
+	}
+
+	@Test
+	void cartaoSalvoRecusadoMantemOPedidoAguardando() {
+		Pedido p = venderComCartao();
+		Long cartaoId = salvarCartao(usuarioId, "tok_recusa", "2099");
+		gateway.recusarCartao = true;
+
+		assertThrows(CartaoRecusadoException.class, () -> servico.pagarComCartaoSalvo(p.getId(), usuarioId, cartaoId, "200.10.10.10"));
+		assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, ler(p).getStatus());
+	}
+
+	@Test
+	void cartaoSalvoVencidoNaoChegaAoGateway() {
+		Pedido p = venderComCartao();
+		Long cartaoId = salvarCartao(usuarioId, "tok_vencido", "2020");
+
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartaoSalvo(p.getId(), usuarioId, cartaoId, "200.10.10.10"));
+		assertEquals(0, gateway.cartoesSalvosCobrados);
+	}
+
+	@Test
+	void cartaoSalvoDeOutraContaNaoPodeSerUsado() {
+		Pedido p = venderComCartao();
+		Long outro = novoUsuario();
+		Long cartaoDoOutro = salvarCartao(outro, "tok_do_outro", "2099");
+
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartaoSalvo(p.getId(), usuarioId, cartaoDoOutro, "200.10.10.10"));
+		assertEquals(0, gateway.cartoesSalvosCobrados);
+		assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, ler(p).getStatus());
+	}
+
+	@Test
+	void cartaoSalvoNaoPagaPedidoPixNemPedidoDeOutroCliente() {
+		Long cartaoId = salvarCartao(usuarioId, "tok_pix", "2099");
+		Pedido pix = vender();
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartaoSalvo(pix.getId(), usuarioId, cartaoId, "200.10.10.10"));
+
+		Pedido cartao = venderComCartao();
+		Long outro = novoUsuario();
+		Long cartaoOutro = salvarCartao(outro, "tok_outro2", "2099");
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartaoSalvo(cartao.getId(), outro, cartaoOutro, "200.10.10.10"));
+		assertEquals(0, gateway.cartoesSalvosCobrados);
 	}
 
 	@Test

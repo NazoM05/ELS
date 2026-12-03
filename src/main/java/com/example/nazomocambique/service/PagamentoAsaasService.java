@@ -55,6 +55,7 @@ public class PagamentoAsaasService {
     private final Environment environment;
 	@Autowired(required = false) private CarteiraService carteiraService;
 	@Autowired(required = false) private NotaFiscalService notaFiscalService;
+	@Autowired(required = false) private com.example.nazomocambique.repository.CartaoSalvoRepository cartaoSalvoRepository;
 
 	public PagamentoAsaasService(AsaasProperties props, @Qualifier("asaasClient") GatewayPagamento gateway,
 			PedidoRepository pedidoRepository, PlatformTransactionManager transactionManager, Environment environment) {
@@ -129,6 +130,16 @@ public class PagamentoAsaasService {
 			throw new PagamentoIndisponivelException("Este pedido não está aguardando pagamento.");
 		if (cartao == null || !cartao.validar().isEmpty())
 			throw new PagamentoIndisponivelException("Confira os dados do cartão e tente novamente.");
+		Pagador pagador = pagadorDoPedido(pedido);
+		return new SolicitacaoCartao(pagador.cobranca(), cartao, pagador.email(), pagador.cpf(), pedido.getCep(), pedido.getNumero(),
+			pedido.getComplemento(), pedido.getTelefone(), ip == null || ip.isBlank() ? "127.0.0.1" : ip);
+	}
+
+	/** Dados do comprador e da cobrança de cartão do pedido (compartilhado entre cartão digitado e cartão salvo). */
+	private record Pagador(SolicitacaoCobranca cobranca, String email, String cpf) {
+	}
+
+	private Pagador pagadorDoPedido(Pedido pedido) {
 		Usuario usuario = pedido.getUsuario();
 		String email = usuario.getEmail();
 		if (email == null || email.isBlank()) email = usuario.getUsername();
@@ -142,8 +153,48 @@ public class PagamentoAsaasService {
 		SolicitacaoCobranca cobranca = new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), descricaoCobranca(pedido),
 			email, nome, cpf, pedido.getTelefone(), pedido.getCep(), pedido.getEndereco(), pedido.getNumero(),
 			pedido.getComplemento(), pedido.getBairro(), "CREDIT_CARD", java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")));
-		return new SolicitacaoCartao(cobranca, cartao, email, cpf, pedido.getCep(), pedido.getNumero(),
-			pedido.getComplemento(), pedido.getTelefone(), ip == null || ip.isBlank() ? "127.0.0.1" : ip);
+		return new Pagador(cobranca, email, cpf);
+	}
+
+	// ---------------------------------------------------------------- cartão salvo na carteira
+
+	/**
+	 * Paga o pedido com um cartão da carteira do cliente (só o token vai ao Asaas; número e CVV nunca existem aqui).
+	 * Mesmas regras de {@link #pagarComCartao}: cartão recusado não altera o pedido, que segue aguardando pagamento.
+	 *
+	 * @return true se o pedido ficou pago; false se o Asaas ainda está analisando
+	 * @throws CartaoRecusadoException se o cartão não foi aprovado
+	 * @throws PagamentoIndisponivelException se o Asaas não respondeu ou o cartão/pedido não permitem cobrar
+	 */
+	public boolean pagarComCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip) {
+		if (!disponivel()) throw new PagamentoIndisponivelException("O pagamento online não está disponível no momento.");
+		GatewayPagamento.SolicitacaoCartaoSalvo solicitacao = tx.execute(status -> prepararCartaoSalvo(pedidoId, usuarioId, cartaoId, ip));
+		if (solicitacao == null) return true; // já estava pago
+		Pagamento pagamento = gateway.pagarComCartaoSalvo(solicitacao);
+		tx.executeWithoutResult(status -> gravarCartao(pedidoId, pagamento));
+		consultarSemFalhar(pagamento.id());
+		return Boolean.TRUE.equals(tx.execute(status -> pedidoRepository.findById(pedidoId)
+				.map(p -> p.getStatus() == StatusPedido.PAGO).orElse(false)));
+	}
+
+	private GatewayPagamento.SolicitacaoCartaoSalvo prepararCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip) {
+		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(pedidoId, usuarioId)
+			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
+		if (pedido.getFormaPagamento() != FormaPagamento.CARTAO)
+			throw new PagamentoIndisponivelException("Este pedido não foi feito com cartão.");
+		if (pedido.getStatus() == StatusPedido.PAGO) return null;
+		if (pedido.getStatus() != StatusPedido.AGUARDANDO_PAGAMENTO)
+			throw new PagamentoIndisponivelException("Este pedido não está aguardando pagamento.");
+		if (cartaoSalvoRepository == null)
+			throw new PagamentoIndisponivelException("Cartões salvos não estão disponíveis no momento.");
+		// Sempre pelo dono do pedido: o id do cartão vem da tela e nunca é confiado sozinho
+		com.example.nazomocambique.model.CartaoSalvo cartao = cartaoSalvoRepository.findByIdAndUsuarioId(cartaoId, usuarioId)
+			.orElseThrow(() -> new PagamentoIndisponivelException("Cartão salvo não encontrado. Escolha outro cartão."));
+		if (cartao.isVencido())
+			throw new PagamentoIndisponivelException("O cartão final " + cartao.getFinalCartao() + " está vencido. Escolha outro cartão.");
+		Pagador pagador = pagadorDoPedido(pedido);
+		return new GatewayPagamento.SolicitacaoCartaoSalvo(pagador.cobranca(), usuarioId, cartao.getAsaasToken(),
+			ip == null || ip.isBlank() ? "127.0.0.1" : ip);
 	}
 
 	private void gravarCartao(Long pedidoId, Pagamento pagamento) {

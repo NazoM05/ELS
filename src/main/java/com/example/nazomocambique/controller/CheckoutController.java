@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+import com.example.nazomocambique.model.CartaoSalvo;
 import com.example.nazomocambique.model.DadosCartao;
 import com.example.nazomocambique.model.DadosEntrega;
 import com.example.nazomocambique.model.FormaPagamento;
@@ -27,6 +28,7 @@ import com.example.nazomocambique.model.ItemCarrinho;
 import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.service.CartaoRecusadoException;
+import com.example.nazomocambique.service.CartaoSalvoService;
 import com.example.nazomocambique.service.CheckoutException;
 import com.example.nazomocambique.service.ContaService;
 import com.example.nazomocambique.service.PagamentoIndisponivelException;
@@ -48,15 +50,17 @@ public class CheckoutController {
 	private final PagamentoAsaasService pagamentoService;
 	private final com.example.nazomocambique.service.CarteiraService carteiraService;
 	private final com.example.nazomocambique.service.NotaFiscalService notaFiscalService;
+	private final CartaoSalvoService cartaoSalvoService;
 
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
 			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
-			com.example.nazomocambique.service.NotaFiscalService notaFiscalService) {
+			com.example.nazomocambique.service.NotaFiscalService notaFiscalService, CartaoSalvoService cartaoSalvoService) {
 		this.pedidoService = pedidoService;
 		this.contaService = contaService;
 		this.pagamentoService = pagamentoService;
 		this.carteiraService = carteiraService;
 		this.notaFiscalService = notaFiscalService;
+		this.cartaoSalvoService = cartaoSalvoService;
 	}
 
 	@ModelAttribute("formasPagamento")
@@ -96,6 +100,7 @@ public class CheckoutController {
 		// Só no GET a página pode se recarregar sozinha com o carrinho do navegador
 		model.addAttribute("sincronizarCarrinho", item == null || item.isEmpty());
 		freteNaTela(model);
+		cartoesNaTela(model, usuario, null);
 		return "checkout";
 	}
 
@@ -106,23 +111,42 @@ public class CheckoutController {
 			@RequestParam(name = "cartaoNumero", required = false) String cartaoNumero,
 			@RequestParam(name = "cartaoValidade", required = false) String cartaoValidade,
 			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
+			@RequestParam(name = "cartaoSalvoId", required = false) String cartaoSalvoId,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
 		Usuario usuario = usuarioLogado(principal);
 		List<ItemCarrinho> itens = PedidoService.lerItens(item);
 		// Cartão: confere os campos ANTES de gravar o pedido (cartão com erro de digitação não reserva estoque à toa).
 		// Os dados do cartão ficam só nesta variável: não vão para o modelo, então a tela nunca os devolve.
 		DadosCartao cartao = null;
+		// Cartão salvo na carteira: só o id vem da tela; o servidor busca pelo dono e confere a validade
+		CartaoSalvo cartaoSalvo = null;
 		if (pagamentoService.disponivel() && FormaPagamento.CARTAO == FormaPagamento.deTexto(dados.getFormaPagamento())) {
-			cartao = DadosCartao.deFormulario(cartaoNome, cartaoNumero, cartaoValidade, cartaoCvv);
-			Map<String, String> errosCartao = cartao.validar();
-			if (!errosCartao.isEmpty()) {
-				model.addAttribute("erros", errosCartao);
-				model.addAttribute("mensagens", List.of("Confira os dados do cartão e digite-os novamente."));
-				model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
-				model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
-				model.addAttribute("sincronizarCarrinho", false);
-				freteNaTela(model);
-				return "checkout";
+			Long idSalvo = lerIdCartao(cartaoSalvoId);
+			if (idSalvo != null) {
+				cartaoSalvo = cartaoSalvoService.buscar(usuario.getId(), idSalvo).filter(c -> !c.isVencido()).orElse(null);
+				if (cartaoSalvo == null) {
+					model.addAttribute("erros", Map.of("cartaoSalvo", "Este cartão não está mais disponível ou está vencido. Escolha outro cartão."));
+					model.addAttribute("mensagens", List.of("Escolha outro cartão ou digite os dados de um novo."));
+					model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+					model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+					model.addAttribute("sincronizarCarrinho", false);
+					freteNaTela(model);
+					cartoesNaTela(model, usuario, "novo");
+					return "checkout";
+				}
+			} else {
+				cartao = DadosCartao.deFormulario(cartaoNome, cartaoNumero, cartaoValidade, cartaoCvv);
+				Map<String, String> errosCartao = cartao.validar();
+				if (!errosCartao.isEmpty()) {
+					model.addAttribute("erros", errosCartao);
+					model.addAttribute("mensagens", List.of("Confira os dados do cartão e digite-os novamente."));
+					model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+					model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+					model.addAttribute("sincronizarCarrinho", false);
+					freteNaTela(model);
+					cartoesNaTela(model, usuario, "novo");
+					return "checkout";
+				}
 			}
 		}
 		try {
@@ -134,7 +158,11 @@ public class CheckoutController {
 						pagamentoService.gerarPix(pedido.getId(), usuario.getId());
 					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO) {
 						// Cartão recusado: o pedido já existe e segue aguardando; a tela do pedido mostra o motivo e o formulário.
-						pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request));
+						if (cartaoSalvo != null) {
+							pagamentoService.pagarComCartaoSalvo(pedido.getId(), usuario.getId(), cartaoSalvo.getId(), ipDoCliente(request));
+						} else {
+							pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request));
+						}
 					} else if (pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
 						pagamentoService.gerarCobrancaHospedada(pedido.getId(), usuario.getId());
 					}
@@ -154,6 +182,7 @@ public class CheckoutController {
 			model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
 			model.addAttribute("sincronizarCarrinho", false);
 			freteNaTela(model);
+			cartoesNaTela(model, usuario, cartaoSalvo != null ? String.valueOf(cartaoSalvo.getId()) : null);
 			return "checkout";
 		}
 	}
@@ -242,7 +271,7 @@ public class CheckoutController {
 	}
 
 	/** IP do comprador, exigido pelo Asaas no pagamento com cartão (antifraude). Atrás de proxy usa X-Forwarded-For. */
-	private static String ipDoCliente(HttpServletRequest request) {
+	static String ipDoCliente(HttpServletRequest request) {
 		String encaminhado = request.getHeader("X-Forwarded-For");
 		if (encaminhado != null && !encaminhado.isBlank()) {
 			String primeiro = encaminhado.split(",")[0].trim();
@@ -263,6 +292,32 @@ public class CheckoutController {
 		Pedido pedido = pedidoService.buscarDoUsuario(id, usuario.getId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado."));
 		return Map.of("status", pedido.getStatus().name());
+	}
+
+	/** "novo" (ou qualquer texto não numérico) = digitar outro cartão; número = id de um cartão da carteira. */
+	private static Long lerIdCartao(String texto) {
+		if (texto == null || !texto.trim().matches("^\\d{1,18}$")) {
+			return null;
+		}
+		return Long.valueOf(texto.trim());
+	}
+
+	/**
+	 * Cartões da carteira para a tela. A seleção inicial é o cartão padrão (se não estiver vencido); sem cartão padrão
+	 * utilizável, a tela abre pedindo os dados de um cartão novo. "selecionado" repete a escolha do cliente ao reabrir
+	 * a página com erro ("novo" ou o id do cartão).
+	 */
+	private void cartoesNaTela(Model model, Usuario usuario, String selecionado) {
+		List<CartaoSalvo> cartoes = cartaoSalvoService.listar(usuario.getId());
+		String escolhido = selecionado;
+		if (escolhido == null) {
+			escolhido = cartoes.stream().filter(c -> c.isPadrao() && !c.isVencido()).map(c -> String.valueOf(c.getId()))
+					.findFirst().orElse("novo");
+		}
+		model.addAttribute("cartoesSalvos", cartoes);
+		model.addAttribute("cartaoSelecionado", escolhido);
+		// Cartão salvo só é cobrado pelo Asaas: sem ele ligado a tela não oferece a lista
+		model.addAttribute("cartoesDisponivel", pagamentoService.disponivel());
 	}
 
 	// Regras de frete para a tela recalcular frete e total ao trocar o estado (o servidor confere de novo ao confirmar)
