@@ -99,7 +99,22 @@
                         </div>
                         <div>
                             <dt>Perfil</dt>
-                            <dd th:text="${u.rotuloPerfil}">Cliente</dd>
+                            <dd>
+                                <form th:if="${detalhe.bloqueioPerfil == null}" method="post" class="usuario-perfil-form"
+                                      th:action="@{'/admin/usuarios/' + ${u.id} + '/perfil'}"
+                                      th:attr="data-confirmar='Alterar o perfil de ' + ${u.nomeExibicao} + '? A pessoa será desconectada para o novo perfil valer.'">
+                                    <input type="hidden" name="retorno" value="detalhe">
+                                    <select name="perfil" aria-label="Perfil da conta">
+                                        <option th:each="p : ${perfis}" th:value="${p.key}" th:text="${p.value}"
+                                                th:selected="${p.key == u.role}">Cliente</option>
+                                    </select>
+                                    <button type="submit" class="adm-btn adm-btn-sec">Salvar perfil</button>
+                                </form>
+                                <th:block th:if="${detalhe.bloqueioPerfil != null}">
+                                    <span th:text="${u.rotuloPerfil}">Administrador</span>
+                                    <small class="listagem-meta" th:text="${detalhe.bloqueioPerfil}">Motivo</small>
+                                </th:block>
+                            </dd>
                         </div>
                         <div>
                             <dt>Situação</dt>

@@ -32,6 +32,8 @@ import com.example.nazomocambique.repository.UsuarioRepository;
 public class GestaoUsuarioService {
 
 	private static final String PERFIL_ADMIN = "ROLE_ADMIN";
+	/** Perfis que o administrador pode atribuir, na ordem em que aparecem na tela (valor -> rótulo). */
+	public static final Map<String, String> PERFIS = perfis();
 	private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 	/** Pedidos que contam como compra feita: já pagos e não cancelados. */
@@ -41,6 +43,14 @@ public class GestaoUsuarioService {
 	private final UsuarioRepository usuarioRepository;
 	private final PedidoRepository pedidoRepository;
 	private final ContaService contaService;
+
+	private static Map<String, String> perfis() {
+		Map<String, String> m = new java.util.LinkedHashMap<>();
+		m.put("ROLE_USUARIO", "Cliente");
+		m.put("ROLE_SEPARADOR", "Separador");
+		m.put(PERFIL_ADMIN, "Administrador");
+		return Collections.unmodifiableMap(m);
+	}
 
 	public GestaoUsuarioService(UsuarioRepository usuarioRepository, PedidoRepository pedidoRepository,
 			ContaService contaService) {
@@ -65,7 +75,7 @@ public class GestaoUsuarioService {
 					PedidoRepository.ResumoPedidosUsuario resumo = pedidos.get(u.getId());
 					return new ResumoUsuario(u, resumo == null ? 0L : resumo.getTotalPedidos(),
 							gastos.getOrDefault(u.getId(), BigDecimal.ZERO), resumo == null ? null : resumo.getUltimoPedidoEm(),
-							motivoBloqueio(u, loginAdmin, adminsAtivos));
+							motivoBloqueio(u, loginAdmin, adminsAtivos), motivoBloqueioPerfil(u, loginAdmin, adminsAtivos));
 				}).toList();
 	}
 
@@ -84,7 +94,8 @@ public class GestaoUsuarioService {
 			}
 			BigDecimal ticketMedio = pagos == 0 ? null : gasto.divide(BigDecimal.valueOf(pagos), 2, RoundingMode.HALF_UP);
 			return new DetalheUsuario(usuario, pedidos, gasto, ticketMedio, GestaoPedidoService.contarPorStatus(pedidos),
-					motivoBloqueio(usuario, loginAdmin, contarAdminsAtivos()));
+					motivoBloqueio(usuario, loginAdmin, contarAdminsAtivos()),
+					motivoBloqueioPerfil(usuario, loginAdmin, contarAdminsAtivos()));
 		});
 	}
 
@@ -115,6 +126,42 @@ public class GestaoUsuarioService {
 		return true;
 	}
 
+	/**
+	 * Troca o perfil (Cliente, Separador ou Administrador) da conta. Não deixa o admin mudar o próprio perfil
+	 * nem rebaixar o último administrador ativo. A sessão aberta da pessoa é encerrada no próximo clique
+	 * (ContaAtivaFilter), para o perfil novo valer na hora.
+	 *
+	 * @return true se o perfil mudou; false se a conta já tinha esse perfil
+	 */
+	@Transactional
+	public boolean alterarPerfil(Long id, String perfil, String loginAdmin) {
+		if (perfil == null || !PERFIS.containsKey(perfil)) {
+			throw new GestaoUsuarioException("Perfil inválido.");
+		}
+		Usuario alvo = usuarioRepository.findById(id).orElseThrow(() -> new GestaoUsuarioException("Usuário não encontrado."));
+		if (perfil.equals(alvo.getRole())) {
+			return false;
+		}
+		String motivo = motivoBloqueioPerfil(alvo, loginAdmin, contarAdminsAtivos());
+		if (motivo != null) {
+			throw new GestaoUsuarioException(motivo);
+		}
+		alvo.setRole(perfil);
+		usuarioRepository.save(alvo);
+		return true;
+	}
+
+	/** Por que o perfil desta conta não pode ser trocado agora; null quando pode. */
+	private static String motivoBloqueioPerfil(Usuario alvo, String loginAdmin, long adminsAtivos) {
+		if (alvo.getUsername() != null && alvo.getUsername().equalsIgnoreCase(loginAdmin)) {
+			return "Você não pode alterar o próprio perfil.";
+		}
+		if (PERFIL_ADMIN.equals(alvo.getRole()) && alvo.getAtivo() && adminsAtivos <= 1) {
+			return "Não é possível rebaixar o último administrador ativo.";
+		}
+		return null;
+	}
+
 	/** Por que esta conta não pode ser desativada agora; null quando pode (ou quando já está desativada). */
 	private static String motivoBloqueio(Usuario alvo, String loginAdmin, long adminsAtivos) {
 		if (!alvo.getAtivo()) {
@@ -137,9 +184,11 @@ public class GestaoUsuarioService {
 		private final BigDecimal totalGasto;
 		private final LocalDateTime ultimoPedidoEm;
 		private final String bloqueioDesativar;
+		private final String bloqueioPerfil;
 
 		ResumoUsuario(Usuario usuario, long totalPedidos, BigDecimal totalGasto, LocalDateTime ultimoPedidoEm,
-				String bloqueioDesativar) {
+				String bloqueioDesativar, String bloqueioPerfil) {
+			this.bloqueioPerfil = bloqueioPerfil;
 			this.usuario = usuario;
 			this.totalPedidos = totalPedidos;
 			this.totalGasto = totalGasto;
@@ -171,6 +220,11 @@ public class GestaoUsuarioService {
 		public String getBloqueioDesativar() {
 			return bloqueioDesativar;
 		}
+
+		/** Motivo de a troca de perfil estar bloqueada; null quando liberada. */
+		public String getBloqueioPerfil() {
+			return bloqueioPerfil;
+		}
 	}
 
 	/** Ficha do usuário: dados, resumo de compras e histórico de pedidos (mais recente primeiro). */
@@ -182,9 +236,11 @@ public class GestaoUsuarioService {
 		private final BigDecimal ticketMedio;
 		private final Map<StatusPedido, Long> contagemPorStatus;
 		private final String bloqueioDesativar;
+		private final String bloqueioPerfil;
 
 		DetalheUsuario(Usuario usuario, List<Pedido> pedidos, BigDecimal totalGasto, BigDecimal ticketMedio,
-				Map<StatusPedido, Long> contagemPorStatus, String bloqueioDesativar) {
+				Map<StatusPedido, Long> contagemPorStatus, String bloqueioDesativar, String bloqueioPerfil) {
+			this.bloqueioPerfil = bloqueioPerfil;
 			this.usuario = usuario;
 			this.pedidos = pedidos;
 			this.totalGasto = totalGasto;
@@ -229,6 +285,10 @@ public class GestaoUsuarioService {
 
 		public String getBloqueioDesativar() {
 			return bloqueioDesativar;
+		}
+
+		public String getBloqueioPerfil() {
+			return bloqueioPerfil;
 		}
 	}
 

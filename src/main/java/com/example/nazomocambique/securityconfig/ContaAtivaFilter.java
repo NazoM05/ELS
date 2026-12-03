@@ -43,11 +43,22 @@ public class ContaAtivaFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)
-				&& usuarioRepository.findByUsername(auth.getName()).map(u -> !u.getAtivo()).orElse(false)) {
-			new SecurityContextLogoutHandler().logout(request, response, auth);
-			response.sendRedirect(request.getContextPath() + "/login?desativada=true");
-			return;
+		if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+			var usuario = usuarioRepository.findByUsername(auth.getName());
+			if (usuario.map(u -> !u.getAtivo()).orElse(false)) {
+				new SecurityContextLogoutHandler().logout(request, response, auth);
+				response.sendRedirect(request.getContextPath() + "/login?desativada=true");
+				return;
+			}
+			// O admin trocou o perfil da conta: a sessão guarda o perfil de quando a pessoa entrou, então
+			// encerra para ela entrar de novo já com o perfil novo.
+			boolean perfilMudou = usuario.map(u -> u.getRole() != null && auth.getAuthorities().stream()
+					.noneMatch(a -> u.getRole().equals(a.getAuthority()))).orElse(false);
+			if (perfilMudou) {
+				new SecurityContextLogoutHandler().logout(request, response, auth);
+				response.sendRedirect(request.getContextPath() + "/login?perfil=true");
+				return;
+			}
 		}
 		chain.doFilter(request, response);
 	}

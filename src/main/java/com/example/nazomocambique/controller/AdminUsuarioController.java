@@ -40,6 +40,7 @@ public class AdminUsuarioController {
 		List<ResumoUsuario> usuarios = gestaoUsuarioService.listar(principal.getName());
 		long ativos = usuarios.stream().filter(r -> r.getUsuario().getAtivo()).count();
 		model.addAttribute("usuarios", usuarios);
+		model.addAttribute("perfis", GestaoUsuarioService.PERFIS);
 		model.addAttribute("totalAtivos", ativos);
 		model.addAttribute("totalInativos", usuarios.size() - ativos);
 		return "admin/usuario/listar";
@@ -50,7 +51,24 @@ public class AdminUsuarioController {
 		model.addAttribute("detalhe", gestaoUsuarioService.detalhar(id, principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado.")));
 		model.addAttribute("statusPedido", StatusPedido.values());
+		model.addAttribute("perfis", GestaoUsuarioService.PERFIS);
 		return "admin/usuario/detalhes";
+	}
+
+	/** Troca o perfil da conta (Cliente, Separador ou Administrador). "retorno" funciona como no status. */
+	@PostMapping("/{id}/perfil")
+	public String alterarPerfil(@PathVariable Long id, @RequestParam String perfil,
+			@RequestParam(defaultValue = "lista") String retorno, Principal principal, RedirectAttributes redirect) {
+		String destino = "detalhe".equals(retorno) ? "redirect:/admin/usuarios/" + id : "redirect:/admin/usuarios";
+		try {
+			boolean mudou = gestaoUsuarioService.alterarPerfil(id, perfil, principal.getName());
+			redirect.addFlashAttribute("mensagemOk", mudou
+					? "Perfil alterado para " + GestaoUsuarioService.PERFIS.get(perfil) + "."
+					: "A conta já tinha esse perfil.");
+		} catch (GestaoUsuarioException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		}
+		return destino;
 	}
 
 	/** Botões Ativar/Desativar. "retorno" diz para onde voltar: a lista (padrão) ou a ficha do usuário. */
