@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
     <th:block th:replace="~{fragments/css :: css}"></th:block>
 
     <th:block th:with="ogImagem=${not #lists.isEmpty(produto.galeria)} ? @{'/img/' + ${produto.galeria[0].arquivo}} : (${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg})">
@@ -35,7 +34,9 @@
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
         <form class="search-form busca-loja" action="#" method="get">
             <input type="text" name="search" th:placeholder="${txt['geral.buscaPlaceholder']}">
-            <button type="submit" th:aria-label="${txt['geral.buscaBotao']}" th:title="${txt['geral.buscaBotao']}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+            <button type="submit" th:aria-label="${txt['geral.buscaBotao']}" th:title="${txt['geral.buscaBotao']}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
         </form>
         <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
     </div>
@@ -45,14 +46,12 @@
         <nav class="detalhes-voltar">
             <a th:href="@{/home}" th:text="${txt['pg.detalhes.voltar']}">Voltar</a>
             <span>›</span>
-
             <th:block th:if="${produto.genero == null and produto.categoria == null}">
                 <span>Roupas</span>
                 <span>›</span>
             </th:block>
             <th:block th:if="${produto.genero != null}">
-                <a class="detalhes-voltar-filtro" th:href="@{/home(genero=${produto.genero.name()})}"
-                   th:text="${produto.genero.rotulo}">Masculino</a>
+                <a class="detalhes-voltar-filtro" th:href="@{/home(genero=${produto.genero.name()})}" th:text="${produto.genero.rotulo}">Masculino</a>
                 <span>›</span>
             </th:block>
             <th:block th:if="${produto.categoria != null}">
@@ -64,45 +63,60 @@
             <span th:text="${produto.nome}">Produto</span>
         </nav>
 
-		<section class="detalhes-box"
-		     th:with="galeria=${produto.galeria},
-		              imgCarr=${not #lists.isEmpty(galeria)} ? @{'/img/' + ${galeria[0].arquivo}} : (${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg})"
-		     th:classappend="${#lists.size(galeria) lt 2} ? 'sem-miniaturas'"
-		     th:style="${produto.corCss != null} ? |--cor-produto: ${produto.corCss}|"
-		     th:attr="data-produto-id=${produto.id},
-		              data-produto-nome=${produto.nome},
-		              data-produto-preco=${produto.precoComDescontoOutlet},
-		              data-produto-imagem=${imgCarr},
-		              data-produto-link=@{'/detalhes/' + ${produto.id}}">
+        <section class="detalhes-box"
+             th:with="galeria=${produto.galeria},
+                      imgCarr=${not #lists.isEmpty(galeria)} ? @{'/img/' + ${galeria[0].arquivo}} : (${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg})"
+             th:classappend="${#lists.size(galeria) lt 2} ? 'sem-miniaturas'"
+             th:style="${produto.corCss != null} ? |--cor-produto: ${produto.corCss}|"
+             th:attr="data-produto-id=${produto.id},
+                      data-produto-nome=${produto.nome},
+                      data-produto-preco=${produto.precoComDescontoOutlet},
+                      data-produto-imagem=${imgCarr},
+                      data-produto-link=@{'/detalhes/' + ${produto.id}}">
 
-            <div class="detalhes-miniaturas" id="galeriaMiniaturas" role="group" aria-label="Fotos do produto"
-                 th:if="${#lists.size(galeria) gt 1}">
-                <button type="button" class="detalhes-mini" th:each="item, st : ${galeria}"
-                        th:classappend="${st.first} ? 'ativa'"
-                        th:title="${item.rotulo}"
-                        th:attr="data-chave=${item.chave},data-src=@{'/img/' + ${item.arquivo}},data-rotulo=${item.rotulo},aria-label=|Ver foto: ${item.rotulo}|,aria-pressed=${st.first ? 'true' : 'false'}">
-                    <img th:src="@{'/img/' + ${item.arquivo}}" alt="" loading="lazy" decoding="async">
-                    <span th:text="${item.rotuloCurto}">Frente</span>
-                </button>
+            <!-- Coluna 1: Galeria Lateral + Foto Principal com Cantos Arredondados -->
+            <div class="detalhes-galeria">
+                <div class="detalhes-miniaturas" id="galeriaMiniaturas" role="group" aria-label="Fotos do produto"
+                     th:if="${#lists.size(galeria) gt 1}">
+                    <button type="button" class="detalhes-mini" th:each="item, st : ${galeria}"
+                            th:classappend="${st.first} ? 'ativa'"
+                            th:title="${item.rotulo}"
+                            th:attr="data-chave=${item.chave},data-src=@{'/img/' + ${item.arquivo}},data-rotulo=${item.rotulo},aria-label=|Ver foto: ${item.rotulo}|,aria-pressed=${st.first ? 'true' : 'false'}">
+                        <img th:src="@{'/img/' + ${item.arquivo}}" alt="" loading="lazy" decoding="async">
+                        <span th:text="${item.rotuloCurto}">Frente</span>
+                    </button>
+                </div>
+
+                <div class="detalhes-imagem">
+                    <!-- Etiqueta de Categoria / Coleção no topo da imagem -->
+                    <div class="detalhes-tag-topo" th:if="${produto.categoria != null}">
+                        <span th:text="${produto.categoria.rotulo}">Categoria</span>
+                        <th:block th:if="${produto.cor != null and !#strings.isEmpty(#strings.trim(produto.cor))}">
+                            <span>•</span>
+                            <span th:text="${produto.cor}">Cor</span>
+                        </th:block>
+                    </div>
+
+                    <img id="imagemPrincipal"
+                         th:src="${#lists.isEmpty(galeria)} ? @{/img/sem-foto.svg} : @{'/img/' + ${galeria[0].arquivo}}"
+                         th:alt="${#lists.isEmpty(galeria)} ? |${produto.nome} (sem foto disponível)| : |${produto.nome} - ${galeria[0].rotulo}|"
+                         th:data-nome="${produto.nome}"
+                         th:data-sem-foto="@{/img/sem-foto.svg}"
+                         alt="Produto">
+
+                    <button type="button" class="btn-favorito js-btn-favorito" aria-pressed="false"
+                            aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+
+                    <button type="button" class="detalhes-ampliar" id="btnAmpliar" aria-label="Ampliar imagem"
+                            th:if="${not #lists.isEmpty(galeria)}" th:text="'🔍 ' + ${txt['pg.detalhes.ampliar']}">&#x1F50D; Ampliar</button>
+                    <p class="detalhes-legenda" id="legendaImagem" aria-live="polite"
+                       th:if="${not #lists.isEmpty(galeria)}" th:text="${galeria[0].rotulo}">Frente</p>
+                </div>
             </div>
 
-            <div class="detalhes-imagem">
-                <img id="imagemPrincipal"
-                     th:src="${#lists.isEmpty(galeria)} ? @{/img/sem-foto.svg} : @{'/img/' + ${galeria[0].arquivo}}"
-                     th:alt="${#lists.isEmpty(galeria)} ? |${produto.nome} (sem foto disponível)| : |${produto.nome} - ${galeria[0].rotulo}|"
-                     th:data-nome="${produto.nome}"
-                     th:data-sem-foto="@{/img/sem-foto.svg}"
-                     alt="Produto">
-                <button type="button" class="btn-favorito js-btn-favorito" aria-pressed="false"
-                        aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                </button>
-                <button type="button" class="detalhes-ampliar" id="btnAmpliar" aria-label="Ampliar imagem"
-                        th:if="${not #lists.isEmpty(galeria)}" th:text="'🔍 ' + ${txt['pg.detalhes.ampliar']}">&#x1F50D; Ampliar</button>
-                <p class="detalhes-legenda" id="legendaImagem" aria-live="polite"
-                   th:if="${not #lists.isEmpty(galeria)}" th:text="${galeria[0].rotulo}">Frente</p>
-            </div>
-
+            <!-- Coluna 2: Informações do Produto + Compra Integrada -->
             <div class="detalhes-info">
                 <p class="detalhes-status" th:unless="${#strings.isEmpty(txt['pg.detalhes.status'])}" th:text="${txt['pg.detalhes.status']}">Novo | +100 vendidos</p>
 
@@ -110,10 +124,12 @@
 
                 <p class="detalhes-avaliacao" th:unless="${#strings.isEmpty(txt['pg.detalhes.avaliacao'])}" th:text="${txt['pg.detalhes.avaliacao']}">4.9 ★★★★★ (120)</p>
 
-                <p class="preco-antigo preco-antigo-outlet" th:if="${produto.outlet}"
-                   th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 199,90</p>
-                <p class="preco detalhes-preco" th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</p>
-                <p class="outlet-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF no Outlet'"></p>
+                <div class="detalhes-faixa-preco">
+                    <p class="preco-antigo preco-antigo-outlet" th:if="${produto.outlet}"
+                       th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 199,90</p>
+                    <p class="preco detalhes-preco" th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</p>
+                    <span class="outlet-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF'"></span>
+                </div>
                 <p class="detalhes-pagamento" th:unless="${#strings.isEmpty(txt['pg.detalhes.pagamento'])}" th:text="${txt['pg.detalhes.pagamento']}">ou em até 3x sem juros</p>
 
                 <p class="detalhes-opcao detalhes-cor">
@@ -122,19 +138,66 @@
                     <strong th:text="${produto.cor != null and !#strings.isEmpty(#strings.trim(produto.cor))} ? ${produto.cor} : 'Não informada'">Rosa</strong>
                 </p>
 
-                <p class="detalhes-opcao" th:text="${txt['pg.detalhes.rotuloTamanho']}">Tamanho:</p>
-                <!-- Tamanhos do cadastro do produto; sem estoque fica desabilitado -->
+                <p class="detalhes-opcao" th:text="${txt['pg.detalhes.rotuloTamanho']}">Selecione o Tamanho:</p>
                 <div class="detalhes-tamanhos" role="radiogroup" aria-label="Tamanho do produto">
                     <button type="button" th:each="linha : ${produto.estoquePorTamanho}"
                             th:with="esgotado=${linha.quantidade == null or linha.quantidade le 0},
-                                     ativo=${linha.tamanho == produto.tamanhoInicial}"
+                                      ativo=${linha.tamanho == produto.tamanhoInicial}"
                             th:text="${linha.tamanho}"
                             th:classappend="${ativo} ? 'ativo'"
                             th:disabled="${esgotado}"
                             th:title="${esgotado} ? 'Esgotado' : (${linha.situacao == 'BAIXO'} ? |Últimas ${linha.quantidade} unidades| : null)"
-                            th:attr="data-tamanho=${linha.tamanho},data-estoque=${linha.quantidade == null ? 0 : linha.quantidade},aria-checked=${ativo ? 'true' : 'false'}">M</button>
+                            th:attr="data-tamanho=${linha.tamanho},aria-checked=${ativo ? 'true' : 'false'}">M</button>
                 </div>
                 <p class="detalhes-sem-tamanho" th:if="${produto.tamanhoInicial == null}">Nenhum tamanho disponível no momento.</p>
+
+                <!-- Bloco de Quantidade e Botões de Ação Vermelhos -->
+                <div class="detalhes-acoes-compra">
+                    <div class="detalhes-linha-qtd">
+                        <label for="quantidade" th:text="${txt['pg.detalhes.quantidade']}">Quantidade:</label>
+                        <select id="quantidade" class="js-qtd-input">
+                            <option value="1">1 unidade</option>
+                            <option value="2">2 unidades</option>
+                            <option value="3">3 unidades</option>
+                            <option value="4">4 unidades</option>
+                        </select>
+                        <span class="detalhes-estoque" th:text="${produto.tamanhoInicial != null} ? ${txt['pg.detalhes.estoque']} : ${txt['pg.detalhes.esgotado']}">Estoque disponível</span>
+                    </div>
+
+                    <div class="detalhes-botoes">
+                        <button type="button" class="btn-comprar btn-vermelho-cheio js-add-carrinho" data-ir-checkout
+                                th:attr="data-tamanho=${produto.tamanhoInicial}" th:disabled="${produto.tamanhoInicial == null}" th:text="${txt['pg.detalhes.btnComprar']}">Comprar agora</button>
+                        <button type="button" class="btn-comprar btn-vermelho-borda js-add-carrinho"
+                                th:attr="data-tamanho=${produto.tamanhoInicial}" th:disabled="${produto.tamanhoInicial == null}" th:text="${txt['pg.detalhes.btnCarrinho']}">Adicionar ao carrinho</button>
+                    </div>
+
+                    <p class="detalhes-vendedor"><th:block th:text="${txt['pg.detalhes.vendidoPor']}">Vendido por</th:block> <strong th:text="${txt['geral.nomeLoja']}">Estilo London Store</strong></p>
+                </div>
+
+                <!-- Faixa de Vantagens (estilo da referência) -->
+                <div class="detalhes-vantagens">
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"></path><path d="M17 9h4l3 3v4a2 2 0 0 1-2 2h-2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                        <div>
+                            <strong th:text="${txt['pg.detalhes.freteDestaque']} ?: 'Frete Grátis'">Frete Grátis</strong>
+                            <span th:text="${txt['pg.detalhes.freteTexto']} ?: 'Para pedidos acima de R$ 99'">Regiões selecionadas</span>
+                        </div>
+                    </div>
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <div>
+                            <strong>Envio Rápido</strong>
+                            <span th:text="${txt['pg.detalhes.prazo']} ?: 'Postagem expressa em até 24h'">Postagem rápida</span>
+                        </div>
+                    </div>
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <div>
+                            <strong>Compra Garantida</strong>
+                            <span>Garantia de 7 dias para devolução</span>
+                        </div>
+                    </div>
+                </div>
 
                 <h2 class="detalhes-subtitulo" th:text="${txt['pg.detalhes.subtitulo']}">O que você precisa saber sobre este produto</h2>
                 <ul class="detalhes-lista">
@@ -142,28 +205,6 @@
                         th:text="${txt['pg.detalhes.item' + n]}">Tecido macio e confortável.</li>
                 </ul>
             </div>
-
-            <aside class="detalhes-compra">
-                <p class="detalhes-frete" th:unless="${#strings.isEmpty(txt['pg.detalhes.freteDestaque']) and #strings.isEmpty(txt['pg.detalhes.freteTexto'])}"><strong th:text="${txt['pg.detalhes.freteDestaque']}">Frete grátis</strong> <th:block th:text="${txt['pg.detalhes.freteTexto']}">a partir de R$ 99 no Sul e de R$ 250 nas demais regiões</th:block></p>
-                <p th:unless="${#strings.isEmpty(txt['pg.detalhes.prazo'])}" th:text="${txt['pg.detalhes.prazo']}">Chegará em poucos dias úteis.</p>
-
-                <p class="detalhes-estoque" th:text="${produto.tamanhoInicial != null} ? ${txt['pg.detalhes.estoque']} : ${txt['pg.detalhes.esgotado']}">Estoque disponível</p>
-
-                <label for="quantidade" th:text="${txt['pg.detalhes.quantidade']}">Quantidade:</label>
-                <select id="quantidade" class="js-qtd-input">
-                    <option value="1">1 unidade</option>
-                    <option value="2">2 unidades</option>
-                    <option value="3">3 unidades</option>
-                </select>
-
-                <!-- "Comprar agora" põe no carrinho e já leva para a finalização da compra -->
-                <button type="button" class="btn-comprar js-add-carrinho" data-ir-checkout
-                        th:attr="data-tamanho=${produto.tamanhoInicial}" th:disabled="${produto.tamanhoInicial == null}" th:text="${txt['pg.detalhes.btnComprar']}">Comprar agora</button>
-                <button type="button" class="btn-comprar btn-secundario js-add-carrinho"
-                        th:attr="data-tamanho=${produto.tamanhoInicial}" th:disabled="${produto.tamanhoInicial == null}" th:text="${txt['pg.detalhes.btnCarrinho']}">Adicionar ao carrinho</button>
-
-                <p class="detalhes-vendedor"><th:block th:text="${txt['pg.detalhes.vendidoPor']}">Vendido por</th:block> <strong th:text="${txt['geral.nomeLoja']}">Estilo London Store</strong></p>
-            </aside>
 
         </section>
 

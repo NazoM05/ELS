@@ -3963,3 +3963,165 @@ input, select, textarea { min-width: 0; }
     .mp-btn { min-height: 42px; }
 }
 
+
+
+/* =====================================================================
+   9. Redesign da página de detalhes (galeria lateral + botões vermelhos)
+   Vem no fim do arquivo de propósito: sobrescreve as regras antigas de
+   .detalhes-* (grade de 4 colunas, caixa .detalhes-compra, tamanhos
+   quadrados). Escopo: body.pg-detalhes.
+   ===================================================================== */
+:root {
+    --vermelho-acao: #D32F2F;
+    --vermelho-acao-hover: #B71C1C;
+}
+
+.pg-detalhes .detalhes-box {
+    grid-template-columns: minmax(360px, 1.15fr) minmax(320px, 1fr);
+    gap: 40px;
+    align-items: start;
+    margin-bottom: 48px;
+}
+
+.pg-detalhes .detalhes-galeria { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+
+.pg-detalhes .detalhes-miniaturas { width: 68px; flex-shrink: 0; }
+.pg-detalhes .detalhes-mini {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: transform .15s, border-color .15s;
+}
+.pg-detalhes .detalhes-mini img { border: 0; border-radius: 6px; }   /* a borda agora é do botão (evita borda dupla) */
+.pg-detalhes .detalhes-mini.ativa { border-color: var(--vermelho-acao); transform: scale(1.04); }
+.pg-detalhes .detalhes-mini:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.pg-detalhes .detalhes-imagem {
+    flex: 1;
+    min-width: 0;
+    max-height: none;
+    border-radius: 20px;
+    background: #f8f8f8;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .06);
+}
+/* contain (e não cover): a guia de tamanhos e fotos de outras proporções aparecem inteiras */
+.pg-detalhes .detalhes-imagem img { object-fit: contain; }
+
+.pg-detalhes .detalhes-tag-topo {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #111;
+}
+
+/* Título e preço */
+.pg-detalhes .detalhes-titulo { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; font-weight: 700; margin: 8px 0 12px; }
+.pg-detalhes .detalhes-faixa-preco { display: flex; align-items: baseline; gap: 12px; margin: 6px 0; }
+.pg-detalhes .detalhes-faixa-preco .detalhes-preco { font-size: 32px; font-weight: 800; color: #111; margin: 0; }
+.pg-detalhes .detalhes-faixa-preco .outlet-desconto {
+    background: #fee2e2;
+    color: var(--vermelho-acao);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+/* Tamanhos em pílula */
+.pg-detalhes .detalhes-tamanhos { gap: 10px; margin: 10px 0 20px; }
+.pg-detalhes .detalhes-tamanhos button {
+    min-width: 48px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1.5px solid #e0e0e0;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    transition: all .2s ease;
+}
+.pg-detalhes .detalhes-tamanhos button:hover:not(:disabled):not(.ativo) { background: #fff; color: var(--ink); border-color: #000; }
+.pg-detalhes .detalhes-tamanhos button.ativo { background: #111; color: #fff; border-color: #111; }
+.pg-detalhes .detalhes-tamanhos button:disabled { background: var(--soft); color: var(--muted); border-color: var(--line); }
+
+/* Bloco de compra (substitui a antiga .detalhes-compra) */
+.pg-detalhes .detalhes-acoes-compra { background: #fafafa; border: 1px solid #ebebeb; border-radius: 16px; padding: 20px; margin: 20px 0 28px; }
+.pg-detalhes .detalhes-linha-qtd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; }
+.pg-detalhes .detalhes-linha-qtd select { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; background: #fff; font-weight: 600; }
+.pg-detalhes .detalhes-linha-qtd .detalhes-estoque { margin: 0 !important; }
+.pg-detalhes .detalhes-vendedor { margin: 14px 0 0; }
+.pg-detalhes .detalhes-botoes { display: flex; flex-direction: column; gap: 10px; }
+
+.pg-detalhes .btn-vermelho-cheio,
+.pg-detalhes .btn-vermelho-borda {
+    margin: 0;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    letter-spacing: .04em !important;
+    font-size: 15px !important;
+    text-transform: uppercase !important;
+    transition: background .2s, color .2s, transform .1s !important;
+}
+.pg-detalhes .btn-vermelho-cheio {
+    background: var(--vermelho-acao) !important;
+    color: #fff !important;
+    border: 2px solid var(--vermelho-acao) !important;
+    padding: 16px 24px !important;
+}
+.pg-detalhes .btn-vermelho-cheio:hover:not(:disabled) {
+    background: var(--vermelho-acao-hover) !important;
+    border-color: var(--vermelho-acao-hover) !important;
+    transform: translateY(-1px);
+}
+.pg-detalhes .btn-vermelho-borda {
+    background: transparent !important;
+    color: var(--vermelho-acao) !important;
+    border: 2px solid var(--vermelho-acao) !important;
+    padding: 15px 24px !important;
+}
+.pg-detalhes .btn-vermelho-borda:hover:not(:disabled) { background: #fdf2f2 !important; color: var(--vermelho-acao-hover) !important; }
+
+/* Faixa de vantagens */
+.pg-detalhes .detalhes-vantagens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 18px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    margin: 24px 0;
+}
+.pg-detalhes .vantagem-item { display: flex; align-items: center; gap: 12px; }
+.pg-detalhes .vantagem-item svg { color: var(--vermelho-acao); flex-shrink: 0; }
+.pg-detalhes .vantagem-item strong { display: block; font-size: 13px; color: #111; }
+.pg-detalhes .vantagem-item span { font-size: 11px; color: #666; }
+
+/* Tablet: as regras antigas de 1000px (grade 70px + 1fr) não valem mais; coluna única */
+@media (max-width: 1000px) {
+    .pg-detalhes .detalhes-box { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+/* Celular */
+@media (max-width: 640px) {
+    .pg-detalhes .detalhes-box { gap: 20px; }
+    /* imagem principal em cima, miniaturas abaixo: zera os order antigos (a ordem vem do column-reverse) */
+    .pg-detalhes .detalhes-galeria { flex-direction: column-reverse; width: 100%; }
+    .pg-detalhes .detalhes-imagem,
+    .pg-detalhes .detalhes-miniaturas { order: 0; width: 100%; }
+    .pg-detalhes .detalhes-miniaturas { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+    .pg-detalhes .detalhes-mini { width: 58px; flex: 0 0 58px; }
+    .pg-detalhes .detalhes-info { order: 0; }
+}
