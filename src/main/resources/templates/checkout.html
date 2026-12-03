@@ -160,18 +160,44 @@
                                 <strong th:text="${f.rotulo}">Pix</strong>
                                 <small th:switch="${f.name()}">
                                     <th:block th:case="'PIX'">Aprovação imediata</th:block>
-                                    <th:block th:case="'CARTAO'">Crédito pelo ambiente seguro Asaas</th:block>
+                                    <th:block th:case="'CARTAO'">Crédito à vista, processado pelo Asaas</th:block>
                                     <th:block th:case="*">Vencimento em 3 dias corridos</th:block>
                                 </small>
                             </span>
                         </label>
                     </div>
-                    <div class="checkout-pagamento-detalhe" id="detalheCartao" hidden>
+                    <div class="checkout-pagamento-detalhe cartao-detalhe" id="detalheCartao" hidden>
                         <div class="checkout-pagamento-icone" aria-hidden="true">▣</div>
-                        <div>
-                            <strong>Pagamento seguro com cartão</strong>
-                            <p>Ao confirmar o pedido, você será direcionado à página segura do Asaas para informar os dados do cartão. Os dados do cartão não são armazenados nesta loja.</p>
-                            <small>Crédito à vista ou parcelamento conforme as condições habilitadas na sua conta Asaas.</small>
+                        <div class="cartao-corpo">
+                            <strong>Cartão de crédito selecionado</strong>
+                            <p th:if="${!cartoesDisponivel or #lists.isEmpty(cartoesSalvos)}">Preencha os dados do cartão abaixo. O pagamento é feito à vista, no valor total do pedido, e processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
+                            <p th:if="${cartoesDisponivel and !#lists.isEmpty(cartoesSalvos)}">Escolha um cartão da sua carteira ou use outro. O pagamento é feito à vista, no valor total do pedido, e processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
+                            <!-- Cartões da carteira (/carteira). O id escolhido vai em cartaoSalvoId; "novo" = digitar outro cartão (campos abaixo) -->
+                            <div class="cartoes-salvos" data-cartoes-salvos role="radiogroup" aria-label="Cartões salvos na carteira"
+                                 th:if="${cartoesDisponivel and !#lists.isEmpty(cartoesSalvos)}">
+                                <label class="cartao-opcao" th:each="c : ${cartoesSalvos}" th:classappend="${c.vencido} ? 'cartao-opcao-vencido'">
+                                    <input type="radio" name="cartaoSalvoId" th:value="${c.id}" th:attr="data-vencido=${c.vencido}"
+                                           th:checked="${cartaoSelecionado == c.id.toString()}" th:disabled="${c.vencido}">
+                                    <span class="cartao-opcao-info">
+                                        <strong th:text="|${c.bandeira} final ${c.finalCartao}|">Visa final 1111</strong>
+                                        <small th:text="|${c.nomeTitular} · vence ${c.validadeTexto}|">Nome · vence 12/30</small>
+                                    </span>
+                                    <span class="cartao-tag" th:if="${c.padrao and !c.vencido}">Padrão</span>
+                                    <span class="cartao-tag cartao-tag-alerta" th:if="${c.vencido}">Vencido</span>
+                                </label>
+                                <label class="cartao-opcao">
+                                    <input type="radio" name="cartaoSalvoId" value="novo" th:checked="${cartaoSelecionado == 'novo'}">
+                                    <span class="cartao-opcao-info">
+                                        <strong>Usar outro cartão</strong>
+                                        <small>Digite os dados de um novo cartão</small>
+                                    </span>
+                                </label>
+                                <p class="campo-erro" th:if="${erros.containsKey('cartaoSalvo')}" th:text="${erros['cartaoSalvo']}" role="alert"></p>
+                            </div>
+                            <!-- Campos do cartão (fragments/cartao.html). Ficam desabilitados, e não são enviados, quando outra forma de pagamento ou um cartão salvo está escolhido -->
+                            <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>
+                            <small class="cartao-seguranca" th:if="${cartoesDisponivel and #lists.isEmpty(cartoesSalvos)}">Quer pagar mais rápido da próxima vez? Salve seu cartão na <a th:href="@{/carteira}">sua carteira</a>.</small>
+                            <small class="cartao-seguranca">Os dados digitados aqui são enviados com segurança, usados só para esta cobrança e não ficam guardados nesta loja. Os cartões da carteira guardam apenas um código seguro do Asaas e os 4 últimos dígitos (nunca o número completo nem o CVV).</small>
                         </div>
                     </div>
                     <div class="checkout-pagamento-detalhe checkout-boleto" id="detalheBoleto" hidden>
@@ -298,6 +324,8 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/js/cartao.js(v=1)}"></script>
+    <script th:src="@{/js/cartao-salvo.js(v=1)}"></script>
     <script>
         (() => {
             const pagina = document.getElementById('checkoutPagina');
@@ -309,6 +337,10 @@
                     const selecionado = pagina.querySelector('input[name="formaPagamento"]:checked')?.value;
                     if (detalheCartao) detalheCartao.hidden = selecionado !== 'CARTAO';
                     if (detalheBoleto) detalheBoleto.hidden = selecionado !== 'BOLETO';
+                    // Campos do cartão só são enviados quando o cartão é a forma escolhida
+                    pagina.querySelectorAll('#detalheCartao input').forEach((campo) => { campo.disabled = selecionado !== 'CARTAO'; });
+                    // Com cartão salvo escolhido, os campos de cartão novo ficam escondidos e não são enviados (js/cartao-salvo.js)
+                    window.aplicarCartaoSalvo?.();
                 };
                 radiosPagamento.forEach(radio => radio.addEventListener('change', atualizarFormaPagamento));
                 atualizarFormaPagamento();
@@ -561,8 +593,9 @@
             form?.addEventListener('submit', () => {
                 const botao = form.querySelector('.checkout-confirmar');
                 const botaoBoleto = form.querySelector('.checkout-gerar-boleto');
+                const pagandoComCartao = form.querySelector('input[name="formaPagamento"]:checked')?.value === 'CARTAO';
                 setTimeout(() => {
-                    if (botao) { botao.disabled = true; botao.textContent = 'Enviando...'; }
+                    if (botao) { botao.disabled = true; botao.textContent = pagandoComCartao ? 'Processando pagamento...' : 'Enviando...'; }
                     if (botaoBoleto) { botaoBoleto.disabled = true; botaoBoleto.textContent = 'Gerando boleto...'; }
                 }, 0);
             });

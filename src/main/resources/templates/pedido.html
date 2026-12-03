@@ -81,15 +81,20 @@
 
         <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}">
             <h2>Pagamento com cartão de crédito</h2>
-            <p class="campo-erro" th:if="${pagamentoErro}" role="alert">Não foi possível preparar o pagamento. Você pode tentar novamente abaixo.</p>
-            <p>Seu pedido está reservado e a cobrança é processada em ambiente seguro do Asaas. Informe os dados do cartão somente na página oficial do provedor.</p>
+            <!-- cartaoMensagem: motivo da recusa, enviado pelo servidor (flash) depois de uma tentativa com cartão -->
+            <p class="campo-erro" th:if="${cartaoMensagem != null}" th:text="${cartaoMensagem}" role="alert">Cartão não aprovado.</p>
+            <p class="campo-erro" th:if="${pagamentoErro and cartaoMensagem == null}" role="alert">Não foi possível processar o pagamento. Você pode tentar novamente abaixo.</p>
+            <p>Seu pedido está reservado. Informe os dados do cartão para pagar <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong> à vista. O pagamento é processado pelo Asaas e os dados do cartão não ficam guardados nesta loja.</p>
             <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
-            <a class="btn-comprar" th:if="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}"
-               th:href="${pedido.asaasInvoiceUrl}" target="_blank" rel="noopener noreferrer">Continuar para pagamento seguro</a>
-            <form th:unless="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}"
-                  th:action="@{'/pedido/' + ${pedido.id} + '/cobranca'}" method="post">
-                <button class="btn-comprar" type="submit" th:disabled="${!asaasDisponivel}">Gerar pagamento com cartão</button>
+            <form class="cartao-pedido-form" th:if="${asaasDisponivel}" id="formCartaoPedido"
+                  th:action="@{'/pedido/' + ${pedido.id} + '/cartao'}" method="post" novalidate>
+                <th:block th:replace="~{fragments/cartao :: campos(null)}"></th:block>
+                <button class="btn-comprar" type="submit">Pagar com cartão</button>
             </form>
+            <!-- Pedidos antigos, criados quando o cartão ainda usava a página hospedada do Asaas, mantêm esse link -->
+            <p th:if="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}">
+                <small>Prefere pagar na página do Asaas? <a th:href="${pedido.asaasInvoiceUrl}" target="_blank" rel="noopener noreferrer">Abrir página segura</a></small>
+            </p>
         </section>
 
         <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO'}">
@@ -191,6 +196,8 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}"
+            th:src="@{/js/cartao.js(v=1)}"></script>
     <script th:if="${asaasDisponivel and !pagamentoErro and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO' and (pedido.asaasBankSlipUrl == null or #strings.isEmpty(pedido.asaasBankSlipUrl))}">
         // O boleto ainda não existe (o Asaas não respondeu na confirmação): tenta gerar sozinho, uma vez.
         // Se falhar, a página volta com ?pagamento=erro e o botão manual continua disponível.
@@ -199,6 +206,13 @@
     <script th:if="${pedidoNovo}">
         // Compra concluída: esvazia o carrinho guardado no navegador
         window.EstiloLondonCarrinho?.limpar();
+    </script>
+    <script th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}">
+        // Evita cobrança dupla por clique repetido e avisa que o pagamento está sendo processado
+        document.getElementById('formCartaoPedido')?.addEventListener('submit', function () {
+            var b = this.querySelector('button[type="submit"]');
+            setTimeout(function () { if (b) { b.disabled = true; b.textContent = 'Processando pagamento...'; } }, 0);
+        });
     </script>
     <script th:inline="javascript" th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.asaasPaymentId != null}">
         (function () {

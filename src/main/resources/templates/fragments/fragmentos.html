@@ -180,9 +180,10 @@
             </div>
 
             <div class="sidebar-conta" sec:authorize="isAuthenticated()">
-                <p class="sidebar-conta-titulo" sec:authorize="hasRole('USUARIO') or hasRole('ADMIN')">Área do usuário</p>
-                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasRole('USUARIO') or hasRole('ADMIN')">Meus pedidos</a>
-                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('USUARIO') or hasRole('ADMIN')" th:if="${cashbackAtivo}">Minha carteira</a>
+                <p class="sidebar-conta-titulo" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')">Área do usuário</p>
+                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')">Meus pedidos</a>
+                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('ADMIN')">Minha carteira</a>
+                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('USUARIO')">Minha carteira</a>
                 <a class="sidebar-conta-link" th:href="@{/perfil}" th:text="${txt['geral.menuPerfil']}">Perfil</a>
                 <form class="sidebar-sair-form" th:action="@{/logout}" method="post">
                     <button type="submit" class="sidebar-conta-link sidebar-sair" th:text="${txt['geral.menuSair']}">Sair</button>

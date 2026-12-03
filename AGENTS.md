@@ -618,3 +618,13 @@ Validação: revisão estática; `./mvnw test -q` não executou porque o wrapper
 - [x] Adicionar endpoint autenticado para (re)gerar a cobrança e sincronização de pagamentos pendentes de todas as formas Asaas.
 - [x] Documentar migração SQL necessária em produção (`sql/asaas-cartao-boleto-postgresql.sql`).
 - [ ] Executar build/testes Maven e validar os fluxos no Asaas Sandbox; este ambiente não conseguiu baixar Maven 3.9.9.
+
+## Cartões salvos na carteira (03/12/2026)
+- [x] Cliente adiciona, remove e define o cartão padrão em `/carteira`; o `/checkout` oferece os cartões salvos (padrão pré-selecionado) ou "usar outro cartão".
+- [x] Só token do Asaas + bandeira + 4 últimos dígitos + nome + validade ficam no banco (`cartao_salvo`); número completo e CVV nunca são guardados. Detalhes em `docs/CARTOES-SALVOS.md`.
+- [x] Cliente fixo por conta no Asaas (`NAZO-USR-<id>`) para o token funcionar; limite de 5 cartões por conta.
+- [x] Migração SQL para produção: `sql/cartao-salvo-postgresql.sql` (também em `SQL-PRODUCAO.sql`).
+- [ ] Validar em sandbox do Asaas: `tokenizeCreditCard`, cobrança com `creditCardToken` e se o token exige o mesmo cliente da cobrança.
+- [ ] Oferecer cartões salvos também na tela do pedido (nova tentativa após recusa) e a opção "salvar este cartão" no checkout.
+- [ ] Atualizar a política de privacidade (agora há token de cartão e 4 últimos dígitos guardados).
+- Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (código não foi compilado nem testado fora do ambiente do desenvolvedor).

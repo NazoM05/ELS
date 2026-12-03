@@ -43,6 +43,21 @@ Se o Asaas não responder, o pedido mantém o status do banco e nada quebra. A c
 3. Consulta `/payments/{id}/pixQrCode` para obter imagem Base64 e Pix Copia e Cola.
 4. O webhook recebe eventos e consulta `/payments/{id}` para confirmar a situação.
 
+## Fluxo cartão de crédito (campos no checkout)
+
+O cartão é pago direto na API do Asaas, sem página hospedada:
+
+1. No checkout, ao escolher "Cartão de crédito", aparecem os campos número, nome impresso, validade (MM/AA) e CVV (`fragments/cartao.html` + `static/js/cartao.js`). Só é aceito pagamento à vista, no valor total do pedido.
+2. `POST /checkout` confere os campos do cartão (`DadosCartao.validar()`: Luhn, validade, CVV) **antes** de gravar o pedido. Com erro, a tela volta com as mensagens e o cliente digita o cartão de novo (a tela nunca devolve os dados do cartão).
+3. `PagamentoAsaasService.pagarComCartao` cria/reaproveita o cliente e a cobrança `billingType=CREDIT_CARD` (mesma lógica do boleto) e chama `POST /payments/{id}/payWithCreditCard` com `creditCard`, `creditCardHolderInfo` (nome, e-mail, CPF, CEP, número, telefone) e `remoteIp`.
+4. Aprovado (`CONFIRMED`): o serviço confirma pela mesma regra do webhook (consulta a cobrança, confere valor e referência, cashback uma vez) e o pedido vira **Pago**.
+5. Recusado: o pedido segue "Aguardando pagamento", a tela do pedido mostra o motivo e o formulário para tentar de novo (`POST /pedido/{id}/cartao`) com o mesmo cartão ou outro.
+6. Se a confirmação falhar depois da cobrança, o webhook ou a `SincronizacaoPagamentosJob` concluem o pedido.
+
+Segurança: número, validade e CVV existem só durante a requisição. Não são gravados, não entram no modelo da tela e o `toString` de `DadosCartao` os omite. Nada novo no banco (não há `ALTER TABLE` para o cartão direto). O IP do comprador vem de `X-Forwarded-For` (só se tiver formato de IP) ou do `remoteAddr`.
+
+Cartões de teste do Sandbox: ver https://docs.asaas.com/docs/cartoes-para-teste. Parcelamento não está implementado: o valor da parcela divergiria do total do pedido na conferência do webhook.
+
 ## Testes locais
 
 O Asaas precisa alcançar um endpoint público HTTPS. Para testes locais, exponha temporariamente a porta da aplicação com um túnel HTTPS (por exemplo, Cloudflare Tunnel ou ngrok) e cadastre a URL pública. Sandbox e Produção têm credenciais e webhooks independentes.

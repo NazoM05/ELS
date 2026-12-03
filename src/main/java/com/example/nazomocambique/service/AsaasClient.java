@@ -153,29 +153,41 @@ public class AsaasClient implements GatewayPagamento {
         return first instanceof Map<?,?> map ? (Map<String,Object>) map : null;
     }
 
+    /** Cliente do Asaas usado nas cobranças com cartão salvo: um fixo por conta (o token só vale para o cliente que o gerou). */
+    private static String clienteDaConta(Long usuarioId) { return "NAZO-USR-" + usuarioId; }
+
+    /** Localiza (ou cria) o cliente do Asaas pela referência externa e atualiza os dados de contato. Devolve o id do cliente. */
+    private String garantirCliente(String customerReference, SolicitacaoCobranca s) {
+        Map<String,Object> customerResp = localizarCliente(customerReference);
+        if (customerResp == null) {
+            Map<String,Object> customer = new LinkedHashMap<>();
+            customer.put("name", s.nome() == null || s.nome().isBlank() ? "Cliente Nazo" : s.nome().trim());
+            if (s.email() != null && !s.email().isBlank()) customer.put("email", s.email().trim());
+            preencherDadosCliente(customer, s);
+            customer.put("externalReference", customerReference);
+            customerResp = http.post().uri("/customers").headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(customer).retrieve().body(MAP);
+        }
+        String customerId = text(customerResp == null ? null : customerResp.get("id"));
+        if (customerId.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o cadastro do cliente.");
+        if (customerResp != null) {
+            Map<String,Object> atualizacao = new LinkedHashMap<>();
+            preencherDadosCliente(atualizacao, s);
+            if (!atualizacao.isEmpty()) {
+                http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
+                    .contentType(MediaType.APPLICATION_JSON).body(atualizacao).retrieve().toBodilessEntity();
+            }
+        }
+        return customerId;
+    }
+
     @Override public Cobranca criarCobrancaHospedada(SolicitacaoCobranca s) {
+        return criarCobranca(s, "NAZO-" + s.referencia());
+    }
+
+    private Cobranca criarCobranca(SolicitacaoCobranca s, String customerReference) {
         try {
-            String customerReference = "NAZO-" + s.referencia();
-            Map<String,Object> customerResp = localizarCliente(customerReference);
-            if (customerResp == null) {
-                Map<String,Object> customer = new LinkedHashMap<>();
-                customer.put("name", s.nome() == null || s.nome().isBlank() ? "Cliente Nazo" : s.nome().trim());
-                if (s.email() != null && !s.email().isBlank()) customer.put("email", s.email().trim());
-                preencherDadosCliente(customer, s);
-                customer.put("externalReference", customerReference);
-                customerResp = http.post().uri("/customers").headers(h -> h.set("access_token", props.apiKey()))
-                    .contentType(MediaType.APPLICATION_JSON).body(customer).retrieve().body(MAP);
-            }
-            String customerId = text(customerResp == null ? null : customerResp.get("id"));
-            if (customerId.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o cadastro do cliente.");
-            if (customerResp != null) {
-                Map<String,Object> atualizacao = new LinkedHashMap<>();
-                preencherDadosCliente(atualizacao, s);
-                if (!atualizacao.isEmpty()) {
-                    http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
-                        .contentType(MediaType.APPLICATION_JSON).body(atualizacao).retrieve().toBodilessEntity();
-                }
-            }
+            String customerId = garantirCliente(customerReference, s);
 
             Map<String,Object> payment = localizarCobranca(s.referencia());
             if (payment == null) {
@@ -200,6 +212,179 @@ public class AsaasClient implements GatewayPagamento {
             throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
         }
     }
+
+    /**
+     * Cartão de crédito direto pela API: garante cliente e cobrança (mesma lógica da fatura hospedada, billingType
+     * CREDIT_CARD) e então chama POST /payments/{id}/payWithCreditCard com os dados do cartão e do titular.
+     * Se o cartão for recusado a cobrança continua PENDING, então o cliente pode tentar de novo no mesmo pedido.
+     * Número, validade e CVV nunca vão para o log.
+     */
+    @Override public Pagamento pagarComCartao(SolicitacaoCartao s) {
+        Cobranca cobranca = criarCobrancaHospedada(s.cobranca());
+        String situacao = cobranca.status();
+        if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
+            // Já estava paga (reenvio do formulário): não cobra duas vezes.
+            return new Pagamento(cobranca.paymentId(), situacao, s.cobranca().referencia(), s.cobranca().valor().setScale(2, RoundingMode.HALF_UP));
+        }
+        try {
+            Map<String,Object> card = new LinkedHashMap<>();
+            card.put("holderName", s.cartao().nome());
+            card.put("number", s.cartao().numero());
+            card.put("expiryMonth", s.cartao().mesValidade());
+            card.put("expiryYear", s.cartao().anoValidade());
+            card.put("ccv", s.cartao().cvv());
+
+            Map<String,Object> holder = new LinkedHashMap<>();
+            holder.put("name", s.cobranca().nome() == null || s.cobranca().nome().isBlank() ? s.cartao().nome() : s.cobranca().nome().trim());
+            holder.put("email", s.titularEmail());
+            holder.put("cpfCnpj", somenteDigitos(s.titularCpf()));
+            holder.put("postalCode", somenteDigitos(s.titularCep()));
+            holder.put("addressNumber", s.titularNumero());
+            if (s.titularComplemento() != null && !s.titularComplemento().isBlank()) holder.put("addressComplement", s.titularComplemento().trim());
+            holder.put("mobilePhone", somenteDigitos(s.titularTelefone()));
+
+            Map<String,Object> body = new LinkedHashMap<>();
+            body.put("creditCard", card);
+            body.put("creditCardHolderInfo", holder);
+            body.put("remoteIp", s.ip());
+            return pagarCobrancaComCartao(cobranca.paymentId(), body, s.cobranca().referencia());
+        } catch (RestClientResponseException e) {
+            throw erroDeCartao(e, s.cobranca().referencia());
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao pagar com cartão o pedido {}: {}", s.cobranca().referencia(), e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    /**
+     * Cartão salvo na carteira: a cobrança nasce no cliente fixo da conta (o mesmo que tokenizou o cartão) e é paga só
+     * com o token (sem número nem CVV). Recusado: a cobrança continua PENDING e o cliente pode tentar outro cartão.
+     */
+    @Override public Pagamento pagarComCartaoSalvo(SolicitacaoCartaoSalvo s) {
+        String referencia = s.cobranca().referencia();
+        Cobranca cobranca = criarCobranca(s.cobranca(), clienteDaConta(s.usuarioId()));
+        String situacao = cobranca.status();
+        if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
+            return new Pagamento(cobranca.paymentId(), situacao, referencia, s.cobranca().valor().setScale(2, RoundingMode.HALF_UP));
+        }
+        try {
+            Map<String,Object> body = new LinkedHashMap<>();
+            body.put("creditCardToken", s.token());
+            body.put("remoteIp", s.ip());
+            return pagarCobrancaComCartao(cobranca.paymentId(), body, referencia);
+        } catch (RestClientResponseException e) {
+            throw erroDeCartao(e, referencia);
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao pagar com cartão salvo o pedido {}: {}", referencia, e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    private Pagamento pagarCobrancaComCartao(String paymentId, Map<String,Object> body, String referencia) {
+        Map<String,Object> r = http.post().uri("/payments/{id}/payWithCreditCard", paymentId)
+            .headers(h -> h.set("access_token", props.apiKey())).contentType(MediaType.APPLICATION_JSON)
+            .body(body).retrieve().body(MAP);
+        if (r == null || text(r.get("id")).isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o resultado do pagamento.");
+        BigDecimal value = r.get("value") instanceof Number n ? new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_UP) : null;
+        return new Pagamento(text(r.get("id")), text(r.get("status")), text(r.get("externalReference")), value);
+    }
+
+    /** 400/422 do Asaas = cartão não aprovado (mensagem segura para o cliente); outros códigos = serviço com problema. */
+    private PagamentoIndisponivelException erroDeCartao(RestClientResponseException e, String referencia) {
+        int codigo = e.getStatusCode().value();
+        log.warn("Asaas não aprovou o cartão do pedido {}: HTTP {}", referencia, codigo);
+        if (codigo == 400 || codigo == 422) {
+            return new CartaoRecusadoException(mensagemRecusa(e.getResponseBodyAsString()), e);
+        }
+        return new PagamentoIndisponivelException("Não foi possível processar o cartão agora. Tente novamente em instantes.", e);
+    }
+
+    /**
+     * Guardar cartão: garante o cliente fixo da conta no Asaas e chama POST /creditCard/tokenizeCreditCard.
+     * Número, validade e CVV nunca vão para o log; só o token, a bandeira e os 4 últimos dígitos voltam.
+     */
+    @Override public CartaoTokenizado tokenizarCartao(SolicitacaoTokenizacao s) {
+        try {
+            SolicitacaoCobranca contato = new SolicitacaoCobranca(null, BigDecimal.ZERO, "Cartão salvo", s.email(), s.nome(),
+                s.cpf(), s.telefone(), s.cep(), s.endereco(), s.numero(), s.complemento(), s.bairro(), "CREDIT_CARD", LocalDate.now());
+            String customerId = garantirCliente(clienteDaConta(s.usuarioId()), contato);
+
+            Map<String,Object> card = new LinkedHashMap<>();
+            card.put("holderName", s.cartao().nome());
+            card.put("number", s.cartao().numero());
+            card.put("expiryMonth", s.cartao().mesValidade());
+            card.put("expiryYear", s.cartao().anoValidade());
+            card.put("ccv", s.cartao().cvv());
+
+            Map<String,Object> holder = new LinkedHashMap<>();
+            holder.put("name", s.nome() == null || s.nome().isBlank() ? s.cartao().nome() : s.nome().trim());
+            holder.put("email", s.email());
+            holder.put("cpfCnpj", somenteDigitos(s.cpf()));
+            holder.put("postalCode", somenteDigitos(s.cep()));
+            holder.put("addressNumber", s.numero());
+            if (s.complemento() != null && !s.complemento().isBlank()) holder.put("addressComplement", s.complemento().trim());
+            holder.put("mobilePhone", somenteDigitos(s.telefone()));
+
+            Map<String,Object> body = new LinkedHashMap<>();
+            body.put("customer", customerId);
+            body.put("creditCard", card);
+            body.put("creditCardHolderInfo", holder);
+            body.put("remoteIp", s.ip());
+
+            Map<String,Object> r = http.post().uri("/creditCard/tokenizeCreditCard")
+                .headers(h -> h.set("access_token", props.apiKey())).contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(MAP);
+            String token = text(r == null ? null : r.get("creditCardToken"));
+            if (token.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o token do cartão.");
+            String finalCartao = somenteDigitos(text(r.get("creditCardNumber")));
+            if (finalCartao.length() > 4) finalCartao = finalCartao.substring(finalCartao.length() - 4);
+            if (finalCartao.length() < 4) {
+                String numero = s.cartao().numero();
+                finalCartao = numero.substring(numero.length() - 4);
+            }
+            return new CartaoTokenizado(token, nomeBandeira(text(r.get("creditCardBrand")), s.cartao()), finalCartao);
+        } catch (RestClientResponseException e) {
+            int codigo = e.getStatusCode().value();
+            log.warn("Asaas não aceitou guardar o cartão da conta {}: HTTP {}", s.usuarioId(), codigo);
+            if (codigo == 400 || codigo == 422) {
+                throw new CartaoRecusadoException(mensagemRecusa(e.getResponseBodyAsString()), e);
+            }
+            throw new PagamentoIndisponivelException("Não foi possível guardar o cartão agora. Tente novamente em instantes.", e);
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao guardar cartão da conta {}: {}", s.usuarioId(), e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    /** Nome amigável da bandeira (o Asaas manda MASTER, VISA, ELO...). Sem resposta útil, usa a detecção pelo número. */
+    static String nomeBandeira(String doAsaas, com.example.nazomocambique.model.DadosCartao cartao) {
+        String b = doAsaas == null ? "" : doAsaas.trim().toUpperCase();
+        switch (b) {
+            case "MASTER": case "MASTERCARD": return "Mastercard";
+            case "VISA": return "Visa";
+            case "ELO": return "Elo";
+            case "AMEX": return "Amex";
+            case "HIPERCARD": return "Hipercard";
+            case "DINERS": return "Diners";
+            default: break;
+        }
+        String detectada = cartao.bandeira();
+        return detectada.isBlank() ? "Cartão" : detectada;
+    }
+
+    /** Pega a descrição do primeiro erro devolvido pelo Asaas (ex.: "Transação não autorizada...") para mostrar ao cliente. */
+    static String mensagemRecusa(String corpo) {
+        if (corpo != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(corpo);
+            if (m.find()) {
+                String d = m.group(1).replace("\\\"", "\"").trim();
+                if (!d.isEmpty() && d.length() <= 200) return d;
+            }
+        }
+        return "O cartão não foi aprovado. Confira os dados ou use outro cartão.";
+    }
+
+    private static String somenteDigitos(String s) { return s == null ? "" : s.replaceAll("\\D", ""); }
 
     private static void preencherDadosCliente(Map<String,Object> customer, SolicitacaoCobranca s) {
         String cpf = s.cpf() == null ? "" : s.cpf().replaceAll("\\D", "");
