@@ -23,7 +23,7 @@ import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.UsuarioRepository;
 
 /** Regra: a gestão de usuários é só do ADMIN; desativar exige token CSRF e derruba a sessão de quem foi desativado. */
-// Banco próprio: o data.sql roda de novo neste contexto (usuários "admin", "separador" e "user")
+// Banco próprio: as contas "admin", "separador" e "user" vêm do UsuariosDeTesteRunner
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:usuarios-acesso")
 @AutoConfigureMockMvc
 class AdminUsuarioAcessoTests {

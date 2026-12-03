@@ -16,12 +16,25 @@ public interface GatewayPagamento {
 	record Pix(String paymentId, String status, String copiaECola, String qrBase64, OffsetDateTime expiraEm) {
 	}
 
+	record SolicitacaoCobranca(String referencia, BigDecimal valor, String descricao, String email,
+			String nome, String cpf, String telefone, String cep, String endereco, String numero,
+			String complemento, String bairro, String billingType, java.time.LocalDate vencimento) {
+	}
+
+	record Cobranca(String paymentId, String status, String invoiceUrl, String bankSlipUrl) {
+	}
+
 	/** Pagamento como o gateway informa (sempre consultado direto na API, nunca confiado do webhook). */
 	record Pagamento(String id, String status, String referencia, BigDecimal valor) {
 	}
 
 	/** @throws PagamentoIndisponivelException se o gateway recusou ou não respondeu */
 	Pix criarPix(SolicitacaoPix solicitacao);
+
+	/** Cria cobrança de boleto ou cartão usando a página segura hospedada pelo Asaas. */
+	default Cobranca criarCobrancaHospedada(SolicitacaoCobranca solicitacao) {
+		throw new PagamentoIndisponivelException("Esta forma de pagamento não está disponível neste gateway.");
+	}
 
 	/** Vazio se o gateway não conhece esse pagamento. @throws PagamentoIndisponivelException se não respondeu */
 	Optional<Pagamento> consultar(String paymentId);

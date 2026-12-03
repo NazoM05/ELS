@@ -42,13 +42,16 @@ public class CheckoutController {
 	private final ContaService contaService;
 	private final PagamentoAsaasService pagamentoService;
 	private final com.example.nazomocambique.service.CarteiraService carteiraService;
+	private final com.example.nazomocambique.service.NotaFiscalService notaFiscalService;
 
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
-			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService) {
+			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
+			com.example.nazomocambique.service.NotaFiscalService notaFiscalService) {
 		this.pedidoService = pedidoService;
 		this.contaService = contaService;
 		this.pagamentoService = pagamentoService;
 		this.carteiraService = carteiraService;
+		this.notaFiscalService = notaFiscalService;
 	}
 
 	@ModelAttribute("formasPagamento")
@@ -99,11 +102,16 @@ public class CheckoutController {
 		try {
 			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback);
 			// O pedido já está gravado. Se o Pix falhar, a tela do pedido oferece "Gerar Pix" de novo.
-			if (pedido.getFormaPagamento() == FormaPagamento.PIX && pagamentoService.disponivel()) {
+			if (pagamentoService.disponivel()) {
 				try {
-					pagamentoService.gerarPix(pedido.getId(), usuario.getId());
+					if (pedido.getFormaPagamento() == FormaPagamento.PIX) {
+						pagamentoService.gerarPix(pedido.getId(), usuario.getId());
+					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO || pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
+						pagamentoService.gerarCobrancaHospedada(pedido.getId(), usuario.getId());
+					}
 				} catch (RuntimeException e) {
-					log.warn("Pedido {} gravado, mas o Pix não foi gerado: {}", pedido.getCodigo(), e.getMessage(), e);
+					log.warn("Pedido {} gravado, mas a cobrança {} não foi gerada: {}", pedido.getCodigo(), pedido.getFormaPagamento(), e.getMessage(), e);
+					return "redirect:/pedido/" + pedido.getId() + "?novo=1&pagamento=erro";
 				}
 			}
 			return "redirect:/pedido/" + pedido.getId() + "?novo=1";
@@ -120,7 +128,7 @@ public class CheckoutController {
 
 	@GetMapping("/pedido/{id}")
 	public String pedido(@PathVariable Long id, @RequestParam(required = false) String novo,
-			@RequestParam(required = false) String pix, Principal principal, Model model) {
+			@RequestParam(required = false) String pix, @RequestParam(required = false) String pagamento, Principal principal, Model model) {
 		Usuario usuario = usuarioLogado(principal);
 		pagamentoService.sincronizarPedido(id, usuario.getId());
 		Pedido pedido = pedidoService.buscarDoUsuario(id, usuario.getId())
@@ -129,6 +137,8 @@ public class CheckoutController {
 		model.addAttribute("pedidoNovo", novo != null);
 		model.addAttribute("pixDisponivel", pagamentoService.disponivel());
 		model.addAttribute("pixErro", pix != null);
+		model.addAttribute("pagamentoErro", pagamento != null);
+		model.addAttribute("asaasDisponivel", pagamentoService.disponivel());
 		String qrImagem = null;
 		if (pedido.isPixAtivo()) {
 			try {
@@ -138,6 +148,8 @@ public class CheckoutController {
 			}
 		}
 		model.addAttribute("pixQrImagem", qrImagem);
+		model.addAttribute("notaFiscalDisponivel", notaFiscalService.doCliente(id, usuario.getId())
+				.map(n -> n.getUrlDanfe() != null && !n.getUrlDanfe().isBlank()).orElse(false));
 		// QR Code Pix estático com o total do pedido. Com o Asaas ligado vale o Pix do gateway (confirmação automática).
 		return "pedido";
 	}
@@ -152,6 +164,19 @@ public class CheckoutController {
 		} catch (RuntimeException e) {
 			log.error("PIX_DIAGNOSTICO: falha ao gerar Pix do pedido {}. Causa: {}", id, e.getMessage(), e);
 			return "redirect:/pedido/" + id + "?pix=erro";
+		}
+	}
+
+	/** (Re)gera a fatura de cartão ou o boleto de um pedido ainda pendente. */
+	@PostMapping("/pedido/{id}/cobranca")
+	public String gerarCobranca(@PathVariable Long id, Principal principal) {
+		Usuario usuario = usuarioLogado(principal);
+		try {
+			pagamentoService.gerarCobrancaHospedada(id, usuario.getId());
+			return "redirect:/pedido/" + id;
+		} catch (RuntimeException e) {
+			log.error("Falha ao gerar cobrança do pedido {}: {}", id, e.getMessage(), e);
+			return "redirect:/pedido/" + id + "?pagamento=erro";
 		}
 	}
 

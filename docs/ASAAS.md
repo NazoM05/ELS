@@ -18,6 +18,13 @@ Não versione `.env`, API Keys ou tokens.
 
 Depois de publicar a aplicação em HTTPS, cadastre `https://SEU-DOMINIO/webhooks/asaas` no painel Sandbox. Configure o mesmo token em `ASAAS_WEBHOOK_TOKEN` e habilite pelo menos `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` e `PAYMENT_REFUNDED`. O Asaas envia o token no header `asaas-access-token`.
 
+Camadas de proteção do endpoint (2026-12-01):
+
+1. `AsaasWebhookTokenFilter` confere o token **antes** de o corpo ser lido (comparação em tempo constante; sem token de 32+ caracteres configurado, nada é aceito) e recusa corpo declarado acima de 64 KB (413). Quem não tem o token recebe 401 sem que o JSON seja processado.
+2. `AsaasWebhookController` confere o token de novo, aceita só ids de cobrança no formato de identificador (letras, números, `_` e `-`, até 64) e ignora eventos que não mudam pedido.
+3. O aviso nunca é prova de pagamento: o serviço consulta a cobrança na API do Asaas e só `RECEIVED`/`CONFIRMED` com valor igual ao do pedido o marcam como pago.
+4. Aviso repetido não repete nada (cashback tem referência única). Uma segunda cobrança aprovada para um pedido que já estava pago não troca a cobrança de referência do pedido; fica um aviso único no histórico para a equipe estornar no Asaas.
+
 O endpoint consulta a cobrança diretamente na API antes de alterar o pedido. Só aceita status `CONFIRMED` ou `RECEIVED`, confere o valor e a referência externa do pedido, e evita creditar cashback duas vezes. O pedido cancelado não é reaberto; se houver recebimento posterior, o sistema solicita estorno.
 
 ## Plano B: sincronização do status (quando o aviso do webhook não chega)
@@ -25,7 +32,7 @@ O endpoint consulta a cobrança diretamente na API antes de alterar o pedido. S�
 Além do webhook, o sistema confere o pagamento direto na API do Asaas, só para pedidos Pix em "Aguardando pagamento" que já têm cobrança:
 
 - Ao abrir `/pedido/{id}` e a cada consulta de `/pedido/{id}/status` (a tela consulta a cada 5 s), no máximo uma ida ao Asaas por pedido a cada 15 s.
-- A tarefa agendada `PagamentoAsaasService.sincronizarPeriodicamente()` roda a cada 2 minutos (`asaas.sincronizacao-intervalo-ms` muda o intervalo) para os pedidos Pix pendentes das últimas 24 h.
+- A tarefa agendada `SincronizacaoPagamentosJob` roda a cada 2 minutos (`asaas.sincronizacao-intervalo-ms` muda o intervalo) para os pedidos pendentes das últimas 24 h. Ela é a única tarefa agendada desse tipo (antes o `PagamentoAsaasService` tinha uma segunda, e cada cobrança era consultada duas vezes por ciclo). Limite conhecido: um boleto ou cartão pago depois de 24 h, com o aviso do webhook perdido, só é confirmado quando o cliente abre o pedido; ver Fase 3 do plano em `AGENTS.md`.
 
 Se o Asaas não responder, o pedido mantém o status do banco e nada quebra. A confirmação usa a mesma regra do webhook (consulta a cobrança, confere valor e referência, não repete cashback), então os dois caminhos podem coexistir.
 
@@ -53,3 +60,14 @@ A API do Asaas exige que a conta tenha condições de receber Pix. A disponibili
 - [FAQ do Sandbox](https://docs.asaas.com/docs/faq-sandbox-1)
 
 O Sandbox pode ter restrições em alguns fluxos de QR Code Pix, conforme a FAQ oficial. Se o QR Code não puder ser pago no Sandbox, isso não significa necessariamente que o endpoint de produção terá o mesmo comportamento; valide as limitações antes da apresentação final.
+
+
+## Cartão de crédito e boleto no checkout
+
+O checkout cria a cobrança pela API `POST /payments` usando `billingType=CREDIT_CARD` ou `billingType=BOLETO`. Para cartão, a aplicação encaminha o cliente para `invoiceUrl`, página hospedada pelo Asaas; os dados do cartão não passam nem são armazenados no servidor da loja. Para boleto, a tela do pedido oferece `bankSlipUrl` para abrir/imprimir o PDF.
+
+A confirmação financeira continua dependendo do webhook de pagamentos do Asaas (eventos `PAYMENT_CONFIRMED` / `PAYMENT_RECEIVED`) e da consulta server-to-server à cobrança. A URL de retorno não confirma pagamento. O job de sincronização também consulta pedidos pendentes com qualquer forma de pagamento Asaas.
+
+Em produção, antes de publicar, executar `sql/asaas-cartao-boleto-postgresql.sql`, pois o perfil `prod` utiliza `spring.jpa.hibernate.ddl-auto=validate`. Em desenvolvimento, o Hibernate atualiza o schema automaticamente.
+
+No Sandbox, use os cartões de teste e os cenários de boleto documentados pelo Asaas. A integração não coleta número, validade ou CVV do cartão no site; o preenchimento ocorre no ambiente hospedado do Asaas.

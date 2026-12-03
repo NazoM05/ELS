@@ -18,8 +18,10 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatchers;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfFilter;
 
+import com.example.nazomocambique.config.AsaasProperties;
 import com.example.nazomocambique.repository.UsuarioRepository;
 import com.example.nazomocambique.service.ContaService;
 
@@ -38,6 +40,12 @@ public class SecurityConfig {
 	static AccessDeniedHandler acessoNegado() {
 		return (request, response, e) -> {
 			String accept = request.getHeader("Accept");
+			// Formulário comum cujo token CSRF venceu (página aberta há muito tempo ou sessão expirada):
+			// mostra uma página explicando, em vez de um JSON cru. Chamadas de dados (fetch) seguem com o 403 em JSON.
+			if (e instanceof CsrfException && accept != null && accept.contains(MediaType.TEXT_HTML_VALUE)) {
+				response.sendRedirect(request.getContextPath() + "/acesso-negado?motivo=csrf");
+				return;
+			}
 			boolean chamadaDeDados = !"GET".equalsIgnoreCase(request.getMethod())
 					|| (accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE));
 			if (chamadaDeDados) {
@@ -69,16 +77,18 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository) {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository, AsaasProperties asaasProps) {
 		http
-		// CSRF ligado para as ações da tela de separação e da gestão de usuários: sem isso, um site de
-		// terceiros poderia mudar a etapa de um pedido ou desativar uma conta usando a sessão de um admin logado.
-		// O resto do site continua sem CSRF, como antes (fora do escopo desta correção).
-		.csrf(csrf -> csrf.requireCsrfProtectionMatcher(RequestMatchers.anyOf(
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/admin/separacao/**"),
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/admin/usuarios/**"),
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/esqueci-senha"),
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/redefinir-senha"))))
+		// CSRF ligado para TODA operação que altera dados (POST, PUT, PATCH, DELETE), inclusive login e logout.
+		// Só ficam de fora: o webhook do Asaas (chamada de servidor para servidor, sem cookie de sessão; ele se
+		// autentica pelo token do cabeçalho, conferido no AsaasWebhookTokenFilter antes de ler o corpo) e o console H2, que só existe no perfil dev
+		// (nos demais perfis fica desligado), exige ADMIN e traz o próprio controle de sessão.
+		// Os formulários Thymeleaf (th:action) recebem o token sozinhos; chamadas fetch precisam enviá-lo no cabeçalho.
+		.csrf(csrf -> csrf.ignoringRequestMatchers(
+				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/webhooks/asaas"),
+				PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**")))
+		// Webhook do Asaas: o token do cabeçalho é conferido antes de qualquer leitura do corpo da requisição
+		.addFilterBefore(new AsaasWebhookTokenFilter(asaasProps), CsrfFilter.class)
 		// Conta desativada pelo admin perde a sessão aberta (antes da checagem de permissões)
 		.addFilterBefore(new ContaAtivaFilter(usuarioRepository), AuthorizationFilter.class)
 		.authorizeHttpRequests(auth -> auth 
@@ -89,7 +99,7 @@ public class SecurityConfig {
 				.requestMatchers("/colecao/**").permitAll()
 				.requestMatchers("/sobre", "/frete-e-entrega", "/trocas-e-devolucoes", "/politica-de-privacidade").permitAll()
 				.requestMatchers("/css/**", "/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/img/**", "/brand/**", "/logo-site/**", "/favicon.ico").permitAll()
-				// Webhook do Asaas: sem login; o token de autenticação é conferido no controller
+				// Webhook do Asaas: sem login; o token de autenticação é conferido no AsaasWebhookTokenFilter (e de novo no controller)
 				.requestMatchers(HttpMethod.POST, "/webhooks/asaas").permitAll()
 				// Console H2 (só existe nos perfis em que está ligado; PathRequest.toH2Console() exigia o bean e quebrava no Render)
 				.requestMatchers("/h2-console", "/h2-console/**").hasRole("ADMIN")
@@ -110,8 +120,9 @@ public class SecurityConfig {
 	    			.permitAll()
 	    		)
 	            .logout(logout -> logout
-	                // O menu usa um link (GET) para sair; com o CSRF ligado o Spring passaria a aceitar só POST
-	                .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
+	                // Sair é POST com token CSRF (o menu usa um formulário); um link GET deixaria qualquer site
+	                // de terceiros deslogar o cliente com uma simples imagem ou redirecionamento.
+	                .logoutUrl("/logout")
 	                .logoutSuccessUrl("/login?logout=true")
 	                .permitAll()
 	            )

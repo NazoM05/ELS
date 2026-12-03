@@ -79,6 +79,41 @@
             <p>O Asaas ainda não está configurado neste ambiente. O pedido foi registrado, mas o pagamento Pix será liberado quando a integração Sandbox estiver ativada.</p>
         </section>
 
+        <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}">
+            <h2>Pagamento com cartão de crédito</h2>
+            <p class="campo-erro" th:if="${pagamentoErro}" role="alert">Não foi possível preparar o pagamento. Você pode tentar novamente abaixo.</p>
+            <p>Seu pedido está reservado e a cobrança é processada em ambiente seguro do Asaas. Informe os dados do cartão somente na página oficial do provedor.</p>
+            <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
+            <a class="btn-comprar" th:if="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}"
+               th:href="${pedido.asaasInvoiceUrl}" target="_blank" rel="noopener noreferrer">Continuar para pagamento seguro</a>
+            <form th:unless="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}"
+                  th:action="@{'/pedido/' + ${pedido.id} + '/cobranca'}" method="post">
+                <button class="btn-comprar" type="submit" th:disabled="${!asaasDisponivel}">Gerar pagamento com cartão</button>
+            </form>
+        </section>
+
+        <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO'}">
+            <h2>Boleto bancário</h2>
+            <p class="campo-erro" th:if="${pagamentoErro}" role="alert">Não foi possível gerar o boleto. Confira a configuração do Asaas e tente novamente.</p>
+            <p>O boleto é emitido pelo Asaas. Após o pagamento, a confirmação ocorre automaticamente quando o banco compensar o título.</p>
+            <dl class="checkout-boleto-resumo">
+                <div><dt>Subtotal</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+                <div th:if="${pedido.frete != null}">
+                    <dt th:text="${pedido.servicoFrete != null and !#strings.isEmpty(pedido.servicoFrete)} ? |Frete (${pedido.servicoFrete}${pedido.prazoFreteDias != null ? ', ' + pedido.prazoFreteDias + ' dias úteis' : ''})| : 'Frete'">Frete</dt>
+                    <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                </div>
+                <div><dt>Valor do boleto</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+            </dl>
+            <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
+            <a class="btn-comprar" th:if="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
+               th:href="${pedido.asaasBankSlipUrl}" target="_blank" rel="noopener noreferrer">Abrir / imprimir boleto (PDF)</a>
+            <form id="formGerarBoleto" th:unless="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
+                  th:action="@{'/pedido/' + ${pedido.id} + '/cobranca'}" method="post">
+                <button class="btn-comprar" type="submit" th:disabled="${!asaasDisponivel}">Gerar boleto</button>
+            </form>
+            <small>O boleto vence em 3 dias corridos a partir da emissão. A compensação bancária pode levar até 3 dias úteis.</small>
+        </section>
+
         <div class="checkout-grid">
             <div class="checkout-coluna">
                 <section class="cadastro-form-box checkout-box">
@@ -120,6 +155,12 @@
                         </div>
                     </dl>
                 </section>
+
+                <section class="cadastro-form-box checkout-box" th:if="${notaFiscalDisponivel}">
+                    <h2>Nota fiscal</h2>
+                    <a class="adm-btn adm-btn-sec" th:href="@{'/pedido/' + ${pedido.id} + '/nota-fiscal/danfe'}"
+                       target="_blank" rel="noopener noreferrer">Abrir DANFE (PDF)</a>
+                </section>
             </div>
 
             <aside class="checkout-resumo" aria-label="Valores do pedido">
@@ -150,14 +191,28 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:if="${asaasDisponivel and !pagamentoErro and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO' and (pedido.asaasBankSlipUrl == null or #strings.isEmpty(pedido.asaasBankSlipUrl))}">
+        // O boleto ainda não existe (o Asaas não respondeu na confirmação): tenta gerar sozinho, uma vez.
+        // Se falhar, a página volta com ?pagamento=erro e o botão manual continua disponível.
+        document.getElementById('formGerarBoleto')?.submit();
+    </script>
     <script th:if="${pedidoNovo}">
         // Compra concluída: esvazia o carrinho guardado no navegador
         window.EstiloLondonCarrinho?.limpar();
     </script>
+    <script th:inline="javascript" th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.asaasPaymentId != null}">
+        (function () {
+            var url = /*[[@{/pedido/{id}/status(id=${pedido.id})}]]*/ '';
+            setInterval(function () {
+                fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) { if (d && d.status !== 'AGUARDANDO_PAGAMENTO') location.reload(); })
+                    .catch(function () { });
+            }, 8000);
+        })();
+    </script>
     <script th:if="${pixDisponivel and pedido.aguardandoPix}">
         (function () {
-            var box = document.getElementById('pix-box');
-            if (!box) return;
             var botao = document.getElementById('pix-copiar');
             var campo = document.getElementById('pix-codigo');
             if (botao && campo) {
@@ -167,14 +222,6 @@
                     Promise.resolve(ok).then(function () { botao.textContent = 'Código copiado!'; });
                 });
             }
-            // Pergunta ao servidor a cada 5 s; quando o webhook confirmar o pagamento, recarrega a página
-            var url = box.getAttribute('data-status-url');
-            setInterval(function () {
-                fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (d) { if (d && d.status !== 'AGUARDANDO_PAGAMENTO') location.reload(); })
-                    .catch(function () { });
-            }, 5000);
         })();
     </script>
 

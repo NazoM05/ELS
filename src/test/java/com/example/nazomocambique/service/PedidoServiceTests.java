@@ -2,6 +2,7 @@ package com.example.nazomocambique.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -77,6 +78,28 @@ class PedidoServiceTests {
 
 	private Produto recarregar() {
 		return produtoRepository.findById(produtoId).orElseThrow();
+	}
+
+	@Test
+	void quantidade_acima_do_limite_por_item_nao_finaliza_e_nao_altera_o_estoque() {
+		CheckoutException e = assertThrows(CheckoutException.class, () -> pedidoService.finalizar(usuarioId, entrega(),
+				List.of(new ItemCarrinho(produtoId, "M", PedidoService.MAX_QUANTIDADE_POR_ITEM + 1))));
+
+		assertTrue(e.getMessage().contains("máximo"));
+		assertEquals(3, recarregar().getEstoque().get("M"));
+		assertEquals(0, recarregar().getVendidasTotal());
+	}
+
+	@Test
+	void quantidade_zero_ou_negativa_nao_finaliza_e_nao_devolve_estoque() {
+		// Antes, uma quantidade negativa passava na conferência de estoque e aumentava o estoque do tamanho.
+		assertThrows(CheckoutException.class, () -> pedidoService.finalizar(usuarioId, entrega(),
+				List.of(new ItemCarrinho(produtoId, "M", -5))));
+		assertThrows(CheckoutException.class, () -> pedidoService.finalizar(usuarioId, entrega(),
+				List.of(new ItemCarrinho(produtoId, "M", 0))));
+
+		assertEquals(3, recarregar().getEstoque().get("M"));
+		assertEquals(0, recarregar().getVendidasTotal());
 	}
 
 	@Test

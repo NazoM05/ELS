@@ -15,13 +15,15 @@ import com.example.nazomocambique.service.PagamentoAsaasService;
 @RestController
 public class AsaasWebhookController {
     private static final Logger log = LoggerFactory.getLogger(AsaasWebhookController.class);
+    private static final java.util.regex.Pattern ID_COBRANCA = java.util.regex.Pattern.compile("^[A-Za-z0-9_-]{1,64}$");
     private final AsaasProperties props;
     private final PagamentoAsaasService service;
     public AsaasWebhookController(AsaasProperties props, PagamentoAsaasService service) { this.props = props; this.service = service; }
 
     @PostMapping("/webhooks/asaas")
     public ResponseEntity<Void> receber(@RequestHeader(name="asaas-access-token", required=false) String token, @RequestBody(required=false) Map<String,Object> body) {
-        if (!props.webhookConfigurado() || token == null || !java.security.MessageDigest.isEqual(props.webhookToken().getBytes(java.nio.charset.StandardCharsets.UTF_8), token.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+        // O filtro AsaasWebhookTokenFilter já recusa token inválido antes de o corpo ser lido; esta conferência fica como segunda barreira.
+        if (!props.tokenWebhookValido(token)) {
             log.warn("Webhook Asaas recusado: token ausente ou inválido.");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -32,7 +34,8 @@ public class AsaasWebhookController {
         if (!(paymentObj instanceof Map<?,?> payment)) return ResponseEntity.ok().build();
         Object rawId = payment.get("id");
         String id = rawId == null ? "" : rawId.toString();
-        if (id.isBlank() || id.equals("null")) return ResponseEntity.badRequest().build();
+        // O id vai para a URL da consulta ao Asaas: só aceita o formato de um identificador (ex.: pay_abc123).
+        if (!ID_COBRANCA.matcher(id).matches()) return ResponseEntity.badRequest().build();
         try { service.processarNotificacao(id); return ResponseEntity.ok().build(); }
         catch (RuntimeException e) { log.error("Falha ao processar webhook Asaas para cobrança {}", id, e); return ResponseEntity.status(HttpStatus.BAD_GATEWAY).build(); }
     }

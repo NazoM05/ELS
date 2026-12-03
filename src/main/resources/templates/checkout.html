@@ -72,7 +72,7 @@
                             <p class="campo-erro" th:if="${erros.containsKey('nome')}" th:text="${erros['nome']}" role="alert"></p>
                         </div>
                         <div class="cadastro-campo adm-c2">
-                            <label for="cpf">CPF (necessário para o Pix)</label>
+                            <label for="cpf">CPF</label>
                             <input type="text" id="cpf" name="cpf" maxlength="14" inputmode="numeric"
                                    placeholder="000.000.000-00" autocomplete="off" required
                                    th:value="${dados.cpf}" th:attr="aria-invalid=${erros.containsKey('cpf')}">
@@ -92,6 +92,7 @@
                                    placeholder="00000-000" autocomplete="postal-code" required
                                    th:value="${dados.cep}" th:attr="aria-invalid=${erros.containsKey('cep')}">
                             <p class="campo-erro" th:if="${erros.containsKey('cep')}" th:text="${erros['cep']}" role="alert"></p>
+                            <p id="cepStatus" class="checkout-opcional" aria-live="polite"></p>
                         </div>
                         <div class="cadastro-campo adm-c4">
                             <label for="endereco">Rua / Avenida</label>
@@ -159,11 +160,48 @@
                                 <strong th:text="${f.rotulo}">Pix</strong>
                                 <small th:switch="${f.name()}">
                                     <th:block th:case="'PIX'">Aprovação imediata</th:block>
-                                    <th:block th:case="'CARTAO'">Em até 3x sem juros</th:block>
-                                    <th:block th:case="*">Vencimento em 3 dias úteis</th:block>
+                                    <th:block th:case="'CARTAO'">Crédito pelo ambiente seguro Asaas</th:block>
+                                    <th:block th:case="*">Vencimento em 3 dias corridos</th:block>
                                 </small>
                             </span>
                         </label>
+                    </div>
+                    <div class="checkout-pagamento-detalhe" id="detalheCartao" hidden>
+                        <div class="checkout-pagamento-icone" aria-hidden="true">▣</div>
+                        <div>
+                            <strong>Pagamento seguro com cartão</strong>
+                            <p>Ao confirmar o pedido, você será direcionado à página segura do Asaas para informar os dados do cartão. Os dados do cartão não são armazenados nesta loja.</p>
+                            <small>Crédito à vista ou parcelamento conforme as condições habilitadas na sua conta Asaas.</small>
+                        </div>
+                    </div>
+                    <div class="checkout-pagamento-detalhe checkout-boleto" id="detalheBoleto" hidden>
+                        <div class="checkout-pagamento-icone" aria-hidden="true">▤</div>
+                        <div class="checkout-boleto-corpo">
+                            <strong>Boleto bancário</strong>
+                            <p>O boleto é gerado automaticamente ao confirmar o pedido, já com os dados de frete. Ele é emitido pelo Asaas e fica disponível na próxima tela, com o PDF para imprimir e a linha digitável para copiar.</p>
+                            <dl class="checkout-boleto-resumo" aria-live="polite">
+                                <div><dt>Frete incluído no boleto</dt><dd id="boletoFrete">—</dd></div>
+                                <div><dt>Valor do boleto</dt><dd id="boletoTotal">—</dd></div>
+                            </dl>
+
+                            <h3 class="checkout-boleto-titulo">Como pagar</h3>
+                            <ol class="checkout-boleto-passos">
+                                <li>Confira os dados de entrega e clique em <strong>Gerar boleto</strong> (ou em “Confirmar pedido”).</li>
+                                <li>Na tela do pedido, abra o PDF do boleto ou copie a <strong>linha digitável</strong>.</li>
+                                <li>Pague no app do seu banco, no internet banking, em caixa eletrônico, casa lotérica ou agência bancária, até o vencimento.</li>
+                                <li>Aguarde a compensação: o pedido é atualizado automaticamente assim que o banco confirmar o pagamento.</li>
+                            </ol>
+
+                            <ul class="checkout-boleto-avisos">
+                                <li><strong>Vencimento:</strong> 3 dias corridos após a emissão do boleto.</li>
+                                <li><strong>Compensação:</strong> pode levar até 3 dias úteis depois do pagamento.</li>
+                                <li><strong>Valor:</strong> o boleto sai com o total do pedido, já com frete e desconto de cashback, se usado.</li>
+                                <li><strong>Atenção:</strong> pague somente o boleto emitido por esta loja, conferindo o valor e o beneficiário antes de confirmar.</li>
+                            </ul>
+
+                            <button type="submit" class="btn-comprar checkout-gerar-boleto" th:disabled="${resumo.temErros}">Gerar boleto</button>
+                            <small>Ao clicar, seu pedido é confirmado e o boleto é gerado em seguida.</small>
+                        </div>
                     </div>
                     <p class="campo-erro" th:if="${erros.containsKey('formaPagamento')}" th:text="${erros['formaPagamento']}" role="alert"></p>
                 </section>
@@ -175,6 +213,8 @@
                     <h2 th:text="${txt['pg.checkout.resumo']}">Resumo</h2>
                     <button type="button" class="checkout-link js-editar-carrinho" th:text="${txt['pg.checkout.editar']}">Editar carrinho</button>
                 </div>
+
+                <p class="checkout-promo-aviso" th:if="${resumo.temDesconto}">Preço promocional válido enquanto durar o estoque</p>
 
                 <ul class="checkout-itens">
                     <li class="checkout-item" th:each="linha : ${resumo.linhas}" th:classappend="${linha.erro != null} ? 'com-erro'">
@@ -191,8 +231,11 @@
                                th:if="${linha.erro == null and linha.disponivel != null and linha.disponivel - linha.quantidade le 3}"
                                th:text="${linha.disponivel - linha.quantidade == 0} ? 'Você está levando a última unidade' : |Restam só ${linha.disponivel - linha.quantidade} depois da sua compra|">Últimas unidades</p>
                         </div>
-                        <span class="checkout-item-preco"
-                              th:text="${'R$ ' + #numbers.formatDecimal(linha.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                        <span class="checkout-item-preco">
+                            <s class="checkout-item-preco-antigo" th:if="${linha.emPromocao and linha.erro == null}"
+                               th:text="${'R$ ' + #numbers.formatDecimal(linha.totalOriginal, 1, 'POINT', 2, 'COMMA')}">R$ 49,90</s>
+                            <span th:text="${'R$ ' + #numbers.formatDecimal(linha.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                        </span>
                     </li>
                 </ul>
 
@@ -205,16 +248,29 @@
                     th:attr="data-subtotal=${resumo.subtotal},data-sul=${freteGratisSul},data-demais=${freteGratisDemais},data-valor-frete=${valorFrete},data-ufs-sul=${ufsSul},data-url-frete=@{/frete/cotar}">
                     <div>
                         <dt th:text="|Subtotal (${resumo.quantidadeTotal} ${resumo.quantidadeTotal == 1 ? 'item' : 'itens'})|">Subtotal</dt>
-                        <dd th:text="${'R$ ' + #numbers.formatDecimal(resumo.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                        <dd th:text="${'R$ ' + #numbers.formatDecimal(resumo.temDesconto ? resumo.subtotalOriginal : resumo.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                    </div>
+                    <div class="checkout-desconto" th:if="${resumo.temDesconto}">
+                        <dt>Desconto promocional</dt>
+                        <dd th:text="${'– R$ ' + #numbers.formatDecimal(resumo.desconto, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
                     </div>
                     <div>
                         <dt>Frete</dt>
                         <dd id="freteValor"
                             th:text="${!resumo.freteDefinido} ? 'Informe o estado' : (${resumo.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(resumo.frete, 1, 'POINT', 2, 'COMMA')})">Grátis</dd>
                     </div>
-                    <p class="checkout-frete-dica" id="freteDica"
-                       th:text="${resumo.faltaParaFreteGratis != null} ? |Faltam R$ ${#numbers.formatDecimal(resumo.faltaParaFreteGratis, 1, 'POINT', 2, 'COMMA')} para ganhar frete grátis.| : (${resumo.freteDefinido} ? '' : |Frete grátis a partir de R$ ${#numbers.formatDecimal(freteGratisSul, 1, 'POINT', 2, 'COMMA')} no Sul e de R$ ${#numbers.formatDecimal(freteGratisDemais, 1, 'POINT', 2, 'COMMA')} nas demais regiões.|)"
-                       th:hidden="${resumo.faltaParaFreteGratis == null and resumo.freteDefinido}">Faltam R$ 10,00</p>
+                    <div class="checkout-frete-progresso" id="freteProgresso">
+                        <p class="checkout-frete-dica" id="freteDica"
+                           th:text="${resumo.faltaParaFreteGratis != null} ? |Faltam R$ ${#numbers.formatDecimal(resumo.faltaParaFreteGratis, 1, 'POINT', 2, 'COMMA')} para ganhar frete grátis.| : (${resumo.freteGratis} ? 'Você ganhou frete grátis!' : (${resumo.freteDefinido} ? '' : |Frete grátis a partir de R$ ${#numbers.formatDecimal(freteGratisSul, 1, 'POINT', 2, 'COMMA')} no Sul e de R$ ${#numbers.formatDecimal(freteGratisDemais, 1, 'POINT', 2, 'COMMA')} nas demais regiões.|))"
+                           th:hidden="${resumo.faltaParaFreteGratis == null and resumo.freteDefinido and !resumo.freteGratis}">Faltam R$ 10,00</p>
+                        <div class="checkout-barra" id="freteBarraTrilho" role="progressbar" aria-label="Progresso para frete grátis"
+                             aria-valuemin="0" aria-valuemax="100"
+                             th:attr="aria-valuenow=${resumo.progressoFreteGratis != null ? resumo.progressoFreteGratis : 0}"
+                             th:hidden="${resumo.progressoFreteGratis == null or (resumo.progressoFreteGratis == 100 and !resumo.freteGratis)}"
+                             th:classappend="${resumo.progressoFreteGratis != null and resumo.progressoFreteGratis == 100} ? 'completa'">
+                            <span id="freteBarra" th:style="|width: ${resumo.progressoFreteGratis != null ? resumo.progressoFreteGratis : 0}%|"></span>
+                        </div>
+                    </div>
                     <div class="checkout-cashback checkout-cashback-pad" th:if="${saldoCarteira != null and saldoCarteira.signum() > 0}">
                         <label><input type="checkbox" id="usarCashback" name="usarCashback" value="true" th:attr="data-saldo=${saldoCarteira},data-total=${resumo.total}"> Usar meu cashback (saldo: <strong th:text="|R$ ${#numbers.formatDecimal(saldoCarteira,1,'POINT',2,'COMMA')}|"></strong>). O desconto será aplicado ao confirmar o pedido.</label>
                     </div>
@@ -245,6 +301,31 @@
     <script>
         (() => {
             const pagina = document.getElementById('checkoutPagina');
+            if (pagina) {
+                const radiosPagamento = pagina.querySelectorAll('input[name="formaPagamento"]');
+                const detalheCartao = document.getElementById('detalheCartao');
+                const detalheBoleto = document.getElementById('detalheBoleto');
+                const atualizarFormaPagamento = () => {
+                    const selecionado = pagina.querySelector('input[name="formaPagamento"]:checked')?.value;
+                    if (detalheCartao) detalheCartao.hidden = selecionado !== 'CARTAO';
+                    if (detalheBoleto) detalheBoleto.hidden = selecionado !== 'BOLETO';
+                };
+                radiosPagamento.forEach(radio => radio.addEventListener('change', atualizarFormaPagamento));
+                atualizarFormaPagamento();
+
+                // O boleto sai com o mesmo frete e total do resumo: espelha os valores sempre que o resumo muda
+                // (troca de estado, CEP, serviço de frete ou cashback).
+                const espelhar = (origemId, destinoId) => {
+                    const origem = document.getElementById(origemId);
+                    const destino = document.getElementById(destinoId);
+                    if (!origem || !destino) return;
+                    const copiar = () => { destino.textContent = origem.textContent.trim() || '—'; };
+                    copiar();
+                    new MutationObserver(copiar).observe(origem, { childList: true, characterData: true, subtree: true });
+                };
+                espelhar('freteValor', 'boletoFrete');
+                espelhar('totalValor', 'boletoTotal');
+            }
             const carrinho = window.EstiloLondonCarrinho;
             if (!pagina || !carrinho) return;
 
@@ -272,6 +353,22 @@
                 const ufsSul = (totais.dataset.ufsSul || '').split(',');
                 // true enquanto o frete na tela vem da cotação do servidor (opções de entrega)
                 let freteViaOpcoes = false;
+                // Barra de frete grátis: progresso = subtotal / (subtotal + quanto falta)
+                const barra = document.getElementById('freteBarra');
+                const trilho = document.getElementById('freteBarraTrilho');
+                const dicaFrete = document.getElementById('freteDica');
+                const mostrarProgresso = (subtotal, falta, gratis) => {
+                    const ganhou = gratis || !falta;
+                    const pct = ganhou ? 100 : Math.min(99, Math.floor((subtotal / (subtotal + falta)) * 100));
+                    // sem falta e sem frete grátis (ex.: cotação paga dos Correios): nada a mostrar
+                    const semMeta = !falta && !gratis;
+                    dicaFrete.textContent = falta ? `Faltam ${brl(falta)} para ganhar frete grátis.` : (gratis ? 'Você ganhou frete grátis!' : '');
+                    dicaFrete.hidden = !dicaFrete.textContent;
+                    trilho.hidden = semMeta;
+                    trilho.classList.toggle('completa', ganhou && !semMeta);
+                    trilho.setAttribute('aria-valuenow', String(pct));
+                    barra.style.width = `${pct}%`;
+                };
                 const atualizarFrete = () => {
                     if (freteViaOpcoes) return;
                     const uf = selectUf.value;
@@ -284,9 +381,7 @@
                     const cb = document.getElementById('usarCashback');
                     const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), subtotal + frete) : 0;
                     document.getElementById('totalValor').textContent = brl(subtotal + frete - desconto);
-                    const dica = document.getElementById('freteDica');
-                    dica.hidden = gratis;
-                    dica.textContent = gratis ? '' : `Faltam ${brl(minimo - subtotal)} para ganhar frete grátis.`;
+                    mostrarProgresso(subtotal, gratis ? 0 : minimo - subtotal, gratis);
                 };
 
                 // Opções de entrega: o servidor cota (Correios ou regra da loja), a tela só mostra e soma
@@ -305,10 +400,7 @@
                     const base = dados.subtotal + opcao.valor;
                     const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), base) : 0;
                     document.getElementById('totalValor').textContent = brl(base - desconto);
-                    const dica = document.getElementById('freteDica');
-                    const falta = dados.faltaParaFreteGratis;
-                    dica.hidden = !falta;
-                    dica.textContent = falta ? `Faltam ${brl(falta)} para ganhar frete grátis.` : '';
+                    mostrarProgresso(dados.subtotal, dados.faltaParaFreteGratis || 0, opcao.valor === 0);
                 };
 
                 const mostrarOpcoes = (dados) => {
@@ -419,19 +511,29 @@
                 return d;
             });
 
-            // Consulta CEP (ViaCEP); campos continuam editáveis caso o serviço esteja indisponível.
+            // Consulta CEP (ViaCEP): preenche rua, bairro, cidade e UF assim que o CEP tem 8 dígitos.
+            // Os campos continuam editáveis caso o serviço esteja indisponível.
             const cepCampo = document.getElementById('cep');
-            cepCampo?.addEventListener('blur', async () => {
-                const cep = cepCampo.value.replace(/\\D/g, '');
-                if (cep.length !== 8) return;
+            const cepStatus = document.getElementById('cepStatus');
+            let cepConsultado = '';
+            let cepConsultaId = 0;
+            const avisoCep = (texto) => { if (cepStatus) cepStatus.textContent = texto; };
+            const consultarCep = async () => {
+                const cep = (cepCampo.value || '').replace(/\D/g, '');
+                if (cep.length !== 8) { cepConsultado = ''; avisoCep(''); return; }
+                if (cep === cepConsultado) return;
+                cepConsultado = cep;
+                const id = ++cepConsultaId;
+                avisoCep('Buscando endereço...');
                 try {
                     const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-                    if (!resposta.ok) return;
+                    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
                     const endereco = await resposta.json();
-                    if (endereco.erro) return;
-                    const preencher = (id, valor) => {
-                        const campo = document.getElementById(id);
-                        if (campo && valor && !campo.value.trim()) campo.value = valor;
+                    if (id !== cepConsultaId) return;
+                    if (endereco.erro) { avisoCep('CEP não encontrado. Preencha o endereço manualmente.'); return; }
+                    const preencher = (campoId, valor) => {
+                        const campo = document.getElementById(campoId);
+                        if (campo && valor) campo.value = valor;
                     };
                     preencher('endereco', endereco.logradouro);
                     preencher('bairro', endereco.bairro);
@@ -441,18 +543,28 @@
                         ufCampo.value = endereco.uf;
                         ufCampo.dispatchEvent(new Event('change'));
                     }
+                    avisoCep('');
+                    const proximo = document.getElementById(endereco.logradouro ? 'numero' : 'endereco');
+                    proximo?.focus();
                 } catch (_) {
-                    // O preenchimento manual continua disponível.
+                    if (id === cepConsultaId) {
+                        cepConsultado = '';
+                        avisoCep('Não foi possível buscar o CEP agora. Preencha o endereço manualmente.');
+                    }
                 }
-            });
+            };
+            cepCampo?.addEventListener('input', consultarCep);
+            cepCampo?.addEventListener('blur', consultarCep);
 
             // Evita pedido duplicado com clique duplo
             const form = pagina.querySelector('form.checkout-grid');
             form?.addEventListener('submit', () => {
                 const botao = form.querySelector('.checkout-confirmar');
-                if (botao) {
-                    setTimeout(() => { botao.disabled = true; botao.textContent = 'Enviando...'; }, 0);
-                }
+                const botaoBoleto = form.querySelector('.checkout-gerar-boleto');
+                setTimeout(() => {
+                    if (botao) { botao.disabled = true; botao.textContent = 'Enviando...'; }
+                    if (botaoBoleto) { botaoBoleto.disabled = true; botaoBoleto.textContent = 'Gerando boleto...'; }
+                }, 0);
             });
         })();
     document.getElementById('usarCashback')?.addEventListener('change', () => {

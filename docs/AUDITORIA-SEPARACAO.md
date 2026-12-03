@@ -21,19 +21,19 @@ Banco de dados: o projeto usa H2 + JPA com um único usuário de banco, então n
 A proteção dos dados fica no servidor (Spring Security na URL + no controller). O console H2 segue só para ADMIN.
 
 ## Arquivos alterados
-- securityconfig/SecurityConfig.java – regra ADMIN/SEPARADOR, CSRF da separação, página de acesso negado, logout por link mantido
+- securityconfig/SecurityConfig.java – regra ADMIN/SEPARADOR, CSRF da separação, página de acesso negado, logout por link mantido (superado em 2026-12-01: logout agora é POST com token)
 - securityconfig/AcessoUsuario.java – conta desativada não entra
 - controller/AdminPedidoController.java (separação; antes AdminSeparacaoController) – @PreAuthorize ADMIN/SEPARADOR
 - controller/AcessoNegadoController.java + templates/acesso-negado.html – novos (+ uma regra em static/css/berzerk.css para a página de uma coluna)
 - templates/fragments/fragmentos.html – menu "Área do separador" só com a separação
 - templates/admin/pedido/separacao.html – token CSRF, correção do "[[", separador vê o código sem link para a ficha do admin
-- resources/data.sql – usuário separador (ROLE_SEPARADOR, senha de teste 1234)
+- resources/data.sql – (histórico) criava o usuário separador com senha de teste; hoje o data.sql não cria nenhuma conta e desativa contas que ainda usem aquele hash
 - model/Usuario.java – comentário dos perfis
 - test/.../securityconfig/SeparacaoAcessoTests.java – 15 testes de acesso
 
 ## Pendências recomendadas (fora do escopo)
-- O resto do site continua sem CSRF (formulários do admin, perfil, checkout).
-- Trocar a senha de teste (1234) de admin, user e separador antes de publicar.
+- O resto do site continua sem CSRF (formulários do admin, perfil, checkout). (superado em 2026-12-01: o CSRF passou a valer para todo o site; ver `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`)
+- Contas admin/user/separador com a senha de teste antiga não são mais criadas; bancos antigos têm essas contas desativadas pelo data.sql (e por SQL-PRODUCAO.sql em produção).
 - O teste em src/test/java/com/example/nm/ já falhava antes (pacote sem a aplicação) e pode ser apagado.
 
 ---

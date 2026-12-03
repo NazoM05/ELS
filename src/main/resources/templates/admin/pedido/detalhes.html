@@ -37,6 +37,7 @@
 
         <div th:if="${param.sucesso != null}" class="cadastro-alerta cadastro-alerta-ok" role="status">Acompanhamento salvo.</div>
         <div th:if="${param.semMudanca != null}" class="cadastro-alerta cadastro-alerta-ok" role="status">Nada mudou: escolha outra etapa, altere o rastreio ou escreva uma observação.</div>
+        <div th:if="${sucesso != null}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${sucesso}">Ok</div>
         <div th:if="${erro != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert" th:text="${erro}">Erro</div>
 
         <header class="adm-topo">
@@ -127,6 +128,55 @@
                             <dd th:text="${pedido.codigoRastreio}">AA123456789BR</dd>
                         </div>
                     </dl>
+                </section>
+
+                <section class="cadastro-form-box checkout-box" id="nota-fiscal">
+                    <h2>Nota fiscal (NF-e)</h2>
+                    <p class="adm-ajuda" th:if="${fiscal.homologacao and fiscal.ligado}">Ambiente de HOMOLOGAÇÃO: as notas não têm valor fiscal.</p>
+                    <dl class="perfil-dados" th:if="${fiscal.nota != null}">
+                        <div>
+                            <dt>Situação</dt>
+                            <dd><span class="status-pedido" th:classappend="'status-pedido-' + ${fiscal.nota.status.classe}" th:text="${fiscal.nota.status.rotulo}">Autorizada</span></dd>
+                        </div>
+                        <div th:if="${fiscal.nota.numero != null}">
+                            <dt>Número / série</dt>
+                            <dd th:text="${fiscal.nota.numero} + ' / ' + ${fiscal.nota.serie}">1 / 1</dd>
+                        </div>
+                        <div th:if="${fiscal.nota.chaveAcesso != null}">
+                            <dt>Chave de acesso</dt>
+                            <dd th:text="${fiscal.nota.chaveAcesso}">NFe...</dd>
+                        </div>
+                        <div th:if="${fiscal.nota.autorizadaEmFormatado != null}">
+                            <dt>Autorizada em</dt>
+                            <dd th:text="${fiscal.nota.autorizadaEmFormatado}">01/01/2026 10:00</dd>
+                        </div>
+                        <div th:if="${fiscal.nota.mensagem != null}">
+                            <dt>Mensagem da SEFAZ</dt>
+                            <dd th:text="${fiscal.nota.mensagem}">Mensagem</dd>
+                        </div>
+                    </dl>
+                    <p class="adm-ajuda" th:if="${fiscal.nota == null}">Nenhuma nota emitida para este pedido.</p>
+                    <p class="adm-ajuda" th:if="${fiscal.bloqueio != null and (fiscal.nota == null or fiscal.nota.status.name() == 'REJEITADA')}" th:text="${fiscal.bloqueio}">Motivo</p>
+
+                    <div class="pedido-admin-campos">
+                        <form th:if="${fiscal.podeEmitir}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/nota-fiscal'}" method="post">
+                            <button type="submit" class="btn-comprar" th:text="${fiscal.nota != null} ? 'Emitir de novo' : 'Emitir nota fiscal'">Emitir nota fiscal</button>
+                        </form>
+                        <form th:if="${fiscal.nota != null and fiscal.nota.status.emAndamento}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/nota-fiscal/atualizar'}" method="post">
+                            <button type="submit" class="adm-btn adm-btn-sec">Atualizar situação</button>
+                        </form>
+                        <a th:if="${fiscal.nota != null and fiscal.nota.autorizada and fiscal.nota.urlDanfe != null}" class="adm-btn adm-btn-sec"
+                           th:href="@{'/admin/pedidos/' + ${pedido.codigo} + '/nota-fiscal/danfe'}" target="_blank" rel="noopener noreferrer">Abrir DANFE</a>
+                        <a th:if="${fiscal.nota != null and fiscal.nota.autorizada and fiscal.nota.urlXml != null}" class="adm-btn adm-btn-sec"
+                           th:href="@{'/admin/pedidos/' + ${pedido.codigo} + '/nota-fiscal/xml'}" target="_blank" rel="noopener noreferrer">Baixar XML</a>
+                    </div>
+
+                    <form th:if="${fiscal.podeCancelar}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/nota-fiscal/cancelar'}" method="post" class="pedido-admin-campos">
+                        <label class="adm-rotulo" for="justificativaNota">Cancelar nota (justificativa, 15 a 255 caracteres)</label>
+                        <textarea id="justificativaNota" name="justificativa" class="adm-campo" rows="2" minlength="15" maxlength="255" required></textarea>
+                        <p class="adm-ajuda">A SEFAZ limita o prazo de cancelamento (em geral 24 horas). Cancelar a nota não cancela o pedido.</p>
+                        <button type="submit" class="adm-btn adm-btn-sec">Cancelar nota fiscal</button>
+                    </form>
                 </section>
 
                 <section class="cadastro-form-box checkout-box">
