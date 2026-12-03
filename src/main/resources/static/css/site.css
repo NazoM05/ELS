@@ -3963,3 +3963,18 @@ input, select, textarea { min-width: 0; }
     .mp-btn { min-height: 42px; }
 }
 
+/* Pagamento com cartão: campos digitados na própria loja (checkout e tela do pedido) */
+.cartao-detalhe { flex-wrap: wrap; }
+.cartao-corpo { min-width: 0; flex: 1; }
+.cartao-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; margin-top: 14px; }
+.cartao-c-numero { grid-column: span 4; }
+.cartao-c-nome { grid-column: span 2; }
+.cartao-c-validade, .cartao-c-cvv { grid-column: span 1; }
+.cartao-bandeira { margin-left: 6px; color: var(--muted); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.cartao-seguranca { display: block; margin-top: 12px; }
+.cartao-pedido-form { margin-top: 14px; }
+.cartao-pedido-form .btn-comprar { margin-top: 16px; }
+@media (max-width: 640px) {
+    .cartao-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cartao-c-numero, .cartao-c-nome { grid-column: span 2; }
+}

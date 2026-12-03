@@ -4,6 +4,8 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -14,14 +16,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+import com.example.nazomocambique.model.DadosCartao;
 import com.example.nazomocambique.model.DadosEntrega;
 import com.example.nazomocambique.model.FormaPagamento;
 import com.example.nazomocambique.model.ItemCarrinho;
 import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.Usuario;
+import com.example.nazomocambique.service.CartaoRecusadoException;
 import com.example.nazomocambique.service.CheckoutException;
 import com.example.nazomocambique.service.ContaService;
 import com.example.nazomocambique.service.PagamentoIndisponivelException;
@@ -96,9 +101,30 @@ public class CheckoutController {
 
 	@PostMapping("/checkout")
 	public String finalizar(@RequestParam(name = "item", required = false) List<String> item,
-			@ModelAttribute("dados") DadosEntrega dados, @RequestParam(name="usarCashback", defaultValue="false") boolean usarCashback, Principal principal, Model model) {
+			@ModelAttribute("dados") DadosEntrega dados, @RequestParam(name="usarCashback", defaultValue="false") boolean usarCashback,
+			@RequestParam(name = "cartaoNome", required = false) String cartaoNome,
+			@RequestParam(name = "cartaoNumero", required = false) String cartaoNumero,
+			@RequestParam(name = "cartaoValidade", required = false) String cartaoValidade,
+			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
+			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
 		Usuario usuario = usuarioLogado(principal);
 		List<ItemCarrinho> itens = PedidoService.lerItens(item);
+		// Cartão: confere os campos ANTES de gravar o pedido (cartão com erro de digitação não reserva estoque à toa).
+		// Os dados do cartão ficam só nesta variável: não vão para o modelo, então a tela nunca os devolve.
+		DadosCartao cartao = null;
+		if (pagamentoService.disponivel() && FormaPagamento.CARTAO == FormaPagamento.deTexto(dados.getFormaPagamento())) {
+			cartao = DadosCartao.deFormulario(cartaoNome, cartaoNumero, cartaoValidade, cartaoCvv);
+			Map<String, String> errosCartao = cartao.validar();
+			if (!errosCartao.isEmpty()) {
+				model.addAttribute("erros", errosCartao);
+				model.addAttribute("mensagens", List.of("Confira os dados do cartão e digite-os novamente."));
+				model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+				model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+				model.addAttribute("sincronizarCarrinho", false);
+				freteNaTela(model);
+				return "checkout";
+			}
+		}
 		try {
 			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback);
 			// O pedido já está gravado. Se o Pix falhar, a tela do pedido oferece "Gerar Pix" de novo.
@@ -106,9 +132,15 @@ public class CheckoutController {
 				try {
 					if (pedido.getFormaPagamento() == FormaPagamento.PIX) {
 						pagamentoService.gerarPix(pedido.getId(), usuario.getId());
-					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO || pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
+					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO) {
+						// Cartão recusado: o pedido já existe e segue aguardando; a tela do pedido mostra o motivo e o formulário.
+						pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request));
+					} else if (pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
 						pagamentoService.gerarCobrancaHospedada(pedido.getId(), usuario.getId());
 					}
+				} catch (CartaoRecusadoException e) {
+					redirect.addFlashAttribute("cartaoMensagem", e.getMessage());
+					return "redirect:/pedido/" + pedido.getId() + "?novo=1&pagamento=recusado";
 				} catch (RuntimeException e) {
 					log.warn("Pedido {} gravado, mas a cobrança {} não foi gerada: {}", pedido.getCodigo(), pedido.getFormaPagamento(), e.getMessage(), e);
 					return "redirect:/pedido/" + pedido.getId() + "?novo=1&pagamento=erro";
@@ -178,6 +210,47 @@ public class CheckoutController {
 			log.error("Falha ao gerar cobrança do pedido {}: {}", id, e.getMessage(), e);
 			return "redirect:/pedido/" + id + "?pagamento=erro";
 		}
+	}
+
+	/** Paga com cartão um pedido ainda pendente (cartão recusado antes, outro cartão, ou Asaas fora do ar na confirmação). */
+	@PostMapping("/pedido/{id}/cartao")
+	public String pagarComCartao(@PathVariable Long id,
+			@RequestParam(name = "cartaoNome", required = false) String cartaoNome,
+			@RequestParam(name = "cartaoNumero", required = false) String cartaoNumero,
+			@RequestParam(name = "cartaoValidade", required = false) String cartaoValidade,
+			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
+			HttpServletRequest request, RedirectAttributes redirect, Principal principal) {
+		Usuario usuario = usuarioLogado(principal);
+		DadosCartao cartao = DadosCartao.deFormulario(cartaoNome, cartaoNumero, cartaoValidade, cartaoCvv);
+		Map<String, String> erros = cartao.validar();
+		if (!erros.isEmpty()) {
+			redirect.addFlashAttribute("cartaoMensagem", "Confira os dados do cartão: " + String.join(" ", erros.values()));
+			return "redirect:/pedido/" + id + "?pagamento=recusado";
+		}
+		try {
+			pagamentoService.pagarComCartao(id, usuario.getId(), cartao, ipDoCliente(request));
+			return "redirect:/pedido/" + id;
+		} catch (CartaoRecusadoException e) {
+			redirect.addFlashAttribute("cartaoMensagem", e.getMessage());
+			return "redirect:/pedido/" + id + "?pagamento=recusado";
+		} catch (RuntimeException e) {
+			// Não loga a mensagem completa de causas HTTP com corpo: só o tipo e o pedido (nada de cartão aqui, mas por cautela).
+			log.warn("Falha ao pagar com cartão o pedido {}: {}", id, e.getMessage());
+			redirect.addFlashAttribute("cartaoMensagem", e.getMessage());
+			return "redirect:/pedido/" + id + "?pagamento=erro";
+		}
+	}
+
+	/** IP do comprador, exigido pelo Asaas no pagamento com cartão (antifraude). Atrás de proxy usa X-Forwarded-For. */
+	private static String ipDoCliente(HttpServletRequest request) {
+		String encaminhado = request.getHeader("X-Forwarded-For");
+		if (encaminhado != null && !encaminhado.isBlank()) {
+			String primeiro = encaminhado.split(",")[0].trim();
+			if (primeiro.matches("^[0-9a-fA-F:.]{3,45}$")) { // só formato de IP (v4 ou v6); qualquer outra coisa é ignorada
+				return primeiro;
+			}
+		}
+		return request.getRemoteAddr();
 	}
 
 	/** Consultado pela tela do pedido a cada poucos segundos: quando o Pix é pago, a página se atualiza sozinha. */

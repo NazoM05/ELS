@@ -28,8 +28,27 @@ public interface GatewayPagamento {
 	record Pagamento(String id, String status, String referencia, BigDecimal valor) {
 	}
 
+	/**
+	 * Cobrança de cartão de crédito feita direto na API (sem página hospedada). Os dados do cartão só passam pela
+	 * requisição e nunca são gravados. "cobranca" traz os dados do cliente/pedido (billingType CREDIT_CARD);
+	 * os campos "titular*" são o titular do cartão exigido pelo Asaas (antifraude); "ip" é o IP do comprador.
+	 */
+	record SolicitacaoCartao(SolicitacaoCobranca cobranca, com.example.nazomocambique.model.DadosCartao cartao,
+			String titularEmail, String titularCpf, String titularCep, String titularNumero,
+			String titularComplemento, String titularTelefone, String ip) {
+	}
+
 	/** @throws PagamentoIndisponivelException se o gateway recusou ou não respondeu */
 	Pix criarPix(SolicitacaoPix solicitacao);
+
+	/**
+	 * Cria (ou reaproveita) a cobrança do pedido e paga com o cartão informado.
+	 * @throws CartaoRecusadoException se o cartão não foi aprovado
+	 * @throws PagamentoIndisponivelException se o gateway não respondeu
+	 */
+	default Pagamento pagarComCartao(SolicitacaoCartao solicitacao) {
+		throw new PagamentoIndisponivelException("Pagamento com cartão não disponível neste gateway.");
+	}
 
 	/** Cria cobrança de boleto ou cartão usando a página segura hospedada pelo Asaas. */
 	default Cobranca criarCobrancaHospedada(SolicitacaoCobranca solicitacao) {

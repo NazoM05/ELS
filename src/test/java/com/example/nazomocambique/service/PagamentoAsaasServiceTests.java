@@ -22,6 +22,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import com.example.nazomocambique.config.AsaasProperties;
 import com.example.nazomocambique.model.Categoria;
 import com.example.nazomocambique.model.ConfiguracaoCashback;
+import com.example.nazomocambique.model.DadosCartao;
 import com.example.nazomocambique.model.DadosEntrega;
 import com.example.nazomocambique.model.Genero;
 import com.example.nazomocambique.model.ItemCarrinho;
@@ -68,6 +69,8 @@ class PagamentoAsaasServiceTests {
 		int pixCriados;
 		int cobrancasCriadas;
 		int consultas;
+		int cartoesCobrados;
+		boolean recusarCartao;
 		boolean falhar;
 		Pagamento pagamento;
 
@@ -83,6 +86,17 @@ class PagamentoAsaasServiceTests {
 			return new Cobranca("pay_hosted_" + cobrancasCriadas, "PENDING",
 				s.billingType().equals("CREDIT_CARD") ? "https://sandbox.asaas.com/i/teste" : null,
 				s.billingType().equals("BOLETO") ? "https://sandbox.asaas.com/b/pdf/teste" : null);
+		}
+
+		/** Cartão direto na API: aprova (CONFIRMED, valor do pedido) ou recusa conforme o teste mandar. */
+		@Override
+		public Pagamento pagarComCartao(SolicitacaoCartao s) {
+			cartoesCobrados++;
+			if (recusarCartao) {
+				throw new CartaoRecusadoException("Transação não autorizada (teste).");
+			}
+			pagamento = new Pagamento("pay_card_1", "CONFIRMED", s.cobranca().referencia(), s.cobranca().valor());
+			return pagamento;
 		}
 
 		@Override
@@ -166,6 +180,100 @@ class PagamentoAsaasServiceTests {
 		assertEquals("pay_hosted_1", lido.getAsaasPaymentId());
 		assertEquals("https://sandbox.asaas.com/i/teste", lido.getAsaasInvoiceUrl());
 		assertEquals(1, gateway.cobrancasCriadas);
+	}
+
+	// ---------------------------------------------------------------- cartão direto na API
+
+	private static final DadosCartao CARTAO_OK = DadosCartao.deFormulario("Comprador Cartao", "4111 1111 1111 1111", "12/99", "123");
+
+	/** CPF válido e único por chamada (o CPF é único por conta e o pedido exige um CPF válido). */
+	private static String cpfValidoNovo() {
+		long semente = System.nanoTime();
+		int[] d = new int[11];
+		for (int i = 0; i < 9; i++) {
+			d[i] = (int) (semente % 10);
+			semente /= 10;
+		}
+		d[0] = (d[0] + 1) % 10; // evita sequência de dígitos iguais
+		d[1] = d[0] == d[1] ? (d[1] + 3) % 10 : d[1];
+		int soma = 0;
+		for (int i = 0; i < 9; i++) soma += d[i] * (10 - i);
+		d[9] = (soma * 10 % 11) % 10;
+		soma = 0;
+		for (int i = 0; i < 10; i++) soma += d[i] * (11 - i);
+		d[10] = (soma * 10 % 11) % 10;
+		StringBuilder sb = new StringBuilder();
+		for (int x : d) sb.append(x);
+		return sb.toString();
+	}
+
+	private Pedido venderComCartao() {
+		DadosEntrega d = new DadosEntrega();
+		d.setNome("Comprador Cartao");
+		d.setCpf(cpfValidoNovo());
+		d.setTelefone("(51) 99999-9999");
+		d.setCep("90000-000");
+		d.setEndereco("Rua A");
+		d.setNumero("1");
+		d.setBairro("Centro");
+		d.setCidade("Porto Alegre");
+		d.setUf("RS");
+		d.setFormaPagamento("CARTAO");
+		return pedidoService.finalizar(usuarioId, d, List.of(new ItemCarrinho(produtoId, "M", 1)));
+	}
+
+	@Test
+	void cartaoAprovadoConfirmaOPedidoNaHora() {
+		Pedido p = venderComCartao();
+
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+
+		Pedido lido = ler(p);
+		assertEquals(StatusPedido.PAGO, lido.getStatus());
+		assertEquals("pay_card_1", lido.getAsaasPaymentId());
+		assertEquals(1, gateway.cartoesCobrados);
+	}
+
+	@Test
+	void cartaoRecusadoMantemOPedidoAguardandoEPermiteNovaTentativa() {
+		Pedido p = venderComCartao();
+		gateway.recusarCartao = true;
+
+		assertThrows(CartaoRecusadoException.class, () -> servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+		assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, ler(p).getStatus());
+
+		gateway.recusarCartao = false;
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+		assertEquals(StatusPedido.PAGO, ler(p).getStatus());
+	}
+
+	@Test
+	void cartaoComDadosInvalidosNaoChegaAoGateway() {
+		Pedido p = venderComCartao();
+		DadosCartao invalido = DadosCartao.deFormulario("Comprador", "4111 1111 1111 1112", "12/99", "123");
+
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartao(p.getId(), usuarioId, invalido, "200.10.10.10"));
+		assertEquals(0, gateway.cartoesCobrados);
+	}
+
+	@Test
+	void cartaoNaoPagaPedidoDeOutroClienteNemPedidoPix() {
+		Pedido cartao = venderComCartao();
+		Long outro = novoUsuario();
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartao(cartao.getId(), outro, CARTAO_OK, "200.10.10.10"));
+
+		Pedido pix = vender();
+		assertThrows(PagamentoIndisponivelException.class, () -> servico.pagarComCartao(pix.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+		assertEquals(0, gateway.cartoesCobrados);
+	}
+
+	@Test
+	void pedidoJaPagoNaoEhCobradoDeNovoNoCartao() {
+		Pedido p = venderComCartao();
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10"));
+
+		assertEquals(1, gateway.cartoesCobrados);
 	}
 
 	@Test

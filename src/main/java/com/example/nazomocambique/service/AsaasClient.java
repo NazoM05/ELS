@@ -201,6 +201,74 @@ public class AsaasClient implements GatewayPagamento {
         }
     }
 
+    /**
+     * Cartão de crédito direto pela API: garante cliente e cobrança (mesma lógica da fatura hospedada, billingType
+     * CREDIT_CARD) e então chama POST /payments/{id}/payWithCreditCard com os dados do cartão e do titular.
+     * Se o cartão for recusado a cobrança continua PENDING, então o cliente pode tentar de novo no mesmo pedido.
+     * Número, validade e CVV nunca vão para o log.
+     */
+    @Override public Pagamento pagarComCartao(SolicitacaoCartao s) {
+        Cobranca cobranca = criarCobrancaHospedada(s.cobranca());
+        String situacao = cobranca.status();
+        if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
+            // Já estava paga (reenvio do formulário): não cobra duas vezes.
+            return new Pagamento(cobranca.paymentId(), situacao, s.cobranca().referencia(), s.cobranca().valor().setScale(2, RoundingMode.HALF_UP));
+        }
+        try {
+            Map<String,Object> card = new LinkedHashMap<>();
+            card.put("holderName", s.cartao().nome());
+            card.put("number", s.cartao().numero());
+            card.put("expiryMonth", s.cartao().mesValidade());
+            card.put("expiryYear", s.cartao().anoValidade());
+            card.put("ccv", s.cartao().cvv());
+
+            Map<String,Object> holder = new LinkedHashMap<>();
+            holder.put("name", s.cobranca().nome() == null || s.cobranca().nome().isBlank() ? s.cartao().nome() : s.cobranca().nome().trim());
+            holder.put("email", s.titularEmail());
+            holder.put("cpfCnpj", somenteDigitos(s.titularCpf()));
+            holder.put("postalCode", somenteDigitos(s.titularCep()));
+            holder.put("addressNumber", s.titularNumero());
+            if (s.titularComplemento() != null && !s.titularComplemento().isBlank()) holder.put("addressComplement", s.titularComplemento().trim());
+            holder.put("mobilePhone", somenteDigitos(s.titularTelefone()));
+
+            Map<String,Object> body = new LinkedHashMap<>();
+            body.put("creditCard", card);
+            body.put("creditCardHolderInfo", holder);
+            body.put("remoteIp", s.ip());
+
+            Map<String,Object> r = http.post().uri("/payments/{id}/payWithCreditCard", cobranca.paymentId())
+                .headers(h -> h.set("access_token", props.apiKey())).contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(MAP);
+            if (r == null || text(r.get("id")).isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o resultado do pagamento.");
+            BigDecimal value = r.get("value") instanceof Number n ? new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_UP) : null;
+            return new Pagamento(text(r.get("id")), text(r.get("status")), text(r.get("externalReference")), value);
+        } catch (RestClientResponseException e) {
+            int codigo = e.getStatusCode().value();
+            log.warn("Asaas não aprovou o cartão do pedido {}: HTTP {}", s.cobranca().referencia(), codigo);
+            if (codigo == 400 || codigo == 422) {
+                throw new CartaoRecusadoException(mensagemRecusa(e.getResponseBodyAsString()), e);
+            }
+            throw new PagamentoIndisponivelException("Não foi possível processar o cartão agora. Tente novamente em instantes.", e);
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao pagar com cartão o pedido {}: {}", s.cobranca().referencia(), e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    /** Pega a descrição do primeiro erro devolvido pelo Asaas (ex.: "Transação não autorizada...") para mostrar ao cliente. */
+    static String mensagemRecusa(String corpo) {
+        if (corpo != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(corpo);
+            if (m.find()) {
+                String d = m.group(1).replace("\\\"", "\"").trim();
+                if (!d.isEmpty() && d.length() <= 200) return d;
+            }
+        }
+        return "O cartão não foi aprovado. Confira os dados ou use outro cartão.";
+    }
+
+    private static String somenteDigitos(String s) { return s == null ? "" : s.replaceAll("\\D", ""); }
+
     private static void preencherDadosCliente(Map<String,Object> customer, SolicitacaoCobranca s) {
         String cpf = s.cpf() == null ? "" : s.cpf().replaceAll("\\D", "");
         if (cpf.length() == 11 || cpf.length() == 14) customer.put("cpfCnpj", cpf);

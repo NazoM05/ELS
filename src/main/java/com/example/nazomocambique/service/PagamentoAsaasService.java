@@ -19,6 +19,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.example.nazomocambique.config.AsaasProperties;
+import com.example.nazomocambique.model.DadosCartao;
 import com.example.nazomocambique.model.FormaPagamento;
 import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.StatusPedido;
@@ -28,6 +29,7 @@ import com.example.nazomocambique.service.GatewayPagamento.Pagamento;
 import com.example.nazomocambique.service.GatewayPagamento.Pix;
 import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoPix;
 import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoCobranca;
+import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoCartao;
 import com.example.nazomocambique.service.GatewayPagamento.Cobranca;
 
 /**
@@ -93,6 +95,68 @@ public class PagamentoAsaasService {
 		if (solicitacao == null) return;
 		Cobranca cobranca = gateway.criarCobrancaHospedada(solicitacao);
 		tx.executeWithoutResult(status -> gravarCobranca(pedidoId, cobranca, solicitacao.billingType()));
+	}
+
+	/**
+	 * Paga o pedido com os dados de cartão digitados no checkout, direto na API do Asaas (sem página hospedada).
+	 * O pedido precisa estar aguardando pagamento e ter sido feito com cartão. Cartão recusado não altera o pedido:
+	 * ele segue aguardando e o cliente pode tentar de novo. Os dados do cartão nunca são gravados nem logados.
+	 *
+	 * @return true se o pedido ficou pago (cartão aprovado e confirmado); false se o Asaas ainda está analisando
+	 * @throws CartaoRecusadoException se o cartão não foi aprovado
+	 * @throws PagamentoIndisponivelException se o Asaas não respondeu ou os dados do pedido não permitem cobrar
+	 */
+	public boolean pagarComCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip) {
+		if (!disponivel()) throw new PagamentoIndisponivelException("O pagamento online não está disponível no momento.");
+		SolicitacaoCartao solicitacao = tx.execute(status -> prepararCartao(pedidoId, usuarioId, cartao, ip));
+		if (solicitacao == null) return true; // já estava pago
+		Pagamento pagamento = gateway.pagarComCartao(solicitacao);
+		tx.executeWithoutResult(status -> gravarCartao(pedidoId, pagamento));
+		// Confirma pela mesma regra do webhook (consulta a cobrança, confere valor e referência, cashback uma vez).
+		// Se essa consulta falhar, o cartão já foi cobrado: o webhook ou a tarefa agendada confirmam depois.
+		consultarSemFalhar(pagamento.id());
+		return Boolean.TRUE.equals(tx.execute(status -> pedidoRepository.findById(pedidoId)
+				.map(p -> p.getStatus() == StatusPedido.PAGO).orElse(false)));
+	}
+
+	private SolicitacaoCartao prepararCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip) {
+		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(pedidoId, usuarioId)
+			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
+		if (pedido.getFormaPagamento() != FormaPagamento.CARTAO)
+			throw new PagamentoIndisponivelException("Este pedido não foi feito com cartão.");
+		if (pedido.getStatus() == StatusPedido.PAGO) return null;
+		if (pedido.getStatus() != StatusPedido.AGUARDANDO_PAGAMENTO)
+			throw new PagamentoIndisponivelException("Este pedido não está aguardando pagamento.");
+		if (cartao == null || !cartao.validar().isEmpty())
+			throw new PagamentoIndisponivelException("Confira os dados do cartão e tente novamente.");
+		Usuario usuario = pedido.getUsuario();
+		String email = usuario.getEmail();
+		if (email == null || email.isBlank()) email = usuario.getUsername();
+		if (email == null || !email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"))
+			throw new PagamentoIndisponivelException("Cadastre um e-mail válido na sua conta para pagar com cartão.");
+		email = email.trim();
+		String cpf = usuario.getCpf() == null ? "" : usuario.getCpf().replaceAll("\\D", "");
+		if (cpf.length() != 11 && cpf.length() != 14)
+			throw new PagamentoIndisponivelException("Informe um CPF válido para pagar com cartão.");
+		String nome = usuario.getNome() == null || usuario.getNome().isBlank() ? pedido.getNomeDestinatario() : usuario.getNome();
+		SolicitacaoCobranca cobranca = new SolicitacaoCobranca(pedido.getCodigo(), pedido.getTotal(), descricaoCobranca(pedido),
+			email, nome, cpf, pedido.getTelefone(), pedido.getCep(), pedido.getEndereco(), pedido.getNumero(),
+			pedido.getComplemento(), pedido.getBairro(), "CREDIT_CARD", java.time.LocalDate.now(ZoneId.of("America/Sao_Paulo")));
+		return new SolicitacaoCartao(cobranca, cartao, email, cpf, pedido.getCep(), pedido.getNumero(),
+			pedido.getComplemento(), pedido.getTelefone(), ip == null || ip.isBlank() ? "127.0.0.1" : ip);
+	}
+
+	private void gravarCartao(Long pedidoId, Pagamento pagamento) {
+		Pedido pedido = pedidoRepository.findById(pedidoId)
+			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
+		boolean aprovado = APROVADO.equals(pagamento.status()) || "CONFIRMED".equals(pagamento.status());
+		pedido.setAsaasPaymentId(pagamento.id());
+		// Aprovado fica "PENDING" até a confirmação (processarNotificacao) virar o pedido para PAGO: a regra de
+		// "aviso repetido" ignora pagamentos cujo status já está aprovado no pedido.
+		pedido.setAsaasStatus(aprovado ? "PENDING" : pagamento.status());
+		pedido.registrarAlteracao(pedido.getStatus(), pedido.getStatus(), false, null, null, RESPONSAVEL, null,
+			"Pagamento com cartão enviado ao Asaas (" + pagamento.id() + ").");
+		pedidoRepository.save(pedido);
 	}
 
 	private SolicitacaoCobranca prepararCobranca(Long pedidoId, Long usuarioId) {
