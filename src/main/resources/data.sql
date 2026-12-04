@@ -56,10 +56,10 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Listrada', 'PP,P,M,G,GG,XG', 47.90, 'Algodão', 'camiseta-oversized-listrada.png', 'camiseta-oversized-listrada-costas.png', TRUE, 'Listrado', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Off-White', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-off-white.png', 'camiseta-oversized-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Rosa Bebê', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-rosa-bebe.png', 'camiseta-oversized-rosa-bebe-costas.png', TRUE, 'Rosa Bebê', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Street Preta', 'PP,P,M,G,GG,XG', 49.90, 'Algodão', 'camiseta-oversized-street-preta.svg', 'camiseta-oversized-street-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Street Preta', 'PP,P,M,G,GG,XG', 49.90, 'Algodão', 'camiseta-oversized-street-preta.png', 'camiseta-oversized-street-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Verde Militar', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-verde-militar.png', 'camiseta-oversized-verde-militar-costas.png', TRUE, 'Verde Militar', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Vinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-vinho.png', 'camiseta-oversized-vinho-costas.png', TRUE, 'Vinho', 'CAMISETA', 'UNISSEX'),
-    ('Moletom Oversized com Capuz Cinza', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-cinza.svg', 'moletom-oversized-capuz-cinza-costas.svg', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
+    ('Moletom Oversized com Capuz Cinza', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-cinza.png', 'moletom-oversized-capuz-cinza-costas.png', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized com Capuz Off-White', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-off-white.svg', 'moletom-oversized-capuz-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized Preto', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-oversized-preto.svg', 'moletom-oversized-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized Verde Oliva', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-verde-oliva.svg', 'moletom-oversized-verde-oliva-costas.svg', TRUE, 'Verde Oliva', 'MOLETOM', 'UNISSEX')
@@ -94,8 +94,8 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-off-white.svg', 'camiseta-oversized-urban-culture-off-white-costas.svg', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Camiseta Oversized Urban Culture Chumbo', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-chumbo.svg', 'camiseta-oversized-urban-culture-chumbo-costas.svg', TRUE, 'Cinza Chumbo', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Camiseta Oversized Urban Culture Azul Marinho', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-azul-marinho.svg', 'camiseta-oversized-urban-culture-azul-marinho-costas.svg', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom Oversized Urban Culture Preto', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-preto.svg', 'moletom-oversized-urban-culture-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.svg', 'moletom-oversized-urban-culture-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
+    ('Moletom Oversized Urban Culture Preto', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-preto.png', 'moletom-oversized-urban-culture-preto-costas.png', TRUE, 'Preto', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.png', 'moletom-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -299,3 +299,7 @@ UPDATE produto SET imagem_frente = 'cropped-canelado.png', imagem_costas = 'crop
 UPDATE produto SET imagem_frente = 'camiseta-oversized-rosa-bebe.png', imagem_costas = 'camiseta-oversized-rosa-bebe-costas.png' WHERE imagem_frente = 'camiseta-oversized-rosa-bebe.svg';
 UPDATE produto SET imagem_frente = 'camiseta-oversized-verde-militar.png', imagem_costas = 'camiseta-oversized-verde-militar-costas.png' WHERE imagem_frente = 'camiseta-oversized-verde-militar.svg';
 UPDATE produto SET imagem_frente = 'camiseta-oversized-vinho.png', imagem_costas = 'camiseta-oversized-vinho-costas.png' WHERE imagem_frente = 'camiseta-oversized-vinho.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-street-preta.png', imagem_costas = 'camiseta-oversized-street-preta-costas.png' WHERE imagem_frente = 'camiseta-oversized-street-preta.svg';
+UPDATE produto SET imagem_frente = 'moletom-oversized-capuz-cinza.png', imagem_costas = 'moletom-oversized-capuz-cinza-costas.png' WHERE imagem_frente = 'moletom-oversized-capuz-cinza.svg';
+UPDATE produto SET imagem_frente = 'moletom-oversized-urban-culture-off-white.png', imagem_costas = 'moletom-oversized-urban-culture-off-white-costas.png' WHERE imagem_frente = 'moletom-oversized-urban-culture-off-white.svg';
+UPDATE produto SET imagem_frente = 'moletom-oversized-urban-culture-preto.png', imagem_costas = 'moletom-oversized-urban-culture-preto-costas.png' WHERE imagem_frente = 'moletom-oversized-urban-culture-preto.svg';
