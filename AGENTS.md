@@ -296,7 +296,7 @@ Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e tra
 ### Fase 5 — Área do cliente e experiência de compra
 Status geral: `⬜ NÃO INICIADO`
 
-- [ ] Consolidar painel do cliente com pedidos, status, endereços e dados de conta.
+- [ ] Consolidar painel do cliente com pedidos, status, endereços e dados de conta. (Endereços: feito em 2026-12-04, ver registro.)
 - [ ] Implementar favoritos/lista de desejos.
 - [ ] Melhorar busca, filtros, ordenação e paginação do catálogo.
 - [ ] Revisar página de produto: galeria, variações/tamanhos, disponibilidade e guia de medidas.
@@ -368,7 +368,8 @@ Status geral: `⬜ NÃO INICIADO`
 - [ ] Revisar índices e consultas lentas; medir desempenho antes de otimizar.
 - [ ] Definir cache apenas para dados apropriados, sem cachear carteira/checkout de forma insegura.
 - [ ] Configurar HTTPS, domínio, CORS se necessário, política de backup e recuperação.
-- [ ] Criar pipeline CI para build, testes e verificações estáticas.
+- [x] Criar pipeline CI para build, testes e verificações estáticas. (2026-12-04: `.github/workflows/build.yml` compila, roda
+      os testes sem bloquear — a main tem 72 falhando — e sobe a aplicação com PostgreSQL duas vezes; verificações estáticas pendentes.)
 - [ ] Executar checklist de homologação e plano de rollback.
 
 Critério de aceite: deploy reproduzível, monitorado, com backup restaurável e procedimento
@@ -628,3 +629,44 @@ Validação: revisão estática; `./mvnw test -q` não executou porque o wrapper
 - [ ] Oferecer cartões salvos também na tela do pedido (nova tentativa após recusa) e a opção "salvar este cartão" no checkout.
 - [ ] Atualizar a política de privacidade (agora há token de cartão e 4 últimos dígitos guardados).
 - Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (código não foi compilado nem testado fora do ambiente do desenvolvedor).
+
+## Admin edita perfis, dados persistentes no Render e vários endereços por cliente (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO` (validação ponta a ponta no CI com PostgreSQL; ver evidência)
+
+- [x] Admin > Usuários: duplo clique na linha (ou lápis) abre o formulário de edição do perfil (nome, e-mail, telefone,
+      CPF, CEP com ViaCEP, nascimento, endereço). E-mail trocado pelo admin desconecta a pessoa (`ContaAtivaFilter`,
+      só para sessões reais `AcessoUsuario`). PR #94.
+- [x] Perfil `render` com PostgreSQL via `DB_URL`/`DB_USERNAME`/`DB_PASSWORD` (sem `DB_URL` continua H2 em memória).
+- [x] `data.sql` portável (H2 e PostgreSQL) e só insere o que falta. Removido o `UPDATE USUARIO SET cpf = NULL` que apagava
+      todos os CPFs a cada inicialização e o `MERGE` que sobrescrevia preço/status/cor dos produtos.
+- [x] `uploads/` copiado para a tabela `arquivo_persistido` e restaurado ao iniciar (`config/ArquivosPersistentes.java`).
+- [x] `pedido.pix_qr_base64` sem `@Lob` (no PostgreSQL virava `oid`); busca de produtos com `cast(:termo as String)`.
+- [x] Issue #93: vários endereços por cliente (`EnderecoUsuario`, até 10), etiquetas Casa/Trabalho (uma de cada por conta;
+      dar a etiqueta a outro endereço tira do anterior), um endereço padrão (botão "Definir como padrão"). O padrão é
+      copiado para os campos de endereço do `Usuario`, que o checkout já usa; o checkout ganhou a lista "Entregar em".
+      Endereços antigos do perfil viram o primeiro endereço (padrão) pelo `data.sql`; DDL de produção em `SQL-PRODUCAO.sql`.
+      A seção de endereço saiu de "Meus dados" no perfil e foi para "Meus endereços".
+- [ ] Testes unitários de `EnderecoService` (hoje a cobertura é o teste de subida no CI).
+
+Evidência: GitHub Actions (`build.yml`) compila e sobe a aplicação com PostgreSQL 16; o script entra como admin, edita
+outra conta pelo formulário, confere no banco; entra como cliente, cadastra 3 endereços com etiquetas, troca o padrão,
+confere a etiqueta única, o espelho no usuário e o checkout preenchido, exclui o padrão; reinicia e confere que produtos,
+preço editado, CPF e endereços continuam. Também sobe sem banco (H2). Suíte `./mvnw test`: 72 falhas, as mesmas da `main`
+antes da mudança (comparadas em 2026-12-04; ex.: `CssCentralizadoTests` por causa de `admin-dashboard.css`,
+`SeparacaoAcessoTests`, testes de pedido sem CPF).
+Arquivos principais: `controller/{AdminUsuarioController,ContaController,CheckoutController}.java`,
+`service/{ContaService,EnderecoService}.java`, `model/EnderecoUsuario.java`, `repository/EnderecoUsuarioRepository.java`,
+`config/ArquivosPersistentes.java`, `securityconfig/ContaAtivaFilter.java`, `templates/{perfil,checkout,login}.html`,
+`templates/admin/usuario/listar.html`, `application-render.properties`, `data.sql`, `SQL-PRODUCAO.sql`, `site.css`
+(`v=20261204-enderecos1`), `DEPLOY-RENDER.md`, `.github/workflows/build.yml`.
+
+## Atalho do admin para o painel e "voltar" de Meus pedidos/Carteira (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO` (CI: admin vê o botão em Usuários e em Meus pedidos; cliente não vê)
+
+- [x] Admin logado: botão fixo "Painel admin" no canto inferior esquerdo de todas as telas que usam o menu lateral
+      (fragmento `fragmentos :: sidebar`, que agora é um `th:block` com o menu + o botão; o botão fica fora do `.sidebar`).
+      No celular estreito (até 420px) mostra só o ícone. O menu lateral também ganhou "Administração > Painel administrativo".
+- [x] Meus pedidos e Minha carteira: o botão de voltar levava ao perfil (que não tem link para essas telas); agora
+      "← Voltar à loja" (`/home`).
+Arquivos: `templates/fragments/fragmentos.html`, `templates/meus-pedidos.html`, `templates/carteira.html`, `static/css/site.css`
+(`.adm-atalho-painel`, `v=20261204-atalho1`), `.github/workflows/build.yml`.

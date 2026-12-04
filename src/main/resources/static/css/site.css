@@ -5580,3 +5580,113 @@ body.admin-dashboard-page .adm-overlay { display: none; }
     .rodape-colunas { grid-template-columns: 1fr; gap: 0; }
     .rodape-col + .rodape-col h4 { margin-top: 22px; }
 }
+
+
+/* =====================================================================
+   Admin > Usuários: editar os dados do perfil (duplo clique na linha)
+   ===================================================================== */
+.usuarios-linha { cursor: default; }
+.usuarios-linha:hover td { background: var(--soft); }
+.usuarios-dica { margin-top: 4px; font-size: 13px; }
+
+.adm-dialogo {
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 26px 28px 24px;
+    overflow: auto;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+}
+.adm-dialogo::backdrop { background: rgba(0, 0, 0, .55); }
+.adm-dialogo-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-dialogo-topo h2 { margin: 0; }
+.adm-dialogo-fechar { flex: none; }
+.adm-dialogo-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.adm-dialogo-sub { margin: 6px 0 22px; }
+.adm-dialogo .cadastro-form { gap: 18px 20px; }
+.adm-dialogo #ed-cepStatus:empty { display: none; }
+.js-editar-usuario svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+:root[data-theme="dark"] .usuarios-linha:hover td { background: #1e1e1e; }
+:root[data-theme="dark"] .adm-dialogo { background: #191919; color: #ededed; border-color: #383838; }
+
+@media (max-width: 760px) {
+    .adm-dialogo { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; padding: 20px 16px; border: 0; border-radius: 0; }
+}
+
+
+/* =====================================================================
+   Perfil > Meus endereços (vários endereços, etiquetas e endereço padrão) e lista no checkout
+   ===================================================================== */
+.enderecos-box .cadastro-titulo { margin-bottom: 6px; }
+.enderecos-box > .adm-sub { margin: 0 0 18px; }
+.enderecos-lista { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.endereco-item { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.endereco-item-padrao { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+.endereco-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.endereco-item-info strong { overflow-wrap: anywhere; }
+.endereco-item-info small { color: var(--muted); overflow-wrap: anywhere; }
+.endereco-item-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.endereco-item-tags:empty { display: none; }
+.endereco-tag { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
+.endereco-novo .cadastro-form { margin-top: 4px; }
+.endereco-padrao-campo { justify-content: flex-end; padding-bottom: 12px; }
+.endereco-padrao-campo .cartao-padrao-check { margin-top: 0; font-weight: 600; }
+.endereco-novo #cepStatus:empty { display: none; }
+
+.checkout-enderecos-salvos { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; }
+.checkout-enderecos-salvos label { font-weight: 700; }
+.checkout-enderecos-salvos select { width: 100%; }
+
+:root[data-theme="dark"] .endereco-item { background: #1e1e1e; border-color: #383838; }
+:root[data-theme="dark"] .endereco-item-padrao { border-color: #ededed; box-shadow: inset 3px 0 0 #ededed; }
+:root[data-theme="dark"] .endereco-tag { color: #ededed; border-color: #ededed; }
+:root[data-theme="dark"] .checkout-enderecos-salvos { background: #1e1e1e; border-color: #383838; }
+
+@media (max-width: 640px) {
+    .endereco-item .cartao-salvo-acoes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-left: 0; }
+    .endereco-item .cartao-salvo-acoes .endereco-acao-padrao { grid-column: 1 / -1; }
+    .endereco-item .cartao-salvo-acoes .cartao-btn { width: 100%; }
+    .endereco-padrao-campo { padding-bottom: 0; }
+}
+
+
+/* =====================================================================
+   Atalho do administrador: botão fixo para voltar ao painel (todas as telas com o menu lateral)
+   ===================================================================== */
+.adm-atalho-painel {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    /* mesma camada do controle de tema: menu lateral, carrinho e zoom abrem por cima */
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 12px;
+    color: var(--primary-contrast);
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 999px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .22);
+    font: 800 12px var(--font-body);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.adm-atalho-painel:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+.adm-atalho-painel:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.adm-atalho-painel svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+:root[data-theme="dark"] .adm-atalho-painel { color: #101010; background: #f2f2f2; border-color: #f2f2f2; }
+
+@media (max-width: 420px) {
+    /* celular estreito: só o ícone, para não cobrir o conteúdo */
+    .adm-atalho-painel { width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; }
+    .adm-atalho-painel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media print { .adm-atalho-painel { display: none; } }

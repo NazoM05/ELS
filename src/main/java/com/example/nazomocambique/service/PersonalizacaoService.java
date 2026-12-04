@@ -17,6 +17,7 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 
 import com.example.nazomocambique.model.Aparencia;
@@ -36,6 +37,7 @@ import jakarta.annotation.PostConstruct;
  * cada gravação, então as telas leem sem tocar o disco nem precisar de trava.
  */
 @Service
+@DependsOn("arquivosPersistentes") // restaura uploads/ do banco antes de ler (Render)
 public class PersonalizacaoService {
 
 	private static final Pattern COR_HEX = Pattern.compile("^#[0-9A-Fa-f]{6}$");

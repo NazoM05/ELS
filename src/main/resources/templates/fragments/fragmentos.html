@@ -158,7 +158,10 @@
         </script>
     </section>
 
-    <div class="sidebar" id="sidebar" th:fragment="sidebar">
+    <!-- Menu lateral + atalho flutuante do admin. As páginas usam <div th:replace="...:: sidebar">, que é
+         trocado pelos dois elementos. O atalho fica FORA do .sidebar para não sair da tela junto com o menu. -->
+    <th:block th:fragment="sidebar">
+    <div class="sidebar" id="sidebar">
         <a class="sidebar-logo" th:href="@{/}" th:aria-label="${txt['geral.nomeCurto']} + ' - página inicial'">
             <img th:src="${site.logoPersonalizada} ? @{'/logo-site/' + ${site.logoArquivo}} : @{/brand/logo-el-branca.png}" th:alt="${txt['geral.nomeCurto']}">
         </a>
@@ -172,6 +175,11 @@
                 <a class="sidebar-conta-link" th:href="@{/colecao/urban-culture}">Nazo · Urban Culture</a>
                 <a class="sidebar-conta-link" th:href="@{/outlet}">Outlet</a>
                 <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()" th:text="${txt['geral.menuEntrar']}">Login</a>
+            </div>
+
+            <div class="sidebar-conta sidebar-geral" sec:authorize="hasRole('ADMIN')">
+                <p class="sidebar-conta-titulo">Administração</p>
+                <a class="sidebar-conta-link" th:href="@{/admin/dashboard}">Painel administrativo</a>
             </div>
 
             <div class="sidebar-admin" sec:authorize="hasRole('SEPARADOR') and !hasRole('ADMIN')">
@@ -191,6 +199,13 @@
             </div>
         </nav>
     </div>
+    <!-- Administrador logado: botão fixo no canto inferior esquerdo de todas as telas para voltar ao painel -->
+    <a class="adm-atalho-painel" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}"
+       aria-label="Voltar ao painel administrativo" title="Voltar ao painel administrativo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Painel admin</span>
+    </a>
+    </th:block>
 
     <button class="menu-btn" id="menuBtn" th:fragment="botao-sidebar" aria-label="Abrir menu">
         <span></span>

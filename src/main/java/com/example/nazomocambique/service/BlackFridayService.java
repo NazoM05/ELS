@@ -10,12 +10,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
 
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 
 /** Configuração persistente da campanha BLACK. */
 @Service
+@DependsOn("arquivosPersistentes") // restaura uploads/ do banco antes de ler (Render)
 public class BlackFridayService {
     private final Path arquivo = Paths.get("uploads/config/black-friday.properties");
     private volatile boolean ativo;

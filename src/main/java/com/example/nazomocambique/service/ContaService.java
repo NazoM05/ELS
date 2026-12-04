@@ -42,10 +42,13 @@ public class ContaService implements UserDetailsService {
 
 	private final UsuarioRepository usuarioRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final EnderecoService enderecoService;
 
-	public ContaService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+	public ContaService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+			EnderecoService enderecoService) {
 		this.usuarioRepository = usuarioRepository;
 		this.passwordEncoder = passwordEncoder;
+		this.enderecoService = enderecoService;
 	}
 
 	// ---------------------------------------------------------------- login
@@ -88,6 +91,10 @@ public class ContaService implements UserDetailsService {
 			usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
 		}
 		return usuarioRepository.save(usuario).getId();
+	}
+
+	public Optional<Usuario> buscarPorIdOpcional(Long id) {
+		return id == null ? Optional.empty() : usuarioRepository.findById(id);
 	}
 
 	public Usuario buscarPorId(Long id) {
@@ -213,11 +220,24 @@ public class ContaService implements UserDetailsService {
 			"GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
 
 	/**
-	 * Salva o perfil inteiro (visualizar + editar numa tela só): nome, e-mail, telefone, CPF, CEP, data de nascimento e o
-	 * endereço. O CPF, depois de informado, não muda mais. Trocar o e-mail (que é o login) exige a senha atual. Telefone e
+	 * Salva o perfil (visualizar + editar numa tela só): nome, e-mail, telefone, CPF e data de nascimento. Os endereços do
+	 * cliente ficam em {@link EnderecoService}; aqui o endereço só é salvo quando vem preenchido (edição pelo admin). O CPF, depois de informado, não muda mais. Trocar o e-mail (que é o login) exige a senha atual. Telefone e
 	 * CEP são guardados só com números. Nada é gravado se algum campo tiver erro.
 	 */
 	public ResultadoPerfil atualizarPerfil(Long usuarioId, DadosPerfil d) {
+		return salvarPerfil(usuarioId, d, false);
+	}
+
+	/**
+	 * Mesmos dados do perfil, editados pelo administrador na aba Usuários. Diferenças em relação ao próprio usuário:
+	 * trocar o e-mail não pede senha (o admin não sabe a senha da pessoa) e o CPF pode ser corrigido mesmo já
+	 * informado (deixar o campo vazio mantém o CPF atual).
+	 */
+	public ResultadoPerfil atualizarPerfilPeloAdmin(Long usuarioId, DadosPerfil d) {
+		return salvarPerfil(usuarioId, d, true);
+	}
+
+	private ResultadoPerfil salvarPerfil(Long usuarioId, DadosPerfil d, boolean peloAdmin) {
 		Map<String, String> erros = new LinkedHashMap<>();
 		Usuario usuario = buscarPorId(usuarioId);
 
@@ -230,23 +250,25 @@ public class ContaService implements UserDetailsService {
 
 		String email = normalizarEmail(d.email());
 		boolean emailAlterado = !email.equalsIgnoreCase(normalizarEmail(usuario.getUsername()));
-		String erroEmail = validarEmail(email);
+		// Só valida o formato quando o e-mail muda: contas antigas/de teste (ex.: "admin") podem salvar o resto do perfil
+		String erroEmail = emailAlterado ? validarEmail(email) : null;
 		if (erroEmail != null) {
 			erros.put("email", erroEmail);
 		} else if (emailAlterado) {
 			if (usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(email, usuario.getId())) {
 				erros.put("email", MSG_EMAIL_EM_USO);
 			}
-			if (!senhaConfere(d.senhaAtual(), usuario)) {
+			if (!peloAdmin && !senhaConfere(d.senhaAtual(), usuario)) {
 				erros.put("senhaAtual", "Para trocar o e-mail, informe sua senha atual corretamente.");
 			}
 		}
 
 		// CPF: já informado = imutável (o que vier da tela é ignorado); ainda vazio = pode ser informado agora
 		String cpfNovo = null;
-		if (usuario.getCpf() == null || usuario.getCpf().isBlank()) {
+		// (o administrador pode corrigir um CPF já informado; vazio mantém o atual)
+		if (peloAdmin || usuario.getCpf() == null || usuario.getCpf().isBlank()) {
 			String cpfLimpo = digitos(d.cpf());
-			if (!cpfLimpo.isEmpty()) {
+			if (!cpfLimpo.isEmpty() && !cpfLimpo.equals(usuario.getCpf())) {
 				if (!cpfValido(cpfLimpo)) {
 					erros.put("cpf", "CPF inválido. Confira os números digitados.");
 				} else if (usuarioRepository.existsByCpfAndIdNot(cpfLimpo, usuario.getId())) {
@@ -306,19 +328,26 @@ public class ContaService implements UserDetailsService {
 		}
 		usuario.setDataNascimento(nascimento);
 		usuario.setTelefone(telefone.isEmpty() ? null : telefone);
-		usuario.setCep(cep.isEmpty() ? null : cep);
-		usuario.setEndereco(endereco.isEmpty() ? null : endereco);
-		usuario.setNumero(numero.isEmpty() ? null : numero);
-		usuario.setComplemento(complemento.isEmpty() ? null : complemento);
-		usuario.setBairro(bairro.isEmpty() ? null : bairro);
-		usuario.setCidade(cidade.isEmpty() ? null : cidade);
-		usuario.setUf(uf.isEmpty() ? null : uf);
+		// Endereço só vem da edição pelo admin; a tela de perfil do cliente agora tem a seção "Meus endereços"
+		boolean comEndereco = d.endereco() != null;
+		if (comEndereco) {
+			usuario.setCep(cep.isEmpty() ? null : cep);
+			usuario.setEndereco(endereco.isEmpty() ? null : endereco);
+			usuario.setNumero(numero.isEmpty() ? null : numero);
+			usuario.setComplemento(complemento.isEmpty() ? null : complemento);
+			usuario.setBairro(bairro.isEmpty() ? null : bairro);
+			usuario.setCidade(cidade.isEmpty() ? null : cidade);
+			usuario.setUf(uf.isEmpty() ? null : uf);
+		}
 		try {
 			usuarioRepository.save(usuario);
 		} catch (DataIntegrityViolationException e) {
 			// duas contas disputando o mesmo e-mail ou CPF ao mesmo tempo (as colunas são únicas)
 			erros.put(emailAlterado ? "email" : "cpf", emailAlterado ? MSG_EMAIL_EM_USO : "Este CPF já está cadastrado em outra conta.");
 			return new ResultadoPerfil(erros, false);
+		}
+		if (comEndereco) {
+			enderecoService.atualizarPadraoPeloUsuario(usuario);
 		}
 		return new ResultadoPerfil(erros, emailAlterado);
 	}

@@ -16,7 +16,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
@@ -150,8 +149,8 @@ public class Pedido {
 	@Column(length = 1024)
 	private String pixCopiaECola;
 
-	/** Imagem PNG do QR Code em base64. */
-	@Lob
+	/** Imagem PNG do QR Code em base64. (Sem @Lob: no PostgreSQL ele vira "oid", que só lê dentro de transação.) */
+	@Column(length = 100000)
 	private String pixQrBase64;
 
 	private LocalDateTime pixExpiraEm;

@@ -12,13 +12,16 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.nazomocambique.model.EnderecoUsuario;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.securityconfig.AcessoUsuario;
 import com.example.nazomocambique.service.ContaService;
+import com.example.nazomocambique.service.EnderecoService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,9 +33,11 @@ public class ContaController {
 	private static final SecurityContextRepository REPOSITORIO_SESSAO = new HttpSessionSecurityContextRepository();
 
 	private final ContaService contaService;
+	private final EnderecoService enderecoService;
 
-	public ContaController(ContaService contaService) {
+	public ContaController(ContaService contaService, EnderecoService enderecoService) {
 		this.contaService = contaService;
+		this.enderecoService = enderecoService;
 	}
 
 	// ---------------------------------------------------------------- criar conta
@@ -103,25 +108,21 @@ public class ContaController {
 	public String alterarDados(Principal principal, @RequestParam(defaultValue = "") String nome,
 			@RequestParam(defaultValue = "") String email, @RequestParam(defaultValue = "") String senhaAtual,
 			@RequestParam(defaultValue = "") String cpf, @RequestParam(defaultValue = "") String dataNascimento,
-			@RequestParam(defaultValue = "") String telefone, @RequestParam(defaultValue = "") String cep,
-			@RequestParam(defaultValue = "") String endereco, @RequestParam(defaultValue = "") String numero,
-			@RequestParam(defaultValue = "") String complemento, @RequestParam(defaultValue = "") String bairro,
-			@RequestParam(defaultValue = "") String cidade, @RequestParam(defaultValue = "") String uf,
+			@RequestParam(defaultValue = "") String telefone,
 			HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect) {
 
 		Usuario usuario = usuarioLogado(principal);
+		// Endereço não vem desta tela (fica em "Meus endereços"): null = não mexer
 		ContaService.ResultadoPerfil resultado = contaService.atualizarPerfil(usuario.getId(),
-				new ContaService.DadosPerfil(nome, email, senhaAtual, cpf, dataNascimento, telefone, cep, endereco, numero,
-						complemento, bairro, cidade, uf));
+				new ContaService.DadosPerfil(nome, email, senhaAtual, cpf, dataNascimento, telefone, null, null, null,
+						null, null, null, null));
 		if (!resultado.erros().isEmpty()) {
 			carregarPerfil(principal, model);
 			model.addAttribute("errosDados", resultado.erros());
 			// devolve o que foi digitado (nunca a senha) para a pessoa corrigir sem redigitar tudo
 			model.addAttribute("form", Map.ofEntries(Map.entry("nome", nome.trim()), Map.entry("email", email.trim()),
 					Map.entry("cpf", cpf.trim()), Map.entry("dataNascimento", dataNascimento.trim()),
-					Map.entry("telefone", telefone.trim()), Map.entry("cep", cep.trim()), Map.entry("endereco", endereco.trim()),
-					Map.entry("numero", numero.trim()), Map.entry("complemento", complemento.trim()),
-					Map.entry("bairro", bairro.trim()), Map.entry("cidade", cidade.trim()), Map.entry("uf", uf.trim())));
+					Map.entry("telefone", telefone.trim())));
 			return "perfil";
 		}
 		if (resultado.emailAlterado()) {
@@ -163,9 +164,63 @@ public class ContaController {
 	private static final java.util.List<String> UFS = java.util.List.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
 			"GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
 
+	// ---------------------------------------------------------------- meus endereços
+
+	/** Adicionar (sem id) ou editar (com id) um endereço. Com erro, volta ao perfil com o formulário aberto. */
+	@PostMapping("/perfil/enderecos")
+	public String salvarEndereco(Principal principal, @RequestParam(required = false) Long id,
+			@RequestParam(defaultValue = "") String tag, @RequestParam(defaultValue = "") String cep,
+			@RequestParam(defaultValue = "") String endereco, @RequestParam(defaultValue = "") String numero,
+			@RequestParam(defaultValue = "") String complemento, @RequestParam(defaultValue = "") String bairro,
+			@RequestParam(defaultValue = "") String cidade, @RequestParam(defaultValue = "") String uf,
+			@RequestParam(defaultValue = "false") boolean padrao, RedirectAttributes redirect) {
+		Usuario usuario = usuarioLogado(principal);
+		Map<String, String> erros = enderecoService.salvar(usuario.getId(), id,
+				new EnderecoService.DadosEndereco(tag, cep, endereco, numero, complemento, bairro, cidade, uf), padrao);
+		if (!erros.isEmpty()) {
+			Map<String, String> form = new java.util.HashMap<>();
+			form.put("id", id == null ? "" : String.valueOf(id));
+			form.put("tag", tag);
+			form.put("cep", cep);
+			form.put("endereco", endereco);
+			form.put("numero", numero);
+			form.put("complemento", complemento);
+			form.put("bairro", bairro);
+			form.put("cidade", cidade);
+			form.put("uf", uf);
+			form.put("padrao", String.valueOf(padrao));
+			redirect.addFlashAttribute("errosEndereco", erros);
+			redirect.addFlashAttribute("formEndereco", form);
+			return "redirect:/perfil#enderecos";
+		}
+		redirect.addFlashAttribute("sucessoEndereco", id == null ? "Endereço adicionado." : "Endereço atualizado.");
+		return "redirect:/perfil#enderecos";
+	}
+
+	@PostMapping("/perfil/enderecos/{id}/padrao")
+	public String enderecoPadrao(Principal principal, @PathVariable Long id, RedirectAttributes redirect) {
+		boolean ok = enderecoService.definirPadrao(usuarioLogado(principal).getId(), id);
+		redirect.addFlashAttribute(ok ? "sucessoEndereco" : "erroEndereco",
+				ok ? "Endereço padrão alterado. O checkout passa a usar este endereço." : "Endereço não encontrado.");
+		return "redirect:/perfil#enderecos";
+	}
+
+	@PostMapping("/perfil/enderecos/{id}/excluir")
+	public String excluirEndereco(Principal principal, @PathVariable Long id, RedirectAttributes redirect) {
+		boolean ok = enderecoService.excluir(usuarioLogado(principal).getId(), id);
+		redirect.addFlashAttribute(ok ? "sucessoEndereco" : "erroEndereco", ok ? "Endereço excluído." : "Endereço não encontrado.");
+		return "redirect:/perfil#enderecos";
+	}
+
 	private void carregarPerfil(Principal principal, Model model) {
 		model.addAttribute("usuario", usuarioLogado(principal));
 		model.addAttribute("ufs", UFS);
+		model.addAttribute("enderecos", enderecoService.listar(usuarioLogado(principal).getId()));
+		model.addAttribute("tagsEndereco", EnderecoUsuario.TAGS);
+		model.addAttribute("limiteEnderecos", EnderecoService.LIMITE);
+		if (!model.containsAttribute("errosEndereco")) {
+			model.addAttribute("errosEndereco", Map.of());
+		}
 		if (!model.containsAttribute("errosEmail")) {
 			model.addAttribute("errosEmail", Map.of());
 		}

@@ -32,7 +32,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 	 */
 	@Query(value = """
 			select p from Produto p
-			where (:termo is null or lower(p.nome) like lower(concat('%', :termo, '%')))
+			where (cast(:termo as String) is null or lower(p.nome) like lower(concat('%', cast(:termo as String), '%')))
 			  and (:categoria is null or p.categoria = :categoria)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
@@ -40,7 +40,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 			  and ((:colecao is null and p.colecao is null) or p.colecao = :colecao)
 			""", countQuery = """
 			select count(p) from Produto p
-			where (:termo is null or lower(p.nome) like lower(concat('%', :termo, '%')))
+			where (cast(:termo as String) is null or lower(p.nome) like lower(concat('%', cast(:termo as String), '%')))
 			  and (:categoria is null or p.categoria = :categoria)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
