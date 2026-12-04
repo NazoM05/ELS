@@ -12,12 +12,12 @@
         <p class="anuncio" th:each="a, st : ${anuncios}" th:classappend="${st.first} ? 'ativo'" th:text="${a}">Aviso</p>
     </div>
 
-    <!-- Banner promocional (carrossel): todos os anúncios seguem o mesmo padrão neon urbano inspirado em Miami/GTA6.
+    <!-- Banner promocional (carrossel): todos os anúncios seguem o mesmo padrão neon urbano em identidade neutra (cada slide ganha um destaque de cor tirado da própria foto: classe promo-miami-acento-*).
          Para adicionar um anúncio, copie um <article class="promo-miami-slide"> e troque imagem, selo, título, texto e link. -->
     <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
         <div class="promo-miami-trilho">
 
-            <article class="promo-miami-slide promo-miami-foco-centro ativo" aria-roledescription="slide" aria-label="1 de 4">
+            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-azul ativo" aria-roledescription="slide" aria-label="1 de 4">
                 <img class="promo-miami-imagem" th:src="@{/img/banner-tricolor-manto.jpg(v=1)}" alt="Modelo de óculos escuros vestindo a camisa listrada azul, preta e branca do manto tricolor em um estúdio branco" fetchpriority="high">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
@@ -28,7 +28,7 @@
                 </div>
             </article>
 
-            <article class="promo-miami-slide promo-miami-foco-centro" aria-roledescription="slide" aria-label="2 de 4">
+            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-turquesa" aria-roledescription="slide" aria-label="2 de 4">
                 <img class="promo-miami-imagem" th:src="@{/img/banner-vice-city-80s.jpg(v=3)}" alt="Casal nos anos 80 em uma avenida: ele de camisa havaiana rosa de flores e ela de corta-vento colorido turquesa, rosa e roxo" loading="lazy">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
@@ -39,7 +39,7 @@
                 </div>
             </article>
 
-            <article class="promo-miami-slide promo-miami-foco-centro" aria-roledescription="slide" aria-label="3 de 4">
+            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-ambar" aria-roledescription="slide" aria-label="3 de 4">
                 <img class="promo-miami-imagem" th:src="@{/img/banner-urban-culture.jpg(v=1)}" alt="Dois jovens em um skate park cheio de grafites: ele de moletom preto com rosas azuis na manga e ela de costas com moletom off-white estampado de rosas" loading="lazy">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
@@ -50,7 +50,7 @@
                 </div>
             </article>
 
-            <article class="promo-miami-slide promo-miami-foco-centro" aria-roledescription="slide" aria-label="4 de 4">
+            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-kraft" aria-roledescription="slide" aria-label="4 de 4">
                 <img class="promo-miami-imagem" th:src="@{/img/banner-cuidado-entrega.jpg(v=1)}" alt="Etapas do pedido: camiseta estampada sendo dobrada, embalagem sendo preparada com etiqueta e entregador entregando a caixa ao cliente sorrindo" loading="lazy">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
