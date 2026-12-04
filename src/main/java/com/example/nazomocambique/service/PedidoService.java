@@ -62,6 +62,7 @@ public class PedidoService {
 	private final UsuarioRepository usuarioRepository;
 	private final FreteService freteService;
 	@Autowired(required = false) private CarteiraService carteiraService;
+	@Autowired(required = false) private org.springframework.context.ApplicationEventPublisher eventos;
 
 	public PedidoService(ProdutoRepository produtoRepository, PedidoRepository pedidoRepository,
 			UsuarioRepository usuarioRepository, FreteService freteService) {
@@ -239,6 +240,7 @@ public class PedidoService {
 		if (cashback.signum() > 0 && carteiraService != null) {
 			carteiraService.debitar(usuarioId, cashback, "USO-CHECKOUT-PEDIDO-" + salvo.getId());
 		}
+		if (eventos != null) eventos.publishEvent(new PedidoStatusEvent(salvo.getId(), StatusPedido.AGUARDANDO_PAGAMENTO));
 		return salvo;
 	}
 
