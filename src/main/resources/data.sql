@@ -84,9 +84,9 @@ SELECT v.* FROM (VALUES
     ('Bermuda Jogador Tricolor Branca', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-branca.png', 'bermuda-jogador-tricolor-branca-costas.png', TRUE, 'Branco', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
     ('Bermuda Jogador Tricolor Preta', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-preta.png', 'bermuda-jogador-tricolor-preta-costas.png', TRUE, 'Preto', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
     ('Bermuda Jogador Tricolor Azul', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-azul.png', 'bermuda-jogador-tricolor-azul-costas.png', TRUE, 'Azul', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
-    ('Boné Aba Curva Tricolor Azul', 'Único', 39.90, 'Sarja', 'bone-aba-curva-tricolor-azul.svg', 'bone-aba-curva-tricolor-azul-costas.svg', TRUE, 'Azul', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
-    ('Boné Aba Reta Tricolor Preto', 'Único', 44.90, 'Sarja', 'bone-aba-reta-tricolor-preto.svg', 'bone-aba-reta-tricolor-preto-costas.svg', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
-    ('Boné Trucker Tricolor Branco', 'Único', 42.90, 'Poliéster e Tela', 'bone-trucker-tricolor-branco.svg', 'bone-trucker-tricolor-branco-costas.svg', TRUE, 'Branco', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
+    ('Boné Aba Curva Tricolor Azul', 'Único', 39.90, 'Sarja', 'bone-aba-curva-tricolor-azul.png', 'bone-aba-curva-tricolor-azul-costas.png', TRUE, 'Azul', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
+    ('Boné Aba Reta Tricolor Preto', 'Único', 44.90, 'Sarja', 'bone-aba-reta-tricolor-preto.png', 'bone-aba-reta-tricolor-preto-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
+    ('Boné Trucker Tricolor Branco', 'Único', 42.90, 'Poliéster e Tela', 'bone-trucker-tricolor-branco.png', 'bone-trucker-tricolor-branco-costas.png', TRUE, 'Branco', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
     ('Corta-Vento Tricolor Preto', 'PP,P,M,G,GG,XG', 119.90, 'Poliéster', 'corta-vento-tricolor-preto.svg', 'corta-vento-tricolor-preto-costas.svg', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
     ('Corta-Vento Tricolor Azul', 'PP,P,M,G,GG,XG', 124.90, 'Poliéster', 'corta-vento-tricolor-azul.svg', 'corta-vento-tricolor-azul-costas.svg', TRUE, 'Azul', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
     ('Corta-Vento Tricolor Branco com Capuz', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-tricolor-branco.svg', 'corta-vento-tricolor-branco-costas.svg', TRUE, 'Branco', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
@@ -313,3 +313,6 @@ UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-branca.png', imagem
 UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-branca.png', imagem_costas = 'bermuda-jogador-tricolor-branca-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-branca.svg';
 UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-preta.png', imagem_costas = 'bermuda-jogador-tricolor-preta-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-preta.svg';
 UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-azul.png', imagem_costas = 'bermuda-jogador-tricolor-azul-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-azul.svg';
+UPDATE produto SET imagem_frente = 'bone-aba-curva-tricolor-azul.png', imagem_costas = 'bone-aba-curva-tricolor-azul-costas.png' WHERE imagem_frente = 'bone-aba-curva-tricolor-azul.svg';
+UPDATE produto SET imagem_frente = 'bone-aba-reta-tricolor-preto.png', imagem_costas = 'bone-aba-reta-tricolor-preto-costas.png' WHERE imagem_frente = 'bone-aba-reta-tricolor-preto.svg';
+UPDATE produto SET imagem_frente = 'bone-trucker-tricolor-branco.png', imagem_costas = 'bone-trucker-tricolor-branco-costas.png' WHERE imagem_frente = 'bone-trucker-tricolor-branco.svg';
