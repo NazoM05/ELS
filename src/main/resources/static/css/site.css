@@ -6363,3 +6363,17 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 :root[data-theme="dark"] .cartao-btn { background: #242424; border-color: #4a4a4a; color: var(--ink); }
 :root[data-theme="dark"] .cartao-btn:hover { border-color: #ededed; }
 :root[data-theme="dark"] .cartao-btn-perigo { color: #ff8a80; }
+
+/* Banners com o(s) personagem(ns) no centro da arte: texto compacto à esquerda, imagem centralizada em telas menores */
+@media (min-width: 901px) {
+    .promo-miami-foco-centro .promo-miami-conteudo { max-width: 38%; }
+    .promo-miami-foco-centro h2 { font-size: clamp(36px, 4.6vw, 66px); }
+    .promo-miami-foco-centro p { max-width: 360px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+    .promo-miami-slide.promo-miami-foco-centro .promo-miami-imagem { object-position: 50% 46%; }
+}
+@media (max-width: 640px) {
+    .promo-miami-foco-centro .promo-miami-imagem { object-position: 50% center; }
+}
+
