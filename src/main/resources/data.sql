@@ -150,9 +150,9 @@ SELECT v.* FROM (VALUES
     ('Bermuda Tropical Neon', '36,38,40,42,44,46', 59.90, 'Poliéster', 'bermuda-tropical-neon.png', 'bermuda-tropical-neon-costas.png', TRUE, 'Azul Noite', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
     ('Bermuda Jeans Neon', '36,38,40,42,44,46', 64.90, 'Jeans', 'bermuda-jeans-neon.png', 'bermuda-jeans-neon-costas.png', FALSE, 'Azul Néon', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
     ('Vestido Midi Coral Beach', 'PP,P,M,G,GG,XG', 84.90, 'Viscose', 'vestido-midi-coral-beach.png', 'vestido-midi-coral-beach-costas.png', TRUE, 'Coral', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
-    ('Vestido Curto Sunset Stripes', 'PP,P,M,G,GG,XG', 69.90, 'Malha', 'vestido-curto-sunset-stripes.svg', 'vestido-curto-sunset-stripes-costas.svg', FALSE, 'Degradê Sunset', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
+    ('Vestido Curto Sunset Stripes', 'PP,P,M,G,GG,XG', 69.90, 'Malha', 'vestido-curto-sunset-stripes.png', 'vestido-curto-sunset-stripes-costas.png', FALSE, 'Degradê Sunset', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
     ('Cropped Canelado Turquesa', 'PP,P,M,G,GG,XG', 31.90, 'Canelado', 'cropped-canelado-turquesa.png', 'cropped-canelado-turquesa-costas.png', TRUE, 'Turquesa Neon', 'BLUSA', 'UNISSEX', 'VICE_CITY'),
-    ('Saia Midi Hibisco Noite', 'PP,P,M,G,GG,XG', 61.90, 'Viscose', 'saia-midi-hibisco-noite.svg', 'saia-midi-hibisco-noite-costas.svg', FALSE, 'Roxo e Rosa', 'SAIA', 'UNISSEX', 'VICE_CITY'),
+    ('Saia Midi Hibisco Noite', 'PP,P,M,G,GG,XG', 61.90, 'Viscose', 'saia-midi-hibisco-noite.png', 'saia-midi-hibisco-noite-costas.png', FALSE, 'Roxo e Rosa', 'SAIA', 'UNISSEX', 'VICE_CITY'),
     ('Camiseta Retrô 86', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-retro-86.png', 'camiseta-retro-86-costas.png', TRUE, 'Branco Off-White', 'CAMISETA', 'UNISSEX', 'VICE_CITY')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
@@ -352,3 +352,5 @@ UPDATE produto SET imagem_frente = 'camiseta-retro-86.png', imagem_costas = 'cam
 UPDATE produto SET imagem_frente = 'bermuda-tropical-neon.png', imagem_costas = 'bermuda-tropical-neon-costas.png' WHERE imagem_frente = 'bermuda-tropical-neon.svg';
 UPDATE produto SET imagem_frente = 'camiseta-neon-sunset.png', imagem_costas = 'camiseta-neon-sunset-costas.png' WHERE imagem_frente = 'camiseta-neon-sunset.svg';
 UPDATE produto SET imagem_frente = 'regata-fitness-ciano.png', imagem_costas = 'regata-fitness-ciano-costas.png' WHERE imagem_frente = 'regata-fitness-ciano.svg';
+UPDATE produto SET imagem_frente = 'saia-midi-hibisco-noite.png', imagem_costas = 'saia-midi-hibisco-noite-costas.png' WHERE imagem_frente = 'saia-midi-hibisco-noite.svg';
+UPDATE produto SET imagem_frente = 'vestido-curto-sunset-stripes.png', imagem_costas = 'vestido-curto-sunset-stripes-costas.png' WHERE imagem_frente = 'vestido-curto-sunset-stripes.svg';
