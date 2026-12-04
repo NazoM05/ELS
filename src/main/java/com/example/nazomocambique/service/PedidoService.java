@@ -159,11 +159,6 @@ public class PedidoService {
 	@Transactional
 	public Pedido finalizar(Long usuarioId, DadosEntrega dados, List<ItemCarrinho> itens, boolean usarCashback) {
 		Map<String, String> errosCampos = validarEntrega(dados);
-		// O CPF é único por conta: avisa na tela em vez de estourar a restrição do banco ao gravar o pedido.
-		if (dados != null && !errosCampos.containsKey("cpf") && usuarioId != null
-				&& usuarioRepository.existsByCpfAndIdNot(digitos(dados.getCpf()), usuarioId)) {
-			errosCampos.put("cpf", "Este CPF já está cadastrado em outra conta. Use o CPF do titular desta conta ou entre na conta que já o utiliza.");
-		}
 		List<String> mensagens = new ArrayList<>();
 		if (itens == null || itens.isEmpty()) {
 			mensagens.add("Seu carrinho está vazio.");
@@ -413,21 +408,9 @@ public class PedidoService {
 	private void preencherEntrega(Pedido p, DadosEntrega d) {
 		p.setNomeDestinatario(limpar(d.getNome()));
 		p.setTelefone(digitos(d.getTelefone()));
-		// Atualiza os dados reutilizáveis do cliente junto com a gravação do pedido.
-		Usuario u = p.getUsuario();
-		// O CPF é sempre mantido: o Pix do Asaas precisa dele. O restante só é guardado se o cliente marcou "salvar".
-		u.setCpf(digitos(d.getCpf()));
-		if (d.isSalvarDados()) {
-			u.setTelefone(digitos(d.getTelefone()));
-			u.setCep(digitos(d.getCep()));
-			u.setEndereco(limpar(d.getEndereco()));
-			u.setNumero(limpar(d.getNumero()));
-			u.setComplemento(limpar(d.getComplemento()).isEmpty() ? null : limpar(d.getComplemento()));
-			u.setBairro(limpar(d.getBairro()));
-			u.setCidade(limpar(d.getCidade()));
-			u.setUf(limpar(d.getUf()).toUpperCase());
-			u.setServicoFretePreferido(limpar(d.getServicoFrete()));
-		}
+		// O checkout só LÊ o cadastro (para preencher a tela): nada do que é digitado aqui volta para o perfil.
+		// Os dados desta compra, inclusive o CPF, ficam só no pedido; o perfil muda apenas na tela de perfil.
+		p.setCpfPagador(digitos(d.getCpf()));
 		p.setCep(digitos(d.getCep()));
 		p.setEndereco(limpar(d.getEndereco()));
 		p.setNumero(limpar(d.getNumero()));

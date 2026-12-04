@@ -60,6 +60,13 @@ public class Pedido {
 	@Column(nullable = false, length = 80)
 	private String nomeDestinatario;
 
+	/**
+	 * CPF informado no checkout para esta compra (só dígitos). Vale para a cobrança e a nota fiscal deste pedido e
+	 * nunca é gravado no cadastro do cliente. Pedidos antigos (sem este campo) usam o CPF do cadastro.
+	 */
+	@Column(length = 11)
+	private String cpfPagador;
+
 	@Column(length = 11)
 	private String telefone; // só dígitos (DDD + número)
 
@@ -235,6 +242,13 @@ public class Pedido {
 
 	/** Telefone com máscara: (51) 99999-9999 ou (51) 3333-4444. */
 	@Transient
+	public String getCpfParaCobranca() {
+		if (cpfPagador != null && !cpfPagador.isBlank()) {
+			return cpfPagador;
+		}
+		return usuario == null ? null : usuario.getCpf();
+	}
+
 	public String getTelefoneFormatado() {
 		if (telefone == null || telefone.length() < 10) {
 			return telefone;

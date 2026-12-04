@@ -285,7 +285,7 @@ public class NotaFiscalService {
 	DadosNota dadosDe(Pedido p) {
 		Usuario u = p.getUsuario();
 		List<DadosNota.Item> itens = p.getItens().stream().map(NotaFiscalService::itemDe).toList();
-		return new DadosNota("NF-" + p.getCodigo(), OffsetDateTime.now(FUSO), p.getNomeDestinatario(), u.getCpf(),
+		return new DadosNota("NF-" + p.getCodigo(), OffsetDateTime.now(FUSO), p.getNomeDestinatario(), p.getCpfParaCobranca(),
 				p.getTelefone(), u.getEmail(), p.getCep(), p.getEndereco(), p.getNumero(), p.getComplemento(),
 				p.getBairro(), p.getCidade(), p.getUf(), itens, p.getFrete(), p.getTotal(),
 				p.getCashbackUsado() == null ? java.math.BigDecimal.ZERO : p.getCashbackUsado(), p.getFormaPagamento());
