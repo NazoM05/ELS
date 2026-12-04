@@ -62,7 +62,7 @@ SELECT v.* FROM (VALUES
     ('Moletom Oversized com Capuz Cinza', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-cinza.png', 'moletom-oversized-capuz-cinza-costas.png', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized com Capuz Off-White', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-off-white.svg', 'moletom-oversized-capuz-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized Preto', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-oversized-preto.svg', 'moletom-oversized-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX'),
-    ('Moletom Oversized Verde Oliva', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-verde-oliva.svg', 'moletom-oversized-verde-oliva-costas.svg', TRUE, 'Verde Oliva', 'MOLETOM', 'UNISSEX')
+    ('Moletom Oversized Verde Oliva', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-verde-oliva.png', 'moletom-oversized-verde-oliva-costas.png', TRUE, 'Verde Oliva', 'MOLETOM', 'UNISSEX')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -74,10 +74,10 @@ WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 -- =====================================================================
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 SELECT v.* FROM (VALUES
-    ('Manto Imortal Tricolor II', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-ii.svg', 'manto-imortal-tricolor-ii-costas.svg', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
-    ('Manto Imortal Tricolor III', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-iii.svg', 'manto-imortal-tricolor-iii-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Manto Imortal Tricolor II', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-ii.png', 'manto-imortal-tricolor-ii-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Manto Imortal Tricolor III', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-iii.png', 'manto-imortal-tricolor-iii-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
     -- Linha esportiva Tricolor (regata, calças, bermudas de jogador, bonés e corta-ventos)
-    ('Regata de Treino Tricolor', 'PP,P,M,G,GG,XG', 49.90, 'Poliéster', 'regata-treino-tricolor.svg', 'regata-treino-tricolor-costas.svg', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Regata de Treino Tricolor', 'PP,P,M,G,GG,XG', 49.90, 'Poliéster', 'regata-treino-tricolor.png', 'regata-treino-tricolor-costas.png', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
     ('Calça Esportiva Tricolor Preta', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-preta.svg', 'calca-esportiva-tricolor-preta-costas.svg', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'TRICOLOR'),
     ('Calça Esportiva Tricolor Azul', '36,38,40,42,44,46', 94.90, 'Poliéster', 'calca-esportiva-tricolor-azul.svg', 'calca-esportiva-tricolor-azul-costas.svg', TRUE, 'Azul', 'CALCA', 'UNISSEX', 'TRICOLOR'),
     ('Calça Esportiva Tricolor Branca', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-branca.svg', 'calca-esportiva-tricolor-branca-costas.svg', TRUE, 'Branco', 'CALCA', 'UNISSEX', 'TRICOLOR'),
@@ -303,3 +303,7 @@ UPDATE produto SET imagem_frente = 'camiseta-oversized-street-preta.png', imagem
 UPDATE produto SET imagem_frente = 'moletom-oversized-capuz-cinza.png', imagem_costas = 'moletom-oversized-capuz-cinza-costas.png' WHERE imagem_frente = 'moletom-oversized-capuz-cinza.svg';
 UPDATE produto SET imagem_frente = 'moletom-oversized-urban-culture-off-white.png', imagem_costas = 'moletom-oversized-urban-culture-off-white-costas.png' WHERE imagem_frente = 'moletom-oversized-urban-culture-off-white.svg';
 UPDATE produto SET imagem_frente = 'moletom-oversized-urban-culture-preto.png', imagem_costas = 'moletom-oversized-urban-culture-preto-costas.png' WHERE imagem_frente = 'moletom-oversized-urban-culture-preto.svg';
+UPDATE produto SET imagem_frente = 'moletom-oversized-verde-oliva.png', imagem_costas = 'moletom-oversized-verde-oliva-costas.png' WHERE imagem_frente = 'moletom-oversized-verde-oliva.svg';
+UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-ii.png', imagem_costas = 'manto-imortal-tricolor-ii-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor-ii.svg';
+UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-iii.png', imagem_costas = 'manto-imortal-tricolor-iii-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor-iii.svg';
+UPDATE produto SET imagem_frente = 'regata-treino-tricolor.png', imagem_costas = 'regata-treino-tricolor-costas.png' WHERE imagem_frente = 'regata-treino-tricolor.svg';
