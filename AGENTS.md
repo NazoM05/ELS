@@ -190,7 +190,7 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
       em 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`). Ver `docs/EMAIL-RECUPERACAO-SENHA.md`.
 - [ ] Recuperação de senha: limite por IP (exige ler o IP real atrás do proxy do Render; decisão pendente).
 - [x] Criar perfil PostgreSQL de produção com credenciais por ambiente e validação do schema.
-- [ ] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas.
+- [x] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas. (2026-12-04: suíte inteira verde no CI, 434 testes.)
 - [ ] Revisar autorização por papel em todas as rotas administrativas e de cliente.
 - [ ] Revisar validação de entrada, saída HTML, upload de arquivos e limites de tamanho/tipo.
 - [ ] Garantir configuração segura de cookies, sessões, headers, HTTPS e gestão de segredos.
@@ -646,7 +646,7 @@ Status: `🟢 CONCLUÍDO E VALIDADO` (validação ponta a ponta no CI com Postgr
       copiado para os campos de endereço do `Usuario`, que o checkout já usa; o checkout ganhou a lista "Entregar em".
       Endereços antigos do perfil viram o primeiro endereço (padrão) pelo `data.sql`; DDL de produção em `SQL-PRODUCAO.sql`.
       A seção de endereço saiu de "Meus dados" no perfil e foi para "Meus endereços".
-- [ ] Testes unitários de `EnderecoService` (hoje a cobertura é o teste de subida no CI).
+- [x] Testes unitários de `EnderecoService` (2026-12-04, `EnderecoServiceTests`).
 
 Evidência: GitHub Actions (`build.yml`) compila e sobe a aplicação com PostgreSQL 16; o script entra como admin, edita
 outra conta pelo formulário, confere no banco; entra como cliente, cadastra 3 endereços com etiquetas, troca o padrão,
@@ -670,3 +670,22 @@ Status: `🟢 CONCLUÍDO E VALIDADO` (CI: admin vê o botão em Usuários e em M
       "← Voltar à loja" (`/home`).
 Arquivos: `templates/fragments/fragmentos.html`, `templates/meus-pedidos.html`, `templates/carteira.html`, `static/css/site.css`
 (`.adm-atalho-painel`, `v=20261204-atalho1`), `.github/workflows/build.yml`.
+
+## Testes unitários e suíte verde (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO`
+
+- [x] Corrigidos os 72 testes que falhavam na main: pedidos de teste sem CPF (o checkout passou a exigir), CPF repetido
+      entre testes (coluna única; novo `CpfDeTeste`), `@WithMockUser` com login diferente das contas de teste (o
+      `ContaAtivaFilter` encerrava a sessão), login do admin indo para o painel, POST sem CSRF com/sem `Accept: text/html`,
+      `PagamentoAsaasService` montado à mão sem a carteira (cashback nunca creditado) e nota fiscal "sem CPF" que agora
+      precisa de pedido antigo sem CPF.
+- [x] `admin-dashboard.css` movido para o fim do `site.css` com `:where(.admin-dashboard-page)` (mesma especificidade e
+      mesma ordem de antes); aparência conferida pixel a pixel (claro/escuro, computador/celular). `CssCentralizadoTests` verde.
+- [x] Testes novos (caminho feliz + erros de digitação do usuário): `ContaServiceTests` (criar conta, login, e-mail,
+      senha, perfil do cliente e pelo admin), `EnderecoServiceTests`, `CheckoutValidacaoTests` (cada campo do checkout),
+      `CarteiraServiceTests`, `ProdutoEPromocaoTests` (formulário de produto e campanha BLACK), `ModelosTests` e
+      `PerfilEUsuariosTelaTests` (telas com MockMvc: perfil, endereços, edição pelo admin, botão do painel).
+- [x] CI: o passo de testes deixou de ter `continue-on-error`; teste falhando bloqueia o PR.
+
+Evidência: GitHub Actions, `./mvnw -B test`: 434 testes, 0 falhas, 0 erros (antes: 279 testes, 72 falhando). A subida com
+PostgreSQL e a sem banco também passaram.
