@@ -138,15 +138,6 @@
                             <p class="campo-erro" th:if="${erros.containsKey('uf')}" th:text="${erros['uf']}" role="alert"></p>
                         </div>
                     </div>
-                    <div class="cadastro-campo checkout-salvar-dados">
-                        <!-- O campo oculto "_salvarDados" faz o Spring entender "desmarcado" como false -->
-                        <input type="hidden" name="_salvarDados" value="on">
-                        <label for="salvarDados">
-                            <input type="checkbox" id="salvarDados" name="salvarDados" value="true"
-                                   th:checked="${dados.salvarDados}">
-                            Salvar meus dados de entrega para as próximas compras
-                        </label>
-                    </div>
                 </section>
 
                 <!-- Pagamento -->

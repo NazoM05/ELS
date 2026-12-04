@@ -100,25 +100,37 @@ public class ContaController {
 	}
 
 	@PostMapping("/perfil/dados")
-	public String alterarDados(Principal principal, @RequestParam(defaultValue = "") String cpf,
-			@RequestParam(defaultValue = "") String dataNascimento, @RequestParam(defaultValue = "") String telefone,
-			@RequestParam(defaultValue = "") String cep, @RequestParam(defaultValue = "") String numero, Model model,
-			RedirectAttributes redirect) {
+	public String alterarDados(Principal principal, @RequestParam(defaultValue = "") String nome,
+			@RequestParam(defaultValue = "") String email, @RequestParam(defaultValue = "") String senhaAtual,
+			@RequestParam(defaultValue = "") String cpf, @RequestParam(defaultValue = "") String dataNascimento,
+			@RequestParam(defaultValue = "") String telefone, @RequestParam(defaultValue = "") String cep,
+			@RequestParam(defaultValue = "") String endereco, @RequestParam(defaultValue = "") String numero,
+			@RequestParam(defaultValue = "") String complemento, @RequestParam(defaultValue = "") String bairro,
+			@RequestParam(defaultValue = "") String cidade, @RequestParam(defaultValue = "") String uf,
+			HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect) {
 
 		Usuario usuario = usuarioLogado(principal);
-		Map<String, String> erros = contaService.alterarDadosPessoais(usuario.getId(), cpf, dataNascimento, telefone, cep,
-				numero);
-		if (!erros.isEmpty()) {
+		ContaService.ResultadoPerfil resultado = contaService.atualizarPerfil(usuario.getId(),
+				new ContaService.DadosPerfil(nome, email, senhaAtual, cpf, dataNascimento, telefone, cep, endereco, numero,
+						complemento, bairro, cidade, uf));
+		if (!resultado.erros().isEmpty()) {
 			carregarPerfil(principal, model);
-			model.addAttribute("errosDados", erros);
-			model.addAttribute("cpf", cpf.trim());
-			model.addAttribute("dataNascimento", dataNascimento.trim());
-			model.addAttribute("telefone", telefone.trim());
-			model.addAttribute("cep", cep.trim());
-			model.addAttribute("numero", numero.trim());
+			model.addAttribute("errosDados", resultado.erros());
+			// devolve o que foi digitado (nunca a senha) para a pessoa corrigir sem redigitar tudo
+			model.addAttribute("form", Map.ofEntries(Map.entry("nome", nome.trim()), Map.entry("email", email.trim()),
+					Map.entry("cpf", cpf.trim()), Map.entry("dataNascimento", dataNascimento.trim()),
+					Map.entry("telefone", telefone.trim()), Map.entry("cep", cep.trim()), Map.entry("endereco", endereco.trim()),
+					Map.entry("numero", numero.trim()), Map.entry("complemento", complemento.trim()),
+					Map.entry("bairro", bairro.trim()), Map.entry("cidade", cidade.trim()), Map.entry("uf", uf.trim())));
 			return "perfil";
 		}
-		redirect.addFlashAttribute("sucessoDados", "Dados pessoais salvos com sucesso.");
+		if (resultado.emailAlterado()) {
+			// O login mudou: a sessão atual passa a usar o e-mail novo, sem pedir novo login
+			atualizarSessao(contaService.buscarPorId(usuario.getId()), request, response);
+		}
+		redirect.addFlashAttribute("sucessoDados", resultado.emailAlterado()
+				? "Atualizações salvas. Use o novo e-mail na próxima vez que entrar."
+				: "Atualizações salvas com sucesso.");
 		return "redirect:/perfil";
 	}
 
@@ -148,8 +160,12 @@ public class ContaController {
 				.orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
 	}
 
+	private static final java.util.List<String> UFS = java.util.List.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+			"GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
+
 	private void carregarPerfil(Principal principal, Model model) {
 		model.addAttribute("usuario", usuarioLogado(principal));
+		model.addAttribute("ufs", UFS);
 		if (!model.containsAttribute("errosEmail")) {
 			model.addAttribute("errosEmail", Map.of());
 		}
