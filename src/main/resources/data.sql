@@ -117,7 +117,7 @@ SELECT v.* FROM (VALUES
     ('Vestido Midi Azul', 'PP,P,M,G,GG,XG', 79.90, 'Viscose', 'vestido-midi-azul.png', 'vestido-midi-azul-costas.png', TRUE, 'Azul', 'VESTIDO', 'FEMININO', TRUE, 45),
     ('Moletom com Capuz Lilás', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-com-capuz-lilas.png', 'moletom-com-capuz-lilas-costas.png', TRUE, 'Lilás', 'MOLETOM', 'FEMININO', TRUE, 30),
     ('Camisa Militar Preta', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar-preta.png', 'camisa-militar-preta-costas.png', TRUE, 'Preto', 'CAMISA', 'MASCULINO', TRUE, 20),
-    ('Regata Fitness Ciano', 'PP,P,M,G,GG,XG', 22.90, 'Poliéster', 'regata-fitness-ciano.svg', 'regata-fitness-ciano-costas.svg', TRUE, 'Grafite', 'CAMISETA', 'UNISSEX', TRUE, 25),
+    ('Regata Fitness Ciano', 'PP,P,M,G,GG,XG', 22.90, 'Poliéster', 'regata-fitness-ciano.png', 'regata-fitness-ciano-costas.png', TRUE, 'Grafite', 'CAMISETA', 'UNISSEX', TRUE, 25),
     ('Calça Jogger Verde Oliva', 'PP,P,M,G,GG,XG', 59.90, 'Moletom', 'calca-jogger-verde-oliva.png', 'calca-jogger-verde-oliva-costas.png', TRUE, 'Verde Oliva', 'CALCA', 'UNISSEX', TRUE, 30),
     ('Blusa de Moletom Bordô', 'PP,P,M,G,GG,XG', 69.90, 'Moletom', 'blusa-de-moletom-bordo.png', 'blusa-de-moletom-bordo-costas.png', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', TRUE, 40),
     ('Camiseta Básica Preta', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-preta.png', 'camiseta-basica-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', TRUE, 20),
@@ -139,7 +139,7 @@ UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor' AN
 -- =====================================================================
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 SELECT v.* FROM (VALUES
-    ('Camiseta Neon Sunset', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camiseta-neon-sunset.svg', 'camiseta-neon-sunset-costas.svg', TRUE, 'Roxo Noturno', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
+    ('Camiseta Neon Sunset', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camiseta-neon-sunset.png', 'camiseta-neon-sunset-costas.png', TRUE, 'Roxo Noturno', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camiseta Palmeiras Miami', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-palmeiras-miami.svg', 'camiseta-palmeiras-miami-costas.svg', FALSE, 'Turquesa Neon', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camisa Havaiana Hibisco', 'PP,P,M,G,GG,XG', 64.90, 'Viscose', 'camisa-havaiana-hibisco.png', 'camisa-havaiana-hibisco-costas.png', TRUE, 'Rosa Flamingo', 'CAMISA', 'UNISSEX', 'VICE_CITY'),
     ('Regata Ocean Drive', 'PP,P,M,G,GG,XG', 27.90, 'Poliéster', 'regata-ocean-drive.svg', 'regata-ocean-drive-costas.svg', FALSE, 'Turquesa e Rosa', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
@@ -147,7 +147,7 @@ SELECT v.* FROM (VALUES
     ('Jaqueta Bomber Flamingo', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'jaqueta-bomber-flamingo.png', 'jaqueta-bomber-flamingo-costas.png', FALSE, 'Rosa Flamingo', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
     ('Jaqueta Corta-Vento Sunset', 'PP,P,M,G,GG,XG', 99.90, 'Poliéster', 'jaqueta-corta-vento-sunset.png', 'jaqueta-corta-vento-sunset-costas.png', TRUE, 'Laranja Pôr do Sol', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
     ('Calça Jogger Sunset', '36,38,40,42,44,46', 72.90, 'Moletom', 'calca-jogger-sunset.png', 'calca-jogger-sunset-costas.png', FALSE, 'Roxo Noturno', 'CALCA', 'UNISSEX', 'VICE_CITY'),
-    ('Bermuda Tropical Neon', '36,38,40,42,44,46', 59.90, 'Poliéster', 'bermuda-tropical-neon.svg', 'bermuda-tropical-neon-costas.svg', TRUE, 'Azul Noite', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
+    ('Bermuda Tropical Neon', '36,38,40,42,44,46', 59.90, 'Poliéster', 'bermuda-tropical-neon.png', 'bermuda-tropical-neon-costas.png', TRUE, 'Azul Noite', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
     ('Bermuda Jeans Neon', '36,38,40,42,44,46', 64.90, 'Jeans', 'bermuda-jeans-neon.png', 'bermuda-jeans-neon-costas.png', FALSE, 'Azul Néon', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
     ('Vestido Midi Coral Beach', 'PP,P,M,G,GG,XG', 84.90, 'Viscose', 'vestido-midi-coral-beach.png', 'vestido-midi-coral-beach-costas.png', TRUE, 'Coral', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
     ('Vestido Curto Sunset Stripes', 'PP,P,M,G,GG,XG', 69.90, 'Malha', 'vestido-curto-sunset-stripes.svg', 'vestido-curto-sunset-stripes-costas.svg', FALSE, 'Degradê Sunset', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
@@ -349,3 +349,6 @@ UPDATE produto SET imagem_frente = 'moletom-neon-nights.png', imagem_costas = 'm
 UPDATE produto SET imagem_frente = 'jaqueta-bomber-flamingo.png', imagem_costas = 'jaqueta-bomber-flamingo-costas.png' WHERE imagem_frente = 'jaqueta-bomber-flamingo.svg';
 UPDATE produto SET imagem_frente = 'camisa-havaiana-hibisco.png', imagem_costas = 'camisa-havaiana-hibisco-costas.png' WHERE imagem_frente = 'camisa-havaiana-hibisco.svg';
 UPDATE produto SET imagem_frente = 'camiseta-retro-86.png', imagem_costas = 'camiseta-retro-86-costas.png' WHERE imagem_frente = 'camiseta-retro-86.svg';
+UPDATE produto SET imagem_frente = 'bermuda-tropical-neon.png', imagem_costas = 'bermuda-tropical-neon-costas.png' WHERE imagem_frente = 'bermuda-tropical-neon.svg';
+UPDATE produto SET imagem_frente = 'camiseta-neon-sunset.png', imagem_costas = 'camiseta-neon-sunset-costas.png' WHERE imagem_frente = 'camiseta-neon-sunset.svg';
+UPDATE produto SET imagem_frente = 'regata-fitness-ciano.png', imagem_costas = 'regata-fitness-ciano-costas.png' WHERE imagem_frente = 'regata-fitness-ciano.svg';
