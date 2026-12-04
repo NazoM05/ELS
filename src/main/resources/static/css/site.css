@@ -6374,7 +6374,6 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 .promo-miami-acento-azul { --pm-acento: #7cc4f2; }      /* camisa tricolor */
 .promo-miami-acento-turquesa { --pm-acento: #5fd6cf; }  /* corta-vento dos anos 80 */
 .promo-miami-acento-ambar { --pm-acento: #ffb84d; }     /* grafites do skate park */
-.promo-miami-acento-kraft { --pm-acento: #e8c590; }     /* papel kraft das embalagens */
 
 .promo-miami-sombra {
     background: linear-gradient(90deg, rgba(10, 10, 10, .88) 0%, rgba(10, 10, 10, .66) 36%, rgba(10, 10, 10, .04) 76%),
@@ -6401,4 +6400,10 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 @media (max-width: 640px) {
     .promo-miami-sombra { background: linear-gradient(0deg, rgba(10, 10, 10, .92) 0%, rgba(10, 10, 10, .55) 38%, rgba(10, 10, 10, 0) 60%); }
 }
+
+/* Institucional: faixa de foto com legenda (ex.: "Cuidado em cada etapa" em Frete e Entrega) */
+.inst-foto-faixa { margin: 28px 0 0; }
+.inst-foto-faixa img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.inst-foto-faixa figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.inst-foto-faixa figcaption strong { color: var(--ink); font-size: 1rem; }
 
