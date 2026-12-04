@@ -141,10 +141,10 @@ INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, s
 SELECT v.* FROM (VALUES
     ('Camiseta Neon Sunset', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camiseta-neon-sunset.svg', 'camiseta-neon-sunset-costas.svg', TRUE, 'Roxo Noturno', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camiseta Palmeiras Miami', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-palmeiras-miami.svg', 'camiseta-palmeiras-miami-costas.svg', FALSE, 'Turquesa Neon', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
-    ('Camisa Havaiana Hibisco', 'PP,P,M,G,GG,XG', 64.90, 'Viscose', 'camisa-havaiana-hibisco.svg', 'camisa-havaiana-hibisco-costas.svg', TRUE, 'Rosa Flamingo', 'CAMISA', 'UNISSEX', 'VICE_CITY'),
+    ('Camisa Havaiana Hibisco', 'PP,P,M,G,GG,XG', 64.90, 'Viscose', 'camisa-havaiana-hibisco.png', 'camisa-havaiana-hibisco-costas.png', TRUE, 'Rosa Flamingo', 'CAMISA', 'UNISSEX', 'VICE_CITY'),
     ('Regata Ocean Drive', 'PP,P,M,G,GG,XG', 27.90, 'Poliéster', 'regata-ocean-drive.svg', 'regata-ocean-drive-costas.svg', FALSE, 'Turquesa e Rosa', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
-    ('Moletom Neon Nights', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-neon-nights.svg', 'moletom-neon-nights-costas.svg', TRUE, 'Roxo Noturno', 'MOLETOM', 'UNISSEX', 'VICE_CITY'),
-    ('Jaqueta Bomber Flamingo', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'jaqueta-bomber-flamingo.svg', 'jaqueta-bomber-flamingo-costas.svg', FALSE, 'Rosa Flamingo', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
+    ('Moletom Neon Nights', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-neon-nights.png', 'moletom-neon-nights-costas.png', TRUE, 'Roxo Noturno', 'MOLETOM', 'UNISSEX', 'VICE_CITY'),
+    ('Jaqueta Bomber Flamingo', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'jaqueta-bomber-flamingo.png', 'jaqueta-bomber-flamingo-costas.png', FALSE, 'Rosa Flamingo', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
     ('Jaqueta Corta-Vento Sunset', 'PP,P,M,G,GG,XG', 99.90, 'Poliéster', 'jaqueta-corta-vento-sunset.png', 'jaqueta-corta-vento-sunset-costas.png', TRUE, 'Laranja Pôr do Sol', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
     ('Calça Jogger Sunset', '36,38,40,42,44,46', 72.90, 'Moletom', 'calca-jogger-sunset.png', 'calca-jogger-sunset-costas.png', FALSE, 'Roxo Noturno', 'CALCA', 'UNISSEX', 'VICE_CITY'),
     ('Bermuda Tropical Neon', '36,38,40,42,44,46', 59.90, 'Poliéster', 'bermuda-tropical-neon.svg', 'bermuda-tropical-neon-costas.svg', TRUE, 'Azul Noite', 'BERMUDA', 'UNISSEX', 'VICE_CITY'),
@@ -153,7 +153,7 @@ SELECT v.* FROM (VALUES
     ('Vestido Curto Sunset Stripes', 'PP,P,M,G,GG,XG', 69.90, 'Malha', 'vestido-curto-sunset-stripes.svg', 'vestido-curto-sunset-stripes-costas.svg', FALSE, 'Degradê Sunset', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
     ('Cropped Canelado Turquesa', 'PP,P,M,G,GG,XG', 31.90, 'Canelado', 'cropped-canelado-turquesa.png', 'cropped-canelado-turquesa-costas.png', TRUE, 'Turquesa Neon', 'BLUSA', 'UNISSEX', 'VICE_CITY'),
     ('Saia Midi Hibisco Noite', 'PP,P,M,G,GG,XG', 61.90, 'Viscose', 'saia-midi-hibisco-noite.svg', 'saia-midi-hibisco-noite-costas.svg', FALSE, 'Roxo e Rosa', 'SAIA', 'UNISSEX', 'VICE_CITY'),
-    ('Camiseta Retrô 86', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-retro-86.svg', 'camiseta-retro-86-costas.svg', TRUE, 'Branco Off-White', 'CAMISETA', 'UNISSEX', 'VICE_CITY')
+    ('Camiseta Retrô 86', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-retro-86.png', 'camiseta-retro-86-costas.png', TRUE, 'Branco Off-White', 'CAMISETA', 'UNISSEX', 'VICE_CITY')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -345,3 +345,7 @@ UPDATE produto SET imagem_frente = 'calca-jogger-sunset.png', imagem_costas = 'c
 UPDATE produto SET imagem_frente = 'jaqueta-corta-vento-sunset.png', imagem_costas = 'jaqueta-corta-vento-sunset-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento-sunset.svg';
 UPDATE produto SET imagem_frente = 'moletom-oversized-capuz-off-white.png', imagem_costas = 'moletom-oversized-capuz-off-white-costas.png' WHERE imagem_frente = 'moletom-oversized-capuz-off-white.svg';
 UPDATE produto SET imagem_frente = 'moletom-oversized-preto.png', imagem_costas = 'moletom-oversized-preto-costas.png' WHERE imagem_frente = 'moletom-oversized-preto.svg';
+UPDATE produto SET imagem_frente = 'moletom-neon-nights.png', imagem_costas = 'moletom-neon-nights-costas.png' WHERE imagem_frente = 'moletom-neon-nights.svg';
+UPDATE produto SET imagem_frente = 'jaqueta-bomber-flamingo.png', imagem_costas = 'jaqueta-bomber-flamingo-costas.png' WHERE imagem_frente = 'jaqueta-bomber-flamingo.svg';
+UPDATE produto SET imagem_frente = 'camisa-havaiana-hibisco.png', imagem_costas = 'camisa-havaiana-hibisco-costas.png' WHERE imagem_frente = 'camisa-havaiana-hibisco.svg';
+UPDATE produto SET imagem_frente = 'camiseta-retro-86.png', imagem_costas = 'camiseta-retro-86-costas.png' WHERE imagem_frente = 'camiseta-retro-86.svg';
