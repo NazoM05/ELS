@@ -55,7 +55,7 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Cinza Mescla', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-cinza-mescla.png', 'camiseta-oversized-cinza-mescla-costas.png', TRUE, 'Cinza Mescla', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Listrada', 'PP,P,M,G,GG,XG', 47.90, 'Algodão', 'camiseta-oversized-listrada.png', 'camiseta-oversized-listrada-costas.png', TRUE, 'Listrado', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Off-White', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-off-white.png', 'camiseta-oversized-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Rosa Bebê', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-rosa-bebe.svg', 'camiseta-oversized-rosa-bebe-costas.svg', TRUE, 'Rosa Bebê', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Rosa Bebê', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-rosa-bebe.png', 'camiseta-oversized-rosa-bebe-costas.png', TRUE, 'Rosa Bebê', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Street Preta', 'PP,P,M,G,GG,XG', 49.90, 'Algodão', 'camiseta-oversized-street-preta.svg', 'camiseta-oversized-street-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Verde Militar', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-verde-militar.svg', 'camiseta-oversized-verde-militar-costas.svg', TRUE, 'Verde Militar', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Vinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-vinho.svg', 'camiseta-oversized-vinho-costas.svg', TRUE, 'Vinho', 'CAMISETA', 'UNISSEX'),
@@ -296,3 +296,4 @@ UPDATE produto SET imagem_frente = 'camiseta-oversized-listrada.png', imagem_cos
 UPDATE produto SET imagem_frente = 'camiseta-oversized-off-white.png', imagem_costas = 'camiseta-oversized-off-white-costas.png' WHERE imagem_frente = 'camiseta-oversized-off-white.svg';
 UPDATE produto SET imagem_frente = 'cardigan-de-trico.png', imagem_costas = 'cardigan-de-trico-costas.png' WHERE imagem_frente = 'cardigan-de-trico.svg';
 UPDATE produto SET imagem_frente = 'cropped-canelado.png', imagem_costas = 'cropped-canelado-costas.png' WHERE imagem_frente = 'cropped-canelado.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-rosa-bebe.png', imagem_costas = 'camiseta-oversized-rosa-bebe-costas.png' WHERE imagem_frente = 'camiseta-oversized-rosa-bebe.svg';
