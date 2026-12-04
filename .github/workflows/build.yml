@@ -1,0 +1,112 @@
+# Compila o projeto e sobe a aplicação com PostgreSQL a cada pull request, antes do merge na main
+# (a main faz deploy automático no Render). Se este check ficar vermelho, o deploy também quebraria.
+name: Build e teste de inicialização
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: els
+          POSTGRES_USER: els
+          POSTGRES_PASSWORD: els
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U els" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Compilar e empacotar
+        run: |
+          sed -i 's/\r$//' mvnw && chmod +x mvnw
+          ./mvnw -B -q -DskipTests package
+
+      - name: Testes automatizados
+        run: ./mvnw -B test
+
+      - name: Subir com PostgreSQL (duas vezes, para conferir que os dados ficam)
+        env:
+          SPRING_PROFILES_ACTIVE: render
+          DB_URL: jdbc:postgresql://localhost:5432/els
+          DB_USERNAME: els
+          DB_PASSWORD: els
+          PGPASSWORD: els
+        run: |
+          JAR=$(ls target/*.jar | grep -v plain | head -1)
+          csrf() { grep -o 'name="_csrf" value="[^"]*"' | head -1 | sed 's/.*value="//; s/"$//'; }
+          # Entra como admin, abre Usuários e salva os dados de outra conta pelo formulário de edição
+          testar_edicao_admin() {
+            J=cookies.txt; rm -f $J
+            T=$(curl -fs -c $J -b $J http://localhost:8080/login | csrf)
+            curl -fs -c $J -b $J -o /dev/null --data-urlencode "username=admin" --data-urlencode "password=1234" \
+              --data-urlencode "_csrf=$T" http://localhost:8080/perform_login
+            curl -fs -c $J -b $J http://localhost:8080/admin/usuarios > usuarios.html
+            grep -q 'id="dlgEditarUsuario"' usuarios.html || { echo "Tela de usuários sem o formulário de edição"; return 1; }
+            ID=$(psql -h localhost -U els -d els -tAc "SELECT id FROM usuario WHERE username = 'separador'")
+            T=$(csrf < usuarios.html)
+            curl -fs -c $J -b $J -o /dev/null -D headers.txt \
+              --data-urlencode "_csrf=$T" --data-urlencode "nome=Separador Editado" \
+              --data-urlencode "email=separador@loja.com" --data-urlencode "telefone=(51) 98888-7777" \
+              --data-urlencode "cpf=111.444.777-35" --data-urlencode "cep=90010-000" \
+              --data-urlencode "dataNascimento=1990-05-20" --data-urlencode "endereco=Rua dos Andradas" \
+              --data-urlencode "numero=100" --data-urlencode "bairro=Centro" --data-urlencode "cidade=Porto Alegre" \
+              --data-urlencode "uf=RS" http://localhost:8080/admin/usuarios/$ID/dados
+            R=$(psql -h localhost -U els -d els -tAc "SELECT nome || '|' || username || '|' || telefone || '|' || cpf || '|' || uf FROM usuario WHERE id = $ID")
+            echo "Após edição pelo admin: $R"
+            test "$R" = "Separador Editado|separador@loja.com|51988887777|11144477735|RS"
+          }
+          subir() {
+            java -jar "$JAR" > app-$1.log 2>&1 &
+            PID=$!
+            for i in $(seq 1 90); do
+              if curl -fs -o /dev/null http://localhost:8080/login; then break; fi
+              if ! kill -0 $PID 2>/dev/null; then cat app-$1.log; echo "A aplicação parou ao iniciar"; exit 1; fi
+              sleep 2
+            done
+            curl -fs -o /dev/null http://localhost:8080/login || { cat app-$1.log; echo "Não respondeu"; exit 1; }
+            curl -fs -o /dev/null http://localhost:8080/ || { cat app-$1.log; echo "Home com erro"; exit 1; }
+            if [ "$2" = "admin" ]; then testar_edicao_admin || { cat app-$1.log; exit 1; }; fi
+            kill $PID; wait $PID || true
+            if grep -E " ERROR |Exception" app-$1.log; then echo "Erros no log (execução $1)"; exit 1; fi
+          }
+          subir 1 admin
+          psql -h localhost -U els -d els -c "UPDATE produto SET preco = 1.23 WHERE id = 1; UPDATE usuario SET cpf = '52998224725', telefone = '51999999999' WHERE username = 'user';"
+          P1=$(psql -h localhost -U els -d els -tAc "SELECT count(*) FROM produto")
+          subir 2
+          P2=$(psql -h localhost -U els -d els -tAc "SELECT count(*) FROM produto")
+          PRECO=$(psql -h localhost -U els -d els -tAc "SELECT preco FROM produto WHERE id = 1")
+          CPF=$(psql -h localhost -U els -d els -tAc "SELECT cpf FROM usuario WHERE username = 'user'")
+          echo "produtos: $P1 -> $P2 | preço editado: $PRECO | cpf: $CPF"
+          test "$P1" -gt 0 && test "$P1" = "$P2" && test "$PRECO" = "1.23" && test "$CPF" = "52998224725"
+
+      - name: Subir sem banco configurado (H2 em memória)
+        env:
+          SPRING_PROFILES_ACTIVE: render
+        run: |
+          JAR=$(ls target/*.jar | grep -v plain | head -1)
+          java -jar "$JAR" > app-h2.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 90); do curl -fs -o /dev/null http://localhost:8080/login && break; sleep 2; done
+          curl -fs -o /dev/null http://localhost:8080/login || { cat app-h2.log; exit 1; }
+          kill $PID; wait $PID || true
+          if grep -E " ERROR |Exception" app-h2.log; then exit 1; fi
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: app-*.log
+          if-no-files-found: ignore
