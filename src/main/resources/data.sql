@@ -140,9 +140,9 @@ UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor' AN
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 SELECT v.* FROM (VALUES
     ('Camiseta Neon Sunset', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camiseta-neon-sunset.png', 'camiseta-neon-sunset-costas.png', TRUE, 'Roxo Noturno', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
-    ('Camiseta Palmeiras Miami', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-palmeiras-miami.svg', 'camiseta-palmeiras-miami-costas.svg', FALSE, 'Turquesa Neon', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
+    ('Camiseta Palmeiras Miami', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-palmeiras-miami.png', 'camiseta-palmeiras-miami-costas.png', FALSE, 'Turquesa Neon', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camisa Havaiana Hibisco', 'PP,P,M,G,GG,XG', 64.90, 'Viscose', 'camisa-havaiana-hibisco.png', 'camisa-havaiana-hibisco-costas.png', TRUE, 'Rosa Flamingo', 'CAMISA', 'UNISSEX', 'VICE_CITY'),
-    ('Regata Ocean Drive', 'PP,P,M,G,GG,XG', 27.90, 'Poliéster', 'regata-ocean-drive.svg', 'regata-ocean-drive-costas.svg', FALSE, 'Turquesa e Rosa', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
+    ('Regata Ocean Drive', 'PP,P,M,G,GG,XG', 27.90, 'Poliéster', 'regata-ocean-drive.png', 'regata-ocean-drive-costas.png', FALSE, 'Turquesa e Rosa', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Moletom Neon Nights', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-neon-nights.png', 'moletom-neon-nights-costas.png', TRUE, 'Roxo Noturno', 'MOLETOM', 'UNISSEX', 'VICE_CITY'),
     ('Jaqueta Bomber Flamingo', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'jaqueta-bomber-flamingo.png', 'jaqueta-bomber-flamingo-costas.png', FALSE, 'Rosa Flamingo', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
     ('Jaqueta Corta-Vento Sunset', 'PP,P,M,G,GG,XG', 99.90, 'Poliéster', 'jaqueta-corta-vento-sunset.png', 'jaqueta-corta-vento-sunset-costas.png', TRUE, 'Laranja Pôr do Sol', 'JAQUETA', 'UNISSEX', 'VICE_CITY'),
@@ -354,3 +354,5 @@ UPDATE produto SET imagem_frente = 'camiseta-neon-sunset.png', imagem_costas = '
 UPDATE produto SET imagem_frente = 'regata-fitness-ciano.png', imagem_costas = 'regata-fitness-ciano-costas.png' WHERE imagem_frente = 'regata-fitness-ciano.svg';
 UPDATE produto SET imagem_frente = 'saia-midi-hibisco-noite.png', imagem_costas = 'saia-midi-hibisco-noite-costas.png' WHERE imagem_frente = 'saia-midi-hibisco-noite.svg';
 UPDATE produto SET imagem_frente = 'vestido-curto-sunset-stripes.png', imagem_costas = 'vestido-curto-sunset-stripes-costas.png' WHERE imagem_frente = 'vestido-curto-sunset-stripes.svg';
+UPDATE produto SET imagem_frente = 'camiseta-palmeiras-miami.png', imagem_costas = 'camiseta-palmeiras-miami-costas.png' WHERE imagem_frente = 'camiseta-palmeiras-miami.svg';
+UPDATE produto SET imagem_frente = 'regata-ocean-drive.png', imagem_costas = 'regata-ocean-drive-costas.png' WHERE imagem_frente = 'regata-ocean-drive.svg';
