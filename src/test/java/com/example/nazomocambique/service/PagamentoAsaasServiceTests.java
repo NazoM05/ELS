@@ -65,6 +65,9 @@ class PagamentoAsaasServiceTests {
 	private CartaoSalvoRepository cartaoSalvoRepository;
 
 	private GatewayFalso gateway;
+	@Autowired
+	private CarteiraService carteiraService;
+
 	private PagamentoAsaasService servico;
 	private Long produtoId;
 	private Long usuarioId;
@@ -138,6 +141,8 @@ class PagamentoAsaasServiceTests {
 				new MockEnvironment());
 		// O serviço é montado à mão neste teste: injeta o repositório de cartões salvos (no Spring ele vem por @Autowired)
 		ReflectionTestUtils.setField(servico, "cartaoSalvoRepository", cartaoSalvoRepository);
+		// Idem para a carteira: sem ela o cashback nunca era creditado e o teste de cashback falhava
+		ReflectionTestUtils.setField(servico, "carteiraService", carteiraService);
 
 		Produto p = new Produto();
 		p.setNome("Produto pix " + System.nanoTime());
