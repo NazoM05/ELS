@@ -11,6 +11,8 @@ import com.example.nazomocambique.service.RedefinicaoSenhaService;
 
 @Controller
 public class RecuperacaoSenhaController {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RecuperacaoSenhaController.class);
+
     private final RedefinicaoSenhaService service;
 
     public RecuperacaoSenhaController(RedefinicaoSenhaService service) {
@@ -29,6 +31,8 @@ public class RecuperacaoSenhaController {
             model.addAttribute("email", email == null ? "" : email.trim());
             model.addAttribute("sucesso", "Se o e-mail estiver cadastrado e ativo, enviaremos um código de verificação. Confira sua caixa de entrada e spam.");
         } catch (RuntimeException e) {
+            // Sem isto o motivo (SMTP recusado, remetente não verificado, chave errada...) some e não dá para diagnosticar.
+            LOG.warn("Falha ao enviar o código de recuperação de senha: {}", causas(e));
             model.addAttribute("email", email == null ? "" : email.trim());
             model.addAttribute("erro", "Não foi possível enviar o código agora. Tente novamente mais tarde.");
         }
@@ -56,5 +60,14 @@ public class RecuperacaoSenhaController {
         model.addAttribute("email", email == null ? "" : email.trim());
         model.addAttribute("erro", "Código inválido, expirado, já utilizado ou dados de senha incorretos. Confira o código e os requisitos da senha. Depois de várias tentativas erradas, aguarde um pouco antes de tentar de novo ou de pedir outro código.");
         return "redefinir-senha";
+    }
+
+    private static String causas(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        for (Throwable t = e; t != null && sb.length() < 600; t = t.getCause()) {
+            if (sb.length() > 0) sb.append(" <- ");
+            sb.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage());
+        }
+        return sb.toString();
     }
 }
