@@ -69,3 +69,29 @@ CREATE TABLE IF NOT EXISTS cartao_salvo (
     criado_em TIMESTAMP NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_cartao_salvo_usuario ON cartao_salvo (usuario_id);
+
+-- Endereços salvos do cliente (vários por conta; etiqueta Casa/Trabalho única por conta; um padrão).
+-- Executar antes de publicar a versão no perfil prod (ddl-auto=validate). Pode rodar mais de uma vez.
+CREATE TABLE IF NOT EXISTS endereco_usuario (
+    id BIGSERIAL PRIMARY KEY,
+    usuario_id BIGINT NOT NULL,
+    tag VARCHAR(20),
+    cep VARCHAR(9),
+    endereco VARCHAR(150),
+    numero VARCHAR(20),
+    complemento VARCHAR(60),
+    bairro VARCHAR(80),
+    cidade VARCHAR(80),
+    uf VARCHAR(2),
+    padrao BOOLEAN NOT NULL,
+    criado_em TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_endereco_usuario_usuario ON endereco_usuario (usuario_id);
+-- Quem já tinha endereço no perfil ganha esse endereço como padrão
+INSERT INTO endereco_usuario (usuario_id, tag, cep, endereco, numero, complemento, bairro, cidade, uf, padrao, criado_em)
+SELECT u.id, NULL, u.cep, u.endereco, u.numero, u.complemento, u.bairro, u.cidade, u.uf, TRUE, CURRENT_TIMESTAMP
+  FROM usuario u
+ WHERE (u.cep IS NOT NULL OR u.endereco IS NOT NULL)
+   AND NOT EXISTS (SELECT 1 FROM endereco_usuario e WHERE e.usuario_id = u.id);
+-- Atenção: pedido.pix_qr_base64 deixou de ser @Lob na entidade e passou a VARCHAR(100000). Se no seu banco de
+-- produção a coluna for do tipo "oid", converta com lo_get antes de publicar (não converta com ::text, perde o conteúdo).

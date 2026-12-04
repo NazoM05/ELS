@@ -5616,3 +5616,38 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 @media (max-width: 760px) {
     .adm-dialogo { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; padding: 20px 16px; border: 0; border-radius: 0; }
 }
+
+
+/* =====================================================================
+   Perfil > Meus endereços (vários endereços, etiquetas e endereço padrão) e lista no checkout
+   ===================================================================== */
+.enderecos-box .cadastro-titulo { margin-bottom: 6px; }
+.enderecos-box > .adm-sub { margin: 0 0 18px; }
+.enderecos-lista { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.endereco-item { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.endereco-item-padrao { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+.endereco-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.endereco-item-info strong { overflow-wrap: anywhere; }
+.endereco-item-info small { color: var(--muted); overflow-wrap: anywhere; }
+.endereco-item-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.endereco-item-tags:empty { display: none; }
+.endereco-tag { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
+.endereco-novo .cadastro-form { margin-top: 4px; }
+.endereco-padrao-campo { justify-content: flex-end; padding-bottom: 12px; }
+.endereco-padrao-campo .cartao-padrao-check { margin-top: 0; font-weight: 600; }
+.endereco-novo #cepStatus:empty { display: none; }
+
+.checkout-enderecos-salvos { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; }
+.checkout-enderecos-salvos label { font-weight: 700; }
+.checkout-enderecos-salvos select { width: 100%; }
+
+:root[data-theme="dark"] .endereco-item { background: #1e1e1e; border-color: #383838; }
+:root[data-theme="dark"] .endereco-item-padrao { border-color: #ededed; box-shadow: inset 3px 0 0 #ededed; }
+:root[data-theme="dark"] .endereco-tag { color: #ededed; border-color: #ededed; }
+:root[data-theme="dark"] .checkout-enderecos-salvos { background: #1e1e1e; border-color: #383838; }
+
+@media (max-width: 640px) {
+    .endereco-item .cartao-salvo-acoes { width: 100%; margin-left: 0; }
+    .endereco-item .cartao-salvo-acoes .cartao-btn { flex: 1 1 auto; }
+    .endereco-padrao-campo { padding-bottom: 0; }
+}

@@ -69,7 +69,46 @@ jobs:
               --data-urlencode "uf=RS" http://localhost:8080/admin/usuarios/$ID/dados
             R=$(psql -h localhost -U els -d els -tAc "SELECT nome || '|' || username || '|' || telefone || '|' || cpf || '|' || uf FROM usuario WHERE id = $ID")
             echo "Após edição pelo admin: $R"
-            test "$R" = "Separador Editado|separador@loja.com|51988887777|11144477735|RS"
+            test "$R" = "Separador Editado|separador@loja.com|51988887777|11144477735|RS" || return 1
+            # O endereço editado pelo admin vira o endereço padrão da lista do cliente
+            E=$(psql -h localhost -U els -d els -tAc "SELECT count(*) || '|' || bool_and(padrao) || '|' || max(cep) FROM endereco_usuario WHERE usuario_id = $ID")
+            echo "Endereços do separador: $E"
+            test "$E" = "1|t|90010000"
+          }
+          # Cliente cadastra endereços com etiqueta, troca o padrão e confere a regra "uma etiqueta por endereço"
+          testar_enderecos() {
+            J=cookies-user.txt; rm -f $J
+            T=$(curl -fs -c $J -b $J http://localhost:8080/login | csrf)
+            curl -fs -c $J -b $J -o /dev/null --data-urlencode "username=user" --data-urlencode "password=1234" \
+              --data-urlencode "_csrf=$T" http://localhost:8080/perform_login
+            curl -fs -c $J -b $J http://localhost:8080/perfil > perfil.html
+            grep -q 'id="enderecos"' perfil.html || { echo "Perfil sem a seção Meus endereços"; return 1; }
+            T=$(csrf < perfil.html)
+            add() { curl -fs -c $J -b $J -o /dev/null --data-urlencode "_csrf=$T" "$@" http://localhost:8080/perfil/enderecos; }
+            add --data-urlencode "tag=CASA" --data-urlencode "cep=90010-000" --data-urlencode "endereco=Rua dos Andradas" \
+              --data-urlencode "numero=100" --data-urlencode "bairro=Centro" --data-urlencode "cidade=Porto Alegre" --data-urlencode "uf=RS"
+            add --data-urlencode "tag=TRABALHO" --data-urlencode "cep=01310-100" --data-urlencode "endereco=Avenida Paulista" \
+              --data-urlencode "numero=1000" --data-urlencode "complemento=10o andar" --data-urlencode "bairro=Bela Vista" \
+              --data-urlencode "cidade=São Paulo" --data-urlencode "uf=SP"
+            add --data-urlencode "tag=CASA" --data-urlencode "cep=20040-020" --data-urlencode "endereco=Rua da Assembleia" \
+              --data-urlencode "numero=10" --data-urlencode "bairro=Centro" --data-urlencode "cidade=Rio de Janeiro" --data-urlencode "uf=RJ"
+            UID_=$(psql -h localhost -U els -d els -tAc "SELECT id FROM usuario WHERE username = 'user'")
+            SP=$(psql -h localhost -U els -d els -tAc "SELECT id FROM endereco_usuario WHERE usuario_id = $UID_ AND uf = 'SP'")
+            curl -fs -c $J -b $J -o /dev/null --data-urlencode "_csrf=$T" http://localhost:8080/perfil/enderecos/$SP/padrao
+            R=$(psql -h localhost -U els -d els -tAc "SELECT string_agg(uf || ':' || coalesce(tag,'-') || ':' || padrao, ',' ORDER BY id) FROM endereco_usuario WHERE usuario_id = $UID_")
+            M=$(psql -h localhost -U els -d els -tAc "SELECT cep || '|' || uf FROM usuario WHERE id = $UID_")
+            echo "Endereços: $R | perfil espelha: $M"
+            test "$R" = "RS:-:false,SP:TRABALHO:true,RJ:CASA:false" || return 1
+            test "$M" = "01310100|SP" || return 1
+            ITEM=$(psql -h localhost -U els -d els -tAc "SELECT e.produto_id || ':' || e.tamanho || ':1' FROM produto_estoque e JOIN produto p ON p.id = e.produto_id WHERE e.quantidade > 0 AND p.status AND NOT p.outlet AND p.colecao IS NULL ORDER BY e.produto_id LIMIT 1")
+            curl -fs -c $J -b $J -G --data-urlencode "item=$ITEM" http://localhost:8080/checkout > checkout.html
+            grep -q 'id="enderecoSalvo"' checkout.html || { echo "Checkout sem a lista de endereços"; return 1; }
+            grep -q 'value="01310100"\|value="01310-100"' checkout.html || { echo "Checkout não abriu com o endereço padrão"; return 1; }
+            # Excluir o padrão passa o posto para o mais antigo
+            curl -fs -c $J -b $J -o /dev/null --data-urlencode "_csrf=$T" http://localhost:8080/perfil/enderecos/$SP/excluir
+            R=$(psql -h localhost -U els -d els -tAc "SELECT string_agg(uf || ':' || padrao, ',' ORDER BY id) FROM endereco_usuario WHERE usuario_id = $UID_")
+            echo "Depois de excluir o padrão: $R"
+            test "$R" = "RS:true,RJ:false"
           }
           subir() {
             java -jar "$JAR" > app-$1.log 2>&1 &
@@ -82,6 +121,7 @@ jobs:
             curl -fs -o /dev/null http://localhost:8080/login || { cat app-$1.log; echo "Não respondeu"; exit 1; }
             curl -fs -o /dev/null http://localhost:8080/ || { cat app-$1.log; echo "Home com erro"; exit 1; }
             if [ "$2" = "admin" ]; then testar_edicao_admin || { cat app-$1.log; exit 1; }; fi
+            if [ "$2" = "admin" ]; then testar_enderecos || { cat app-$1.log; exit 1; }; fi
             kill $PID; wait $PID || true
             if grep -E " ERROR |Exception" app-$1.log; then echo "Erros no log (execução $1)"; exit 1; fi
           }
@@ -92,8 +132,9 @@ jobs:
           P2=$(psql -h localhost -U els -d els -tAc "SELECT count(*) FROM produto")
           PRECO=$(psql -h localhost -U els -d els -tAc "SELECT preco FROM produto WHERE id = 1")
           CPF=$(psql -h localhost -U els -d els -tAc "SELECT cpf FROM usuario WHERE username = 'user'")
-          echo "produtos: $P1 -> $P2 | preço editado: $PRECO | cpf: $CPF"
-          test "$P1" -gt 0 && test "$P1" = "$P2" && test "$PRECO" = "1.23" && test "$CPF" = "52998224725"
+          ENDS=$(psql -h localhost -U els -d els -tAc "SELECT count(*) FROM endereco_usuario e JOIN usuario u ON u.id = e.usuario_id WHERE u.username = 'user'")
+          echo "produtos: $P1 -> $P2 | preço editado: $PRECO | cpf: $CPF | endereços do cliente após reiniciar: $ENDS"
+          test "$P1" -gt 0 && test "$P1" = "$P2" && test "$PRECO" = "1.23" && test "$CPF" = "52998224725" && test "$ENDS" = "2"
 
       - name: Subir sem banco configurado (H2 em memória)
         env:

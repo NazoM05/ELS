@@ -23,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import com.example.nazomocambique.model.CartaoSalvo;
 import com.example.nazomocambique.model.DadosCartao;
 import com.example.nazomocambique.model.DadosEntrega;
+import com.example.nazomocambique.model.EnderecoUsuario;
 import com.example.nazomocambique.model.FormaPagamento;
 import com.example.nazomocambique.model.ItemCarrinho;
 import com.example.nazomocambique.model.Pedido;
@@ -31,6 +32,7 @@ import com.example.nazomocambique.service.CartaoRecusadoException;
 import com.example.nazomocambique.service.CartaoSalvoService;
 import com.example.nazomocambique.service.CheckoutException;
 import com.example.nazomocambique.service.ContaService;
+import com.example.nazomocambique.service.EnderecoService;
 import com.example.nazomocambique.service.PagamentoIndisponivelException;
 import com.example.nazomocambique.service.PagamentoAsaasService;
 import com.example.nazomocambique.service.PedidoService;
@@ -51,10 +53,13 @@ public class CheckoutController {
 	private final com.example.nazomocambique.service.CarteiraService carteiraService;
 	private final com.example.nazomocambique.service.NotaFiscalService notaFiscalService;
 	private final CartaoSalvoService cartaoSalvoService;
+	private final EnderecoService enderecoService;
 
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
 			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
-			com.example.nazomocambique.service.NotaFiscalService notaFiscalService, CartaoSalvoService cartaoSalvoService) {
+			com.example.nazomocambique.service.NotaFiscalService notaFiscalService, CartaoSalvoService cartaoSalvoService,
+			EnderecoService enderecoService) {
+		this.enderecoService = enderecoService;
 		this.pedidoService = pedidoService;
 		this.contaService = contaService;
 		this.pagamentoService = pagamentoService;
@@ -66,6 +71,16 @@ public class CheckoutController {
 	@ModelAttribute("formasPagamento")
 	public FormaPagamento[] formasPagamento() {
 		return FormaPagamento.values();
+	}
+
+	/** Endereços salvos no perfil, para a lista "Entregar em" (o padrão primeiro; ele já vem preenchido nos campos). */
+	@ModelAttribute("enderecosSalvos")
+	public List<EnderecoUsuario> enderecosSalvos(Principal principal) {
+		if (principal == null) {
+			return List.of();
+		}
+		return contaService.buscarPorUsername(principal.getName())
+				.map(u -> enderecoService.listar(u.getId())).orElse(List.of());
 	}
 
 	@ModelAttribute("ufs")

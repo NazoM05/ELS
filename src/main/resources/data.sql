@@ -247,3 +247,15 @@ UPDATE produto SET imagem_guia_tamanhos = 'guia-tamanhos-inferior.svg'
 UPDATE produto SET imagem_guia_tamanhos = 'guia-tamanhos-vestido-saia.svg'
  WHERE categoria IN ('VESTIDO', 'SAIA')
    AND (imagem_guia_tamanhos IS NULL OR TRIM(imagem_guia_tamanhos) = '');
+
+-- =====================================================================
+-- ENDEREÇOS SALVOS (vários por cliente). Contas que já tinham endereço no perfil ganham esse endereço
+-- como o primeiro da lista, já marcado como padrão. Só para quem ainda não tem nenhum endereço salvo,
+-- então pode rodar várias vezes. (Ao excluir o último endereço, os campos do perfil também são limpos,
+-- então ele não volta sozinho.)
+-- =====================================================================
+INSERT INTO endereco_usuario (usuario_id, tag, cep, endereco, numero, complemento, bairro, cidade, uf, padrao, criado_em)
+SELECT u.id, NULL, u.cep, u.endereco, u.numero, u.complemento, u.bairro, u.cidade, u.uf, TRUE, CURRENT_TIMESTAMP
+  FROM usuario u
+ WHERE (u.cep IS NOT NULL OR u.endereco IS NOT NULL)
+   AND NOT EXISTS (SELECT 1 FROM endereco_usuario e WHERE e.usuario_id = u.id);

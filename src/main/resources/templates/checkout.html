@@ -64,6 +64,21 @@
                 <!-- Entrega -->
                 <section class="cadastro-form-box checkout-box">
                     <h2><span class="checkout-passo">1</span> <th:block th:text="${txt['pg.checkout.entrega']}">Entrega</th:block></h2>
+                    <!-- Endereços salvos no perfil: o padrão já vem preenchido; trocar aqui preenche os campos abaixo -->
+                    <div class="checkout-enderecos-salvos" th:if="${enderecosSalvos != null and !#lists.isEmpty(enderecosSalvos)}"
+                         th:with="cepTela=${#strings.replace(dados.cep == null ? '' : dados.cep, '-', '')}">
+                        <label for="enderecoSalvo">Entregar em</label>
+                        <select id="enderecoSalvo" aria-describedby="enderecoSalvoAjuda">
+                            <option th:each="e : ${enderecosSalvos}" th:value="${e.id}"
+                                    th:text="${(e.rotuloTag != null ? e.rotuloTag + ' · ' : '') + e.linha1 + ' · ' + e.cidade + '/' + e.uf + (e.padrao ? ' (padrão)' : '')}"
+                                    th:selected="${e.cep == cepTela and e.numero == dados.numero}"
+                                    th:data-cep="${e.cepFormatado}" th:data-endereco="${e.endereco}" th:data-numero="${e.numero}"
+                                    th:data-complemento="${e.complemento}" th:data-bairro="${e.bairro}" th:data-cidade="${e.cidade}"
+                                    th:data-uf="${e.uf}">Casa · Rua X, 100 · Porto Alegre/RS (padrão)</option>
+                            <option value="">Outro endereço (digitar abaixo)</option>
+                        </select>
+                        <small id="enderecoSalvoAjuda" class="checkout-opcional">Gerencie seus endereços em <a th:href="@{/perfil#enderecos}">Meu perfil</a>.</small>
+                    </div>
                     <div class="cadastro-form">
                         <div class="cadastro-campo adm-c4">
                             <label for="nome">Nome de quem vai receber</label>
@@ -581,6 +596,33 @@
             };
             cepCampo?.addEventListener('input', consultarCep);
             cepCampo?.addEventListener('blur', consultarCep);
+
+            // Endereço salvo escolhido na lista: preenche os campos e recalcula o frete (sem consultar o ViaCEP de novo)
+            const seletorEndereco = document.getElementById('enderecoSalvo');
+            const camposEndereco = ['cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf'];
+            if (seletorEndereco) {
+                if (!seletorEndereco.querySelector('option[selected]') && (cepCampo?.value || '')) {
+                    seletorEndereco.value = '';
+                }
+                seletorEndereco.addEventListener('change', () => {
+                    const opcao = seletorEndereco.selectedOptions[0];
+                    if (!opcao || !opcao.value) {
+                        document.getElementById('cep')?.focus();
+                        return;
+                    }
+                    camposEndereco.forEach((c) => {
+                        const campo = document.getElementById(c);
+                        if (campo) campo.value = opcao.dataset[c] || '';
+                    });
+                    cepConsultado = (cepCampo?.value || '').replace(/\D/g, '');
+                    avisoCep('');
+                    document.getElementById('uf')?.dispatchEvent(new Event('change'));
+                });
+                // Mexeu no endereço à mão: a lista passa a mostrar "Outro endereço"
+                camposEndereco.forEach((c) => {
+                    document.getElementById(c)?.addEventListener('input', () => { seletorEndereco.value = ''; });
+                });
+            }
             // CEP que já veio da conta (perfil) sem rua: busca o endereço ao abrir a página, sem sobrescrever o que já está preenchido
             if (cepCampo && cepCampo.value && !document.getElementById('endereco')?.value) {
                 consultarCep();
