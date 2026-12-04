@@ -73,7 +73,7 @@ jobs:
             # O endereço editado pelo admin vira o endereço padrão da lista do cliente
             E=$(psql -h localhost -U els -d els -tAc "SELECT count(*) || '|' || bool_and(padrao) || '|' || max(cep) FROM endereco_usuario WHERE usuario_id = $ID")
             echo "Endereços do separador: $E"
-            test "$E" = "1|t|90010000"
+            test "$E" = "1|true|90010000"
           }
           # Cliente cadastra endereços com etiqueta, troca o padrão e confere a regra "uma etiqueta por endereço"
           testar_enderecos() {
