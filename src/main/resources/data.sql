@@ -44,17 +44,17 @@ SELECT v.* FROM (VALUES
     ('Saia Midi Floral', 'PP,P,M,G,GG,XG', 57.90, 'Viscose', 'saia-midi-floral.png', 'saia-midi-floral-costas.png', FALSE, 'Pêssego', 'SAIA', 'FEMININO'),
     ('Vestido Midi Rosa', 'PP,P,M,G,GG,XG', 79.90, 'Viscose', 'vestido-midi-rosa.png', 'vestido-midi-rosa-costas.png', TRUE, 'Rosa', 'VESTIDO', 'FEMININO'),
     ('Vestido Curto Listrado', 'PP,P,M,G,GG,XG', 64.90, 'Malha', 'vestido-curto-listrado.png', 'vestido-curto-listrado-costas.png', FALSE, 'Rosa e Branco', 'VESTIDO', 'FEMININO'),
-    ('Cropped Canelado', 'PP,P,M,G,GG,XG', 27.90, 'Canelado', 'cropped-canelado.svg', 'cropped-canelado-costas.svg', TRUE, 'Bege', 'BLUSA', 'FEMININO'),
-    ('Cardigan de Tricô', 'PP,P,M,G,GG,XG', 74.90, 'Tricô', 'cardigan-de-trico.svg', 'cardigan-de-trico-costas.svg', FALSE, 'Caramelo', 'BLUSA', 'FEMININO'),
-    ('Camisa Social Branca', 'PP,P,M,G,GG,XG', 64.90, 'Algodão', 'camisa-social-branca.svg', 'camisa-social-branca-costas.svg', TRUE, 'Branco', 'CAMISA', 'MASCULINO'),
-    ('Camisa Xadrez Flanela', 'PP,P,M,G,GG,XG', 52.90, 'Flanela', 'camisa-xadrez-flanela.svg', 'camisa-xadrez-flanela-costas.svg', FALSE, 'Vermelho', 'CAMISA', 'UNISSEX'),
-    ('Camiseta Oversized Azul Claro', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-azul-claro.svg', 'camiseta-oversized-azul-claro-costas.svg', TRUE, 'Azul Claro', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Azul Marinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-azul-marinho.svg', 'camiseta-oversized-azul-marinho-costas.svg', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Bege com Bolso', 'PP,P,M,G,GG,XG', 46.90, 'Algodão', 'camiseta-oversized-bege-bolso.svg', 'camiseta-oversized-bege-bolso-costas.svg', TRUE, 'Bege', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Branca', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-oversized-branca.svg', 'camiseta-oversized-branca-costas.svg', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Cinza Mescla', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-cinza-mescla.svg', 'camiseta-oversized-cinza-mescla-costas.svg', TRUE, 'Cinza Mescla', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Listrada', 'PP,P,M,G,GG,XG', 47.90, 'Algodão', 'camiseta-oversized-listrada.svg', 'camiseta-oversized-listrada-costas.svg', TRUE, 'Listrado', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Off-White', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-off-white.svg', 'camiseta-oversized-off-white-costas.svg', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX'),
+    ('Cropped Canelado', 'PP,P,M,G,GG,XG', 27.90, 'Canelado', 'cropped-canelado.png', 'cropped-canelado-costas.png', TRUE, 'Bege', 'BLUSA', 'FEMININO'),
+    ('Cardigan de Tricô', 'PP,P,M,G,GG,XG', 74.90, 'Tricô', 'cardigan-de-trico.png', 'cardigan-de-trico-costas.png', FALSE, 'Caramelo', 'BLUSA', 'FEMININO'),
+    ('Camisa Social Branca', 'PP,P,M,G,GG,XG', 64.90, 'Algodão', 'camisa-social-branca.png', 'camisa-social-branca-costas.png', TRUE, 'Branco', 'CAMISA', 'MASCULINO'),
+    ('Camisa Xadrez Flanela', 'PP,P,M,G,GG,XG', 52.90, 'Flanela', 'camisa-xadrez-flanela.png', 'camisa-xadrez-flanela-costas.png', FALSE, 'Vermelho', 'CAMISA', 'UNISSEX'),
+    ('Camiseta Oversized Azul Claro', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-azul-claro.png', 'camiseta-oversized-azul-claro-costas.png', TRUE, 'Azul Claro', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Azul Marinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-azul-marinho.png', 'camiseta-oversized-azul-marinho-costas.png', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Bege com Bolso', 'PP,P,M,G,GG,XG', 46.90, 'Algodão', 'camiseta-oversized-bege-bolso.png', 'camiseta-oversized-bege-bolso-costas.png', TRUE, 'Bege', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Branca', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-oversized-branca.png', 'camiseta-oversized-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Cinza Mescla', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-cinza-mescla.png', 'camiseta-oversized-cinza-mescla-costas.png', TRUE, 'Cinza Mescla', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Listrada', 'PP,P,M,G,GG,XG', 47.90, 'Algodão', 'camiseta-oversized-listrada.png', 'camiseta-oversized-listrada-costas.png', TRUE, 'Listrado', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Off-White', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-off-white.png', 'camiseta-oversized-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Rosa Bebê', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-rosa-bebe.svg', 'camiseta-oversized-rosa-bebe-costas.svg', TRUE, 'Rosa Bebê', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Street Preta', 'PP,P,M,G,GG,XG', 49.90, 'Algodão', 'camiseta-oversized-street-preta.svg', 'camiseta-oversized-street-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Verde Militar', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-verde-militar.svg', 'camiseta-oversized-verde-militar-costas.svg', TRUE, 'Verde Militar', 'CAMISETA', 'UNISSEX'),
@@ -285,3 +285,14 @@ UPDATE produto SET imagem_frente = 'saia-midi-floral.png', imagem_costas = 'saia
 UPDATE produto SET imagem_frente = 'short-saia-plissado.png', imagem_costas = 'short-saia-plissado-costas.png' WHERE imagem_frente = 'short-saia-plissado.svg';
 UPDATE produto SET imagem_frente = 'vestido-curto-listrado.png', imagem_costas = 'vestido-curto-listrado-costas.png' WHERE imagem_frente = 'vestido-curto-listrado.svg';
 UPDATE produto SET imagem_frente = 'vestido-midi-rosa.png', imagem_costas = 'vestido-midi-rosa-costas.png' WHERE imagem_frente = 'vestido-midi-rosa.svg';
+UPDATE produto SET imagem_frente = 'camisa-social-branca.png', imagem_costas = 'camisa-social-branca-costas.png' WHERE imagem_frente = 'camisa-social-branca.svg';
+UPDATE produto SET imagem_frente = 'camisa-xadrez-flanela.png', imagem_costas = 'camisa-xadrez-flanela-costas.png' WHERE imagem_frente = 'camisa-xadrez-flanela.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-azul-claro.png', imagem_costas = 'camiseta-oversized-azul-claro-costas.png' WHERE imagem_frente = 'camiseta-oversized-azul-claro.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-azul-marinho.png', imagem_costas = 'camiseta-oversized-azul-marinho-costas.png' WHERE imagem_frente = 'camiseta-oversized-azul-marinho.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-bege-bolso.png', imagem_costas = 'camiseta-oversized-bege-bolso-costas.png' WHERE imagem_frente = 'camiseta-oversized-bege-bolso.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-branca.png', imagem_costas = 'camiseta-oversized-branca-costas.png' WHERE imagem_frente = 'camiseta-oversized-branca.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-cinza-mescla.png', imagem_costas = 'camiseta-oversized-cinza-mescla-costas.png' WHERE imagem_frente = 'camiseta-oversized-cinza-mescla.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-listrada.png', imagem_costas = 'camiseta-oversized-listrada-costas.png' WHERE imagem_frente = 'camiseta-oversized-listrada.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-off-white.png', imagem_costas = 'camiseta-oversized-off-white-costas.png' WHERE imagem_frente = 'camiseta-oversized-off-white.svg';
+UPDATE produto SET imagem_frente = 'cardigan-de-trico.png', imagem_costas = 'cardigan-de-trico-costas.png' WHERE imagem_frente = 'cardigan-de-trico.svg';
+UPDATE produto SET imagem_frente = 'cropped-canelado.png', imagem_costas = 'cropped-canelado-costas.png' WHERE imagem_frente = 'cropped-canelado.svg';
