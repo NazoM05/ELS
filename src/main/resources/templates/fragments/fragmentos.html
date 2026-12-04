@@ -17,8 +17,8 @@
     <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
         <div class="promo-miami-trilho">
 
-            <article class="promo-miami-slide promo-miami-foco-direita ativo" aria-roledescription="slide" aria-label="1 de 4">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-tricolor-neon.jpg(v=1)}" alt="Modelo com a nova camisa listrada tricolor ao pôr do sol em uma avenida neon" fetchpriority="high">
+            <article class="promo-miami-slide promo-miami-foco-centro ativo" aria-roledescription="slide" aria-label="1 de 3">
+                <img class="promo-miami-imagem" th:src="@{/img/banner-tricolor-manto.jpg(v=1)}" alt="Modelo de óculos escuros vestindo a camisa listrada azul, preta e branca do manto tricolor em um estúdio branco" fetchpriority="high">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
                     <span class="promo-miami-selo">CHEGOU · NOVA TEMPORADA</span>
@@ -28,21 +28,8 @@
                 </div>
             </article>
 
-            <article class="promo-miami-slide promo-miami-foco-esquerda" aria-roledescription="slide" aria-label="2 de 4">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-miami-neon.png(v=3)}" alt="Campanha urbana ao pôr do sol em uma cidade tropical iluminada por neon" loading="lazy">
-                <div class="promo-miami-sombra" aria-hidden="true"></div>
-                <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo">NOVA TEMPORADA · NOVO VISUAL</span>
-                    <h2>SEU ESTILO.<br><span>SUAS REGRAS.</span></h2>
-                    <p>Vista a cidade. Viva a noite. Descubra a nova coleção.</p>
-                    <a class="promo-miami-cta" th:href="@{/home(ordem='novidades')}">EXPLORAR COLEÇÃO <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-
-            <article class="promo-miami-slide promo-miami-slide-arte promo-miami-foco-direita" aria-roledescription="slide" aria-label="3 de 4">
-                <!-- Arte pronta: selo, título e texto já estão na imagem (sem o botão). No computador só o botão VER COLEÇÃO é HTML,
-                     como nos outros slides; no celular (≤640px) o recorte esconde o texto da imagem e o bloco inteiro aparece. -->
-                <img class="promo-miami-imagem" th:src="@{/img/banner-vice-city-80s.jpg(v=2)}" alt="Sinta-se nos 80's. Vice City, nova coleção: homem de camisa havaiana encostado em um carro, com palmeiras, helicóptero e hotel neon ao pôr do sol" loading="lazy">
+            <article class="promo-miami-slide promo-miami-foco-centro" aria-roledescription="slide" aria-label="2 de 3">
+                <img class="promo-miami-imagem" th:src="@{/img/banner-vice-city-80s.jpg(v=3)}" alt="Casal nos anos 80 em uma avenida: ele de camisa havaiana rosa de flores e ela de corta-vento colorido turquesa, rosa e roxo" loading="lazy">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
                     <span class="promo-miami-selo">VICE CITY · NOVA COLEÇÃO</span>
@@ -52,14 +39,14 @@
                 </div>
             </article>
 
-            <article class="promo-miami-slide promo-miami-foco-direita" aria-roledescription="slide" aria-label="4 de 4">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-outlet-neon.jpg(v=1)}" alt="Modelo saindo de uma loja iluminada por neon com sacolas de compras" loading="lazy">
+            <article class="promo-miami-slide promo-miami-foco-centro" aria-roledescription="slide" aria-label="3 de 3">
+                <img class="promo-miami-imagem" th:src="@{/img/banner-urban-culture.jpg(v=1)}" alt="Dois jovens em um skate park cheio de grafites: ele de moletom preto com rosas azuis na manga e ela de costas com moletom off-white estampado de rosas" loading="lazy">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo">OUTLET · TEMPO LIMITADO</span>
-                    <h2>A NOITE É<br><span>DO OUTLET.</span></h2>
-                    <p>Peças selecionadas com desconto. Corra antes que acabe.</p>
-                    <a class="promo-miami-cta" th:href="@{/outlet}">VER OUTLET <span aria-hidden="true">↗</span></a>
+                    <span class="promo-miami-selo">NAZO · URBAN CULTURE</span>
+                    <h2>A RUA É<br><span>O SEU PALCO.</span></h2>
+                    <p>Moletons e peças com grafite, pixação e atitude de skate park.</p>
+                    <a class="promo-miami-cta" th:href="@{/colecao/urban-culture}">VER COLEÇÃO <span aria-hidden="true">↗</span></a>
                 </div>
             </article>
 
