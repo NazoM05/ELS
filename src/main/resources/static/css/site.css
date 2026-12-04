@@ -4010,6 +4010,7 @@ input, select, textarea { min-width: 0; }
     .cartao-c-numero, .cartao-c-nome { grid-column: span 2; }
 }
 
+
 /* =====================================================================
    9. Redesign da página de detalhes (galeria lateral + botões vermelhos)
    Vem no fim do arquivo de propósito: sobrescreve as regras antigas de
@@ -5415,7 +5416,24 @@ input, select, textarea { min-width: 0; }
   border-color: var(--primary-line-forte);
 }
 
-/* Gestão de usuários: troca de perfil (select + botão na lista e na ficha) */
-.usuario-perfil-form { display: flex; align-items: center; gap: 6px; margin: 0; flex-wrap: wrap; }
-.usuario-perfil-form select { min-width: 130px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }
 
+/* ---------- Acesso negado (mascote Nazo) ----------
+   Usa a mesma base das páginas institucionais, mas sem o menu lateral: o bloco "Direção visual editorial"
+   acima força duas colunas com !important, então esta regra (mais específica) devolve uma coluna só. */
+.institucional-pagina .institucional.institucional-unica {
+    width: min(980px, calc(100% - 40px)) !important;
+    max-width: 980px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+.acesso-negado { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, .9fr); align-items: center; gap: clamp(24px, 4vw, 56px); }
+.acesso-negado-texto > :last-child { margin-bottom: 0; }
+.acesso-negado-acoes { margin-top: 28px; }
+.acesso-negado-acoes .btn-comprar { display: inline-block; width: auto; padding: 14px 32px; text-decoration: none; }
+.acesso-negado-mascote { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
+.acesso-negado-mascote img { display: block; width: min(100%, 320px); height: auto; }
+.acesso-negado-mascote figcaption { color: var(--ink); font: 400 clamp(22px, 3vw, 30px)/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 760px) {
+    .acesso-negado { grid-template-columns: minmax(0, 1fr); }
+    .acesso-negado-mascote { order: -1; }
+    .acesso-negado-mascote img { width: min(100%, 240px); }
+}
