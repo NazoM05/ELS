@@ -47,7 +47,7 @@ public class ContaAtivaFilter extends OncePerRequestFilter {
 			var usuario = usuarioRepository.findByUsername(auth.getName());
 			// O admin trocou o e-mail (login) da conta: a sessão aponta para o e-mail antigo, então encerra para a
 			// pessoa entrar de novo com o e-mail novo.
-			if (usuario.isEmpty()) {
+			if (usuario.isEmpty() && auth.getPrincipal() instanceof AcessoUsuario) {
 				new SecurityContextLogoutHandler().logout(request, response, auth);
 				response.sendRedirect(request.getContextPath() + "/login?email=alterado");
 				return;
