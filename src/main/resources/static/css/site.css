@@ -5652,3 +5652,41 @@ body.admin-dashboard-page .adm-overlay { display: none; }
     .endereco-item .cartao-salvo-acoes .cartao-btn { width: 100%; }
     .endereco-padrao-campo { padding-bottom: 0; }
 }
+
+
+/* =====================================================================
+   Atalho do administrador: botão fixo para voltar ao painel (todas as telas com o menu lateral)
+   ===================================================================== */
+.adm-atalho-painel {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    /* mesma camada do controle de tema: menu lateral, carrinho e zoom abrem por cima */
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 12px;
+    color: var(--primary-contrast);
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 999px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .22);
+    font: 800 12px var(--font-body);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.adm-atalho-painel:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+.adm-atalho-painel:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.adm-atalho-painel svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+:root[data-theme="dark"] .adm-atalho-painel { color: #101010; background: #f2f2f2; border-color: #f2f2f2; }
+
+@media (max-width: 420px) {
+    /* celular estreito: só o ícone, para não cobrir o conteúdo */
+    .adm-atalho-painel { width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; }
+    .adm-atalho-painel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media print { .adm-atalho-painel { display: none; } }

@@ -23,7 +23,7 @@
                 <p class="adm-sub" th:if="${mostrarCashback}">Acompanhe seu saldo de cashback, consulte as movimentações e gerencie seus cartões.</p>
                 <p class="adm-sub" th:unless="${mostrarCashback}">Gerencie os cartões de crédito que você usa no checkout.</p>
             </div>
-            <a class="carteira-voltar" th:href="@{/perfil}">← Voltar ao perfil</a>
+            <a class="carteira-voltar" th:href="@{/home}">← Voltar à loja</a>
         </header>
 
         <th:block th:if="${mostrarCashback}">

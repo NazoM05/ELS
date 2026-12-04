@@ -58,6 +58,10 @@ jobs:
               --data-urlencode "_csrf=$T" http://localhost:8080/perform_login
             curl -fs -c $J -b $J http://localhost:8080/admin/usuarios > usuarios.html
             grep -q 'id="dlgEditarUsuario"' usuarios.html || { echo "Tela de usuários sem o formulário de edição"; return 1; }
+            grep -q 'class="adm-atalho-painel"' usuarios.html || { echo "Admin sem o botão de voltar ao painel"; return 1; }
+            curl -fs -c $J -b $J http://localhost:8080/meus-pedidos > mp-admin.html
+            grep -q 'class="adm-atalho-painel"' mp-admin.html || { echo "Meus pedidos (admin) sem o botão do painel"; return 1; }
+            grep -q 'class="mp-voltar" href="/home"' mp-admin.html || { echo "Voltar de Meus pedidos não leva à loja"; return 1; }
             ID=$(psql -h localhost -U els -d els -tAc "SELECT id FROM usuario WHERE username = 'separador'")
             T=$(csrf < usuarios.html)
             curl -fs -c $J -b $J -o /dev/null -D headers.txt \
@@ -83,6 +87,7 @@ jobs:
               --data-urlencode "_csrf=$T" http://localhost:8080/perform_login
             curl -fs -c $J -b $J http://localhost:8080/perfil > perfil.html
             grep -q 'id="enderecos"' perfil.html || { echo "Perfil sem a seção Meus endereços"; return 1; }
+            if grep -q 'class="adm-atalho-painel"' perfil.html; then echo "Cliente vendo o botão do painel admin"; return 1; fi
             T=$(csrf < perfil.html)
             add() { curl -fs -c $J -b $J -o /dev/null --data-urlencode "_csrf=$T" "$@" http://localhost:8080/perfil/enderecos; }
             add --data-urlencode "tag=CASA" --data-urlencode "cep=90010-000" --data-urlencode "endereco=Rua dos Andradas" \

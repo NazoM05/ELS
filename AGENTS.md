@@ -659,3 +659,14 @@ Arquivos principais: `controller/{AdminUsuarioController,ContaController,Checkou
 `config/ArquivosPersistentes.java`, `securityconfig/ContaAtivaFilter.java`, `templates/{perfil,checkout,login}.html`,
 `templates/admin/usuario/listar.html`, `application-render.properties`, `data.sql`, `SQL-PRODUCAO.sql`, `site.css`
 (`v=20261204-enderecos1`), `DEPLOY-RENDER.md`, `.github/workflows/build.yml`.
+
+## Atalho do admin para o painel e "voltar" de Meus pedidos/Carteira (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO` (CI: admin vê o botão em Usuários e em Meus pedidos; cliente não vê)
+
+- [x] Admin logado: botão fixo "Painel admin" no canto inferior esquerdo de todas as telas que usam o menu lateral
+      (fragmento `fragmentos :: sidebar`, que agora é um `th:block` com o menu + o botão; o botão fica fora do `.sidebar`).
+      No celular estreito (até 420px) mostra só o ícone. O menu lateral também ganhou "Administração > Painel administrativo".
+- [x] Meus pedidos e Minha carteira: o botão de voltar levava ao perfil (que não tem link para essas telas); agora
+      "← Voltar à loja" (`/home`).
+Arquivos: `templates/fragments/fragmentos.html`, `templates/meus-pedidos.html`, `templates/carteira.html`, `static/css/site.css`
+(`.adm-atalho-painel`, `v=20261204-atalho1`), `.github/workflows/build.yml`.
