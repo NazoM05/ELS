@@ -380,7 +380,7 @@ public class PedidoService {
 		}
 		String cpf = digitos(d.getCpf());
 		if (!cpfValido(cpf)) {
-			erros.put("cpf", "Informe um CPF válido para emissão da cobrança Pix.");
+			erros.put("cpf", "Informe um CPF válido para emissão da cobrança (Pix, boleto ou cartão).");
 		}
 		String telefone = digitos(d.getTelefone());
 		if (telefone.length() < 10 || telefone.length() > 11) {

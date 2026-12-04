@@ -206,7 +206,7 @@ public class AsaasClient implements GatewayPagamento {
             return new Cobranca(id, text(payment.get("status")), text(payment.get("invoiceUrl")), text(payment.get("bankSlipUrl")));
         } catch (RestClientResponseException e) {
             log.warn("Asaas recusou a cobrança {} do pedido {}: HTTP {} - {}", s.billingType(), s.referencia(), e.getStatusCode().value(), resumo(e.getResponseBodyAsString()));
-            throw new PagamentoIndisponivelException("Não foi possível gerar a cobrança no Asaas. Confira os dados do cliente e tente novamente.", e);
+            throw new PagamentoIndisponivelException(motivoCobranca(e), e);
         } catch (RestClientException e) {
             log.warn("Falha de comunicação com Asaas ao gerar cobrança do pedido {}: {}", s.referencia(), e.getMessage());
             throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
@@ -382,6 +382,21 @@ public class AsaasClient implements GatewayPagamento {
             }
         }
         return "O cartão não foi aprovado. Confira os dados ou use outro cartão.";
+    }
+
+    /** Motivo mostrado ao cliente/equipe quando o Asaas recusa a criação da cobrança (boleto ou cartão). */
+    static String motivoCobranca(RestClientResponseException e) {
+        int codigo = e.getStatusCode().value();
+        if (codigo == 401 || codigo == 403) {
+            return "O Asaas recusou a chave de API (KEY_ASAAS). Confira se a chave é do ambiente Sandbox e está correta no Render.";
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+            .matcher(e.getResponseBodyAsString() == null ? "" : e.getResponseBodyAsString());
+        if (m.find()) {
+            String d = m.group(1).replace("\\\"", "\"").trim();
+            if (!d.isEmpty() && d.length() <= 200) return "O Asaas recusou a cobrança: " + d;
+        }
+        return "Não foi possível gerar a cobrança no Asaas (HTTP " + codigo + "). Confira os dados do cliente e tente novamente.";
     }
 
     private static String somenteDigitos(String s) { return s == null ? "" : s.replaceAll("\\D", ""); }

@@ -171,6 +171,9 @@ public class CheckoutController {
 					return "redirect:/pedido/" + pedido.getId() + "?novo=1&pagamento=recusado";
 				} catch (RuntimeException e) {
 					log.warn("Pedido {} gravado, mas a cobrança {} não foi gerada: {}", pedido.getCodigo(), pedido.getFormaPagamento(), e.getMessage(), e);
+					if (e instanceof com.example.nazomocambique.service.PagamentoIndisponivelException) {
+						redirect.addFlashAttribute("pagamentoMensagem", e.getMessage());
+					}
 					return "redirect:/pedido/" + pedido.getId() + "?novo=1&pagamento=erro";
 				}
 			}
@@ -230,13 +233,16 @@ public class CheckoutController {
 
 	/** (Re)gera a fatura de cartão ou o boleto de um pedido ainda pendente. */
 	@PostMapping("/pedido/{id}/cobranca")
-	public String gerarCobranca(@PathVariable Long id, Principal principal) {
+	public String gerarCobranca(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
 		Usuario usuario = usuarioLogado(principal);
 		try {
 			pagamentoService.gerarCobrancaHospedada(id, usuario.getId());
 			return "redirect:/pedido/" + id;
 		} catch (RuntimeException e) {
 			log.error("Falha ao gerar cobrança do pedido {}: {}", id, e.getMessage(), e);
+			if (e instanceof com.example.nazomocambique.service.PagamentoIndisponivelException) {
+				redirect.addFlashAttribute("pagamentoMensagem", e.getMessage());
+			}
 			return "redirect:/pedido/" + id + "?pagamento=erro";
 		}
 	}
