@@ -45,6 +45,13 @@ public class ContaAtivaFilter extends OncePerRequestFilter {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
 			var usuario = usuarioRepository.findByUsername(auth.getName());
+			// O admin trocou o e-mail (login) da conta: a sessão aponta para o e-mail antigo, então encerra para a
+			// pessoa entrar de novo com o e-mail novo.
+			if (usuario.isEmpty()) {
+				new SecurityContextLogoutHandler().logout(request, response, auth);
+				response.sendRedirect(request.getContextPath() + "/login?email=alterado");
+				return;
+			}
 			if (usuario.map(u -> !u.getAtivo()).orElse(false)) {
 				new SecurityContextLogoutHandler().logout(request, response, auth);
 				response.sendRedirect(request.getContextPath() + "/login?desativada=true");

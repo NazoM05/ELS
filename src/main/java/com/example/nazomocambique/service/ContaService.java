@@ -90,6 +90,10 @@ public class ContaService implements UserDetailsService {
 		return usuarioRepository.save(usuario).getId();
 	}
 
+	public Optional<Usuario> buscarPorIdOpcional(Long id) {
+		return id == null ? Optional.empty() : usuarioRepository.findById(id);
+	}
+
 	public Usuario buscarPorId(Long id) {
 		return usuarioRepository.findById(id)
 				.orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado: " + id));
@@ -218,6 +222,19 @@ public class ContaService implements UserDetailsService {
 	 * CEP são guardados só com números. Nada é gravado se algum campo tiver erro.
 	 */
 	public ResultadoPerfil atualizarPerfil(Long usuarioId, DadosPerfil d) {
+		return salvarPerfil(usuarioId, d, false);
+	}
+
+	/**
+	 * Mesmos dados do perfil, editados pelo administrador na aba Usuários. Diferenças em relação ao próprio usuário:
+	 * trocar o e-mail não pede senha (o admin não sabe a senha da pessoa) e o CPF pode ser corrigido mesmo já
+	 * informado (deixar o campo vazio mantém o CPF atual).
+	 */
+	public ResultadoPerfil atualizarPerfilPeloAdmin(Long usuarioId, DadosPerfil d) {
+		return salvarPerfil(usuarioId, d, true);
+	}
+
+	private ResultadoPerfil salvarPerfil(Long usuarioId, DadosPerfil d, boolean peloAdmin) {
 		Map<String, String> erros = new LinkedHashMap<>();
 		Usuario usuario = buscarPorId(usuarioId);
 
@@ -230,23 +247,25 @@ public class ContaService implements UserDetailsService {
 
 		String email = normalizarEmail(d.email());
 		boolean emailAlterado = !email.equalsIgnoreCase(normalizarEmail(usuario.getUsername()));
-		String erroEmail = validarEmail(email);
+		// Só valida o formato quando o e-mail muda: contas antigas/de teste (ex.: "admin") podem salvar o resto do perfil
+		String erroEmail = emailAlterado ? validarEmail(email) : null;
 		if (erroEmail != null) {
 			erros.put("email", erroEmail);
 		} else if (emailAlterado) {
 			if (usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(email, usuario.getId())) {
 				erros.put("email", MSG_EMAIL_EM_USO);
 			}
-			if (!senhaConfere(d.senhaAtual(), usuario)) {
+			if (!peloAdmin && !senhaConfere(d.senhaAtual(), usuario)) {
 				erros.put("senhaAtual", "Para trocar o e-mail, informe sua senha atual corretamente.");
 			}
 		}
 
 		// CPF: já informado = imutável (o que vier da tela é ignorado); ainda vazio = pode ser informado agora
 		String cpfNovo = null;
-		if (usuario.getCpf() == null || usuario.getCpf().isBlank()) {
+		// (o administrador pode corrigir um CPF já informado; vazio mantém o atual)
+		if (peloAdmin || usuario.getCpf() == null || usuario.getCpf().isBlank()) {
 			String cpfLimpo = digitos(d.cpf());
-			if (!cpfLimpo.isEmpty()) {
+			if (!cpfLimpo.isEmpty() && !cpfLimpo.equals(usuario.getCpf())) {
 				if (!cpfValido(cpfLimpo)) {
 					erros.put("cpf", "CPF inválido. Confira os números digitados.");
 				} else if (usuarioRepository.existsByCpfAndIdNot(cpfLimpo, usuario.getId())) {

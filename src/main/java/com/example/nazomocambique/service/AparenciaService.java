@@ -11,6 +11,7 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +27,7 @@ import jakarta.annotation.PostConstruct;
  * O valor atual fica em memória, então ler a aparência a cada requisição não toca o disco.
  */
 @Service
+@DependsOn("arquivosPersistentes") // restaura uploads/ do banco antes de ler (Render)
 public class AparenciaService {
 
 	// Servida em /logo-site/** pelo ImagensWebConfig

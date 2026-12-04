@@ -5580,3 +5580,40 @@ body.admin-dashboard-page .adm-overlay { display: none; }
     .rodape-colunas { grid-template-columns: 1fr; gap: 0; }
     .rodape-col + .rodape-col h4 { margin-top: 22px; }
 }
+
+
+/* =====================================================================
+   Admin > Usuários: editar os dados do perfil (duplo clique na linha)
+   ===================================================================== */
+.usuarios-linha { cursor: default; }
+.usuarios-linha:hover td { background: var(--soft); }
+.usuarios-dica { margin-top: 4px; font-size: 13px; }
+
+.adm-dialogo {
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 26px 28px 24px;
+    overflow: auto;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+}
+.adm-dialogo::backdrop { background: rgba(0, 0, 0, .55); }
+.adm-dialogo-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-dialogo-topo h2 { margin: 0; }
+.adm-dialogo-fechar { flex: none; }
+.adm-dialogo-fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.adm-dialogo-sub { margin: 6px 0 22px; }
+.adm-dialogo .cadastro-form { gap: 18px 20px; }
+.adm-dialogo #ed-cepStatus:empty { display: none; }
+.js-editar-usuario svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+:root[data-theme="dark"] .usuarios-linha:hover td { background: #1e1e1e; }
+:root[data-theme="dark"] .adm-dialogo { background: #191919; color: #ededed; border-color: #383838; }
+
+@media (max-width: 760px) {
+    .adm-dialogo { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; padding: 20px 16px; border: 0; border-radius: 0; }
+    .adm-dialogo .adm-acoes { position: sticky; bottom: -20px; margin: 0 -16px -20px; padding: 14px 16px 20px; background: inherit; }
+}

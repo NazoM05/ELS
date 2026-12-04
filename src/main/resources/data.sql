@@ -1,5 +1,5 @@
 -- =====================================================================
--- Novas colunas da tabela PRODUTO (sintaxe H2).
+-- Novas colunas da tabela PRODUTO (sintaxe aceita pelo H2 e pelo PostgreSQL).
 -- O Hibernate (ddl-auto=update) já cria as colunas a partir da entidade;
 -- os ALTER abaixo garantem o mesmo esquema em bancos que já existiam e
 -- não fazem nada quando a coluna já está lá (IF NOT EXISTS).
@@ -17,12 +17,12 @@ ALTER TABLE produto ADD COLUMN IF NOT EXISTS outlet BOOLEAN DEFAULT FALSE NOT NU
 ALTER TABLE produto ADD COLUMN IF NOT EXISTS desconto_outlet INTEGER;
 
 -- =====================================================================
--- Carga inicial. MERGE ... KEY (nome): insere o produto novo ou atualiza
--- status, cor, categoria e gênero se o nome já existir (o nome é único), então pode rodar
--- mais de uma vez sem erro. status alterna TRUE/FALSE na ordem da lista.
+-- Carga inicial. INSERT ... WHERE NOT EXISTS: só cria o produto que ainda não existe (o nome é único).
+-- Produto que já está no banco NÃO é alterado: preço, status, cor etc. editados pelo admin sobrevivem a
+-- reinícios. Funciona no H2 e no PostgreSQL. status alterna TRUE/FALSE na ordem da lista.
 -- =====================================================================
-MERGE INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero) KEY (nome)
-VALUES
+INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
+SELECT v.* FROM (VALUES
     ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor.svg', 'manto-imortal-tricolor-costas.svg', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
     ('Camisa Militar', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar.svg', 'camisa-militar-costas.svg', TRUE, 'Verde Militar', 'CAMISA', 'MASCULINO'),
     ('Camisa Polo Listrada', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camisa-polo-listrada.svg', 'camisa-polo-listrada-costas.svg', FALSE, 'Azul Marinho', 'CAMISA', 'MASCULINO'),
@@ -62,16 +62,18 @@ VALUES
     ('Moletom Oversized com Capuz Cinza', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-cinza.svg', 'moletom-oversized-capuz-cinza-costas.svg', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized com Capuz Off-White', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-off-white.svg', 'moletom-oversized-capuz-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized Preto', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-oversized-preto.svg', 'moletom-oversized-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX'),
-    ('Moletom Oversized Verde Oliva', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-verde-oliva.svg', 'moletom-oversized-verde-oliva-costas.svg', TRUE, 'Verde Oliva', 'MOLETOM', 'UNISSEX');
+    ('Moletom Oversized Verde Oliva', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-verde-oliva.svg', 'moletom-oversized-verde-oliva-costas.svg', TRUE, 'Verde Oliva', 'MOLETOM', 'UNISSEX')
+) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
+WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
 -- =====================================================================
 -- Coleção Tricolor e coleção Urban Culture Oversized
 -- Produtos de coleção só aparecem na página da coleção (menu lateral), nunca na Home/Outlet.
 -- Ficam antes do estoque e do guia de tamanhos para receberem os dois já na primeira carga.
--- O MERGE permite executar este data.sql novamente sem duplicar os produtos.
+-- Pode rodar várias vezes: só insere produtos ausentes, sem duplicar nem sobrescrever.
 -- =====================================================================
-MERGE INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao) KEY (nome)
-VALUES
+INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
+SELECT v.* FROM (VALUES
     ('Manto Imortal Tricolor II', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-ii.svg', 'manto-imortal-tricolor-ii-costas.svg', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
     ('Manto Imortal Tricolor III', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-iii.svg', 'manto-imortal-tricolor-iii-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
     -- Linha esportiva Tricolor (regata, calças, bermudas de jogador, bonés e corta-ventos)
@@ -93,15 +95,17 @@ VALUES
     ('Camiseta Oversized Urban Culture Chumbo', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-chumbo.svg', 'camiseta-oversized-urban-culture-chumbo-costas.svg', TRUE, 'Cinza Chumbo', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Camiseta Oversized Urban Culture Azul Marinho', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-azul-marinho.svg', 'camiseta-oversized-urban-culture-azul-marinho-costas.svg', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Moletom Oversized Urban Culture Preto', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-preto.svg', 'moletom-oversized-urban-culture-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.svg', 'moletom-oversized-urban-culture-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE');
+    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.svg', 'moletom-oversized-urban-culture-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
+) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
+WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
 -- =====================================================================
 -- OUTLET: peças de fim de estoque (máx. 16), com desconto e poucas unidades por tamanho.
 -- outlet = TRUE faz o produto aparecer só na página Outlet; desconto_outlet é a porcentagem.
 -- O estoque baixo (1 a 5 por tamanho) é definido na mesma carga de estoque, mais abaixo.
 -- =====================================================================
-MERGE INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, outlet, desconto_outlet) KEY (nome)
-VALUES
+INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, outlet, desconto_outlet)
+SELECT v.* FROM (VALUES
     ('Jaqueta Corta-Vento Vermelha', 'PP,P,M,G,GG,XG', 89.90, 'Poliéster', 'jaqueta-corta-vento-vermelha.svg', 'jaqueta-corta-vento-vermelha-costas.svg', TRUE, 'Vermelho', 'JAQUETA', 'MASCULINO', TRUE, 30),
     ('Jaqueta Corta-Vento Azul Royal', 'PP,P,M,G,GG,XG', 89.90, 'Poliéster', 'jaqueta-corta-vento-azul-royal.svg', 'jaqueta-corta-vento-azul-royal-costas.svg', TRUE, 'Azul Royal', 'JAQUETA', 'MASCULINO', TRUE, 35),
     ('Jaqueta Jeans Preta', 'PP,P,M,G,GG,XG', 119.90, 'Jeans', 'jaqueta-jeans-preta.svg', 'jaqueta-jeans-preta-costas.svg', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', TRUE, 40),
@@ -117,10 +121,12 @@ VALUES
     ('Calça Jogger Verde Oliva', 'PP,P,M,G,GG,XG', 59.90, 'Moletom', 'calca-jogger-verde-oliva.svg', 'calca-jogger-verde-oliva-costas.svg', TRUE, 'Verde Oliva', 'CALCA', 'UNISSEX', TRUE, 30),
     ('Blusa de Moletom Bordô', 'PP,P,M,G,GG,XG', 69.90, 'Moletom', 'blusa-de-moletom-bordo.svg', 'blusa-de-moletom-bordo-costas.svg', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', TRUE, 40),
     ('Camiseta Básica Preta', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-preta.svg', 'camiseta-basica-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', TRUE, 20),
-    ('Camisa Social Azul Claro', 'PP,P,M,G,GG,XG', 64.90, 'Algodão', 'camisa-social-azul-claro.svg', 'camisa-social-azul-claro-costas.svg', TRUE, 'Azul Claro', 'CAMISA', 'MASCULINO', TRUE, 35);
+    ('Camisa Social Azul Claro', 'PP,P,M,G,GG,XG', 64.90, 'Algodão', 'camisa-social-azul-claro.svg', 'camisa-social-azul-claro-costas.svg', TRUE, 'Azul Claro', 'CAMISA', 'MASCULINO', TRUE, 35)
+) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, outlet, desconto_outlet)
+WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
 -- O primeiro manto (azul, preto e branco) passa a fazer parte da coleção Tricolor.
-UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor';
+UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor' AND colecao IS NULL;
 
 -- ACESSORIOS fica sem guia (a galeria simplesmente não mostra a 4ª miniatura).
     
@@ -129,10 +135,10 @@ UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor';
 -- Coleção Vice City
 -- Produtos da coleção fornecidos em files.zip. As imagens (frente e costas) ficam em static/img.
 -- Produtos com colecao = VICE_CITY só aparecem na página da coleção (menu lateral).
--- O MERGE permite executar este data.sql novamente sem duplicar os produtos.
+-- Pode rodar várias vezes: só insere produtos ausentes, sem duplicar nem sobrescrever.
 -- =====================================================================
-MERGE INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao) KEY (nome)
-VALUES
+INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
+SELECT v.* FROM (VALUES
     ('Camiseta Neon Sunset', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camiseta-neon-sunset.svg', 'camiseta-neon-sunset-costas.svg', TRUE, 'Roxo Noturno', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camiseta Palmeiras Miami', 'PP,P,M,G,GG,XG', 42.90, 'Algodão', 'camiseta-palmeiras-miami.svg', 'camiseta-palmeiras-miami-costas.svg', FALSE, 'Turquesa Neon', 'CAMISETA', 'UNISSEX', 'VICE_CITY'),
     ('Camisa Havaiana Hibisco', 'PP,P,M,G,GG,XG', 64.90, 'Viscose', 'camisa-havaiana-hibisco.svg', 'camisa-havaiana-hibisco-costas.svg', TRUE, 'Rosa Flamingo', 'CAMISA', 'UNISSEX', 'VICE_CITY'),
@@ -147,11 +153,11 @@ VALUES
     ('Vestido Curto Sunset Stripes', 'PP,P,M,G,GG,XG', 69.90, 'Malha', 'vestido-curto-sunset-stripes.svg', 'vestido-curto-sunset-stripes-costas.svg', FALSE, 'Degradê Sunset', 'VESTIDO', 'UNISSEX', 'VICE_CITY'),
     ('Cropped Canelado Turquesa', 'PP,P,M,G,GG,XG', 31.90, 'Canelado', 'cropped-canelado-turquesa.svg', 'cropped-canelado-turquesa-costas.svg', TRUE, 'Turquesa Neon', 'BLUSA', 'UNISSEX', 'VICE_CITY'),
     ('Saia Midi Hibisco Noite', 'PP,P,M,G,GG,XG', 61.90, 'Viscose', 'saia-midi-hibisco-noite.svg', 'saia-midi-hibisco-noite-costas.svg', FALSE, 'Roxo e Rosa', 'SAIA', 'UNISSEX', 'VICE_CITY'),
-    ('Camiseta Retrô 86', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-retro-86.svg', 'camiseta-retro-86-costas.svg', TRUE, 'Branco Off-White', 'CAMISETA', 'UNISSEX', 'VICE_CITY');
+    ('Camiseta Retrô 86', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-retro-86.svg', 'camiseta-retro-86-costas.svg', TRUE, 'Branco Off-White', 'CAMISETA', 'UNISSEX', 'VICE_CITY')
+) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
+WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
-    -- Desenvolvimento (H2): remove CPFs antigos do banco persistente local.
-    -- IDs internos e username continuam identificando contas; CPF nao e necessario aqui.
-    UPDATE USUARIO SET cpf = NULL WHERE cpf IS NOT NULL;
+    -- (Removido: um UPDATE aqui apagava o CPF de todas as contas a cada inicialização.)
 
     -- Contas (admin, cliente de teste, separador): NÃO são mais criadas aqui. Antes este arquivo recriava
     -- 'admin', 'user' e 'separador' com uma senha de teste conhecida a cada startup. Agora o primeiro
@@ -170,7 +176,7 @@ VALUES
        AND NOT EXISTS (SELECT 1 FROM (SELECT username FROM USUARIO) u2 WHERE u2.username = 'separador');
 
 -- =====================================================================
--- ESTOQUE E GUIA DE TAMANHOS: ficam NO FIM do arquivo, depois de TODOS os MERGE de produtos
+-- ESTOQUE E GUIA DE TAMANHOS: ficam NO FIM do arquivo, depois de TODAS as cargas de produtos
 -- (inclusive os da coleção Vice City). Antes ficavam no meio e os produtos criados depois
 -- deles nasciam sem estoque e sem guia de tamanhos num banco novo.
 -- =====================================================================
@@ -180,7 +186,7 @@ VALUES
 -- calculado a partir do id e da posição do tamanho, então cada peça tem estoques
 -- diferentes (alguns baixos, para a tela de visualização mostrar o alerta).
 -- Pode rodar mais de uma vez: só cria o que falta, sem alterar quantidades existentes.
--- Rodar depois do MERGE dos produtos.
+-- Rodar depois da carga dos produtos.
 -- =====================================================================
 -- Estoque v3 (2026-11-25): aplicado UMA vez por banco. O marcador fica em SEED_CONTROLE; depois dele,
 -- o seed só INSERE tamanhos ausentes e nunca sobrescreve quantidades (baixas de vendas e ajustes do admin
@@ -215,7 +221,8 @@ SELECT p.id, t.tamanho,
  WHERE ',' || REPLACE(p.tamanho, ' ', '') || ',' LIKE '%,' || t.tamanho || ',%'
    AND NOT EXISTS (SELECT 1 FROM produto_estoque e WHERE e.produto_id = p.id AND e.tamanho = t.tamanho);
 
-MERGE INTO seed_controle (chave) KEY (chave) VALUES ('estoque-v3');
+INSERT INTO seed_controle (chave)
+SELECT 'estoque-v3' WHERE NOT EXISTS (SELECT 1 FROM seed_controle WHERE chave = 'estoque-v3');
 
 -- =====================================================================
 -- GUIA DE TAMANHOS = 4ª posição da galeria (Frente, Verso, Modelo, Guia).
@@ -227,7 +234,7 @@ MERGE INTO seed_controle (chave) KEY (chave) VALUES ('estoque-v3');
 --   CALCA, BERMUDA                            -> guia-tamanhos-inferior.svg    (cintura / quadril / comprimento / gancho)
 --   VESTIDO, SAIA                             -> guia-tamanhos-vestido-saia.svg (busto / cintura / quadril)
 -- Só preenche quando o produto ainda não tem guia (o que o admin enviou pelo formulário é mantido).
--- Rodar depois do MERGE (os produtos precisam existir). Pode rodar várias vezes.
+-- Rodar depois da carga (os produtos precisam existir). Pode rodar várias vezes.
 -- =====================================================================
 UPDATE produto SET imagem_guia_tamanhos = 'guia-tamanhos-superior.svg'
  WHERE categoria IN ('CAMISETA', 'CAMISA', 'BLUSA', 'MOLETOM', 'JAQUETA')

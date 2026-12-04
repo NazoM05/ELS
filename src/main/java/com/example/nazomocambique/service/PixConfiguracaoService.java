@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Properties;
 
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 
 import com.example.nazomocambique.config.PixProperties;
@@ -17,6 +18,7 @@ import jakarta.annotation.PostConstruct;
 
 /** Configuração editável do Pix estático, persistida fora do pacote da aplicação. */
 @Service
+@DependsOn("arquivosPersistentes") // restaura uploads/ do banco antes de ler (Render)
 public class PixConfiguracaoService {
     private final Path arquivo = Paths.get("uploads/config/pix.properties");
     private final PixProperties padrao;
