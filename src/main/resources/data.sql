@@ -57,8 +57,8 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Off-White', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-off-white.png', 'camiseta-oversized-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Rosa Bebê', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-rosa-bebe.png', 'camiseta-oversized-rosa-bebe-costas.png', TRUE, 'Rosa Bebê', 'CAMISETA', 'UNISSEX'),
     ('Camiseta Oversized Street Preta', 'PP,P,M,G,GG,XG', 49.90, 'Algodão', 'camiseta-oversized-street-preta.svg', 'camiseta-oversized-street-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Verde Militar', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-verde-militar.svg', 'camiseta-oversized-verde-militar-costas.svg', TRUE, 'Verde Militar', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Oversized Vinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-vinho.svg', 'camiseta-oversized-vinho-costas.svg', TRUE, 'Vinho', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Verde Militar', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-verde-militar.png', 'camiseta-oversized-verde-militar-costas.png', TRUE, 'Verde Militar', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Oversized Vinho', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-vinho.png', 'camiseta-oversized-vinho-costas.png', TRUE, 'Vinho', 'CAMISETA', 'UNISSEX'),
     ('Moletom Oversized com Capuz Cinza', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-cinza.svg', 'moletom-oversized-capuz-cinza-costas.svg', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized com Capuz Off-White', 'PP,P,M,G,GG,XG', 89.90, 'Moletom', 'moletom-oversized-capuz-off-white.svg', 'moletom-oversized-capuz-off-white-costas.svg', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX'),
     ('Moletom Oversized Preto', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-oversized-preto.svg', 'moletom-oversized-preto-costas.svg', TRUE, 'Preto', 'MOLETOM', 'UNISSEX'),
@@ -297,3 +297,5 @@ UPDATE produto SET imagem_frente = 'camiseta-oversized-off-white.png', imagem_co
 UPDATE produto SET imagem_frente = 'cardigan-de-trico.png', imagem_costas = 'cardigan-de-trico-costas.png' WHERE imagem_frente = 'cardigan-de-trico.svg';
 UPDATE produto SET imagem_frente = 'cropped-canelado.png', imagem_costas = 'cropped-canelado-costas.png' WHERE imagem_frente = 'cropped-canelado.svg';
 UPDATE produto SET imagem_frente = 'camiseta-oversized-rosa-bebe.png', imagem_costas = 'camiseta-oversized-rosa-bebe-costas.png' WHERE imagem_frente = 'camiseta-oversized-rosa-bebe.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-verde-militar.png', imagem_costas = 'camiseta-oversized-verde-militar-costas.png' WHERE imagem_frente = 'camiseta-oversized-verde-militar.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-vinho.png', imagem_costas = 'camiseta-oversized-vinho-costas.png' WHERE imagem_frente = 'camiseta-oversized-vinho.svg';
