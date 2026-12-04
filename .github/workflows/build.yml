@@ -3,9 +3,7 @@
 name: Build e teste de inicialização
 
 on:
-  pull_request:
   push:
-    branches: [main]
 
 jobs:
   build:
