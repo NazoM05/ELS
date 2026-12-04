@@ -80,6 +80,31 @@
                     <p class="campo-erro" th:if="${errosDados.containsKey('dataNascimento')}" th:text="${errosDados['dataNascimento']}" role="alert"></p>
                 </div>
 
+                <div class="cadastro-campo adm-c3">
+                    <label for="telefone">Telefone / WhatsApp</label>
+                    <input type="tel" id="telefone" name="telefone" inputmode="numeric" maxlength="15" placeholder="(51) 99999-9999" autocomplete="tel"
+                           th:value="${telefone != null} ? ${telefone} : ${usuario.telefoneFormatado}"
+                           th:attr="aria-invalid=${errosDados.containsKey('telefone')}">
+                    <p class="campo-erro" th:if="${errosDados.containsKey('telefone')}" th:text="${errosDados['telefone']}" role="alert"></p>
+                </div>
+
+                <div class="cadastro-campo adm-c3">
+                    <label for="cep">CEP</label>
+                    <input type="text" id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code"
+                           th:value="${cep != null} ? ${cep} : ${usuario.cepFormatado}"
+                           th:attr="aria-invalid=${errosDados.containsKey('cep')}">
+                    <p class="campo-erro" th:if="${errosDados.containsKey('cep')}" th:text="${errosDados['cep']}" role="alert"></p>
+                </div>
+
+                <div class="cadastro-campo adm-c3">
+                    <label for="numero">Número do endereço</label>
+                    <input type="text" id="numero" name="numero" maxlength="20" placeholder="Ex.: 123 ou s/n" autocomplete="off"
+                           th:value="${numero != null} ? ${numero} : ${usuario.numero}"
+                           th:attr="aria-invalid=${errosDados.containsKey('numero')}">
+                    <p class="campo-ajuda" th:unless="${errosDados.containsKey('numero')}">Rua, bairro e cidade são preenchidos pelo CEP no checkout.</p>
+                    <p class="campo-erro" th:if="${errosDados.containsKey('numero')}" th:text="${errosDados['numero']}" role="alert"></p>
+                </div>
+
                 <div class="adm-acoes">
                     <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn" th:text="${txt['pg.perfil.btnDados']}">Salvar dados pessoais</button>
                 </div>
@@ -168,6 +193,28 @@
                 else if (d.length > 6) { f = d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6); }
                 else if (d.length > 3) { f = d.slice(0, 3) + '.' + d.slice(3); }
                 campo.value = f;
+            });
+        })();
+
+        // Máscaras de telefone e CEP enquanto digita (o servidor guarda só os números)
+        (function () {
+            function mascara(id, formatar) {
+                var campo = document.getElementById(id);
+                if (!campo) { return; }
+                campo.addEventListener('input', function () {
+                    campo.value = formatar(campo.value.replace(/\D/g, ''));
+                });
+            }
+            mascara('telefone', function (d) {
+                d = d.slice(0, 11);
+                if (d.length <= 2) { return d.length ? '(' + d : ''; }
+                var meio = d.length > 10 ? 7 : 6;
+                return d.length <= meio ? '(' + d.slice(0, 2) + ') ' + d.slice(2)
+                    : '(' + d.slice(0, 2) + ') ' + d.slice(2, meio) + '-' + d.slice(meio);
+            });
+            mascara('cep', function (d) {
+                d = d.slice(0, 8);
+                return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
             });
         })();
 

@@ -142,6 +142,25 @@ public class Usuario {
 		return cpf.substring(0, 3) + "." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-" + cpf.substring(9);
 	}
 
+	/** Telefone no formato (51) 99999-9999 ou (51) 9999-9999; o valor guardado se não tiver 10 ou 11 números. */
+	@Transient
+	public String getTelefoneFormatado() {
+		if (telefone == null || (telefone.length() != 10 && telefone.length() != 11)) {
+			return telefone;
+		}
+		int meio = telefone.length() == 11 ? 7 : 6;
+		return "(" + telefone.substring(0, 2) + ") " + telefone.substring(2, meio) + "-" + telefone.substring(meio);
+	}
+
+	/** CEP no formato 00000-000; o valor guardado se não tiver 8 números. */
+	@Transient
+	public String getCepFormatado() {
+		if (cep == null || cep.length() != 8) {
+			return cep;
+		}
+		return cep.substring(0, 5) + "-" + cep.substring(5);
+	}
+
 	/** CPF com os dados parcialmente ocultos para exibição: ***.456.789-**; null quando não informado. */
 	@Transient
 	public String getCpfMascarado() {

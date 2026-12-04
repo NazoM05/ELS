@@ -101,15 +101,21 @@ public class ContaController {
 
 	@PostMapping("/perfil/dados")
 	public String alterarDados(Principal principal, @RequestParam(defaultValue = "") String cpf,
-			@RequestParam(defaultValue = "") String dataNascimento, Model model, RedirectAttributes redirect) {
+			@RequestParam(defaultValue = "") String dataNascimento, @RequestParam(defaultValue = "") String telefone,
+			@RequestParam(defaultValue = "") String cep, @RequestParam(defaultValue = "") String numero, Model model,
+			RedirectAttributes redirect) {
 
 		Usuario usuario = usuarioLogado(principal);
-		Map<String, String> erros = contaService.alterarDadosPessoais(usuario.getId(), cpf, dataNascimento);
+		Map<String, String> erros = contaService.alterarDadosPessoais(usuario.getId(), cpf, dataNascimento, telefone, cep,
+				numero);
 		if (!erros.isEmpty()) {
 			carregarPerfil(principal, model);
 			model.addAttribute("errosDados", erros);
 			model.addAttribute("cpf", cpf.trim());
 			model.addAttribute("dataNascimento", dataNascimento.trim());
+			model.addAttribute("telefone", telefone.trim());
+			model.addAttribute("cep", cep.trim());
+			model.addAttribute("numero", numero.trim());
 			return "perfil";
 		}
 		redirect.addFlashAttribute("sucessoDados", "Dados pessoais salvos com sucesso.");

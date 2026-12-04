@@ -199,7 +199,13 @@ public class ContaService implements UserDetailsService {
 		return erros;
 	}
 
-	public Map<String, String> alterarDadosPessoais(Long usuarioId, String cpf, String dataNascimento) {
+	/**
+	 * Salva CPF, data de nascimento, telefone, CEP e número do endereço. Telefone, CEP e número são opcionais, mas, quando
+	 * preenchidos, são conferidos e guardados só com números (número: texto livre, ex.: "123", "s/n"). Se o CEP mudou, a
+	 * rua, o bairro, a cidade, a UF e o complemento antigos são apagados: o checkout os busca de novo pelo CEP novo.
+	 */
+	public Map<String, String> alterarDadosPessoais(Long usuarioId, String cpf, String dataNascimento, String telefone,
+			String cep, String numero) {
 		Map<String, String> erros = new LinkedHashMap<>();
 		Usuario usuario = buscarPorId(usuarioId);
 
@@ -226,12 +232,36 @@ public class ContaService implements UserDetailsService {
 			}
 		}
 
+		String telefoneLimpo = digitos(telefone);
+		if (!telefoneLimpo.isEmpty() && (telefoneLimpo.length() < 10 || telefoneLimpo.length() > 11)) {
+			erros.put("telefone", "Informe um telefone com DDD, ex.: (51) 99999-9999.");
+		}
+		String cepLimpo = digitos(cep);
+		if (!cepLimpo.isEmpty() && cepLimpo.length() != 8) {
+			erros.put("cep", "O CEP deve ter 8 números.");
+		}
+		String numeroLimpo = limpar(numero);
+		if (numeroLimpo.length() > 20) {
+			erros.put("numero", "O número pode ter até 20 caracteres.");
+		}
+
 		if (!erros.isEmpty()) {
 			return erros;
 		}
 
 		usuario.setCpf(cpfLimpo);
 		usuario.setDataNascimento(nascimento);
+		usuario.setTelefone(telefoneLimpo.isEmpty() ? null : telefoneLimpo);
+		if (!cepLimpo.equals(digitos(usuario.getCep()))) {
+			// Outro CEP: o endereço guardado já não vale para ele (o checkout busca rua, bairro, cidade e UF de novo)
+			usuario.setEndereco(null);
+			usuario.setComplemento(null);
+			usuario.setBairro(null);
+			usuario.setCidade(null);
+			usuario.setUf(null);
+		}
+		usuario.setCep(cepLimpo.isEmpty() ? null : cepLimpo);
+		usuario.setNumero(numeroLimpo.isEmpty() ? null : numeroLimpo);
 		try {
 			usuarioRepository.save(usuario);
 		} catch (DataIntegrityViolationException e) {
@@ -297,5 +327,13 @@ public class ContaService implements UserDetailsService {
 	private boolean senhaConfere(String senhaDigitada, Usuario usuario) {
 		return senhaDigitada != null && !senhaDigitada.isEmpty() && usuario.getSenha() != null
 				&& passwordEncoder.matches(senhaDigitada, usuario.getSenha());
+	}
+
+	private static String limpar(String valor) {
+		return valor == null ? "" : valor.trim();
+	}
+
+	private static String digitos(String valor) {
+		return valor == null ? "" : valor.replaceAll("\\D", "");
 	}
 }
