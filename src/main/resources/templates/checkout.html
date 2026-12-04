@@ -65,7 +65,7 @@
                 <section class="cadastro-form-box checkout-box">
                     <h2><span class="checkout-passo">1</span> <th:block th:text="${txt['pg.checkout.entrega']}">Entrega</th:block></h2>
                     <!-- Endereços salvos no perfil: o padrão já vem preenchido; trocar aqui preenche os campos abaixo -->
-                    <div class="checkout-enderecos-salvos" th:if="${enderecosSalvos != null and !#lists.isEmpty(enderecosSalvos)}"
+                    <div class="checkout-enderecos-salvos cadastro-campo" th:if="${enderecosSalvos != null and !#lists.isEmpty(enderecosSalvos)}"
                          th:with="cepTela=${#strings.replace(dados.cep == null ? '' : dados.cep, '-', '')}">
                         <label for="enderecoSalvo">Entregar em</label>
                         <select id="enderecoSalvo" aria-describedby="enderecoSalvoAjuda">

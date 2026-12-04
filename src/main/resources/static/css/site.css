@@ -5647,7 +5647,8 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 :root[data-theme="dark"] .checkout-enderecos-salvos { background: #1e1e1e; border-color: #383838; }
 
 @media (max-width: 640px) {
-    .endereco-item .cartao-salvo-acoes { width: 100%; margin-left: 0; }
-    .endereco-item .cartao-salvo-acoes .cartao-btn { flex: 1 1 auto; }
+    .endereco-item .cartao-salvo-acoes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-left: 0; }
+    .endereco-item .cartao-salvo-acoes .endereco-acao-padrao { grid-column: 1 / -1; }
+    .endereco-item .cartao-salvo-acoes .cartao-btn { width: 100%; }
     .endereco-padrao-campo { padding-bottom: 0; }
 }

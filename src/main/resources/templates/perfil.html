@@ -124,7 +124,7 @@
                         <small th:text="${e.linha2}">Centro · Porto Alegre/RS · CEP 90010-000</small>
                     </div>
                     <div class="cartao-salvo-acoes">
-                        <form th:unless="${e.padrao}" th:action="@{'/perfil/enderecos/' + ${e.id} + '/padrao'}" method="post">
+                        <form class="endereco-acao-padrao" th:unless="${e.padrao}" th:action="@{'/perfil/enderecos/' + ${e.id} + '/padrao'}" method="post">
                             <button class="cartao-btn" type="submit">Definir como padrão</button>
                         </form>
                         <button class="cartao-btn js-editar-endereco" type="button">Editar</button>
