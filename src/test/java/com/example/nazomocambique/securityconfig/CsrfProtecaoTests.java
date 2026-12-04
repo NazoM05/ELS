@@ -49,7 +49,7 @@ class CsrfProtecaoTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void logadoSemTokenNaoAlteraNada() throws Exception {
 		List<String> caminhos = List.of(
 				// conta e compra do cliente
@@ -78,7 +78,7 @@ class CsrfProtecaoTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void chamadaDeDadosSemTokenContinuaRecebendoJson() throws Exception {
 		mvc.perform(post("/admin/separacao/EL-1/status").param("status", "ENVIADO").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isForbidden());

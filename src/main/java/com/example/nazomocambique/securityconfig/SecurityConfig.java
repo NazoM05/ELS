@@ -60,7 +60,8 @@ public class SecurityConfig {
 	
 	/**
 	 * Depois do login: o separador (que não é admin) vai direto para a separação de pedidos, a única área dele;
-	 * os demais seguem para a página que tentaram abrir ou, se não houve, para o início.
+	 * o admin vai sempre para o painel (/admin/dashboard); os demais seguem para a página que tentaram abrir ou, se não
+	 * houve, para o início.
 	 */
 	static AuthenticationSuccessHandler aposLogin() {
 		SavedRequestAwareAuthenticationSuccessHandler padrao = new SavedRequestAwareAuthenticationSuccessHandler();

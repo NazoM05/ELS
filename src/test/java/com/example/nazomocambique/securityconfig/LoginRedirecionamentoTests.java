@@ -46,11 +46,11 @@ class LoginRedirecionamentoTests {
 	}
 
 	@Test
-	void adminEClienteSeguemParaOInicio() throws Exception {
+	void adminVaiParaOPainelEClienteSegueParaOInicio() throws Exception {
 		criar("admin-login@teste.com", "ROLE_ADMIN");
 		criar("cliente-login@teste.com", "ROLE_USUARIO");
 		mvc.perform(formLogin("/perform_login").user("admin-login@teste.com").password("Senha123"))
-				.andExpect(redirectedUrl("/"));
+				.andExpect(redirectedUrl("/admin/dashboard"));
 		mvc.perform(formLogin("/perform_login").user("cliente-login@teste.com").password("Senha123"))
 				.andExpect(redirectedUrl("/"));
 	}

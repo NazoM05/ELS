@@ -70,6 +70,7 @@ class SeparacaoDetalhesTests {
 
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Cliente Conferência");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("90000-000");
 		d.setEndereco("Rua das Flores");
@@ -94,7 +95,7 @@ class SeparacaoDetalhesTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorVeOsDadosParaConferir() throws Exception {
 		String html = mvc.perform(get("/admin/separacao/pedido/" + codigo)).andExpect(status().isOk())
 				.andExpect(view().name("admin/pedido/separacao-detalhes")).andReturn().getResponse().getContentAsString();
@@ -111,7 +112,7 @@ class SeparacaoDetalhesTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void adminAbreEViraParaAFichaCompleta() throws Exception {
 		String html = mvc.perform(get("/admin/separacao/pedido/" + codigo)).andExpect(status().isOk()).andReturn()
 				.getResponse().getContentAsString();
@@ -119,7 +120,7 @@ class SeparacaoDetalhesTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void pedidoInexistenteDa404() throws Exception {
 		mvc.perform(get("/admin/separacao/pedido/EL-000000-ZZZZ")).andExpect(status().isNotFound());
 	}

@@ -124,6 +124,7 @@ class EtiquetaEnvioTests {
 
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Cliente Etiqueta");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("01310-100");
 		d.setEndereco("Avenida Paulista");
@@ -211,14 +212,14 @@ class EtiquetaEnvioTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void gerarSemTokenCsrfEBarrado() throws Exception {
 		mvc.perform(post("/admin/separacao/pedido/" + codigo + "/etiqueta")).andExpect(status().isForbidden());
 		assertEquals(0, falso.postagens.get());
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorGeraEImprimeNasDuasMedidas() throws Exception {
 		confirmarPagamento();
 		mvc.perform(post("/admin/separacao/pedido/" + codigo + "/etiqueta").with(csrf()))
@@ -243,7 +244,7 @@ class EtiquetaEnvioTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void semEtiquetaGeradaImprimirVoltaParaOPedido() throws Exception {
 		mvc.perform(get("/admin/separacao/pedido/" + codigo + "/etiqueta")).andExpect(status().is3xxRedirection())
 				.andExpect(flash().attributeExists("erro"));

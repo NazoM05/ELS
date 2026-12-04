@@ -83,21 +83,21 @@ class SeparacaoAcessoTests {
 	// ------------------------------------------------------------ separador
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorAbreATelaDeSeparacao() throws Exception {
 		mvc.perform(get("/admin/separacao")).andExpect(status().isOk())
 				.andExpect(view().name("admin/pedido/separacao"));
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorLeOsPedidosDaSeparacao() throws Exception {
 		mvc.perform(get("/admin/separacao/pedidos").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorPassaPelaSegurancaAoMudarEtapa() throws Exception {
 		// Etapa inexistente: chega no controller (400) em vez de ser barrado (403)
 		mvc.perform(post("/admin/separacao/EL-1/status").param("status", "INVALIDA").with(csrf()))
@@ -105,7 +105,7 @@ class SeparacaoAcessoTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorNaoEntraNasOutrasAreasDoAdmin() throws Exception {
 		mvc.perform(get("/admin/pedidos")).andExpect(redirectedUrl("/acesso-negado"));
 		mvc.perform(get("/admin/produto/listar")).andExpect(redirectedUrl("/acesso-negado"));
@@ -115,13 +115,13 @@ class SeparacaoAcessoTests {
 	// ------------------------------------------------------------ admin
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void adminAbreATelaDeSeparacao() throws Exception {
 		mvc.perform(get("/admin/separacao")).andExpect(status().isOk());
 	}
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void adminLeOsPedidosDaSeparacao() throws Exception {
 		mvc.perform(get("/admin/separacao/pedidos").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk());
@@ -130,7 +130,7 @@ class SeparacaoAcessoTests {
 	// ------------------------------------------------------------ CSRF
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void mudarEtapaSemTokenDaPaginaEhBloqueado() throws Exception {
 		mvc.perform(post("/admin/separacao/EL-1/status").param("status", "ENVIADO"))
 				.andExpect(status().isForbidden());
@@ -170,13 +170,13 @@ class SeparacaoAcessoTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorNaoVeOHistorico() throws Exception {
 		mvc.perform(get("/admin/historico")).andExpect(redirectedUrl("/acesso-negado"));
 	}
 
 	@Test
-	@WithMockUser(roles = "ADMIN")
+	@WithMockUser(username = "admin", roles = "ADMIN")
 	void adminVeOHistorico() throws Exception {
 		mvc.perform(get("/admin/historico")).andExpect(status().isOk()).andExpect(view().name("admin/historico"));
 	}

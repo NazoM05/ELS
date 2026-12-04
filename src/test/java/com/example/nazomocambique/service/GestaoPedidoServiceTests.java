@@ -70,6 +70,7 @@ class GestaoPedidoServiceTests {
 	private Pedido vender(int quantidadeM) {
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Comprador Teste");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("90000-000");
 		d.setEndereco("Rua A");
