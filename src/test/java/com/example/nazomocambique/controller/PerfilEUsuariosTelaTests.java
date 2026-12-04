@@ -1,6 +1,7 @@
 package com.example.nazomocambique.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,6 +27,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.nazomocambique.CpfDeTeste;
 import com.example.nazomocambique.model.EnderecoUsuario;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.EnderecoUsuarioRepository;
@@ -86,6 +88,42 @@ class PerfilEUsuariosTelaTests {
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("Meus endereços")))
 				.andExpect(content().string(containsString("Você ainda não salvou nenhum endereço.")));
+	}
+
+	// ================================================================ Meu perfil minimalista
+
+	@Test
+	void trocaDeSenhaFicaOcultaAteClicarNoBotao() throws Exception {
+		mvc.perform(get("/perfil").with(comoCliente))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("id=\"btnAlterarSenha\"")))
+				.andExpect(content().string(matchesPattern("(?s).*id=\"painelSenha\"[^>]*hidden.*")));
+	}
+
+	@Test
+	void senhaErradaReabreOPainelDeTrocaDeSenha() throws Exception {
+		// Erros de senha voltam por flash; com eles o painel abre sozinho.
+		mvc.perform(get("/perfil").with(comoCliente).flashAttr("errosSenha", java.util.Map.of("senhaAtual", "Senha atual incorreta.")))
+				.andExpect(content().string(not(matchesPattern("(?s).*id=\"painelSenha\"[^>]*hidden.*"))))
+				.andExpect(content().string(containsString("Senha atual incorreta.")));
+	}
+
+	@Test
+	void cpfSalvoApareceCinzaESomenteLeitura() throws Exception {
+		cliente.setCpf(CpfDeTeste.novo());
+		usuarioRepository.save(cliente);
+
+		mvc.perform(get("/perfil").with(comoCliente))
+				.andExpect(content().string(containsString("campo-min-bloqueado")))
+				.andExpect(content().string(matchesPattern("(?s).*id=\"cpf\"[^>]*readonly.*")))
+				.andExpect(content().string(containsString("O CPF não pode ser alterado.")));
+	}
+
+	@Test
+	void semCpfSalvoOCampoContinuaEditavel() throws Exception {
+		mvc.perform(get("/perfil").with(comoCliente))
+				.andExpect(content().string(not(containsString("campo-min-bloqueado"))))
+				.andExpect(content().string(containsString("Depois de salvo, o CPF não poderá mais ser alterado.")));
 	}
 
 	@Test

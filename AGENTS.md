@@ -689,3 +689,15 @@ Status: `🟢 CONCLUÍDO E VALIDADO`
 
 Evidência: GitHub Actions, `./mvnw -B test`: 434 testes, 0 falhas, 0 erros (antes: 279 testes, 72 falhando). A subida com
 PostgreSQL e a sem banco também passaram.
+
+## Meu perfil minimalista (2026-12-04)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI desta mudança)
+
+- [x] Campos do perfil sem caixa: rótulo pequeno cinza, ícone, valor e linha embaixo (classes `campo-min*`, restritas a `.pg-perfil`
+      no fim do `site.css`; cadastro, checkout e admin não mudam).
+- [x] Dado que não pode ser alterado (CPF salvo) fica cinza, `readonly` e com cursor de bloqueado; CPF ainda vazio continua editável.
+- [x] Troca de senha oculta: botão "Alterar senha" revela o formulário (mesmo estilo); abre sozinho quando volta com erro e
+      "Cancelar" fecha e limpa os campos.
+- [x] Testes: `PerfilEUsuariosTelaTests` (painel oculto, reaberto com erro, CPF somente leitura, CPF vazio editável).
+- Conferido visualmente (claro/escuro, computador/celular) com o HTML renderizado. CSS `v=20261204-perfilmin1`.
+Arquivos: `templates/perfil.html`, `static/css/site.css`, `templates/fragments/css.html`.
