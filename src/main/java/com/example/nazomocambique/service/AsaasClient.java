@@ -29,6 +29,25 @@ import com.example.nazomocambique.config.AsaasProperties;
 /** Cliente REST do Asaas. A API Key é enviada exclusivamente no header access_token. */
 @Service
 public class AsaasClient implements GatewayPagamento {
+
+    /**
+     * Quando ligado (ASAAS_DESATIVAR_NOTIFICACOES=true), os clientes do Asaas são criados/atualizados com
+     * notificationDisabled=true: o Asaas deixa de mandar e-mail/SMS de cobrança e de pagamento confirmado, e quem avisa
+     * o cliente é a própria loja (e-mails de pedido, ligados em Admin). Desligado por padrão.
+     */
+    @org.springframework.beans.factory.annotation.Value("${asaas.desativar-notificacoes:false}")
+    private boolean desativarNotificacoes;
+
+    /** Cliente que o Asaas acabou de devolver ainda recebe notificações? Então desliga (vale para clientes antigos). */
+    private void silenciarCliente(Map<String,Object> cliente, String customerId) {
+        if (!desativarNotificacoes || cliente == null || customerId == null || customerId.isBlank()) return;
+        if (Boolean.TRUE.equals(cliente.get("notificationDisabled"))) return;
+        Map<String,Object> corpo = new LinkedHashMap<>();
+        corpo.put("notificationDisabled", true);
+        http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
+            .contentType(MediaType.APPLICATION_JSON).body(corpo).retrieve().toBodilessEntity();
+    }
+
     private static final Logger log = LoggerFactory.getLogger(AsaasClient.class);
     private static final ParameterizedTypeReference<Map<String,Object>> MAP = new ParameterizedTypeReference<>() {};
     private final AsaasProperties props;
@@ -56,12 +75,14 @@ public class AsaasClient implements GatewayPagamento {
                 String cpf = s.cpf() == null ? "" : s.cpf().replaceAll("\\D", "");
                 if (cpf.length() == 11 || cpf.length() == 14) customer.put("cpfCnpj", cpf);
                 customer.put("externalReference", customerReference);
+                if (desativarNotificacoes) customer.put("notificationDisabled", true);
                 customerResp = http.post().uri("/customers")
                     .headers(h -> h.set("access_token", props.apiKey())).contentType(MediaType.APPLICATION_JSON)
                     .body(customer).retrieve().body(MAP);
             }
             String customerId = text(customerResp == null ? null : customerResp.get("id"));
             if (customerId.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o cadastro do cliente.");
+            silenciarCliente(customerResp, customerId);
 
             // Clientes já existentes no Asaas podem ter sido criados antes da coleta obrigatória do CPF.
             String cpfInformado = s.cpf() == null ? "" : s.cpf().replaceAll("\\D", "");
@@ -165,11 +186,13 @@ public class AsaasClient implements GatewayPagamento {
             if (s.email() != null && !s.email().isBlank()) customer.put("email", s.email().trim());
             preencherDadosCliente(customer, s);
             customer.put("externalReference", customerReference);
+                if (desativarNotificacoes) customer.put("notificationDisabled", true);
             customerResp = http.post().uri("/customers").headers(h -> h.set("access_token", props.apiKey()))
                 .contentType(MediaType.APPLICATION_JSON).body(customer).retrieve().body(MAP);
         }
         String customerId = text(customerResp == null ? null : customerResp.get("id"));
         if (customerId.isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o cadastro do cliente.");
+        silenciarCliente(customerResp, customerId);
         if (customerResp != null) {
             Map<String,Object> atualizacao = new LinkedHashMap<>();
             preencherDadosCliente(atualizacao, s);

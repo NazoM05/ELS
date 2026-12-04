@@ -31,6 +31,7 @@ public class GestaoPedidoService {
 	private final ProdutoRepository produtoRepository;
 	@Autowired(required = false) private PagamentoAsaasService pagamentoAsaasService;
 	@Autowired(required = false) private CarteiraService carteiraService;
+	@Autowired(required = false) private org.springframework.context.ApplicationEventPublisher eventos;
 
 	public GestaoPedidoService(PedidoRepository pedidoRepository, ProdutoRepository produtoRepository) {
 		this.pedidoRepository = pedidoRepository;
@@ -134,6 +135,7 @@ public class GestaoPedidoService {
 				rastreioNovo.isEmpty() ? null : rastreioNovo, quem.length() > 80 ? quem.substring(0, 80) : quem, loginGravado,
 				texto.isEmpty() ? null : texto.toString());
 		pedidoRepository.save(pedido);
+		if (mudouStatus && eventos != null) eventos.publishEvent(new PedidoStatusEvent(pedido.getId(), novoStatus));
 		if (mudouStatus && novoStatus == StatusPedido.CANCELADO && pagamentoAsaasService != null) {
 			try {
 				pagamentoAsaasService.estornarPedido(pedido.getId());

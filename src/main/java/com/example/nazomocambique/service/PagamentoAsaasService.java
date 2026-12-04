@@ -55,6 +55,7 @@ public class PagamentoAsaasService {
     private final Environment environment;
 	@Autowired(required = false) private CarteiraService carteiraService;
 	@Autowired(required = false) private NotaFiscalService notaFiscalService;
+	@Autowired(required = false) private org.springframework.context.ApplicationEventPublisher eventos;
 	@Autowired(required = false) private com.example.nazomocambique.repository.CartaoSalvoRepository cartaoSalvoRepository;
 
 	public PagamentoAsaasService(AsaasProperties props, @Qualifier("asaasClient") GatewayPagamento gateway,
@@ -505,5 +506,8 @@ public class PagamentoAsaasService {
 			carteiraService.creditarCashback(pedido.getUsuario().getId(), pedido.getSubtotal(), "CASHBACK-PEDIDO-" + pedido.getId());
 		}
 		pedidoRepository.save(pedido);
+		if (atual == StatusPedido.AGUARDANDO_PAGAMENTO && pedido.getStatus() == StatusPedido.PAGO && eventos != null) {
+			eventos.publishEvent(new PedidoStatusEvent(pedido.getId(), StatusPedido.PAGO));
+		}
 	}
 }

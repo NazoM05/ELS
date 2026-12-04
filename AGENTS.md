@@ -701,3 +701,20 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI desta mudanç
 - [x] Testes: `PerfilEUsuariosTelaTests` (painel oculto, reaberto com erro, CPF somente leitura, CPF vazio editável).
 - Conferido visualmente (claro/escuro, computador/celular) com o HTML renderizado. CSS `v=20261204-perfilmin1`.
 Arquivos: `templates/perfil.html`, `static/css/site.css`, `templates/fragments/css.html`.
+
+## E-mails de pedido com chave no Admin (2026-12-04)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI; envio real só depois de ligar a chave)
+
+- [x] E-mails HTML (com texto junto) de: pedido recebido, pagamento confirmado, enviado (com rastreio), entregue e cancelado.
+      Etapas internas (em separação, separado) não geram e-mail.
+- [x] **Desligados por padrão.** Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
+      tabela `configuracao_email` (DDL em `SQL-PRODUCAO.sql`). Sem SMTP configurado nada é enviado (o card avisa).
+- [x] Disparo por evento (`PedidoStatusEvent`) DEPOIS do commit e em outra thread (`@Async`): SMTP lento ou fora do ar não
+      trava nem desfaz compra, pagamento ou atualização; falha só vai para o log (sem dados do cliente).
+- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão false): cria/atualiza os clientes do Asaas com
+      `notificationDisabled=true` para o Asaas não mandar e-mail/SMS de cobrança e pagamento; a loja avisa pelos e-mails acima.
+      Ligar junto com a chave dos e-mails de pedido, senão o cliente fica sem nenhum aviso.
+- [ ] Ligar a chave em produção e conferir a chegada de cada tipo; confirmar no Asaas que o cliente deixou de receber os e-mails dele.
+Arquivos: `service/{NotificacaoPedidoService,EnvioEmail,EmailPedidoTemplate,PedidoStatusEvent,MensagemEmail}.java`,
+`model/ConfiguracaoEmail.java`, `controller/AdminComercialController.java`, `templates/admin/comercial.html`,
+`service/AsaasClient.java`, `NazomocambiqueApplication.java` (`@EnableAsync`). Testes: `NotificacaoPedidoTests`, `AdminEmailsPedidoTests`.

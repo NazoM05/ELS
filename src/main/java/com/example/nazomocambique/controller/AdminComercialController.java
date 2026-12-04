@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.nazomocambique.model.ConfiguracaoCashback;
+import com.example.nazomocambique.model.ConfiguracaoEmail;
+import com.example.nazomocambique.repository.ConfiguracaoEmailRepository;
+import com.example.nazomocambique.service.EnvioEmail;
 import com.example.nazomocambique.repository.ConfiguracaoCashbackRepository;
 import com.example.nazomocambique.service.PixConfiguracaoService;
 
@@ -26,10 +29,15 @@ public class AdminComercialController {
 
     private final PixConfiguracaoService pix;
     private final ConfiguracaoCashbackRepository cashbackRepo;
+    private final ConfiguracaoEmailRepository emailRepo;
+    private final EnvioEmail envioEmail;
 
-    public AdminComercialController(PixConfiguracaoService pix, ConfiguracaoCashbackRepository cashbackRepo) {
+    public AdminComercialController(PixConfiguracaoService pix, ConfiguracaoCashbackRepository cashbackRepo,
+            ConfiguracaoEmailRepository emailRepo, EnvioEmail envioEmail) {
         this.pix = pix;
         this.cashbackRepo = cashbackRepo;
+        this.emailRepo = emailRepo;
+        this.envioEmail = envioEmail;
     }
 
     // ---------------------------------------------------------------- central (/admin/comercial)
@@ -38,6 +46,8 @@ public class AdminComercialController {
     public String tela(Model model) {
         model.addAttribute("pix", pix.atual());
         model.addAttribute("cashback", configuracaoCashback());
+        model.addAttribute("emails", configuracaoEmail());
+        model.addAttribute("smtpConfigurado", envioEmail.configurado());
         return "admin/comercial";
     }
 
@@ -55,6 +65,26 @@ public class AdminComercialController {
         gravarCashback(ativo, percentual, minimoCompra, limitePorCompra, "Configuração de cashback salva com sucesso.",
                 redirect);
         return "redirect:/admin/comercial#cashback";
+    }
+
+    /** Liga/desliga os e-mails de pedido e cada tipo de aviso. Começa desligado. */
+    @PostMapping("/admin/comercial/emails")
+    public String salvarEmails(@RequestParam(defaultValue = "false") boolean ativo,
+            @RequestParam(defaultValue = "false") boolean pedidoRecebido,
+            @RequestParam(defaultValue = "false") boolean pagamentoConfirmado,
+            @RequestParam(defaultValue = "false") boolean pedidoEnviado,
+            @RequestParam(defaultValue = "false") boolean pedidoEntregue,
+            @RequestParam(defaultValue = "false") boolean pedidoCancelado, RedirectAttributes redirect) {
+        ConfiguracaoEmail c = configuracaoEmail();
+        c.setAtivo(ativo);
+        c.setPedidoRecebido(pedidoRecebido);
+        c.setPagamentoConfirmado(pagamentoConfirmado);
+        c.setPedidoEnviado(pedidoEnviado);
+        c.setPedidoEntregue(pedidoEntregue);
+        c.setPedidoCancelado(pedidoCancelado);
+        emailRepo.save(c);
+        redirect.addFlashAttribute("sucesso", ativo ? "E-mails de pedido ligados." : "E-mails de pedido desligados.");
+        return "redirect:/admin/comercial#emails";
     }
 
     // ---------------------------------------------------------------- tela do Pix (/admin/pix)
@@ -117,6 +147,10 @@ public class AdminComercialController {
         c.setLimitePorCompra(limitePorCompra);
         cashbackRepo.save(c);
         redirect.addFlashAttribute("sucesso", mensagemSucesso);
+    }
+
+    private ConfiguracaoEmail configuracaoEmail() {
+        return emailRepo.findById(1L).orElseGet(ConfiguracaoEmail::new);
     }
 
     private ConfiguracaoCashback configuracaoCashback() {
