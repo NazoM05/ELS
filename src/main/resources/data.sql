@@ -23,27 +23,27 @@ ALTER TABLE produto ADD COLUMN IF NOT EXISTS desconto_outlet INTEGER;
 -- =====================================================================
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
 SELECT v.* FROM (VALUES
-    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor.svg', 'manto-imortal-tricolor-costas.svg', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
-    ('Camisa Militar', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar.svg', 'camisa-militar-costas.svg', TRUE, 'Verde Militar', 'CAMISA', 'MASCULINO'),
-    ('Camisa Polo Listrada', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camisa-polo-listrada.svg', 'camisa-polo-listrada-costas.svg', FALSE, 'Azul Marinho', 'CAMISA', 'MASCULINO'),
-    ('Camiseta Básica Branca', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-branca.svg', 'camiseta-basica-branca-costas.svg', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
-    ('Camiseta Estampa Floral', 'PP,P,M,G,GG,XG', 29.90, 'Malha', 'camiseta-estampa-floral.svg', 'camiseta-estampa-floral-costas.svg', FALSE, 'Rosa Claro', 'CAMISETA', 'FEMININO'),
-    ('Camiseta Oversized Preta', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-preta.svg', 'camiseta-oversized-preta-costas.svg', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
-    ('Regata Fitness', 'PP,P,M,G,GG,XG', 22.90, 'Poliéster', 'regata-fitness.svg', 'regata-fitness-costas.svg', FALSE, 'Grafite', 'CAMISETA', 'UNISSEX'),
-    ('Blusa de Moletom Cinza', 'PP,P,M,G,GG,XG', 69.90, 'Moletom', 'blusa-de-moletom-cinza.svg', 'blusa-de-moletom-cinza-costas.svg', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
-    ('Moletom com Capuz Rosa', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-com-capuz-rosa.svg', 'moletom-com-capuz-rosa-costas.svg', FALSE, 'Rosa', 'MOLETOM', 'FEMININO'),
-    ('Jaqueta Jeans', 'PP,P,M,G,GG,XG', 119.90, 'Jeans', 'jaqueta-jeans.svg', 'jaqueta-jeans-costas.svg', TRUE, 'Azul Jeans', 'JAQUETA', 'UNISSEX'),
-    ('Jaqueta Corta-Vento', 'PP,P,M,G,GG,XG', 89.90, 'Poliéster', 'jaqueta-corta-vento.svg', 'jaqueta-corta-vento-costas.svg', FALSE, 'Verde Petróleo', 'JAQUETA', 'MASCULINO'),
-    ('Calça Jeans Skinny', '36,38,40,42,44,46', 99.90, 'Jeans', 'calca-jeans-skinny.svg', 'calca-jeans-skinny-costas.svg', TRUE, 'Azul Escuro', 'CALCA', 'FEMININO'),
-    ('Calça Jeans Reta', '36,38,40,42,44,46', 109.90, 'Jeans', 'calca-jeans-reta.svg', 'calca-jeans-reta-costas.svg', FALSE, 'Azul Jeans Escuro', 'CALCA', 'MASCULINO'),
-    ('Calça Jogger', 'PP,P,M,G,GG,XG', 59.90, 'Moletom', 'calca-jogger.svg', 'calca-jogger-costas.svg', TRUE, 'Cinza Chumbo', 'CALCA', 'UNISSEX'),
-    ('Calça Alfaiataria Preta', '36,38,40,42,44,46', 94.90, 'Viscose', 'calca-alfaiataria-preta.svg', 'calca-alfaiataria-preta-costas.svg', FALSE, 'Preto', 'CALCA', 'FEMININO'),
-    ('Bermuda Cargo', '36,38,40,42,44,46', 54.90, 'Sarja', 'bermuda-cargo.svg', 'bermuda-cargo-costas.svg', TRUE, 'Caqui', 'BERMUDA', 'MASCULINO'),
-    ('Bermuda Jeans', '36,38,40,42,44,46', 49.90, 'Jeans', 'bermuda-jeans.svg', 'bermuda-jeans-costas.svg', FALSE, 'Azul Jeans', 'BERMUDA', 'MASCULINO'),
-    ('Short Saia Plissado', 'PP,P,M,G,GG,XG', 34.90, 'Poliéster', 'short-saia-plissado.svg', 'short-saia-plissado-costas.svg', TRUE, 'Lilás', 'SAIA', 'FEMININO'),
-    ('Saia Midi Floral', 'PP,P,M,G,GG,XG', 57.90, 'Viscose', 'saia-midi-floral.svg', 'saia-midi-floral-costas.svg', FALSE, 'Pêssego', 'SAIA', 'FEMININO'),
-    ('Vestido Midi Rosa', 'PP,P,M,G,GG,XG', 79.90, 'Viscose', 'vestido-midi-rosa.svg', 'vestido-midi-rosa-costas.svg', TRUE, 'Rosa', 'VESTIDO', 'FEMININO'),
-    ('Vestido Curto Listrado', 'PP,P,M,G,GG,XG', 64.90, 'Malha', 'vestido-curto-listrado.svg', 'vestido-curto-listrado-costas.svg', FALSE, 'Rosa e Branco', 'VESTIDO', 'FEMININO'),
+    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor.png', 'manto-imortal-tricolor-costas.png', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
+    ('Camisa Militar', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar.png', 'camisa-militar-costas.png', TRUE, 'Verde Militar', 'CAMISA', 'MASCULINO'),
+    ('Camisa Polo Listrada', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camisa-polo-listrada.png', 'camisa-polo-listrada-costas.png', FALSE, 'Azul Marinho', 'CAMISA', 'MASCULINO'),
+    ('Camiseta Básica Branca', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-branca.png', 'camiseta-basica-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
+    ('Camiseta Estampa Floral', 'PP,P,M,G,GG,XG', 29.90, 'Malha', 'camiseta-estampa-floral.png', 'camiseta-estampa-floral-costas.png', FALSE, 'Rosa Claro', 'CAMISETA', 'FEMININO'),
+    ('Camiseta Oversized Preta', 'PP,P,M,G,GG,XG', 44.90, 'Algodão', 'camiseta-oversized-preta.png', 'camiseta-oversized-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX'),
+    ('Regata Fitness', 'PP,P,M,G,GG,XG', 22.90, 'Poliéster', 'regata-fitness.png', 'regata-fitness-costas.png', FALSE, 'Grafite', 'CAMISETA', 'UNISSEX'),
+    ('Blusa de Moletom Cinza', 'PP,P,M,G,GG,XG', 69.90, 'Moletom', 'blusa-de-moletom-cinza.png', 'blusa-de-moletom-cinza-costas.png', TRUE, 'Cinza', 'MOLETOM', 'UNISSEX'),
+    ('Moletom com Capuz Rosa', 'PP,P,M,G,GG,XG', 84.90, 'Moletom', 'moletom-com-capuz-rosa.png', 'moletom-com-capuz-rosa-costas.png', FALSE, 'Rosa', 'MOLETOM', 'FEMININO'),
+    ('Jaqueta Jeans', 'PP,P,M,G,GG,XG', 119.90, 'Jeans', 'jaqueta-jeans.png', 'jaqueta-jeans-costas.png', TRUE, 'Azul Jeans', 'JAQUETA', 'UNISSEX'),
+    ('Jaqueta Corta-Vento', 'PP,P,M,G,GG,XG', 89.90, 'Poliéster', 'jaqueta-corta-vento.png', 'jaqueta-corta-vento-costas.png', FALSE, 'Verde Petróleo', 'JAQUETA', 'MASCULINO'),
+    ('Calça Jeans Skinny', '36,38,40,42,44,46', 99.90, 'Jeans', 'calca-jeans-skinny.png', 'calca-jeans-skinny-costas.png', TRUE, 'Azul Escuro', 'CALCA', 'FEMININO'),
+    ('Calça Jeans Reta', '36,38,40,42,44,46', 109.90, 'Jeans', 'calca-jeans-reta.png', 'calca-jeans-reta-costas.png', FALSE, 'Azul Jeans Escuro', 'CALCA', 'MASCULINO'),
+    ('Calça Jogger', 'PP,P,M,G,GG,XG', 59.90, 'Moletom', 'calca-jogger.png', 'calca-jogger-costas.png', TRUE, 'Cinza Chumbo', 'CALCA', 'UNISSEX'),
+    ('Calça Alfaiataria Preta', '36,38,40,42,44,46', 94.90, 'Viscose', 'calca-alfaiataria-preta.png', 'calca-alfaiataria-preta-costas.png', FALSE, 'Preto', 'CALCA', 'FEMININO'),
+    ('Bermuda Cargo', '36,38,40,42,44,46', 54.90, 'Sarja', 'bermuda-cargo.png', 'bermuda-cargo-costas.png', TRUE, 'Caqui', 'BERMUDA', 'MASCULINO'),
+    ('Bermuda Jeans', '36,38,40,42,44,46', 49.90, 'Jeans', 'bermuda-jeans.png', 'bermuda-jeans-costas.png', FALSE, 'Azul Jeans', 'BERMUDA', 'MASCULINO'),
+    ('Short Saia Plissado', 'PP,P,M,G,GG,XG', 34.90, 'Poliéster', 'short-saia-plissado.png', 'short-saia-plissado-costas.png', TRUE, 'Lilás', 'SAIA', 'FEMININO'),
+    ('Saia Midi Floral', 'PP,P,M,G,GG,XG', 57.90, 'Viscose', 'saia-midi-floral.png', 'saia-midi-floral-costas.png', FALSE, 'Pêssego', 'SAIA', 'FEMININO'),
+    ('Vestido Midi Rosa', 'PP,P,M,G,GG,XG', 79.90, 'Viscose', 'vestido-midi-rosa.png', 'vestido-midi-rosa-costas.png', TRUE, 'Rosa', 'VESTIDO', 'FEMININO'),
+    ('Vestido Curto Listrado', 'PP,P,M,G,GG,XG', 64.90, 'Malha', 'vestido-curto-listrado.png', 'vestido-curto-listrado-costas.png', FALSE, 'Rosa e Branco', 'VESTIDO', 'FEMININO'),
     ('Cropped Canelado', 'PP,P,M,G,GG,XG', 27.90, 'Canelado', 'cropped-canelado.svg', 'cropped-canelado-costas.svg', TRUE, 'Bege', 'BLUSA', 'FEMININO'),
     ('Cardigan de Tricô', 'PP,P,M,G,GG,XG', 74.90, 'Tricô', 'cardigan-de-trico.svg', 'cardigan-de-trico-costas.svg', FALSE, 'Caramelo', 'BLUSA', 'FEMININO'),
     ('Camisa Social Branca', 'PP,P,M,G,GG,XG', 64.90, 'Algodão', 'camisa-social-branca.svg', 'camisa-social-branca-costas.svg', TRUE, 'Branco', 'CAMISA', 'MASCULINO'),
@@ -259,3 +259,29 @@ SELECT u.id, NULL, u.cep, u.endereco, u.numero, u.complemento, u.bairro, u.cidad
   FROM usuario u
  WHERE (u.cep IS NOT NULL OR u.endereco IS NOT NULL)
    AND NOT EXISTS (SELECT 1 FROM endereco_usuario e WHERE e.usuario_id = u.id);
+
+-- =====================================================================
+-- Fotos reais (PNG com fundo transparente) no lugar dos SVGs. Só troca quando o produto ainda aponta
+-- para o SVG antigo; imagem trocada pelo admin continua como está. Idempotente.
+-- =====================================================================
+UPDATE produto SET imagem_frente = 'bermuda-cargo.png', imagem_costas = 'bermuda-cargo-costas.png' WHERE imagem_frente = 'bermuda-cargo.svg';
+UPDATE produto SET imagem_frente = 'bermuda-jeans.png', imagem_costas = 'bermuda-jeans-costas.png' WHERE imagem_frente = 'bermuda-jeans.svg';
+UPDATE produto SET imagem_frente = 'blusa-de-moletom-cinza.png', imagem_costas = 'blusa-de-moletom-cinza-costas.png' WHERE imagem_frente = 'blusa-de-moletom-cinza.svg';
+UPDATE produto SET imagem_frente = 'calca-alfaiataria-preta.png', imagem_costas = 'calca-alfaiataria-preta-costas.png' WHERE imagem_frente = 'calca-alfaiataria-preta.svg';
+UPDATE produto SET imagem_frente = 'calca-jeans-reta.png', imagem_costas = 'calca-jeans-reta-costas.png' WHERE imagem_frente = 'calca-jeans-reta.svg';
+UPDATE produto SET imagem_frente = 'calca-jeans-skinny.png', imagem_costas = 'calca-jeans-skinny-costas.png' WHERE imagem_frente = 'calca-jeans-skinny.svg';
+UPDATE produto SET imagem_frente = 'calca-jogger.png', imagem_costas = 'calca-jogger-costas.png' WHERE imagem_frente = 'calca-jogger.svg';
+UPDATE produto SET imagem_frente = 'camisa-militar.png', imagem_costas = 'camisa-militar-costas.png' WHERE imagem_frente = 'camisa-militar.svg';
+UPDATE produto SET imagem_frente = 'camisa-polo-listrada.png', imagem_costas = 'camisa-polo-listrada-costas.png' WHERE imagem_frente = 'camisa-polo-listrada.svg';
+UPDATE produto SET imagem_frente = 'camiseta-basica-branca.png', imagem_costas = 'camiseta-basica-branca-costas.png' WHERE imagem_frente = 'camiseta-basica-branca.svg';
+UPDATE produto SET imagem_frente = 'camiseta-estampa-floral.png', imagem_costas = 'camiseta-estampa-floral-costas.png' WHERE imagem_frente = 'camiseta-estampa-floral.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-preta.png', imagem_costas = 'camiseta-oversized-preta-costas.png' WHERE imagem_frente = 'camiseta-oversized-preta.svg';
+UPDATE produto SET imagem_frente = 'jaqueta-corta-vento.png', imagem_costas = 'jaqueta-corta-vento-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento.svg';
+UPDATE produto SET imagem_frente = 'jaqueta-jeans.png', imagem_costas = 'jaqueta-jeans-costas.png' WHERE imagem_frente = 'jaqueta-jeans.svg';
+UPDATE produto SET imagem_frente = 'manto-imortal-tricolor.png', imagem_costas = 'manto-imortal-tricolor-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor.svg';
+UPDATE produto SET imagem_frente = 'moletom-com-capuz-rosa.png', imagem_costas = 'moletom-com-capuz-rosa-costas.png' WHERE imagem_frente = 'moletom-com-capuz-rosa.svg';
+UPDATE produto SET imagem_frente = 'regata-fitness.png', imagem_costas = 'regata-fitness-costas.png' WHERE imagem_frente = 'regata-fitness.svg';
+UPDATE produto SET imagem_frente = 'saia-midi-floral.png', imagem_costas = 'saia-midi-floral-costas.png' WHERE imagem_frente = 'saia-midi-floral.svg';
+UPDATE produto SET imagem_frente = 'short-saia-plissado.png', imagem_costas = 'short-saia-plissado-costas.png' WHERE imagem_frente = 'short-saia-plissado.svg';
+UPDATE produto SET imagem_frente = 'vestido-curto-listrado.png', imagem_costas = 'vestido-curto-listrado-costas.png' WHERE imagem_frente = 'vestido-curto-listrado.svg';
+UPDATE produto SET imagem_frente = 'vestido-midi-rosa.png', imagem_costas = 'vestido-midi-rosa-costas.png' WHERE imagem_frente = 'vestido-midi-rosa.svg';
