@@ -195,8 +195,9 @@ class PerfilEUsuariosTelaTests {
 
 	@Test
 	void adminSalvaOsDadosDeUmCliente() throws Exception {
+		String emailNovo = "novo-" + cliente.getUsername(); // guardado antes: a entidade é a mesma da transação do teste
 		mvc.perform(post("/admin/usuarios/" + cliente.getId() + "/dados").with(comoAdmin).with(csrf())
-				.param("nome", "Nome Pelo Admin").param("email", "novo-" + cliente.getUsername())
+				.param("nome", "Nome Pelo Admin").param("email", emailNovo)
 				.param("telefone", "(11) 97777-6666").param("cep", "01310-100").param("endereco", "Avenida Paulista")
 				.param("numero", "1000").param("bairro", "Bela Vista").param("cidade", "São Paulo").param("uf", "SP"))
 				.andExpect(redirectedUrl("/admin/usuarios"))
@@ -204,7 +205,7 @@ class PerfilEUsuariosTelaTests {
 
 		Usuario u = recarregar();
 		assertEquals("Nome Pelo Admin", u.getNome());
-		assertEquals("novo-" + cliente.getUsername(), u.getUsername());
+		assertEquals(emailNovo, u.getUsername());
 		assertEquals("SP", u.getUf());
 		assertEquals(1, enderecoRepository.countByUsuarioId(cliente.getId()), "virou o endereço padrão do cliente");
 	}

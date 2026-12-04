@@ -416,12 +416,20 @@ class PagamentoAsaasServiceTests {
 	private void comCashbackAtivo(Runnable teste) {
 		ConfiguracaoCashback c = cashbackConfig.findById(1L).orElseGet(ConfiguracaoCashback::new);
 		boolean estava = c.isAtivo();
+		java.math.BigDecimal percentual = c.getPercentual(), minimo = c.getMinimoCompra(), limite = c.getLimitePorCompra();
+		// Regra conhecida, independente do que outro teste deixou gravado no banco compartilhado
 		c.setAtivo(true);
+		c.setPercentual(new java.math.BigDecimal("5"));
+		c.setMinimoCompra(java.math.BigDecimal.ZERO);
+		c.setLimitePorCompra(new java.math.BigDecimal("500.00"));
 		cashbackConfig.save(c);
 		try {
 			teste.run();
 		} finally {
 			c.setAtivo(estava);
+			c.setPercentual(percentual);
+			c.setMinimoCompra(minimo);
+			c.setLimitePorCompra(limite);
 			cashbackConfig.save(c);
 		}
 	}

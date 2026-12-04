@@ -154,7 +154,8 @@ class ContaServiceTests {
 
 		@Test
 		void variosErrosDeUmaVez_voltamTodosJuntos() {
-			Map<String, String> erros = conta.cadastrar("", "x", "1", "2");
+			Map<String, String> erros = conta.cadastrar("", "x", "1", "");
+			// a confirmação só é comparada quando a senha é válida; em branco ela já dá erro
 			assertTrue(erros.keySet().containsAll(java.util.List.of("nome", "email", "senha", "confirmarSenha")), erros::toString);
 		}
 
