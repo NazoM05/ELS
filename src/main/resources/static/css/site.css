@@ -6286,3 +6286,70 @@ body.admin-dashboard-page .adm-overlay { display: none; }
   background: #1c232b;
 }
 /* ==== MODO NOTURNO GERADO: END ==== */
+
+/* =====================================================================
+   Meu perfil minimalista (2026-12-04)
+   Campos sem caixa: rótulo pequeno e cinza, ícone, valor e uma linha embaixo.
+   Dado que não pode ser alterado (CPF salvo) fica cinza e somente leitura.
+   Tudo restrito a .pg-perfil: cadastro, checkout e admin continuam como estavam.
+   ===================================================================== */
+.pg-perfil .cadastro-form { gap: 30px 28px; }
+.pg-perfil .cadastro-campo { gap: 6px; }
+.pg-perfil .cadastro-campo > label {
+    font: 600 12px var(--font-body);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.pg-perfil .campo-min:has(input[required]) > label::before { content: "*"; margin-right: 2px; }
+.pg-perfil .campo-min:focus-within > label { color: var(--ink); }
+
+.pg-perfil .campo-min-corpo { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--ink); transition: border-color .15s; }
+.pg-perfil .campo-min-icone { flex: 0 0 22px; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Campos sem ícone (formulário de endereço): a linha fica no próprio campo */
+.pg-perfil .cadastro-campo input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.pg-perfil .cadastro-campo select {
+    min-height: 40px;
+    padding: 6px 0;
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    border-radius: 0;
+    font: 500 16px var(--font-body);
+    letter-spacing: .02em;
+    box-shadow: none;
+}
+.pg-perfil .cadastro-campo > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.pg-perfil .cadastro-campo > select { border-bottom: 2px solid var(--ink); }
+.pg-perfil .campo-min-corpo > input { flex: 1; min-width: 0; }
+.pg-perfil .cadastro-campo input:focus,
+.pg-perfil .cadastro-campo select:focus { outline: none; background: transparent; }
+.pg-perfil .campo-min-corpo:focus-within,
+.pg-perfil .cadastro-campo > input:focus,
+.pg-perfil .cadastro-campo > select:focus { border-bottom-color: var(--primary-color); }
+.pg-perfil .cadastro-campo input::placeholder { color: var(--muted); opacity: .7; }
+
+/* Erro: linha vermelha */
+.pg-perfil .campo-min-corpo:has(input[aria-invalid="true"]),
+.pg-perfil .cadastro-campo > input[aria-invalid="true"],
+.pg-perfil .cadastro-campo > select[aria-invalid="true"] { border-bottom-color: #b3202a; }
+
+/* Não pode ser alterado: tudo cinza, cursor de bloqueado, sem foco */
+.pg-perfil .campo-min-bloqueado > label { color: var(--muted); opacity: .75; }
+.pg-perfil .campo-min-bloqueado .campo-min-corpo { border-bottom-color: var(--line); }
+.pg-perfil .campo-min-bloqueado .campo-min-icone { stroke: var(--muted); opacity: .7; }
+.pg-perfil .campo-min-bloqueado input,
+.pg-perfil .cadastro-campo input[readonly] { color: var(--muted); cursor: not-allowed; user-select: none; }
+
+/* Troca de senha: título + botão na mesma linha, formulário só depois de clicar */
+.pg-perfil .senha-box .cadastro-titulo { margin-bottom: 0; align-items: center; }
+.pg-perfil .senha-box .cadastro-titulo h2 { margin: 0; }
+.pg-perfil .senha-box .cadastro-titulo .adm-btn { min-height: 40px; padding: 0 20px; }
+.pg-perfil .senha-box #painelSenha { margin-top: 26px; }
+.pg-perfil .senha-box #painelSenha[hidden] { display: none; }
+
+@media (max-width: 640px) {
+    .pg-perfil .cadastro-form { gap: 24px; }
+    .pg-perfil .senha-box .cadastro-titulo { flex-wrap: nowrap; }
+}
