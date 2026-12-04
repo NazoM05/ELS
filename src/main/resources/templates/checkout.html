@@ -138,6 +138,15 @@
                             <p class="campo-erro" th:if="${erros.containsKey('uf')}" th:text="${erros['uf']}" role="alert"></p>
                         </div>
                     </div>
+                    <div class="cadastro-campo checkout-salvar-dados">
+                        <!-- O campo oculto "_salvarDados" faz o Spring entender "desmarcado" como false -->
+                        <input type="hidden" name="_salvarDados" value="on">
+                        <label for="salvarDados">
+                            <input type="checkbox" id="salvarDados" name="salvarDados" value="true"
+                                   th:checked="${dados.salvarDados}">
+                            Salvar meus dados de entrega para as próximas compras
+                        </label>
+                    </div>
                 </section>
 
                 <!-- Pagamento -->
@@ -541,7 +550,7 @@
             let cepConsultado = '';
             let cepConsultaId = 0;
             const avisoCep = (texto) => { if (cepStatus) cepStatus.textContent = texto; };
-            const consultarCep = async () => {
+            const consultarCep = async (evento) => {
                 const cep = (cepCampo.value || '').replace(/\D/g, '');
                 if (cep.length !== 8) { cepConsultado = ''; avisoCep(''); return; }
                 if (cep === cepConsultado) return;
@@ -567,8 +576,11 @@
                         ufCampo.dispatchEvent(new Event('change'));
                     }
                     avisoCep('');
-                    const proximo = document.getElementById(endereco.logradouro ? 'numero' : 'endereco');
-                    proximo?.focus();
+                    // Só leva o cursor para o próximo campo quando a pessoa digitou o CEP (não na busca automática ao abrir a página)
+                    if (evento instanceof Event) {
+                        const proximo = document.getElementById(endereco.logradouro ? 'numero' : 'endereco');
+                        proximo?.focus();
+                    }
                 } catch (_) {
                     if (id === cepConsultaId) {
                         cepConsultado = '';
@@ -578,6 +590,10 @@
             };
             cepCampo?.addEventListener('input', consultarCep);
             cepCampo?.addEventListener('blur', consultarCep);
+            // CEP que já veio da conta (perfil) sem rua: busca o endereço ao abrir a página, sem sobrescrever o que já está preenchido
+            if (cepCampo && cepCampo.value && !document.getElementById('endereco')?.value) {
+                consultarCep();
+            }
 
             // Evita pedido duplicado com clique duplo
             const form = pagina.querySelector('form.checkout-grid');
