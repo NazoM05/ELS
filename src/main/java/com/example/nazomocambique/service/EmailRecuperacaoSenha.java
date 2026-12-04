@@ -26,8 +26,8 @@ final class EmailRecuperacaoSenha {
     }
 
     static String html(String nome, String codigo, int validadeMinutos) {
-        String cumprimento = HtmlUtils.htmlEscape(saudacaoTexto(nome));
-        String c = HtmlUtils.htmlEscape(codigo);
+        String cumprimento = HtmlUtils.htmlEscape(saudacaoTexto(nome), "UTF-8");
+        String c = HtmlUtils.htmlEscape(codigo, "UTF-8");
         return """
                 <!DOCTYPE html>
                 <html lang="pt-BR">
