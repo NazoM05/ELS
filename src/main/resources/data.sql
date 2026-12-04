@@ -78,12 +78,12 @@ SELECT v.* FROM (VALUES
     ('Manto Imortal Tricolor III', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-iii.png', 'manto-imortal-tricolor-iii-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
     -- Linha esportiva Tricolor (regata, calças, bermudas de jogador, bonés e corta-ventos)
     ('Regata de Treino Tricolor', 'PP,P,M,G,GG,XG', 49.90, 'Poliéster', 'regata-treino-tricolor.png', 'regata-treino-tricolor-costas.png', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
-    ('Calça Esportiva Tricolor Preta', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-preta.svg', 'calca-esportiva-tricolor-preta-costas.svg', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'TRICOLOR'),
-    ('Calça Esportiva Tricolor Azul', '36,38,40,42,44,46', 94.90, 'Poliéster', 'calca-esportiva-tricolor-azul.svg', 'calca-esportiva-tricolor-azul-costas.svg', TRUE, 'Azul', 'CALCA', 'UNISSEX', 'TRICOLOR'),
-    ('Calça Esportiva Tricolor Branca', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-branca.svg', 'calca-esportiva-tricolor-branca-costas.svg', TRUE, 'Branco', 'CALCA', 'UNISSEX', 'TRICOLOR'),
-    ('Bermuda Jogador Tricolor Branca', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-branca.svg', 'bermuda-jogador-tricolor-branca-costas.svg', TRUE, 'Branco', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
-    ('Bermuda Jogador Tricolor Preta', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-preta.svg', 'bermuda-jogador-tricolor-preta-costas.svg', TRUE, 'Preto', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
-    ('Bermuda Jogador Tricolor Azul', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-azul.svg', 'bermuda-jogador-tricolor-azul-costas.svg', TRUE, 'Azul', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
+    ('Calça Esportiva Tricolor Preta', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-preta.png', 'calca-esportiva-tricolor-preta-costas.png', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'TRICOLOR'),
+    ('Calça Esportiva Tricolor Azul', '36,38,40,42,44,46', 94.90, 'Poliéster', 'calca-esportiva-tricolor-azul.png', 'calca-esportiva-tricolor-azul-costas.png', TRUE, 'Azul', 'CALCA', 'UNISSEX', 'TRICOLOR'),
+    ('Calça Esportiva Tricolor Branca', '36,38,40,42,44,46', 89.90, 'Poliéster', 'calca-esportiva-tricolor-branca.png', 'calca-esportiva-tricolor-branca-costas.png', TRUE, 'Branco', 'CALCA', 'UNISSEX', 'TRICOLOR'),
+    ('Bermuda Jogador Tricolor Branca', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-branca.png', 'bermuda-jogador-tricolor-branca-costas.png', TRUE, 'Branco', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
+    ('Bermuda Jogador Tricolor Preta', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-preta.png', 'bermuda-jogador-tricolor-preta-costas.png', TRUE, 'Preto', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
+    ('Bermuda Jogador Tricolor Azul', '36,38,40,42,44,46', 54.90, 'Poliéster', 'bermuda-jogador-tricolor-azul.png', 'bermuda-jogador-tricolor-azul-costas.png', TRUE, 'Azul', 'BERMUDA', 'UNISSEX', 'TRICOLOR'),
     ('Boné Aba Curva Tricolor Azul', 'Único', 39.90, 'Sarja', 'bone-aba-curva-tricolor-azul.svg', 'bone-aba-curva-tricolor-azul-costas.svg', TRUE, 'Azul', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
     ('Boné Aba Reta Tricolor Preto', 'Único', 44.90, 'Sarja', 'bone-aba-reta-tricolor-preto.svg', 'bone-aba-reta-tricolor-preto-costas.svg', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
     ('Boné Trucker Tricolor Branco', 'Único', 42.90, 'Poliéster e Tela', 'bone-trucker-tricolor-branco.svg', 'bone-trucker-tricolor-branco-costas.svg', TRUE, 'Branco', 'ACESSORIOS', 'UNISSEX', 'TRICOLOR'),
@@ -307,3 +307,9 @@ UPDATE produto SET imagem_frente = 'moletom-oversized-verde-oliva.png', imagem_c
 UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-ii.png', imagem_costas = 'manto-imortal-tricolor-ii-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor-ii.svg';
 UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-iii.png', imagem_costas = 'manto-imortal-tricolor-iii-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor-iii.svg';
 UPDATE produto SET imagem_frente = 'regata-treino-tricolor.png', imagem_costas = 'regata-treino-tricolor-costas.png' WHERE imagem_frente = 'regata-treino-tricolor.svg';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-preta.png', imagem_costas = 'calca-esportiva-tricolor-preta-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-preta.svg';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-azul.png', imagem_costas = 'calca-esportiva-tricolor-azul-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-azul.svg';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-branca.png', imagem_costas = 'calca-esportiva-tricolor-branca-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-branca.svg';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-branca.png', imagem_costas = 'bermuda-jogador-tricolor-branca-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-branca.svg';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-preta.png', imagem_costas = 'bermuda-jogador-tricolor-preta-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-preta.svg';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-azul.png', imagem_costas = 'bermuda-jogador-tricolor-azul-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-azul.svg';
