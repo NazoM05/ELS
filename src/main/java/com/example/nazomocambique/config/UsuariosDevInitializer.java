@@ -8,9 +8,13 @@ import org.springframework.stereotype.Component;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.UsuarioRepository;
 
-/** Cria contas de teste somente no perfil dev, sem sobrescrever contas já existentes. */
+/**
+ * Cria as contas de teste "admin", "separador" e "user" (senha 1234) nos perfis dev e render, sem sobrescrever
+ * contas já existentes. No render o H2 é em memória e recomeça vazio a cada início, então elas são recriadas sempre.
+ * O perfil prod (PostgreSQL) NÃO cria estas contas.
+ */
 @Component
-@Profile("dev")
+@Profile({"dev", "render"})
 public class UsuariosDevInitializer implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -25,6 +29,7 @@ public class UsuariosDevInitializer implements CommandLineRunner {
     public void run(String... args) {
         criarSeAusente("admin", "admin@dev.local", "Administrador Dev", "ROLE_ADMIN");
         criarSeAusente("separador", "separador@dev.local", "Separador Dev", "ROLE_SEPARADOR");
+        criarSeAusente("user", "user@dev.local", "Usuário Dev", "ROLE_USUARIO");
     }
 
 
