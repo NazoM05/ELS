@@ -6347,9 +6347,12 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 .pg-perfil .senha-box .cadastro-titulo h2 { margin: 0; }
 .pg-perfil .senha-box .cadastro-titulo .adm-btn { min-height: 40px; padding: 0 20px; }
 .pg-perfil .senha-box #painelSenha { margin-top: 26px; }
-.pg-perfil .senha-box #painelSenha[hidden] { display: none; }
+.pg-perfil .senha-box[hidden] { display: none; }
 
 @media (max-width: 640px) {
     .pg-perfil .cadastro-form { gap: 24px; }
     .pg-perfil .senha-box .cadastro-titulo { flex-wrap: nowrap; }
 }
+
+/* Etiqueta "Padrão" legível no modo escuro (fundo claro --ink exige texto escuro) */
+:root[data-theme="dark"] .cartao-tag:not(.cartao-tag-alerta):not(.endereco-tag) { color: #101010; background: #ededed; }

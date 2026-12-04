@@ -110,6 +110,9 @@
                 </div>
 
                 <div class="adm-acoes">
+                    <button type="button" class="adm-btn adm-btn-sec" id="btnAlterarSenha" aria-controls="alterar-senha"
+                            th:attr="aria-expanded=${!errosSenha.isEmpty()}"
+                            th:text="${errosSenha.isEmpty()} ? 'Alterar senha' : 'Cancelar troca de senha'">Alterar senha</button>
                     <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn" th:text="${txt['pg.perfil.btnDados']}">Salvar atualizações</button>
                 </div>
             </form>
@@ -237,15 +240,12 @@
         </section>
 
         <!-- Alterar senha: escondida; o botão revela o formulário (abre sozinha se voltar com erro) -->
-        <section class="cadastro-form-box senha-box" id="alterar-senha">
+        <section class="cadastro-form-box senha-box" id="alterar-senha" th:hidden="${errosSenha.isEmpty()}">
             <div class="cadastro-titulo">
                 <h2 th:text="${txt['pg.perfil.alterarSenha']}">Alterar senha</h2>
-                <button type="button" class="adm-btn adm-btn-sec" id="btnAlterarSenha" aria-controls="painelSenha"
-                        th:attr="aria-expanded=${!errosSenha.isEmpty()}"
-                        th:text="${errosSenha.isEmpty()} ? 'Alterar senha' : 'Cancelar'">Alterar senha</button>
             </div>
 
-            <div id="painelSenha" th:hidden="${errosSenha.isEmpty()}">
+            <div id="painelSenha">
                 <form th:action="@{/perfil/senha}" method="post" class="cadastro-form" id="formSenha" novalidate>
                     <div class="cadastro-campo adm-c2 campo-min">
                         <label for="senhaAtualSenha">Senha atual</label>
@@ -380,15 +380,16 @@
 
             // Troca de senha escondida: o botão mostra/oculta o formulário
             var btnSenha = document.getElementById('btnAlterarSenha');
-            var painelSenha = document.getElementById('painelSenha');
+            var painelSenha = document.getElementById('alterar-senha');
             if (btnSenha && painelSenha) {
                 btnSenha.addEventListener('click', function () {
                     var abrir = painelSenha.hidden;
                     painelSenha.hidden = !abrir;
                     btnSenha.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-                    btnSenha.textContent = abrir ? 'Cancelar' : 'Alterar senha';
+                    btnSenha.textContent = abrir ? 'Cancelar troca de senha' : 'Alterar senha';
                     if (abrir) {
                         document.getElementById('senhaAtualSenha').focus();
+                        painelSenha.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     } else {
                         painelSenha.querySelectorAll('input').forEach(function (c) { c.value = ''; });
                         painelSenha.querySelectorAll('.campo-erro').forEach(function (p) { p.remove(); });

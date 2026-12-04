@@ -97,14 +97,14 @@ class PerfilEUsuariosTelaTests {
 		mvc.perform(get("/perfil").with(comoCliente))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("id=\"btnAlterarSenha\"")))
-				.andExpect(content().string(matchesPattern("(?s).*id=\"painelSenha\"[^>]*hidden.*")));
+				.andExpect(content().string(matchesPattern("(?s).*id=\"alterar-senha\"[^>]*hidden.*")));
 	}
 
 	@Test
 	void senhaErradaReabreOPainelDeTrocaDeSenha() throws Exception {
 		// Erros de senha voltam por flash; com eles o painel abre sozinho.
 		mvc.perform(get("/perfil").with(comoCliente).flashAttr("errosSenha", java.util.Map.of("senhaAtual", "Senha atual incorreta.")))
-				.andExpect(content().string(not(matchesPattern("(?s).*id=\"painelSenha\"[^>]*hidden.*"))))
+				.andExpect(content().string(not(matchesPattern("(?s).*id=\"alterar-senha\"[^>]*hidden.*"))))
 				.andExpect(content().string(containsString("Senha atual incorreta.")));
 	}
 
