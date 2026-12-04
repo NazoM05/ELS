@@ -65,6 +65,9 @@ class PagamentoAsaasServiceTests {
 	private CartaoSalvoRepository cartaoSalvoRepository;
 
 	private GatewayFalso gateway;
+	@Autowired
+	private CarteiraService carteiraService;
+
 	private PagamentoAsaasService servico;
 	private Long produtoId;
 	private Long usuarioId;
@@ -138,6 +141,8 @@ class PagamentoAsaasServiceTests {
 				new MockEnvironment());
 		// O serviço é montado à mão neste teste: injeta o repositório de cartões salvos (no Spring ele vem por @Autowired)
 		ReflectionTestUtils.setField(servico, "cartaoSalvoRepository", cartaoSalvoRepository);
+		// Idem para a carteira: sem ela o cashback nunca era creditado e o teste de cashback falhava
+		ReflectionTestUtils.setField(servico, "carteiraService", carteiraService);
 
 		Produto p = new Produto();
 		p.setNome("Produto pix " + System.nanoTime());
@@ -167,6 +172,7 @@ class PagamentoAsaasServiceTests {
 	private Pedido vender(String formaPagamento) {
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Comprador Pix");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("90000-000");
 		d.setEndereco("Rua A");
@@ -415,12 +421,20 @@ class PagamentoAsaasServiceTests {
 	private void comCashbackAtivo(Runnable teste) {
 		ConfiguracaoCashback c = cashbackConfig.findById(1L).orElseGet(ConfiguracaoCashback::new);
 		boolean estava = c.isAtivo();
+		java.math.BigDecimal percentual = c.getPercentual(), minimo = c.getMinimoCompra(), limite = c.getLimitePorCompra();
+		// Regra conhecida, independente do que outro teste deixou gravado no banco compartilhado
 		c.setAtivo(true);
+		c.setPercentual(new java.math.BigDecimal("5"));
+		c.setMinimoCompra(java.math.BigDecimal.ZERO);
+		c.setLimitePorCompra(new java.math.BigDecimal("500.00"));
 		cashbackConfig.save(c);
 		try {
 			teste.run();
 		} finally {
 			c.setAtivo(estava);
+			c.setPercentual(percentual);
+			c.setMinimoCompra(minimo);
+			c.setLimitePorCompra(limite);
 			cashbackConfig.save(c);
 		}
 	}

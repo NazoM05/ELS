@@ -5441,7 +5441,7 @@ input, select, textarea { min-width: 0; }
 
 /* =====================================================================
    Dashboard administrativo no celular (até 700px)
-   O dashboard usa admin-dashboard.css; aqui ele passa a seguir o resto da aplicação no celular:
+   O CSS do dashboard fica no fim deste arquivo; aqui ele passa a seguir o resto da aplicação no celular:
    barra superior com menu + logo (.barrabranca), menu administrativo em gaveta lateral, fontes e
    títulos da loja e pedidos recentes em linhas empilhadas (sem tabela espremida).
    Seletores com body.admin-dashboard-page para vencer o admin-dashboard.css, que carrega depois.
@@ -5690,3 +5690,599 @@ body.admin-dashboard-page .adm-overlay { display: none; }
     .adm-atalho-painel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media print { .adm-atalho-painel { display: none; } }
+
+/* =====================================================================
+   Dashboard administrativo (antes em admin-dashboard.css; regra do AGENTS.md: um único CSS).
+   Fica no FIM do arquivo, como quando era carregado depois do site.css. Os seletores são presos à página com
+   :where(.admin-dashboard-page), que não muda a especificidade: as regras do dashboard no celular (acima,
+   com body.admin-dashboard-page) continuam vencendo como antes.
+   ===================================================================== */
+/* Dashboard administrativo — visual limpo e discreto */
+.admin-dashboard-page{
+  margin: 0 !important;
+  min-height: 100vh;
+  background: #f5f6f8 !important;
+  color: #20242b;
+  font-family: Inter, Arial, sans-serif !important;
+}
+.admin-dashboard-page *{ box-sizing: border-box; }
+:where(.admin-dashboard-page) .adm-shell{
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  background: #f5f6f8;
+}
+:where(.admin-dashboard-page) .adm-sidebar{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 15px 16px;
+  background: #090909;
+  border-right: 1px solid #242424;
+}
+:where(.admin-dashboard-page) .adm-brand{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 24px;
+  color: #f5f5f5;
+  text-decoration: none;
+}
+:where(.admin-dashboard-page) .adm-brand-logo{ display:block; width:48px; height:48px; object-fit:contain; margin:0 5px 0 0; }
+:where(.admin-dashboard-page) .adm-brand-mark{
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #a91524;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 700;
+}
+:where(.admin-dashboard-page) .adm-brand b{ display: block; color:#f4f4f4; font-size: 13px; letter-spacing: -.25px; }
+:where(.admin-dashboard-page) .adm-brand b span{ color: #a91524; }
+:where(.admin-dashboard-page) .adm-brand small{ display: block; margin-top: 3px; color: #858b95; font-size: 10px; }
+:where(.admin-dashboard-page) .adm-nav{ display: flex; flex-direction: column; gap: 3px; overflow: auto; }
+:where(.admin-dashboard-page) .adm-nav-label{
+  margin: 15px 9px 5px;
+  color: #777;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+:where(.admin-dashboard-page) .adm-nav > a{
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #b8b8b8;
+  text-decoration: none;
+  font-size: 11px;
+  transition: background .15s ease, color .15s ease;
+}
+:where(.admin-dashboard-page) .adm-nav > a i{
+  width: 17px;
+  color: #858585;
+  font-size: 15px;
+  font-style: normal;
+  text-align: center;
+}
+:where(.admin-dashboard-page) .adm-nav > a:hover{ background: #1b1b1b; color: #fff; }
+:where(.admin-dashboard-page) .adm-nav > a.active{ background: #251014; color: #f1aab2; font-weight: 600; }
+:where(.admin-dashboard-page) .adm-nav > a.active i{ color: #a91524; }
+:where(.admin-dashboard-page) .adm-nav-count{
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 12px;
+  background: #292929;
+  color: #c4c4c4;
+  font-size: 10px;
+}
+:where(.admin-dashboard-page) .adm-logout{ margin-top: auto; padding-top: 12px; border-top: 1px solid #292929; }
+:where(.admin-dashboard-page) .adm-logout button{
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: #b8b8b8;
+  text-align: left;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+:where(.admin-dashboard-page) .adm-logout button:hover{ color: #a91524; }
+:where(.admin-dashboard-page) .adm-logout i{ margin-right: 8px; font-size: 15px; font-style: normal; }
+:where(.admin-dashboard-page) .adm-sidebar-foot{ padding: 15px 8px 0; color: #777; font-size: 8px; letter-spacing: .8px; }
+:where(.admin-dashboard-page) .adm-sidebar-foot span{ color: #a91524; }
+:where(.admin-dashboard-page) .adm-main{
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 30px 24px;
+}
+:where(.admin-dashboard-page) .adm-topbar{
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
+  color: #7b828d;
+  font-size: 11px;
+}
+:where(.admin-dashboard-page) .adm-topbar b{ margin-left: 8px; color: #343a43; font-weight: 600; }
+:where(.admin-dashboard-page) .adm-top-user{ display: flex; align-items: center; gap: 9px; color: #626a75; }
+:where(.admin-dashboard-page) .adm-live{ width: 7px; height: 7px; border-radius: 50%; background: #36a66b; }
+:where(.admin-dashboard-page) .adm-avatar{
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: #f0e4e6;
+  color: #941321;
+  font-size: 12px;
+}
+:where(.admin-dashboard-page) .adm-top-user b{ margin: 0; color: #343a43; }
+:where(.admin-dashboard-page) .adm-welcome{
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 27px 0 21px;
+}
+:where(.admin-dashboard-page) .adm-eyebrow{ color: #a91524; font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+:where(.admin-dashboard-page) .adm-welcome h1{ margin: 6px 0 5px; color: #20242b; font-size: 25px; font-weight: 650; letter-spacing: -.6px; }
+:where(.admin-dashboard-page) .adm-welcome p{ margin: 0; color: #7b828d; font-size: 12px; }
+:where(.admin-dashboard-page) .adm-primary{
+  padding: 9px 13px;
+  border: 1px solid #a91524;
+  border-radius: 6px;
+  background: #a91524;
+  color: #fff;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+}
+:where(.admin-dashboard-page) .adm-primary:hover{ background: #8f101e; }
+:where(.admin-dashboard-page) .adm-primary span{ margin-left: 8px; }
+:where(.admin-dashboard-page) .adm-stats{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+:where(.admin-dashboard-page) .adm-stat{
+  min-height: 119px;
+  padding: 15px;
+  border: 1px solid #e6e8ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #20242b;
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+:where(.admin-dashboard-page) .adm-stat:hover{ border-color: #c8a0a5; }
+:where(.admin-dashboard-page) .adm-stat-icon{
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  background: #f8edef;
+  color: #a91524;
+  font-size: 15px;
+}
+:where(.admin-dashboard-page) .adm-stat small{ display: block; color: #737b86; font-size: 10px; }
+:where(.admin-dashboard-page) .adm-stat strong{ display: block; margin: 3px 0; color: #252a32; font-size: 23px; font-weight: 650; letter-spacing: -.4px; }
+:where(.admin-dashboard-page) .adm-stat .adm-money{ font-size: 19px; }
+:where(.admin-dashboard-page) .adm-stat em{ color: #9298a2; font-size: 9px; font-style: normal; }
+:where(.admin-dashboard-page) .adm-content-grid{
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, .85fr);
+  gap: 13px;
+  margin-top: 14px;
+}
+:where(.admin-dashboard-page) .adm-panel{
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e6e8ec;
+  border-radius: 8px;
+  background: #fff;
+}
+:where(.admin-dashboard-page) .adm-panel-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+:where(.admin-dashboard-page) .adm-panel-head h2{ margin: 4px 0 0; color: #252a32; font-size: 14px; font-weight: 650; }
+:where(.admin-dashboard-page) .adm-panel-head > a{ color: #a91524; text-decoration: none; font-size: 10px; font-weight: 600; }
+:where(.admin-dashboard-page) .adm-table-wrap{ overflow-x: auto; }
+:where(.admin-dashboard-page) .adm-orders table{ width: 100%; border-collapse: collapse; white-space: nowrap; }
+:where(.admin-dashboard-page) .adm-orders th{
+  padding: 9px 8px;
+  border-bottom: 1px solid #e9ebef;
+  color: #858c96;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: left;
+}
+:where(.admin-dashboard-page) .adm-orders td{ padding: 11px 8px; border-bottom: 1px solid #f0f1f3; color: #505864; font-size: 10px; }
+:where(.admin-dashboard-page) .adm-orders tr:last-child td{ border-bottom: 0; }
+:where(.admin-dashboard-page) .adm-order-link{ color: #a91524; font-weight: 600; text-decoration: none; }
+:where(.admin-dashboard-page) .adm-status{ display: inline-block; padding: 4px 7px; border-radius: 4px; background: #f5f0e5; color: #94712c; font-size: 9px; }
+:where(.admin-dashboard-page) .status-pago, :where(.admin-dashboard-page) .status-entregue, :where(.admin-dashboard-page) .status-enviado, :where(.admin-dashboard-page) .status-separado{ background: #eaf5ee; color: #32764c; }
+:where(.admin-dashboard-page) .status-cancelado{ background: #faeded; color: #a33b43; }
+:where(.admin-dashboard-page) .status-em_separacao{ background: #edf2f8; color: #496d94; }
+:where(.admin-dashboard-page) .adm-empty{ padding: 24px !important; color: #858c96 !important; text-align: center !important; }
+:where(.admin-dashboard-page) .adm-shortcuts > a{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 1px;
+  border-bottom: 1px solid #eff0f2;
+  color: #303640;
+  text-decoration: none;
+}
+:where(.admin-dashboard-page) .adm-shortcuts > a:last-child{ border-bottom: 0; }
+:where(.admin-dashboard-page) .adm-short-icon{
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #f5f6f8;
+  color: #69717d;
+  font-size: 15px;
+}
+:where(.admin-dashboard-page) .adm-shortcuts b{ display: block; font-size: 10px; font-weight: 600; }
+:where(.admin-dashboard-page) .adm-shortcuts small{ display: block; margin-top: 3px; color: #8a919b; font-size: 9px; }
+:where(.admin-dashboard-page) .adm-shortcuts i{ margin-left: auto; color: #9298a2; font-style: normal; }
+:where(.admin-dashboard-page) .adm-shortcuts > a:hover b, :where(.admin-dashboard-page) .adm-shortcuts > a:hover i{ color: #a91524; }
+:where(.admin-dashboard-page) .adm-bottom-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 13px; }
+:where(.admin-dashboard-page) .adm-highlight{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e6e8ec;
+  border-radius: 8px;
+  background: #fff;
+}
+:where(.admin-dashboard-page) .adm-highlight h2{ margin: 5px 0; color: #303640; font-size: 13px; font-weight: 650; }
+:where(.admin-dashboard-page) .adm-highlight p{ margin: 0 0 8px; color: #7d8590; font-size: 10px; }
+:where(.admin-dashboard-page) .adm-highlight strong{ color: #a91524; font-size: 21px; font-weight: 650; }
+:where(.admin-dashboard-page) .adm-highlight > a{ color: #a91524; font-size: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+:where(.admin-dashboard-page) .adm-highlight-soft{ background: #fafbfc; }
+:where(.admin-dashboard-page) .adm-footer{ padding: 22px 0 4px; color: #9aa0a9; font-size: 9px; text-align: center; }
+@media (max-width: 1050px) {
+  :where(.admin-dashboard-page) .adm-shell{ grid-template-columns: 215px minmax(0, 1fr); }
+  :where(.admin-dashboard-page) .adm-main{ padding-right: 20px; padding-left: 20px; }
+  :where(.admin-dashboard-page) .adm-stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.admin-dashboard-page) .adm-content-grid{ grid-template-columns: 1fr; }
+  :where(.admin-dashboard-page) .adm-shortcuts{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  :where(.admin-dashboard-page) .adm-shortcuts .adm-panel-head{ grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  :where(.admin-dashboard-page) .adm-shell{ display: block; }
+  :where(.admin-dashboard-page) .adm-sidebar{ position: relative; height: auto; min-height: 0; padding: 13px; }
+  :where(.admin-dashboard-page) .adm-brand{ padding: 0 4px 12px; }
+  :where(.admin-dashboard-page) .adm-brand-logo{ width:38px; height:38px; margin:0; }
+  :where(.admin-dashboard-page) .adm-nav{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 300px; }
+  :where(.admin-dashboard-page) .adm-nav-label{ grid-column: 1 / -1; margin-top: 9px; }
+  :where(.admin-dashboard-page) .adm-nav > a{ min-height: 36px; gap: 6px; padding: 0 7px; font-size: 10px; }
+  :where(.admin-dashboard-page) .adm-logout{ margin-top: 9px; }
+  :where(.admin-dashboard-page) .adm-sidebar-foot{ display: none; }
+  :where(.admin-dashboard-page) .adm-main{ padding: 0 13px 17px; }
+  :where(.admin-dashboard-page) .adm-topbar{ height: 53px; }
+  :where(.admin-dashboard-page) .adm-top-user > span:not(.adm-live):not(.adm-avatar){ display: none; }
+  :where(.admin-dashboard-page) .adm-welcome{ align-items: flex-start; flex-direction: column; padding: 22px 0 16px; }
+  :where(.admin-dashboard-page) .adm-welcome h1{ font-size: 23px; }
+  :where(.admin-dashboard-page) .adm-stats{ gap: 8px; }
+  :where(.admin-dashboard-page) .adm-stat{ min-height: 110px; padding: 11px; }
+  :where(.admin-dashboard-page) .adm-stat strong{ font-size: 20px; }
+  :where(.admin-dashboard-page) .adm-stat .adm-money{ font-size: 16px; }
+  :where(.admin-dashboard-page) .adm-content-grid{ margin-top: 10px; }
+  :where(.admin-dashboard-page) .adm-panel{ padding: 12px; }
+  :where(.admin-dashboard-page) .adm-shortcuts{ display: block; }
+  :where(.admin-dashboard-page) .adm-bottom-grid{ grid-template-columns: 1fr; }
+  :where(.admin-dashboard-page) .adm-highlight{ align-items: flex-start; flex-direction: column; }
+}
+
+/* Dashboard acompanha a sidebar escura compartilhada pelas demais áreas. */
+.admin-dashboard-page .adm-sidebar{ color:#eee; }
+:root[data-theme="dark"] .admin-dashboard-page{ background:#101010 !important; color:#eee; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-shell{ background:#101010; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-main{ color:#eee; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-topbar{ border-color:#303030; color:#aaa; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-topbar b,
+:root[data-theme="dark"] .admin-dashboard-page .adm-top-user b,
+:root[data-theme="dark"] .admin-dashboard-page .adm-welcome h1,
+:root[data-theme="dark"] .admin-dashboard-page .adm-stat strong,
+:root[data-theme="dark"] .admin-dashboard-page .adm-panel-head h2,
+:root[data-theme="dark"] .admin-dashboard-page .adm-highlight h2{ color:#f1f1f1; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-stat,
+:root[data-theme="dark"] .admin-dashboard-page .adm-panel,
+:root[data-theme="dark"] .admin-dashboard-page .adm-highlight{ background:#191919; border-color:#303030; color:#eee; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-orders td{ color:#ccc; border-color:#303030; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-orders th{ border-color:#303030; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-shortcuts > a{ color:#eee; border-color:#303030; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-short-icon{ background:#292929; color:#ddd; }
+:root[data-theme="dark"] .admin-dashboard-page .adm-highlight-soft{ background:#151515; }
+
+
+/* Layout compacto: prioriza a visualização integral do menu e do dashboard. */
+@media (min-width: 701px) {
+  :where(.admin-dashboard-page) .adm-shell{
+    min-height: 100vh;
+    height: 100vh;
+    grid-template-columns: 224px minmax(0, 1fr);
+    overflow: hidden;
+  }
+  :where(.admin-dashboard-page) .adm-sidebar{
+    height: 100vh;
+    min-height: 0;
+    padding: 13px 12px 10px;
+    overflow: hidden;
+  }
+  :where(.admin-dashboard-page) .adm-brand{ gap: 8px; padding: 2px 6px 12px; }
+  :where(.admin-dashboard-page) .adm-brand-logo{ width: 40px; height: 40px; }
+  :where(.admin-dashboard-page) .adm-brand b{ font-size: 11px; }
+  :where(.admin-dashboard-page) .adm-brand small{ font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-nav{
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 1px;
+    overflow: visible;
+  }
+  :where(.admin-dashboard-page) .adm-nav-label{
+    margin: 8px 8px 3px;
+    font-size: 8px;
+    letter-spacing: .65px;
+  }
+  :where(.admin-dashboard-page) .adm-nav > a{
+    min-height: 30px;
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  :where(.admin-dashboard-page) .adm-nav > a i{ width: 15px; font-size: 13px; }
+  :where(.admin-dashboard-page) .adm-logout{ padding-top: 7px; }
+  :where(.admin-dashboard-page) .adm-logout button{ padding: 7px 8px; font-size: 10px; }
+  :where(.admin-dashboard-page) .adm-sidebar-foot{ padding: 9px 7px 0; font-size: 7px; }
+
+  :where(.admin-dashboard-page) .adm-main{
+    height: 100vh;
+    max-width: none;
+    padding: 0 22px 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.admin-dashboard-page) .adm-topbar{ flex: 0 0 48px; height: 48px; }
+  :where(.admin-dashboard-page) .adm-welcome{ flex: 0 0 auto; padding: 15px 0 12px; }
+  :where(.admin-dashboard-page) .adm-welcome h1{ margin: 3px 0; font-size: 22px; }
+  :where(.admin-dashboard-page) .adm-welcome p{ font-size: 11px; }
+  :where(.admin-dashboard-page) .adm-stats{ flex: 0 0 auto; gap: 9px; }
+  :where(.admin-dashboard-page) .adm-stat{ min-height: 96px; padding: 10px 12px; }
+  :where(.admin-dashboard-page) .adm-stat-icon{ width: 24px; height: 24px; margin-bottom: 6px; font-size: 13px; }
+  :where(.admin-dashboard-page) .adm-stat strong{ margin: 2px 0; font-size: 20px; }
+  :where(.admin-dashboard-page) .adm-stat .adm-money{ font-size: 17px; }
+  :where(.admin-dashboard-page) .adm-stat em{ font-size: 8px; }
+  :where(.admin-dashboard-page) .adm-content-grid{
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.55fr) minmax(245px, .85fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  :where(.admin-dashboard-page) .adm-panel{ padding: 12px; }
+  :where(.admin-dashboard-page) .adm-panel-head{ margin-bottom: 7px; }
+  :where(.admin-dashboard-page) .adm-panel-head h2{ font-size: 13px; }
+  :where(.admin-dashboard-page) .adm-orders th{ padding: 6px; font-size: 8px; }
+  :where(.admin-dashboard-page) .adm-orders td{ padding: 7px 6px; font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-shortcuts > a{ gap: 8px; padding: 8px 1px; }
+  :where(.admin-dashboard-page) .adm-short-icon{ width: 27px; height: 27px; font-size: 13px; }
+  :where(.admin-dashboard-page) .adm-shortcuts b{ font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-shortcuts small{ font-size: 8px; }
+  :where(.admin-dashboard-page) .adm-bottom-grid{ flex: 0 0 auto; gap: 10px; margin-top: 10px; }
+  :where(.admin-dashboard-page) .adm-highlight{ padding: 11px 13px; }
+  :where(.admin-dashboard-page) .adm-highlight h2{ margin: 3px 0; font-size: 12px; }
+  :where(.admin-dashboard-page) .adm-highlight p{ margin-bottom: 5px; font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-highlight strong{ font-size: 18px; }
+  :where(.admin-dashboard-page) .adm-highlight > a{ font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-footer{ flex: 0 0 auto; padding: 10px 0 2px; font-size: 8px; }
+}
+@media (min-width: 701px) and (max-height: 760px) {
+  :where(.admin-dashboard-page) .adm-sidebar{ padding-top: 9px; padding-bottom: 7px; }
+  :where(.admin-dashboard-page) .adm-brand{ padding-bottom: 7px; }
+  :where(.admin-dashboard-page) .adm-brand-logo{ width: 34px; height: 34px; }
+  :where(.admin-dashboard-page) .adm-nav-label{ margin-top: 5px; margin-bottom: 2px; }
+  :where(.admin-dashboard-page) .adm-nav > a{ min-height: 27px; font-size: 9px; }
+  :where(.admin-dashboard-page) .adm-main{ padding-left: 16px; padding-right: 16px; }
+  :where(.admin-dashboard-page) .adm-topbar{ flex-basis: 42px; height: 42px; }
+  :where(.admin-dashboard-page) .adm-welcome{ padding: 9px 0 8px; }
+  :where(.admin-dashboard-page) .adm-stat{ min-height: 84px; padding: 8px 10px; }
+  :where(.admin-dashboard-page) .adm-stat-icon{ width: 21px; height: 21px; margin-bottom: 4px; }
+  :where(.admin-dashboard-page) .adm-stat strong{ font-size: 18px; }
+  :where(.admin-dashboard-page) .adm-content-grid{ margin-top: 7px; }
+  :where(.admin-dashboard-page) .adm-orders td{ padding-top: 5px; padding-bottom: 5px; }
+  :where(.admin-dashboard-page) .adm-shortcuts > a{ padding-top: 6px; padding-bottom: 6px; }
+  :where(.admin-dashboard-page) .adm-bottom-grid{ margin-top: 7px; }
+  :where(.admin-dashboard-page) .adm-highlight{ padding: 8px 10px; }
+  :where(.admin-dashboard-page) .adm-footer{ padding-top: 6px; }
+}
+@media (max-width: 700px) {
+  :where(.admin-dashboard-page) .adm-nav{ max-height: none; overflow: visible; }
+}
+
+
+/* Complemento do tema escuro para componentes administrativos em todas as páginas. */
+:root[data-theme="dark"] :where(.admin-dashboard-page) .admin-ui :is(.adm-panel,.adm-card,.adm-box,.adm-form-box,
+  .adm-table-wrap,.adm-filter,.adm-toolbar,.adm-modal,.adm-content){
+  background-color: #191919;
+  color: #ededed;
+  border-color: #383838;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .admin-ui :is(.adm-panel,.adm-card,.adm-box,.adm-form-box,
+  .adm-table-wrap,.adm-filter,.adm-toolbar,.adm-modal,.adm-content)
+  :is(h1,h2,h3,h4,p,label,small,span,td,th){ color: inherit; }
+:root[data-theme="dark"] :where(.admin-dashboard-page) .admin-ui :is(svg,i,.adm-icon,.adm-short-icon){ color: #ededed; }
+
+/* ==== MODO NOTURNO GERADO (tools/gerar-tema-noturno.py) — NÃO EDITE À MÃO: BEGIN ==== */
+:root[data-theme="dark"] .admin-dashboard-page{
+  background: #20242b !important;
+  color: #aeb5c2;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-shell{
+  background: #20242b;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-sidebar{
+  border-right: 1px solid #cfcfcf;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-brand b span{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-brand small{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-nav-label{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-nav > a i{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-nav > a.active i{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-logout{
+  border-top: 1px solid #cfcfcf;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-logout button:hover{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-sidebar-foot{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-sidebar-foot span{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-topbar{
+  border-bottom: 1px solid #41454e;
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-topbar b{
+  color: #afb6c0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-top-user{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-avatar{
+  background: #382225;
+  color: #ec838f;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-top-user b{
+  color: #afb6c0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-eyebrow{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-welcome h1{
+  color: #aeb5c2;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-welcome p{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-stat{
+  border: 1px solid #41454e;
+  background: #191919;
+  color: #aeb5c2;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-stat-icon{
+  background: #37191e;
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-stat small{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-stat strong{
+  color: #adb5c2;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-panel{
+  border: 1px solid #41454e;
+  background: #191919;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-panel-head h2{
+  color: #adb5c2;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-panel-head > a{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-orders th{
+  border-bottom: 1px solid #40454f;
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-orders td{
+  border-bottom: 1px solid #323232;
+  color: #a6a6a6;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-order-link{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-status{
+  background: #3b311b;
+  color: #dcc493;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-pago,
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-entregue,
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-enviado,
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-separado{
+  background: #1d3626;
+  color: #9cd3b1;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-cancelado{
+  background: #3a1515;
+  color: #d7989d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-em_separacao{
+  background: #192737;
+  color: #a1b7cf;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-empty{
+  color: #a0a0a0 !important;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-shortcuts > a{
+  border-bottom: 1px solid #333333;
+  color: #aeb5c1;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-short-icon{
+  background: #20242b;
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-shortcuts small{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-shortcuts > a:hover b,
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-shortcuts > a:hover i{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight{
+  border: 1px solid #41454e;
+  background: #191919;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight h2{
+  color: #aeb5c1;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight p{
+  color: #a0a0a0;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight strong{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight > a{
+  color: #ec838d;
+}
+:root[data-theme="dark"] :where(.admin-dashboard-page) .adm-highlight-soft{
+  background: #1c232b;
+}
+/* ==== MODO NOTURNO GERADO: END ==== */

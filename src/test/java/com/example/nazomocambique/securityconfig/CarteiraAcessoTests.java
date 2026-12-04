@@ -100,8 +100,12 @@ class CarteiraAcessoTests {
 	@Test
 	@WithMockUser(username = "user", roles = "USUARIO")
 	void postDeCartaoSemTokenCsrfEhBarrado() throws Exception {
-		mvc.perform(post("/carteira/cartoes").param("cartaoNumero", "4111 1111 1111 1111"))
+		// Formulário do navegador (Accept: text/html) sem token: vai para a página explicando o erro
+		mvc.perform(post("/carteira/cartoes").accept(MediaType.TEXT_HTML).param("cartaoNumero", "4111 1111 1111 1111"))
 				.andExpect(redirectedUrl("/acesso-negado?motivo=csrf"));
+		// Chamada de dados (sem Accept HTML) sem token: 403
+		mvc.perform(post("/carteira/cartoes").param("cartaoNumero", "4111 1111 1111 1111"))
+				.andExpect(status().isForbidden());
 	}
 
 	@Test

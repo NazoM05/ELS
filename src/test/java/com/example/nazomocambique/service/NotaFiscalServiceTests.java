@@ -86,6 +86,9 @@ class NotaFiscalServiceTests {
 	@Autowired
 	UsuarioRepository usuarioRepository;
 
+	@Autowired
+	com.example.nazomocambique.repository.PedidoRepository pedidoRepository;
+
 	private String codigo;
 
 	/** CPF válido e único (só dígitos), calculado a partir de um contador. */
@@ -129,6 +132,7 @@ class NotaFiscalServiceTests {
 
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Cliente Nota");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("01310-100");
 		d.setEndereco("Avenida Paulista");
@@ -191,6 +195,9 @@ class NotaFiscalServiceTests {
 		Usuario u = usuarioRepository.findById(p.getUsuario().getId()).orElseThrow();
 		u.setCpf(null);
 		usuarioRepository.save(u);
+		// Pedido antigo, de antes de o checkout exigir CPF: sem CPF no pedido e sem CPF no perfil
+		p.setCpfPagador(null);
+		pedidoRepository.save(p);
 		NotaFiscalException e = assertThrows(NotaFiscalException.class, () -> notas.emitir(codigo, "Teste", "teste"));
 		assertTrue(e.getMessage().contains("CPF"));
 		assertEquals(0, falso.emissoes.get());

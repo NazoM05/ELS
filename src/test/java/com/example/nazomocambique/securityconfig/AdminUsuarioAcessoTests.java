@@ -48,7 +48,7 @@ class AdminUsuarioAcessoTests {
 	}
 
 	@Test
-	@WithMockUser(roles = "SEPARADOR")
+	@WithMockUser(username = "separador", roles = "SEPARADOR")
 	void separadorVaiParaAcessoNegado() throws Exception {
 		mvc.perform(get("/admin/usuarios")).andExpect(redirectedUrl("/acesso-negado"));
 	}

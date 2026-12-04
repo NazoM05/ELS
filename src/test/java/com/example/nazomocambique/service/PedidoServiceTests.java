@@ -65,6 +65,7 @@ class PedidoServiceTests {
 	private DadosEntrega entrega() {
 		DadosEntrega d = new DadosEntrega();
 		d.setNome("Cliente Teste");
+		d.setCpf("529.982.247-25"); // CPF fictício válido: o checkout exige CPF para a cobrança
 		d.setTelefone("(51) 99999-9999");
 		d.setCep("90000-000");
 		d.setEndereco("Rua das Flores");
@@ -191,7 +192,8 @@ class PedidoServiceTests {
 		assertEquals(0, PedidoService.calcularFrete(new BigDecimal("250.00"), "RJ").signum());
 	}
 
-	private static final String CPF_DO_PERFIL = "52998224725";
+	// Único por teste: a coluna usuario.cpf é única e o banco dos testes é compartilhado
+	private final String CPF_DO_PERFIL = com.example.nazomocambique.CpfDeTeste.novo();
 	private static final String CPF_DIGITADO = "85369144087";
 
 	private Usuario comPerfilPreenchido() {

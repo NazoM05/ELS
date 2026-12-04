@@ -33,11 +33,8 @@ jobs:
           sed -i 's/\r$//' mvnw && chmod +x mvnw
           ./mvnw -B -q -DskipTests package
 
-      # A main já tem testes falhando (72 em 04/12/2026: CssCentralizadoTests, SeparacaoAcessoTests, testes de pedido
-      # sem CPF etc.). Por isso este passo não bloqueia; o resultado fica visível no log. Tire o continue-on-error
-      # quando eles forem corrigidos.
+      # Teste falhando bloqueia o PR (a main ficou verde em 04/12/2026, PR "Testes unitários").
       - name: Testes automatizados
-        continue-on-error: true
         run: ./mvnw -B test
 
       - name: Subir com PostgreSQL (duas vezes, para conferir que os dados ficam)
