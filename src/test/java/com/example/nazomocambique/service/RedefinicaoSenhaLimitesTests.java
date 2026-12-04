@@ -15,7 +15,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +52,7 @@ class RedefinicaoSenhaLimitesTests {
 	private PasswordEncoder encoder;
 
 	/** E-mails "enviados": um JavaMailSender de mentira que só guarda as mensagens simples. */
-	private final List<SimpleMailMessage> enviados = new ArrayList<>();
+	private final List<MimeMessage> enviados = new ArrayList<>();
 
 	private RedefinicaoSenhaService service;
 	private Usuario usuario;
@@ -58,8 +61,11 @@ class RedefinicaoSenhaLimitesTests {
 	void preparar() {
 		JavaMailSender falso = (JavaMailSender) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[] { JavaMailSender.class }, (proxy, metodo, args) -> {
+					if ("createMimeMessage".equals(metodo.getName()) && (args == null || args.length == 0)) {
+						return new MimeMessage((Session) null);
+					}
 					if ("send".equals(metodo.getName()) && args != null && args.length == 1
-							&& args[0] instanceof SimpleMailMessage mensagem) {
+							&& args[0] instanceof MimeMessage mensagem) {
 						enviados.add(mensagem);
 					}
 					return null;
@@ -77,10 +83,25 @@ class RedefinicaoSenhaLimitesTests {
 		usuario = usuarios.save(u);
 	}
 
+	/** Junta o texto de todas as partes do e-mail (texto simples e HTML). */
+	private static String textoDe(Part parte) {
+		try {
+			Object c = parte.getContent();
+			if (c instanceof Multipart m) {
+				StringBuilder sb = new StringBuilder();
+				for (int i = 0; i < m.getCount(); i++) sb.append(textoDe(m.getBodyPart(i))).append('\n');
+				return sb.toString();
+			}
+			return String.valueOf(c);
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	/** Lê o código de 6 dígitos do último e-mail enviado. */
 	private String ultimoCodigo() {
 		assertFalse(enviados.isEmpty(), "nenhum e-mail foi enviado");
-		Matcher m = SEIS_DIGITOS.matcher(enviados.get(enviados.size() - 1).getText());
+		Matcher m = SEIS_DIGITOS.matcher(textoDe(enviados.get(enviados.size() - 1)));
 		assertTrue(m.find(), "o e-mail deveria trazer um código de 6 dígitos");
 		return m.group(1);
 	}
