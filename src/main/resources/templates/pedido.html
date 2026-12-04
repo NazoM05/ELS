@@ -83,7 +83,7 @@
             <h2>Pagamento com cartão de crédito</h2>
             <!-- cartaoMensagem: motivo da recusa, enviado pelo servidor (flash) depois de uma tentativa com cartão -->
             <p class="campo-erro" th:if="${cartaoMensagem != null}" th:text="${cartaoMensagem}" role="alert">Cartão não aprovado.</p>
-            <p class="campo-erro" th:if="${pagamentoErro and cartaoMensagem == null}" role="alert">Não foi possível processar o pagamento. Você pode tentar novamente abaixo.</p>
+            <p class="campo-erro" th:if="${pagamentoErro and cartaoMensagem == null}" role="alert" th:text="${pagamentoMensagem != null} ? ${pagamentoMensagem} : 'Não foi possível processar o pagamento. Você pode tentar novamente abaixo.'">Não foi possível processar o pagamento.</p>
             <p>Seu pedido está reservado. Informe os dados do cartão para pagar <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong> à vista. O pagamento é processado pelo Asaas e os dados do cartão não ficam guardados nesta loja.</p>
             <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
             <form class="cartao-pedido-form" th:if="${asaasDisponivel}" id="formCartaoPedido"
@@ -99,7 +99,7 @@
 
         <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO'}">
             <h2>Boleto bancário</h2>
-            <p class="campo-erro" th:if="${pagamentoErro}" role="alert">Não foi possível gerar o boleto. Confira a configuração do Asaas e tente novamente.</p>
+            <p class="campo-erro" th:if="${pagamentoErro}" role="alert" th:text="${pagamentoMensagem != null} ? ${pagamentoMensagem} : 'Não foi possível gerar o boleto. Confira a configuração do Asaas e tente novamente.'">Não foi possível gerar o boleto.</p>
             <p>O boleto é emitido pelo Asaas. Após o pagamento, a confirmação ocorre automaticamente quando o banco compensar o título.</p>
             <dl class="checkout-boleto-resumo">
                 <div><dt>Subtotal</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
