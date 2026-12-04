@@ -17,6 +17,7 @@ O Render não tem ambiente Java pronto, então o projeto sobe por Docker (`Docke
 - Banco **H2 em memória**: a cada início o `data.sql` recria os produtos e o `AdministradorInicial` recria o admin a partir de `ADMIN_INICIAL_EMAIL`/`ADMIN_INICIAL_SENHA` (nenhuma credencial fica no Git). **Pedidos, cadastros novos e uploads do admin somem** quando o serviço reinicia ou hiberna (15 min sem acesso).
 - O `data.sql` usa `MERGE ... KEY`, que só existe no H2. Para usar PostgreSQL seria preciso converter esse arquivo (perfil `prod`).
 - Imagens dos produtos devem ficar em `src/main/resources/static/img` (vão no repositório).
+- Contas de teste `admin`, `separador` e `user` (senha `1234`) são recriadas a cada início pelo `UsuariosDevInitializer` (perfis `dev` e `render`), iguais ao localhost. **Qualquer pessoa com a URL pode entrar como admin**: use só em demonstração e, depois dela, troque a senha pelo painel ou remova a classe.
 - Console H2 desligado.
 
 ## Antes de apresentar
