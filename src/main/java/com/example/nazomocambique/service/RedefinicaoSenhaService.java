@@ -1,13 +1,17 @@
 package com.example.nazomocambique.service;
 
 
+import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -101,14 +105,19 @@ public class RedefinicaoSenhaService {
         codigos.save(registro);
 
         // Se o envio falhar a exceção desfaz a transação inteira (código e contadores voltam ao que eram).
-        SimpleMailMessage mensagem = new SimpleMailMessage();
-        if (remetente != null && !remetente.isBlank()) mensagem.setFrom(remetente);
-        mensagem.setTo(usuario.getEmail() == null || usuario.getEmail().isBlank() ? usuario.getUsername() : usuario.getEmail());
-        mensagem.setSubject("Código para redefinir sua senha - Nazo Moçambique");
-        mensagem.setText("Olá,\n\nSeu código de verificação para redefinir a senha é: " + codigo
-                + "\n\nEste código expira em " + VALIDADE_MINUTOS + " minutos e pode ser usado uma única vez."
-                + "\nSe você não solicitou esta alteração, ignore este e-mail.\n\nNazo Moçambique");
-        mailSender.send(mensagem);
+        String destino = usuario.getEmail() == null || usuario.getEmail().isBlank() ? usuario.getUsername() : usuario.getEmail();
+        try {
+            MimeMessage mensagem = mailSender.createMimeMessage();
+            MimeMessageHelper h = new MimeMessageHelper(mensagem, true, "UTF-8");
+            if (remetente != null && !remetente.isBlank()) h.setFrom(remetente, "Estilo London Store");
+            h.setTo(destino);
+            h.setSubject(EmailRecuperacaoSenha.ASSUNTO);
+            h.setText(EmailRecuperacaoSenha.texto(usuario.getNome(), codigo, VALIDADE_MINUTOS),
+                    EmailRecuperacaoSenha.html(usuario.getNome(), codigo, VALIDADE_MINUTOS));
+            mailSender.send(mensagem);
+        } catch (MessagingException | UnsupportedEncodingException e) {
+            throw new IllegalStateException("Não foi possível montar o e-mail de recuperação.", e);
+        }
     }
 
 
