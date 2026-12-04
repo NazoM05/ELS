@@ -199,31 +199,68 @@ public class ContaService implements UserDetailsService {
 		return erros;
 	}
 
+	/** Tudo o que a tela "Meu perfil" envia de uma vez. O CPF só é aceito enquanto a conta ainda não tem um. */
+	public record DadosPerfil(String nome, String email, String senhaAtual, String cpf, String dataNascimento,
+			String telefone, String cep, String endereco, String numero, String complemento, String bairro, String cidade,
+			String uf) {
+	}
+
+	/** Resultado de {@link #atualizarPerfil}: erros por campo (vazio = salvou) e se o e-mail de acesso mudou. */
+	public record ResultadoPerfil(Map<String, String> erros, boolean emailAlterado) {
+	}
+
+	private static final java.util.Set<String> UFS = java.util.Set.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+			"GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
+
 	/**
-	 * Salva CPF, data de nascimento, telefone, CEP e número do endereço. Telefone, CEP e número são opcionais, mas, quando
-	 * preenchidos, são conferidos e guardados só com números (número: texto livre, ex.: "123", "s/n"). Se o CEP mudou, a
-	 * rua, o bairro, a cidade, a UF e o complemento antigos são apagados: o checkout os busca de novo pelo CEP novo.
+	 * Salva o perfil inteiro (visualizar + editar numa tela só): nome, e-mail, telefone, CPF, CEP, data de nascimento e o
+	 * endereço. O CPF, depois de informado, não muda mais. Trocar o e-mail (que é o login) exige a senha atual. Telefone e
+	 * CEP são guardados só com números. Nada é gravado se algum campo tiver erro.
 	 */
-	public Map<String, String> alterarDadosPessoais(Long usuarioId, String cpf, String dataNascimento, String telefone,
-			String cep, String numero) {
+	public ResultadoPerfil atualizarPerfil(Long usuarioId, DadosPerfil d) {
 		Map<String, String> erros = new LinkedHashMap<>();
 		Usuario usuario = buscarPorId(usuarioId);
 
-		String cpfLimpo = cpf == null ? "" : cpf.replaceAll("\\D", "");
-		if (cpfLimpo.isEmpty()) {
-			erros.put("cpf", "Informe o CPF.");
-		} else if (!cpfValido(cpfLimpo)) {
-			erros.put("cpf", "CPF inválido. Confira os números digitados.");
-		} else if (usuarioRepository.existsByCpfAndIdNot(cpfLimpo, usuario.getId())) {
-			erros.put("cpf", "Este CPF já está cadastrado em outra conta.");
+		String nome = limpar(d.nome());
+		if (nome.isEmpty()) {
+			erros.put("nome", "Informe seu nome.");
+		} else if (nome.length() < NOME_MIN || nome.length() > NOME_MAX) {
+			erros.put("nome", "O nome deve ter entre " + NOME_MIN + " e " + NOME_MAX + " caracteres.");
+		}
+
+		String email = normalizarEmail(d.email());
+		boolean emailAlterado = !email.equalsIgnoreCase(normalizarEmail(usuario.getUsername()));
+		String erroEmail = validarEmail(email);
+		if (erroEmail != null) {
+			erros.put("email", erroEmail);
+		} else if (emailAlterado) {
+			if (usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(email, usuario.getId())) {
+				erros.put("email", MSG_EMAIL_EM_USO);
+			}
+			if (!senhaConfere(d.senhaAtual(), usuario)) {
+				erros.put("senhaAtual", "Para trocar o e-mail, informe sua senha atual corretamente.");
+			}
+		}
+
+		// CPF: já informado = imutável (o que vier da tela é ignorado); ainda vazio = pode ser informado agora
+		String cpfNovo = null;
+		if (usuario.getCpf() == null || usuario.getCpf().isBlank()) {
+			String cpfLimpo = digitos(d.cpf());
+			if (!cpfLimpo.isEmpty()) {
+				if (!cpfValido(cpfLimpo)) {
+					erros.put("cpf", "CPF inválido. Confira os números digitados.");
+				} else if (usuarioRepository.existsByCpfAndIdNot(cpfLimpo, usuario.getId())) {
+					erros.put("cpf", "Este CPF já está cadastrado em outra conta.");
+				} else {
+					cpfNovo = cpfLimpo;
+				}
+			}
 		}
 
 		LocalDate nascimento = null;
-		if (dataNascimento == null || dataNascimento.isBlank()) {
-			erros.put("dataNascimento", "Informe a data de nascimento.");
-		} else {
+		if (d.dataNascimento() != null && !d.dataNascimento().isBlank()) {
 			try {
-				nascimento = LocalDate.parse(dataNascimento.trim()); // formato do campo date: aaaa-mm-dd
+				nascimento = LocalDate.parse(d.dataNascimento().trim()); // formato do campo date: aaaa-mm-dd
 				if (nascimento.isAfter(LocalDate.now()) || nascimento.getYear() < 1900) {
 					erros.put("dataNascimento", "Informe uma data de nascimento válida.");
 				}
@@ -232,42 +269,66 @@ public class ContaService implements UserDetailsService {
 			}
 		}
 
-		String telefoneLimpo = digitos(telefone);
-		if (!telefoneLimpo.isEmpty() && (telefoneLimpo.length() < 10 || telefoneLimpo.length() > 11)) {
+		String telefone = digitos(d.telefone());
+		if (!telefone.isEmpty() && (telefone.length() < 10 || telefone.length() > 11)) {
 			erros.put("telefone", "Informe um telefone com DDD, ex.: (51) 99999-9999.");
 		}
-		String cepLimpo = digitos(cep);
-		if (!cepLimpo.isEmpty() && cepLimpo.length() != 8) {
+		String cep = digitos(d.cep());
+		if (!cep.isEmpty() && cep.length() != 8) {
 			erros.put("cep", "O CEP deve ter 8 números.");
 		}
-		String numeroLimpo = limpar(numero);
-		if (numeroLimpo.length() > 20) {
-			erros.put("numero", "O número pode ter até 20 caracteres.");
-		}
+		String endereco = limpar(d.endereco());
+		String numero = limpar(d.numero());
+		String complemento = limpar(d.complemento());
+		String bairro = limpar(d.bairro());
+		String cidade = limpar(d.cidade());
+		String uf = limpar(d.uf()).toUpperCase(Locale.ROOT);
+		if (endereco.length() > 150) erros.put("endereco", "A rua pode ter até 150 caracteres.");
+		if (numero.length() > 20) erros.put("numero", "O número pode ter até 20 caracteres.");
+		if (complemento.length() > 60) erros.put("complemento", "O complemento pode ter até 60 caracteres.");
+		if (bairro.length() > 80) erros.put("bairro", "O bairro pode ter até 80 caracteres.");
+		if (cidade.length() > 80) erros.put("cidade", "A cidade pode ter até 80 caracteres.");
+		if (!uf.isEmpty() && !UFS.contains(uf)) erros.put("uf", "Escolha um estado válido.");
 
 		if (!erros.isEmpty()) {
-			return erros;
+			return new ResultadoPerfil(erros, false);
 		}
 
-		usuario.setCpf(cpfLimpo);
-		usuario.setDataNascimento(nascimento);
-		usuario.setTelefone(telefoneLimpo.isEmpty() ? null : telefoneLimpo);
-		if (!cepLimpo.equals(digitos(usuario.getCep()))) {
-			// Outro CEP: o endereço guardado já não vale para ele (o checkout busca rua, bairro, cidade e UF de novo)
-			usuario.setEndereco(null);
-			usuario.setComplemento(null);
-			usuario.setBairro(null);
-			usuario.setCidade(null);
-			usuario.setUf(null);
+		usuario.setNome(nome);
+		if (emailAlterado) {
+			usuario.setUsername(email);
+			usuario.setEmail(email);
+		} else if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+			usuario.setEmail(email);
 		}
-		usuario.setCep(cepLimpo.isEmpty() ? null : cepLimpo);
-		usuario.setNumero(numeroLimpo.isEmpty() ? null : numeroLimpo);
+		if (cpfNovo != null) {
+			usuario.setCpf(cpfNovo);
+		}
+		usuario.setDataNascimento(nascimento);
+		usuario.setTelefone(telefone.isEmpty() ? null : telefone);
+		usuario.setCep(cep.isEmpty() ? null : cep);
+		usuario.setEndereco(endereco.isEmpty() ? null : endereco);
+		usuario.setNumero(numero.isEmpty() ? null : numero);
+		usuario.setComplemento(complemento.isEmpty() ? null : complemento);
+		usuario.setBairro(bairro.isEmpty() ? null : bairro);
+		usuario.setCidade(cidade.isEmpty() ? null : cidade);
+		usuario.setUf(uf.isEmpty() ? null : uf);
 		try {
 			usuarioRepository.save(usuario);
 		} catch (DataIntegrityViolationException e) {
-			erros.put("cpf", "Este CPF já está cadastrado em outra conta.");
+			// duas contas disputando o mesmo e-mail ou CPF ao mesmo tempo (as colunas são únicas)
+			erros.put(emailAlterado ? "email" : "cpf", emailAlterado ? MSG_EMAIL_EM_USO : "Este CPF já está cadastrado em outra conta.");
+			return new ResultadoPerfil(erros, false);
 		}
-		return erros;
+		return new ResultadoPerfil(erros, emailAlterado);
+	}
+
+	private static String limpar(String valor) {
+		return valor == null ? "" : valor.trim();
+	}
+
+	private static String digitos(String valor) {
+		return valor == null ? "" : valor.replaceAll("\\D", "");
 	}
 
 	// ---------------------------------------------------------------- validações
@@ -327,13 +388,5 @@ public class ContaService implements UserDetailsService {
 	private boolean senhaConfere(String senhaDigitada, Usuario usuario) {
 		return senhaDigitada != null && !senhaDigitada.isEmpty() && usuario.getSenha() != null
 				&& passwordEncoder.matches(senhaDigitada, usuario.getSenha());
-	}
-
-	private static String limpar(String valor) {
-		return valor == null ? "" : valor.trim();
-	}
-
-	private static String digitos(String valor) {
-		return valor == null ? "" : valor.replaceAll("\\D", "");
 	}
 }

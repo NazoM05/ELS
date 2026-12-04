@@ -8,8 +8,14 @@
 <title>Painel administrativo | Estilo London Store</title>
 </head>
 <body class="admin-dashboard-page">
+<!-- Celular: mesma barra superior das demais páginas (menu + logo); o menu administrativo abre como gaveta -->
+<header class="barrabranca adm-barra-mobile">
+  <button class="menu-btn" type="button" id="admMenuBtn" aria-label="Abrir menu" aria-controls="admSidebar" aria-expanded="false"><span></span><span></span><span></span></button>
+  <a th:replace="~{fragments/fragmentos :: logo}"></a>
+</header>
+<div class="adm-overlay" id="admOverlay" hidden></div>
 <div class="adm-shell">
-  <aside class="adm-sidebar">
+  <aside class="adm-sidebar" id="admSidebar">
     <a class="adm-brand" th:href="@{/admin/dashboard}">
       <img class="adm-brand-logo" th:src="@{/brand/logo-el-branca.png}" alt="Estilo London Store"><span><b>ESTILO <span>LONDON STORE</span></b><small>Painel administrativo</small></span>
     </a>
@@ -38,7 +44,7 @@
   <main class="adm-main">
     <header class="adm-topbar">
       <div><span class="adm-breadcrumb">Administração</span><b>/ Dashboard</b></div>
-      <div class="adm-top-user"><span class="adm-live"></span><span>Área administrativa</span><span class="adm-avatar">A</span><b>Administrador</b></div>
+      <div class="adm-top-user"><span class="adm-live"></span><span class="adm-top-area">Área administrativa</span><span class="adm-avatar">A</span><b>Administrador</b></div>
     </header>
 
     <section class="adm-welcome">
@@ -87,5 +93,24 @@
     <footer class="adm-footer">© <span th:text="${#dates.year(#dates.createNow())}">2026</span> Estilo London Store · Painel administrativo</footer>
   </main>
 </div>
+<script>
+  // Gaveta do menu administrativo no celular (abre pelo botão, fecha no fundo escuro, no Esc ou ao escolher um item)
+  (function () {
+    var btn = document.getElementById('admMenuBtn');
+    var fundo = document.getElementById('admOverlay');
+    var menu = document.getElementById('admSidebar');
+    if (!btn || !fundo || !menu) { return; }
+    function alternar(abrir) {
+      document.body.classList.toggle('adm-menu-aberto', abrir);
+      btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      fundo.hidden = !abrir;
+    }
+    btn.addEventListener('click', function () { alternar(!document.body.classList.contains('adm-menu-aberto')); });
+    fundo.addEventListener('click', function () { alternar(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { alternar(false); } });
+    menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { alternar(false); }); });
+    window.matchMedia('(min-width: 701px)').addEventListener('change', function (m) { if (m.matches) { alternar(false); } });
+  })();
+</script>
 </body>
 </html>

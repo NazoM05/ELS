@@ -1491,7 +1491,8 @@ a.paginacao-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 
 .campo-erro { margin: 0; color: #b3202a; font: 600 12px var(--font-body); }
 .campo-ajuda { margin: 0; color: var(--muted); font: 500 12px var(--font-body); }
 input[aria-invalid="true"] { border-color: #b3202a; }
-.perfil-container { max-width: 760px; }
+.perfil-container { max-width: 920px; }
+.cadastro-campo[hidden] { display: none; }
 .perfil-dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
 .perfil-dados dt { margin: 0 0 4px; color: var(--muted); font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
 .perfil-dados dd { margin: 0; font: 600 15px var(--font-body); overflow-wrap: anywhere; }
@@ -5436,4 +5437,146 @@ input, select, textarea { min-width: 0; }
     .acesso-negado { grid-template-columns: minmax(0, 1fr); }
     .acesso-negado-mascote { order: -1; }
     .acesso-negado-mascote img { width: min(100%, 240px); }
+}
+
+/* =====================================================================
+   Dashboard administrativo no celular (até 700px)
+   O dashboard usa admin-dashboard.css; aqui ele passa a seguir o resto da aplicação no celular:
+   barra superior com menu + logo (.barrabranca), menu administrativo em gaveta lateral, fontes e
+   títulos da loja e pedidos recentes em linhas empilhadas (sem tabela espremida).
+   Seletores com body.admin-dashboard-page para vencer o admin-dashboard.css, que carrega depois.
+   ===================================================================== */
+body.admin-dashboard-page .adm-barra-mobile,
+body.admin-dashboard-page .adm-overlay { display: none; }
+
+@media (max-width: 700px) {
+    body.admin-dashboard-page { font-family: var(--font-body) !important; }
+    body.admin-dashboard-page .adm-barra-mobile { display: flex; }
+
+    /* Menu administrativo: gaveta à esquerda, coluna única */
+    body.admin-dashboard-page .adm-sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 1500;
+        width: min(300px, 86vw); height: 100dvh; min-height: 0;
+        padding: 18px 14px calc(14px + env(safe-area-inset-bottom));
+        overflow-y: auto; overscroll-behavior: contain;
+        transform: translateX(-100%); visibility: hidden;
+        transition: transform .25s ease, visibility 0s linear .25s;
+    }
+    body.admin-dashboard-page.adm-menu-aberto .adm-sidebar {
+        transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0, 0, 0, .45);
+        transition: transform .25s ease;
+    }
+    body.admin-dashboard-page.adm-menu-aberto { overflow: hidden; }
+    body.admin-dashboard-page .adm-overlay:not([hidden]) {
+        display: block; position: fixed; inset: 0; z-index: 1490; background: rgba(0, 0, 0, .55);
+    }
+    body.admin-dashboard-page .adm-nav { display: flex; flex-direction: column; max-height: none; overflow: visible; }
+    body.admin-dashboard-page .adm-nav-label { margin: 16px 10px 6px; font-size: 11px; }
+    body.admin-dashboard-page .adm-nav > a { min-height: 44px; gap: 12px; padding: 0 12px; font-size: 14px; }
+    body.admin-dashboard-page .adm-nav > a i { width: 20px; font-size: 16px; }
+    body.admin-dashboard-page .adm-logout { margin-top: 14px; }
+    body.admin-dashboard-page .adm-logout button { min-height: 44px; font-size: 14px; }
+    body.admin-dashboard-page .adm-brand b { font-size: 14px; }
+    body.admin-dashboard-page .adm-brand small { font-size: 11px; }
+
+    /* Conteúdo */
+    body.admin-dashboard-page .adm-main { padding: 0 16px 28px; }
+    body.admin-dashboard-page .adm-topbar { height: auto; min-height: 48px; padding: 10px 0; gap: 10px; font-size: 12px; }
+    body.admin-dashboard-page .adm-top-area { display: none; }
+    body.admin-dashboard-page .adm-welcome { align-items: stretch; flex-direction: column; gap: 16px; padding: 22px 0 18px; }
+    body.admin-dashboard-page .adm-welcome h1 { margin: 6px 0; font: 400 clamp(32px, 9vw, 42px)/1 var(--font-display); letter-spacing: 0; text-transform: uppercase; }
+    body.admin-dashboard-page .adm-welcome p { font-size: 14px; line-height: 1.5; }
+    body.admin-dashboard-page .adm-eyebrow { font-size: 11px; letter-spacing: .12em; }
+    body.admin-dashboard-page .adm-primary {
+        display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px;
+        border-radius: 4px; font: 700 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    body.admin-dashboard-page .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    body.admin-dashboard-page .adm-stat { min-height: 0; padding: 14px; }
+    body.admin-dashboard-page .adm-stat small { font-size: 12px; }
+    body.admin-dashboard-page .adm-stat strong { font-size: 24px; }
+    body.admin-dashboard-page .adm-stat .adm-money { font-size: 18px; overflow-wrap: anywhere; }
+    body.admin-dashboard-page .adm-stat em { display: block; font-size: 11px; line-height: 1.35; }
+
+    body.admin-dashboard-page .adm-content-grid,
+    body.admin-dashboard-page .adm-bottom-grid { gap: 12px; margin-top: 12px; }
+    body.admin-dashboard-page .adm-panel,
+    body.admin-dashboard-page .adm-highlight { padding: 16px; }
+    body.admin-dashboard-page .adm-panel-head { align-items: flex-end; margin-bottom: 8px; }
+    body.admin-dashboard-page .adm-panel-head h2,
+    body.admin-dashboard-page .adm-highlight h2 { font-size: 17px; }
+    body.admin-dashboard-page .adm-panel-head > a,
+    body.admin-dashboard-page .adm-highlight > a { font-size: 13px; }
+    body.admin-dashboard-page .adm-highlight p { font-size: 13px; line-height: 1.5; }
+    body.admin-dashboard-page .adm-highlight strong { font-size: 30px; }
+
+    /* Pedidos recentes: cada pedido vira um bloco (código + status / cliente + valor / data) */
+    body.admin-dashboard-page .adm-table-wrap { overflow: visible; }
+    body.admin-dashboard-page .adm-orders table,
+    body.admin-dashboard-page .adm-orders tbody { display: block; white-space: normal; }
+    body.admin-dashboard-page .adm-orders thead { display: none; }
+    body.admin-dashboard-page .adm-orders tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px;
+        padding: 12px 0; border-bottom: 1px solid var(--line);
+    }
+    body.admin-dashboard-page .adm-orders tr:last-child { border-bottom: 0; }
+    body.admin-dashboard-page .adm-orders td { display: block; padding: 0; border: 0; font-size: 13px; }
+    body.admin-dashboard-page .adm-orders td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    body.admin-dashboard-page .adm-orders td:nth-child(4) { grid-column: 2; grid-row: 1; justify-self: end; }
+    body.admin-dashboard-page .adm-orders td:nth-child(2) { grid-column: 1; grid-row: 2; overflow-wrap: anywhere; }
+    body.admin-dashboard-page .adm-orders td:nth-child(3) { grid-column: 2; grid-row: 2; justify-self: end; font-weight: 700; }
+    body.admin-dashboard-page .adm-orders td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; font-size: 12px; opacity: .75; }
+    body.admin-dashboard-page .adm-orders td.adm-empty { grid-column: 1 / -1; grid-row: 1; padding: 16px 0 !important; font-size: 13px; }
+    body.admin-dashboard-page .adm-status { font-size: 11px; }
+
+    body.admin-dashboard-page .adm-shortcuts > a { gap: 12px; padding: 13px 0; }
+    body.admin-dashboard-page .adm-short-icon { width: 38px; height: 38px; flex: none; }
+    body.admin-dashboard-page .adm-shortcuts b { font-size: 14px; }
+    body.admin-dashboard-page .adm-shortcuts small { font-size: 12px; }
+    body.admin-dashboard-page .adm-footer { padding-bottom: 72px; font-size: 11px; }
+}
+@media (max-width: 700px) {
+    /* O tema escuro gerado do admin-dashboard.css põe borda em cada célula: no celular a linha fica só no bloco */
+    :root[data-theme="dark"] body.admin-dashboard-page .adm-orders td { border: 0; }
+    :root[data-theme="dark"] body.admin-dashboard-page .adm-orders tr { border-color: #303030; }
+}
+/* Tema escuro: a sidebar do dashboard já é escura; a borda clara gerada pelo tema noturno vira uma linha branca */
+:root[data-theme="dark"] body.admin-dashboard-page .adm-sidebar { border-right-color: #242424; }
+:root[data-theme="dark"] body.admin-dashboard-page .adm-logout { border-top-color: #292929; }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+    body.admin-dashboard-page .adm-sidebar { transition: none; }
+}
+
+/* =====================================================================
+   Revisão mobile (todas as páginas)
+   ===================================================================== */
+
+/* Carrinho lateral fechado: a sombra (-8px, 28px de desfoque) vazava como uma faixa cinza na borda direita
+   de todas as páginas da loja. Fechado ele fica invisível (também sai da ordem do Tab); abrindo, volta na hora. */
+.el-cart-drawer:not(.is-open) {
+    box-shadow: none;
+    visibility: hidden;
+    transition: transform .28s ease, visibility 0s linear .28s;
+}
+.el-cart-drawer.is-open { visibility: visible; transition: transform .28s ease; }
+
+/* Interruptores do cashback (Pix e Cashback / Cashback): no celular o checkbox encolhia até virar um ponto */
+.cb-switchline input,
+.comercial-check input { flex: none; }
+.comercial-check { font-weight: 600; line-height: 1.4; }
+
+/* Busca de CEP: o aviso vazio deixava um buraco embaixo do campo (perfil e checkout) */
+#cepStatus:empty { display: none; }
+
+@media (max-width: 760px) {
+    /* Configurações: a barra fixa de salvar ocupava três linhas no rodapé da tela; agora os botões ficam lado a lado */
+    .config-acoes .adm-btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; }
+    .config-status { font-size: 12px; }
+}
+
+@media (max-width: 359px) {
+    /* Celulares bem estreitos: o e-mail do rodapé quebrava letra por letra; as colunas ficam uma embaixo da outra */
+    .rodape-colunas { grid-template-columns: 1fr; gap: 0; }
+    .rodape-col + .rodape-col h4 { margin-top: 22px; }
 }
