@@ -56,4 +56,34 @@ class ConfiguracoesCampanhasTelaTests {
 	void colecaoCriadaQueNaoExisteDa404() throws Exception {
 		mvc.perform(get("/colecao/nao-existe")).andExpect(status().isNotFound());
 	}
+
+	@Test
+	void menuTemCincoEntradasEAsPaginasFicamEmGrupos() throws Exception {
+		mvc.perform(get("/admin/configuracoes").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Textos e cores do site todo")))
+				.andExpect(content().string(containsString("Editar uma página específica")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("Detalhes do produto"))));
+		mvc.perform(get("/admin/configuracoes").param("secao", "paginas").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Institucionais")))
+				.andExpect(content().string(containsString("Admin (telas só do administrador)")))
+				.andExpect(content().string(containsString("Detalhes do produto")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("Vitrine London"))));
+	}
+
+	@Test
+	void paginaAbertaMostraVoltarEAbasDoSiteTodoFuncionam() throws Exception {
+		mvc.perform(get("/admin/configuracoes").param("secao", "pg-login").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Todas as páginas")));
+		mvc.perform(get("/admin/configuracoes").param("secao", "cores").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("config-abas")));
+	}
+
+	@Test
+	void vitrineLondonFoiRemovida() throws Exception {
+		mvc.perform(get("/london").with(user("admin").roles("ADMIN"))).andExpect(status().is4xxClientError());
+	}
 }
