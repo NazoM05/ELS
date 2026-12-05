@@ -84,6 +84,6 @@ class ConfiguracoesCampanhasTelaTests {
 
 	@Test
 	void vitrineLondonFoiRemovida() throws Exception {
-		mvc.perform(get("/london")).andExpect(status().is4xxClientError());
+		mvc.perform(get("/london").with(user("admin").roles("ADMIN"))).andExpect(status().is4xxClientError());
 	}
 }
