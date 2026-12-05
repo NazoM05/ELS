@@ -1,6 +1,8 @@
 package com.example.nazomocambique.controller;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +10,7 @@ import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,7 +24,13 @@ import com.example.nazomocambique.model.CatalogoPersonalizacao.GrupoCores;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.ItemCor;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Pagina;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Secao;
+import com.example.nazomocambique.model.Campanha;
+import com.example.nazomocambique.model.Produto;
+import com.example.nazomocambique.model.Recursos;
 import com.example.nazomocambique.service.AparenciaService;
+import com.example.nazomocambique.service.CampanhaService;
+import com.example.nazomocambique.service.ProdutoService;
+import com.example.nazomocambique.service.RecursosService;
 import com.example.nazomocambique.service.PersonalizacaoService;
 
 /**
@@ -55,16 +64,34 @@ public class ConfiguracaoController {
 	public record ItemMenu(Secao secao, int alterados) {
 	}
 
+	/** Modo de daltonismo como a tela precisa. */
+	public record ModoDaltonismo(String valor, String nome, String descricao) {
+	}
+
+	/** Produto da lista de escolha da campanha. */
+	public record ProdutoEscolha(Long id, String nome, String imagem, boolean marcado) {
+	}
+
+	private static final String SECAO_CAMPANHAS = "campanhas";
+
 	private final AparenciaService aparenciaService;
 	private final PersonalizacaoService personalizacaoService;
+	private final RecursosService recursosService;
+	private final CampanhaService campanhaService;
+	private final ProdutoService produtoService;
 
-	public ConfiguracaoController(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService) {
+	public ConfiguracaoController(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService,
+			RecursosService recursosService, CampanhaService campanhaService, ProdutoService produtoService) {
 		this.aparenciaService = aparenciaService;
 		this.personalizacaoService = personalizacaoService;
+		this.recursosService = recursosService;
+		this.campanhaService = campanhaService;
+		this.produtoService = produtoService;
 	}
 
 	@GetMapping
-	public String tela(@RequestParam(required = false) String secao, Model model) {
+	public String tela(@RequestParam(required = false) String secao, @RequestParam(required = false) String editar,
+			Model model) {
 		Secao atual = CatalogoPersonalizacao.secao(secao);
 		if (atual == null) {
 			atual = CatalogoPersonalizacao.secao("aparencia");
@@ -100,8 +127,18 @@ public class ConfiguracaoController {
 				model.addAttribute("gruposTexto", gruposTexto(pagina.grupos()));
 				model.addAttribute("gruposCor", gruposCor(pagina));
 			}
+			case "recursos" -> model.addAttribute("modosDaltonismo", List.of(
+					new ModoDaltonismo("protanopia", "Protanopia", "dificuldade com vermelho"),
+					new ModoDaltonismo("deuteranopia", "Deuteranopia", "dificuldade com verde"),
+					new ModoDaltonismo("tritanopia", "Tritanopia", "dificuldade com azul"),
+					new ModoDaltonismo("acromatopsia", "Escala de cinza", "sem cores")));
+			case "campanhas" -> carregarCampanhas(model, editar);
 			default -> {
 			}
+		}
+		if ("recursos".equals(atual.tipo()) || "campanhas".equals(atual.tipo())) {
+			model.addAttribute("urlPrevia", null);
+			return "admin/configuracoes";
 		}
 		// Página aberta na prévia: a própria página da seção, ou a vitrine para as seções do site todo
 		String previa = pagina != null ? pagina.urlPrevia() : "/home";
@@ -142,7 +179,7 @@ public class ConfiguracaoController {
 	public String salvarPersonalizacao(@RequestParam String secao, @RequestParam Map<String, String> valores,
 			RedirectAttributes redirect) {
 		Secao s = CatalogoPersonalizacao.secao(secao);
-		if (s == null || "aparencia".equals(s.tipo())) {
+		if (s == null || "aparencia".equals(s.tipo()) || "recursos".equals(s.tipo()) || "campanhas".equals(s.tipo())) {
 			return "redirect:/admin/configuracoes";
 		}
 		try {
@@ -161,7 +198,7 @@ public class ConfiguracaoController {
 	@PostMapping("/personalizacao/restaurar")
 	public String restaurarPersonalizacao(@RequestParam String secao, RedirectAttributes redirect) {
 		Secao s = CatalogoPersonalizacao.secao(secao);
-		if (s == null || "aparencia".equals(s.tipo())) {
+		if (s == null || "aparencia".equals(s.tipo()) || "recursos".equals(s.tipo()) || "campanhas".equals(s.tipo())) {
 			return "redirect:/admin/configuracoes";
 		}
 		try {
@@ -173,6 +210,130 @@ public class ConfiguracaoController {
 		}
 		redirect.addAttribute("secao", s.id());
 		return "redirect:/admin/configuracoes";
+	}
+
+	// ---------- recursos e acessibilidade ----------
+
+	@PostMapping("/recursos/salvar")
+	public String salvarRecursos(@RequestParam(required = false) String noturno,
+			@RequestParam(required = false) String favoritos, @RequestParam(required = false) String carrossel,
+			@RequestParam(required = false) String acessBotao, @RequestParam(required = false) List<String> daltonismo,
+			@RequestParam(required = false) String audio, @RequestParam(required = false) String contraste,
+			@RequestParam(required = false) String fonte, @RequestParam(required = false) String animacoes,
+			RedirectAttributes redirect) {
+		try {
+			Set<String> modos = new HashSet<>(daltonismo == null ? List.<String>of() : daltonismo);
+			recursosService.salvar(new Recursos(noturno != null, favoritos != null, carrossel != null, acessBotao != null,
+					modos, audio != null, contraste != null, fonte != null, animacoes != null));
+			redirect.addFlashAttribute("sucesso", "Recursos salvos. As mudanças já valem para a loja.");
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível salvar os recursos. Tente novamente.");
+		}
+		redirect.addAttribute("secao", "recursos");
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/recursos/restaurar")
+	public String restaurarRecursos(RedirectAttributes redirect) {
+		try {
+			recursosService.restaurarPadrao();
+			redirect.addFlashAttribute("sucesso", "Recursos e acessibilidade voltaram ao padrão.");
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível restaurar o padrão. Tente novamente.");
+		}
+		redirect.addAttribute("secao", "recursos");
+		return "redirect:/admin/configuracoes";
+	}
+
+	// ---------- campanhas e coleções ----------
+
+	@PostMapping("/campanhas/salvar")
+	public String salvarCampanha(@RequestParam(required = false) String id, @RequestParam String nome,
+			@RequestParam(required = false) String texto, @RequestParam(required = false) String botao,
+			@RequestParam String acento, @RequestParam(required = false) String slug,
+			@RequestParam(required = false) String inicio, @RequestParam(required = false) String fim,
+			@RequestParam(required = false) List<String> produtoIds, @RequestParam(required = false) String ativa,
+			@RequestParam(required = false) String noCarrossel,
+			@RequestParam(value = "imagem", required = false) MultipartFile imagem, RedirectAttributes redirect) {
+		try {
+			String produtos = produtoIds == null ? "" : String.join(",", produtoIds);
+			Campanha c = campanhaService.salvar(id, nome, texto, botao, acento, slug, inicio, fim, produtos,
+					ativa != null, noCarrossel != null, imagem);
+			redirect.addFlashAttribute("sucesso", "Campanha \"" + c.nome() + "\" salva"
+					+ (c.fixa() ? "." : ". A página está em " + c.link() + "."));
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+			if (id != null && !id.isBlank()) {
+				redirect.addAttribute("editar", id);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível salvar a campanha. Tente novamente.");
+		}
+		redirect.addAttribute("secao", SECAO_CAMPANHAS);
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/campanhas/{id}/ativa")
+	public String alternarCampanha(@PathVariable String id, @RequestParam boolean ativa, RedirectAttributes redirect) {
+		try {
+			campanhaService.definirAtiva(id, ativa);
+			redirect.addFlashAttribute("sucesso", ativa ? "Campanha publicada." : "Campanha passou para rascunho e saiu do ar.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível alterar a campanha. Tente novamente.");
+		}
+		redirect.addAttribute("secao", SECAO_CAMPANHAS);
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/campanhas/{id}/excluir")
+	public String excluirCampanha(@PathVariable String id, RedirectAttributes redirect) {
+		try {
+			campanhaService.excluir(id);
+			redirect.addFlashAttribute("sucesso", "Campanha excluída.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível excluir a campanha. Tente novamente.");
+		}
+		redirect.addAttribute("secao", SECAO_CAMPANHAS);
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/campanhas/restaurar")
+	public String restaurarCampanhas(RedirectAttributes redirect) {
+		try {
+			campanhaService.restaurarOriginais();
+			redirect.addFlashAttribute("sucesso", "As três campanhas originais voltaram e as criadas por você foram apagadas.");
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível restaurar as campanhas. Tente novamente.");
+		}
+		redirect.addAttribute("secao", SECAO_CAMPANHAS);
+		return "redirect:/admin/configuracoes";
+	}
+
+	private void carregarCampanhas(Model model, String editar) {
+		java.time.LocalDate hoje = CampanhaService.hoje();
+		Campanha emEdicao = editar == null ? null : campanhaService.porId(editar).orElse(null);
+		Set<Long> marcados = emEdicao == null ? Set.of() : new HashSet<>(emEdicao.idsProdutos());
+		List<ProdutoEscolha> produtos = new ArrayList<>();
+		for (Produto p : produtoService.listarTodos()) {
+			if (p.isStatus()) {
+				produtos.add(new ProdutoEscolha(p.getId(), p.getNome(), p.getImagemFrente() == null ? "" : "/img/" + p.getImagemFrente(),
+						marcados.contains(p.getId())));
+			}
+		}
+		model.addAttribute("campanhas", campanhaService.todas());
+		model.addAttribute("hoje", hoje);
+		model.addAttribute("emEdicao", emEdicao);
+		model.addAttribute("produtosEscolha", produtos);
 	}
 
 	private List<GrupoTela> gruposTexto(List<Grupo> grupos) {

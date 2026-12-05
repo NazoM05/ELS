@@ -20,14 +20,20 @@ import com.example.nazomocambique.model.Genero;
 import com.example.nazomocambique.model.Ordenacao;
 import com.example.nazomocambique.model.Paginacao;
 import com.example.nazomocambique.model.Produto;
+import com.example.nazomocambique.service.CampanhaService;
 import com.example.nazomocambique.service.ProdutoService;
+import com.example.nazomocambique.model.Campanha;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Controller 
 public class PageController {
 
 	ProdutoService produtoService;
-	public PageController (ProdutoService produtoService) {
+	CampanhaService campanhaService;
+	public PageController (ProdutoService produtoService, CampanhaService campanhaService) {
 		this.produtoService = produtoService;
+		this.campanhaService = campanhaService;
 	}
 
 	@GetMapping({"/", "/home"})
@@ -88,6 +94,46 @@ public class PageController {
 		model.addAttribute("colecaoTitulo", titulo);
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", colecao.equals(Produto.COLECAO_TRICOLOR) ? "tricolor" : "padrao");
+		return "berzerk";
+	}
+
+	/**
+	 * Página de uma campanha criada em Configurações > Campanhas: mostra os produtos escolhidos pelo admin
+	 * (sem mexer no catálogo deles). Só existe enquanto a campanha está no ar; as coleções fixas acima têm rota própria.
+	 */
+	@GetMapping("/colecao/{slug}")
+	public String colecaoCampanha(@PathVariable String slug, @RequestParam(required = false) String busca,
+			@RequestParam(required = false) String categoria, @RequestParam(required = false) String genero,
+			Model model) {
+		Campanha campanha = campanhaService.paginaNoAr(slug)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		String termo = busca == null ? "" : busca.trim();
+		Categoria cat = Categoria.deTexto(categoria);
+		Genero gen = Genero.deTexto(genero);
+		String termoMinusculo = termo.toLowerCase();
+		List<Produto> produtos = produtoService.ativosPorIds(campanha.idsProdutos()).stream()
+				.filter(p -> termo.isEmpty() || (p.getNome() != null && p.getNome().toLowerCase().contains(termoMinusculo)))
+				.filter(p -> cat == null || p.getCategoria() == cat)
+				.filter(p -> gen == null || p.getGenero() == gen || p.getGenero() == Genero.UNISSEX)
+				.toList();
+
+		String caminho = campanha.link();
+		Map<String, String> filtros = new LinkedHashMap<>();
+		filtros.put("busca", termo);
+		filtros.put("categoria", cat == null ? null : cat.name());
+		filtros.put("genero", gen == null ? null : gen.name());
+		model.addAttribute("listaProdutos", produtos);
+		model.addAttribute("paginacao", new Paginacao(1, 1, produtos.size(), caminho, filtros));
+		model.addAttribute("busca", termo);
+		model.addAttribute("categoriaSelecionada", cat);
+		model.addAttribute("generoSelecionado", gen);
+		model.addAttribute("ordem", Ordenacao.PADRAO);
+		model.addAttribute("filtrosAtivos", !termo.isEmpty() || cat != null || gen != null);
+		model.addAttribute("paginaColecao", true);
+		model.addAttribute("colecaoTitulo", campanha.nome());
+		model.addAttribute("colecaoCaminho", caminho);
+		model.addAttribute("colecaoTema", "padrao");
+		model.addAttribute("campanhaAtual", campanha);
 		return "berzerk";
 	}
 

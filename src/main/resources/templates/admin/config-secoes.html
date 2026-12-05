@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--
+    Seções "Recursos e acessibilidade" e "Campanhas e coleções" da tela Configurações (admin/configuracoes.html).
+    Estilos: classes cfg-* e camp-* no site.css (nada de style inline, ver AGENTS.md).
+-->
+<body>
+
+<!-- ===================== Recursos e acessibilidade ===================== -->
+<section th:fragment="recursos" class="cadastro-form-box">
+    <h2>Recursos e acessibilidade</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Ligue ou desligue o que seus clientes podem usar. As mudanças valem para a loja assim que você salvar.</p>
+
+    <form th:action="@{/admin/configuracoes/recursos/salvar}" method="post" class="cfg-form" id="formRecursos">
+
+        <fieldset class="cfg-bloco">
+            <legend>Recursos da loja</legend>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-noturno">Modo noturno</strong><span>Mostra o botão lua/sol para o cliente escolher o tema escuro. Desligado, a loja fica sempre no tema claro.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="noturno" th:checked="${recursos.noturno()}" aria-labelledby="rt-noturno"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-favoritos">Lista de desejos</strong><span>Coração nos produtos para o cliente salvar favoritos.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="favoritos" th:checked="${recursos.favoritos()}" aria-labelledby="rt-favoritos"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-carrossel">Carrossel de banners na home</strong><span>As campanhas no ar aparecem no topo da home. Desligado, a home mostra só os produtos.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="carrossel" th:checked="${recursos.carrossel()}" aria-labelledby="rt-carrossel"><i aria-hidden="true"></i></label>
+            </div>
+        </fieldset>
+
+        <fieldset class="cfg-bloco">
+            <legend>Acessibilidade</legend>
+            <p class="adm-ajuda">Ligando o botão, a loja ganha o ícone de acessibilidade no canto da tela. Cada cliente escolhe o que quer usar, e a escolha fica salva no aparelho dele.</p>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-botao">Botão de acessibilidade na loja</strong><span>Abre o menu com as ajudas marcadas abaixo.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="acessBotao" id="acessBotao" th:checked="${recursos.acessBotao()}" aria-labelledby="rt-botao"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div id="acessOpcoes" class="cfg-sub">
+                <div class="cfg-texto"><strong>Modos para daltonismo</strong><span>Ajustam as cores da loja para quem vê diferente. Marque os modos que ficam disponíveis.</span></div>
+                <div class="cfg-modos">
+                    <label class="cfg-modo" th:each="m : ${modosDaltonismo}">
+                        <input type="checkbox" name="daltonismo" th:value="${m.valor()}" th:checked="${recursos.temModo(m.valor())}">
+                        <span><b th:text="${m.nome()}">Modo</b><small th:text="${m.descricao()}">descrição</small></span>
+                    </label>
+                </div>
+
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-audio">Audiodescrição</strong><span>Botão "Ler esta página" que fala em voz alta o conteúdo e a descrição das imagens. Usa a voz do próprio aparelho do cliente.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="audio" th:checked="${recursos.audio()}" aria-labelledby="rt-audio"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-contraste">Alto contraste</strong><span>Fundo preto, texto branco e bordas bem marcadas.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="contraste" th:checked="${recursos.contraste()}" aria-labelledby="rt-contraste"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-fonte">Tamanho do texto</strong><span>Botões A− e A+ para aumentar a letra até 150%.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="fonte" th:checked="${recursos.fonte()}" aria-labelledby="rt-fonte"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-animacoes">Reduzir animações</strong><span>Para o carrossel automático e os efeitos de movimento.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="animacoes" th:checked="${recursos.animacoes()}" aria-labelledby="rt-animacoes"><i aria-hidden="true"></i></label>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="adm-acoes config-acoes">
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/recursos/restaurar}" formnovalidate
+                    onclick="return confirm('Voltar todos os recursos e opções de acessibilidade ao padrão?');">Restaurar padrão</button>
+            <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn">Salvar alterações</button>
+        </div>
+    </form>
+    <script th:src="@{/js/config-recursos.js(v=1)}" defer></script>
+</section>
+
+<!-- ===================== Campanhas e coleções ===================== -->
+<section th:fragment="campanhas" class="cadastro-form-box">
+    <h2>Campanhas e coleções</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher.</p>
+
+    <ul class="camp-lista" aria-label="Campanhas">
+        <li class="camp-item" th:each="c : ${campanhas}">
+            <img class="camp-mini" th:src="@{${c.imagemUrl()}}" alt="" loading="lazy">
+            <div class="camp-nome">
+                <strong th:text="${c.nome()}">Nome</strong>
+                <span th:text="${c.link()} + (${c.fixa()} ? ' · página fixa' : ' · ' + ${c.totalProdutos()} + ' produto(s)')">/colecao/x</span>
+            </div>
+            <span class="camp-estado" th:classappend="${'camp-estado-' + c.estado(hoje).name().toLowerCase()}" th:text="${c.estado(hoje).rotulo()}">No ar</span>
+            <div class="camp-botoes">
+                <a class="adm-btn adm-btn-sec adm-btn-pq" th:href="@{/admin/configuracoes(secao='campanhas',editar=${c.id()})}">Editar</a>
+                <form th:action="@{'/admin/configuracoes/campanhas/' + ${c.id()} + '/ativa'}" method="post" class="camp-form-inline">
+                    <input type="hidden" name="ativa" th:value="${!c.ativa()}">
+                    <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" th:text="${c.ativa()} ? 'Tirar do ar' : 'Publicar'">Tirar do ar</button>
+                </form>
+                <form th:action="@{'/admin/configuracoes/campanhas/' + ${c.id()} + '/excluir'}" method="post" class="camp-form-inline">
+                    <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" th:attr="aria-label='Excluir a campanha ' + ${c.nome()}"
+                            onclick="return confirm('Excluir esta campanha? O banner e a página dela saem do ar. Não dá para desfazer.');">Excluir</button>
+                </form>
+            </div>
+        </li>
+        <li class="camp-vazio" th:if="${#lists.isEmpty(campanhas)}">Nenhuma campanha. Crie a primeira abaixo.</li>
+    </ul>
+
+    <div class="camp-grade" id="campGrade">
+        <!-- Formulário -->
+        <form th:action="@{/admin/configuracoes/campanhas/salvar}" method="post" enctype="multipart/form-data"
+              class="camp-form" id="formCampanha" th:attr="data-fixa=${emEdicao != null and emEdicao.fixa()}">
+            <h3 th:text="${emEdicao != null} ? 'Editar campanha' : 'Nova campanha'">Nova campanha</h3>
+            <input type="hidden" name="id" th:value="${emEdicao != null} ? ${emEdicao.id()}">
+
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cNome">Nome da campanha</label>
+                <input type="text" id="cNome" name="nome" maxlength="40" required th:value="${emEdicao != null} ? ${emEdicao.nome()}" placeholder="Ex.: Verão Neon" autocomplete="off">
+                <p class="adm-ajuda">A última palavra ganha a cor de destaque no banner.</p>
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cTexto">Frase curta do banner</label>
+                <input type="text" id="cTexto" name="texto" maxlength="70" th:value="${emEdicao != null} ? ${emEdicao.texto()}" placeholder="Ex.: Peças leves e cores vivas para a estação." autocomplete="off">
+            </div>
+            <div class="camp-duas">
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cBotao">Texto do botão</label>
+                    <input type="text" id="cBotao" name="botao" maxlength="20" th:value="${emEdicao != null} ? ${emEdicao.botao()} : 'Ver coleção'" autocomplete="off">
+                </div>
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cAcento">Cor de destaque</label>
+                    <input type="color" id="cAcento" name="acento" class="camp-cor" th:value="${emEdicao != null} ? ${#strings.toLowerCase(emEdicao.acento())} : '#ffb84d'">
+                </div>
+            </div>
+            <div class="cadastro-campo" th:unless="${emEdicao != null and emEdicao.fixa()}">
+                <label class="adm-rotulo" for="cSlug">Endereço da página</label>
+                <div class="camp-url"><span>/colecao/</span><input type="text" id="cSlug" name="slug" maxlength="40" th:value="${emEdicao != null} ? ${emEdicao.slug()}" placeholder="verao-neon" autocomplete="off" spellcheck="false"></div>
+                <p class="adm-ajuda">Só letras minúsculas, números e hífen. Em branco, é criado a partir do nome.</p>
+            </div>
+            <div class="camp-duas">
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cInicio">Começa em</label>
+                    <input type="date" id="cInicio" name="inicio" th:value="${emEdicao != null} ? ${emEdicao.dataInicio()}">
+                </div>
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cFim">Termina em</label>
+                    <input type="date" id="cFim" name="fim" th:value="${emEdicao != null} ? ${emEdicao.dataFim()}">
+                </div>
+            </div>
+            <p class="adm-ajuda">Sem datas, a campanha fica no ar até você tirá-la.</p>
+
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cImagem">Imagem do banner</label>
+                <div class="camp-guia">
+                    <strong>Tamanho recomendado: 1800 × 600 px (proporção 3:1)</strong>
+                    <div class="camp-guia-ex" aria-hidden="true"><span>Área livre para o texto<br>(40% da esquerda)</span><span>Foto, produto ou modelo</span></div>
+                    <ul>
+                        <li>JPG, WEBP ou PNG, até 500 KB para abrir rápido (o limite do envio é 2 MB).</li>
+                        <li>Deixe o lado esquerdo sem detalhes importantes: o texto fica ali.</li>
+                        <li>Não escreva texto na imagem. Use os campos acima.</li>
+                        <li>No celular as laterais são cortadas. Mantenha o assunto no centro.</li>
+                    </ul>
+                </div>
+                <input type="file" id="cImagem" name="imagem" accept="image/png,image/jpeg,image/webp,image/gif" th:required="${emEdicao == null}">
+                <p class="camp-valida" id="cValida" role="status" aria-live="polite"
+                   th:text="${emEdicao != null} ? 'Sem arquivo novo, a imagem atual é mantida.' : 'Nenhuma imagem escolhida.'"></p>
+            </div>
+
+            <fieldset class="cfg-bloco camp-produtos" th:unless="${emEdicao != null and emEdicao.fixa()}">
+                <legend>Produtos da coleção</legend>
+                <input type="search" id="cBuscaProd" class="config-busca" placeholder="Buscar produto…" aria-label="Buscar produto" autocomplete="off">
+                <div class="camp-prod-lista" id="cProds">
+                    <label class="camp-prod" th:each="p : ${produtosEscolha}" th:attr="data-img=${p.imagem()}">
+                        <input type="checkbox" name="produtoIds" th:value="${p.id()}" th:checked="${p.marcado()}">
+                        <span th:text="${p.nome()}">Produto</span>
+                    </label>
+                    <p class="adm-ajuda" th:if="${#lists.isEmpty(produtosEscolha)}">Nenhum produto ativo cadastrado.</p>
+                </div>
+                <p class="adm-ajuda">Os produtos continuam no catálogo normal. A página da coleção só mostra os que você marcar aqui.</p>
+            </fieldset>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="cl-carrossel">Mostrar no carrossel da home</strong><span>Desligado, só a página da coleção existe.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="noCarrossel" id="cCarrossel" th:checked="${emEdicao == null or emEdicao.noCarrossel()}" aria-labelledby="cl-carrossel"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="cl-ativa">Publicada</strong><span>Desligado, fica como rascunho e não aparece para os clientes.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="ativa" th:checked="${emEdicao == null or emEdicao.ativa()}" aria-labelledby="cl-ativa"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div class="adm-acoes config-acoes">
+                <a class="adm-btn adm-btn-sec" th:if="${emEdicao != null}" th:href="@{/admin/configuracoes(secao='campanhas')}">Cancelar edição</a>
+                <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn" th:text="${emEdicao != null} ? 'Salvar campanha' : 'Criar campanha'">Criar campanha</button>
+            </div>
+        </form>
+
+        <!-- Prévia -->
+        <div class="camp-previa" aria-label="Prévia da campanha">
+            <h3>Prévia</h3>
+            <div class="camp-abas" role="group" aria-label="O que visualizar">
+                <button type="button" class="adm-btn adm-btn-sec adm-btn-pq" data-aba="banner" aria-pressed="true">Banner na home</button>
+                <button type="button" class="adm-btn adm-btn-sec adm-btn-pq" data-aba="colecao" aria-pressed="false">Página da coleção</button>
+            </div>
+
+            <div id="pvBanner">
+                <div class="cp-banner" id="cpBanner" th:attr="data-imagem=${emEdicao != null} ? @{${emEdicao.imagemUrl()}}">
+                    <div class="cp-fundo" id="cpFundo"></div>
+                    <div class="cp-sombra"></div>
+                    <div class="cp-area-texto" aria-hidden="true">Área do texto</div>
+                    <div class="cp-area-cel" aria-hidden="true">Visível no celular</div>
+                    <div class="cp-texto">
+                        <span class="cp-selo">NOVA COLEÇÃO</span>
+                        <h4 id="cpTitulo">NOME DA <span>CAMPANHA.</span></h4>
+                        <p id="cpFrase"></p>
+                        <span class="cp-botao" id="cpBotao">VER COLEÇÃO</span>
+                    </div>
+                </div>
+                <label class="camp-chk"><input type="checkbox" id="cpGuia"> Mostrar a área reservada ao texto e a área visível no celular</label>
+            </div>
+
+            <div id="pvColecao" hidden>
+                <div class="cp-colecao">
+                    <div class="cp-url" id="cpUrl">/colecao/…</div>
+                    <div class="cp-cab" id="cpCab"><h4 id="cpColTitulo"></h4><small id="cpColFrase"></small></div>
+                    <div class="cp-grade" id="cpGrade"></div>
+                </div>
+            </div>
+            <p class="adm-ajuda">A prévia usa a imagem e os textos que você preencheu. Nada vai ao ar até você salvar e publicar.</p>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/configuracoes/campanhas/restaurar}" method="post" class="camp-restaurar">
+        <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq"
+                onclick="return confirm('Voltar às três campanhas originais? As campanhas criadas por você serão apagadas.');">Restaurar as campanhas originais</button>
+    </form>
+    <script th:src="@{/js/config-campanhas.js(v=1)}" defer></script>
+</section>
+
+</body>
+</html>
