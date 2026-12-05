@@ -58,7 +58,8 @@ jobs:
             grep -q 'class="adm-atalho-painel"' usuarios.html || { echo "Admin sem o botão de voltar ao painel"; return 1; }
             curl -fs -c $J -b $J http://localhost:8080/meus-pedidos > mp-admin.html
             grep -q 'class="adm-atalho-painel"' mp-admin.html || { echo "Meus pedidos (admin) sem o botão do painel"; return 1; }
-            grep -q 'class="mp-voltar" href="/home"' mp-admin.html || { echo "Voltar de Meus pedidos não leva à loja"; return 1; }
+            # Sem pedidos, o atalho "Ver produtos" leva à loja (o "Voltar à loja" do topo só aparece quando há pedidos)
+            grep -q 'class="mp-btn mp-btn-destaque" href="/home"' mp-admin.html || { echo "Meus pedidos sem pedidos não leva à loja"; return 1; }
             ID=$(psql -h localhost -U els -d els -tAc "SELECT id FROM usuario WHERE username = 'separador'")
             T=$(csrf < usuarios.html)
             curl -fs -c $J -b $J -o /dev/null -D headers.txt \
