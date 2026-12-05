@@ -6614,6 +6614,17 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .config-pgs-grupo { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .config-pgs-grupo[hidden] { display: none; }
 .config-pgs-grupo > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 16px; cursor: pointer; font: 800 13px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.config-pgs-grupo > summary { list-style: none; border-radius: 8px; transition: background .15s, color .15s; }
+.config-pgs-grupo > summary::-webkit-details-marker { display: none; }
+.config-pgs-grupo > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.config-pgs-grupo > summary .config-contador { margin-left: 10px; }
+.config-pgs-grupo > summary:hover { background: var(--soft); }
+.config-pgs-grupo > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* grupo aberto: cabeçalho invertido (mesma lógica das abas) para destacar onde você está */
+.config-pgs-grupo[open] { border-color: var(--ink); }
+.config-pgs-grupo[open] > summary { background: var(--ink); color: var(--bg); border-radius: 7px 7px 0 0; }
+.config-pgs-grupo[open] > summary::after { transform: rotate(-135deg); }
+.config-pgs-grupo[open] > summary .config-contador { background: var(--bg); color: var(--ink); }
 .config-pgs-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .config-pgs-lista li { border-top: 1px solid var(--line); }
 .config-pgs-lista li:first-child { border-top: 0; }
