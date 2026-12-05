@@ -127,7 +127,11 @@
                 <div class="detalhes-faixa-preco">
                     <p class="preco-antigo preco-antigo-outlet" th:if="${produto.outlet}"
                        th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 199,90</p>
-                    <p class="preco detalhes-preco" th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</p>
+                    <p class="preco detalhes-preco">
+                        <del class="preco-outlet-antigo" th:if="${produto.outlet and produto.descontoOutlet != null}"
+                             th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></del>
+                        <span th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                    </p>
                     <span class="outlet-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF'"></span>
                 </div>
                 <p class="detalhes-pagamento" th:unless="${#strings.isEmpty(txt['pg.detalhes.pagamento'])}" th:text="${txt['pg.detalhes.pagamento']}">ou em até 3x sem juros</p>

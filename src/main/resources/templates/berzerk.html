@@ -80,8 +80,8 @@
                 <h3><a class="produto-titulo" th:href="@{'/detalhes/' + ${produto.id}}" th:text="${produto.nome}"></a></h3>
 
                 <p class="preco">
-                    <del class="preco-outlet-antigo" th:if="${produto.outlet}"
-                         th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}"></del>
+                    <del class="preco-outlet-antigo" th:if="${produto.outlet and produto.descontoOutlet != null}"
+                         th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></del>
                     <span th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}"></span>
                 </p>
 
