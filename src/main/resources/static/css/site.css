@@ -6407,3 +6407,31 @@ body.admin-dashboard-page .adm-overlay { display: none; }
 .inst-foto-faixa figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .inst-foto-faixa figcaption strong { color: var(--ink); font-size: 1rem; }
 
+
+/* ==========================================================
+   Auditoria modo escuro + mobile
+   ========================================================== */
+/* "Voltar para a loja" (acesso negado) herdava texto escuro da página institucional e sumia no botão escuro do tema claro */
+.institucional-pagina .acesso-negado-acoes .btn-comprar { color: var(--primary-contrast) !important; }
+
+@media (max-width: 640px) {
+    /* Alvos de toque maiores nos links pequenos (mínimo ~40px de altura) */
+    .admin-ui a.adm-voltar,
+    .admin-ui a.pedido-historico-link,
+    .admin-ui a.hist-limpar,
+    .admin-ui a.pedidos-codigo,
+    .admin-ui .adm-panel-head > a { display: inline-flex; align-items: center; min-height: 40px; }
+    .sidebar nav .sidebar-conta a.sidebar-conta-link { min-height: 40px; display: flex; align-items: center; }
+    .admin-ui select[name="perfil"],
+    .admin-ui table select { min-height: 36px; }
+    .adm-panel-head > a,
+    .adm-highlight a,
+    a.adm-voltar,
+    a.carteira-voltar,
+    a.login-voltar,
+    .checkout-link { display: inline-flex; align-items: center; min-height: 40px; }
+    .filtro-limpar { display: inline-flex; align-items: center; min-height: 40px; }
+    .rodape a:not([aria-label]) { display: inline-flex; align-items: center; min-height: 40px; }
+    /* Títulos de grupo da barra lateral eram 9px */
+    .sidebar-conta-titulo, .sidebar-admin-titulo { font-size: 10.5px; }
+}
