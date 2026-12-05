@@ -104,6 +104,11 @@
         <li class="camp-vazio" th:if="${#lists.isEmpty(campanhas)}">Nenhuma campanha. Crie a primeira abaixo.</li>
     </ul>
 
+    <form th:action="@{/admin/configuracoes/campanhas/restaurar}" method="post" class="camp-restaurar">
+        <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq"
+                onclick="return confirm('Voltar às três campanhas originais? As campanhas criadas por você serão apagadas.');">Restaurar as campanhas originais</button>
+    </form>
+
     <div class="camp-grade" id="campGrade">
         <!-- Formulário -->
         <form th:action="@{/admin/configuracoes/campanhas/salvar}" method="post" enctype="multipart/form-data"
@@ -227,10 +232,6 @@
         </div>
     </div>
 
-    <form th:action="@{/admin/configuracoes/campanhas/restaurar}" method="post" class="camp-restaurar">
-        <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq"
-                onclick="return confirm('Voltar às três campanhas originais? As campanhas criadas por você serão apagadas.');">Restaurar as campanhas originais</button>
-    </form>
     <script th:src="@{/js/config-campanhas.js(v=1)}" defer></script>
 </section>
 
