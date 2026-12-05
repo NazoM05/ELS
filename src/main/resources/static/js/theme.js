@@ -4,7 +4,11 @@
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (_) {}
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  const initial = saved === 'dark' || saved === 'light' ? saved : (mq && mq.matches ? 'dark' : 'light');
+  // Admin pode desligar o modo noturno (Configurações > Recursos): a loja fica sempre no tema claro.
+  let cfg = {};
+  try { const meta = document.querySelector('meta[name="nazo-recursos"]'); if (meta) cfg = JSON.parse(meta.content); } catch (_) {}
+  const noturnoLigado = cfg.noturno !== false;
+  const initial = !noturnoLigado ? 'light' : saved === 'dark' || saved === 'light' ? saved : (mq && mq.matches ? 'dark' : 'light');
 
   /** Tema realmente ativo: sempre lido do <html>, que é a fonte da verdade. */
   function current() {
@@ -25,6 +29,7 @@
   }
 
   function apply(theme) {
+    if (!noturnoLigado) theme = 'light';
     root.setAttribute('data-theme', theme);
     syncButtons();
   }
@@ -49,6 +54,7 @@
   apply(initial);
 
   function mount() {
+    if (!noturnoLigado) return;
     let group = document.querySelector('.theme-toggle');
     if (!group) {
       group = document.createElement('div');

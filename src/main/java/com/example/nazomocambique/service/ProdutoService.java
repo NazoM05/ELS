@@ -167,4 +167,20 @@ public class ProdutoService {
 		produtoRepository.incrementarVisualizacoes(id);
 		return buscarPorId(id);
 	}
+
+	/** Produtos ativos com esses ids, na ordem pedida (ids que não existem ou estão inativos ficam de fora). */
+	public java.util.List<Produto> ativosPorIds(java.util.List<Long> ids) {
+		java.util.Map<Long, Produto> porId = new java.util.HashMap<>();
+		for (Produto p : produtoRepository.findAllById(ids)) {
+			porId.put(p.getId(), p);
+		}
+		java.util.List<Produto> lista = new java.util.ArrayList<>();
+		for (Long id : ids) {
+			Produto p = porId.get(id);
+			if (p != null && p.isStatus()) {
+				lista.add(p);
+			}
+		}
+		return lista;
+	}
 }

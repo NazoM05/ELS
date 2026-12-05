@@ -31,17 +31,22 @@
 	</div>
 	
     <!-- Banner promocional: somente na primeira página da Home (nunca no Outlet nem na coleção Vice City). -->
-    <th:block th:if="${paginacao != null and paginacao.paginaAtual == 1 and (paginaOutlet == null or !paginaOutlet) and (paginaColecao == null or !paginaColecao)}">
+    <th:block th:if="${paginacao != null and paginacao.paginaAtual == 1 and (paginaOutlet == null or !paginaOutlet) and (paginaColecao == null or !paginaColecao) and recursos.carrossel() and !#lists.isEmpty(campanhasHome)}">
         <section th:replace="~{fragments/fragmentos :: banner-novidades}"></section>
     </th:block>
 	
+    <!-- Banner da coleção criada em Configurações > Campanhas -->
+    <th:block th:if="${campanhaAtual != null}">
+        <section th:replace="~{fragments/fragmentos :: banner-colecao(${campanhaAtual})}"></section>
+    </th:block>
+
     <main class="container-produtos">
 
         <h2 class="secao-titulo" th:text="${paginaColecao} ? ${colecaoTitulo} : (${paginaOutlet} ? 'Outlet' : (${ordem != null} ? ${ordem.titulo} : ${txt['pg.inicio.tituloSecao']}))">Produtos</h2>
 
         <!-- Subtítulo da coleção especial (gradiente no estilo GTA 6: classe colecao-subtitulo no site.css) -->
         <p class="colecao-subtitulo colecao-subtitulo-tricolor" th:if="${colecaoTema == 'tricolor'}"><span class="tri-azul">Azul,</span> <span class="tri-preto">preto</span> <span class="tri-branco">e branco:</span> <span class="tri-azul">o manto</span> <span class="tri-preto">que</span> <span class="tri-branco">não morre.</span></p>
-        <p class="colecao-subtitulo" th:if="${paginaColecao != null and colecaoTema != 'tricolor'}">Coleção especial, enquanto durarem os estoques: corre pra não ficar sem!</p>
+        <p class="colecao-subtitulo" th:if="${paginaColecao != null and colecaoTema != 'tricolor'}" th:text="${campanhaAtual != null and !#strings.isEmpty(campanhaAtual.texto())} ? ${campanhaAtual.texto()} : 'Coleção especial, enquanto durarem os estoques: corre pra não ficar sem!'">Coleção especial, enquanto durarem os estoques: corre pra não ficar sem!</p>
 
         <!-- Filtros combináveis: gênero + categoria + termo de busca -->
         <div th:replace="~{fragments/fragmentos :: filtros-catalogo}"></div>

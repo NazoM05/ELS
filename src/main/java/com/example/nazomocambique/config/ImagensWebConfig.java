@@ -10,6 +10,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.example.nazomocambique.service.AparenciaService;
+import com.example.nazomocambique.service.CampanhaService;
 
 /**
  * Serve /img/** a partir de dois lugares:
@@ -45,6 +46,15 @@ public class ImagensWebConfig implements WebMvcConfigurer {
 		}
 		registry.addResourceHandler("/logo-site/**")
 				.addResourceLocations(logos)
+				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+
+		// Imagens dos banners das campanhas (uploads/campanhas), também com nome UUID.
+		String campanhas = CampanhaService.PASTA_IMAGENS.toAbsolutePath().toUri().toString();
+		if (!campanhas.endsWith("/")) {
+			campanhas += "/";
+		}
+		registry.addResourceHandler("/campanha-img/**")
+				.addResourceLocations(campanhas)
 				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
 	}
 }

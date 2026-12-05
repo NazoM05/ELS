@@ -104,7 +104,7 @@ public class SecurityConfig {
 				// Coleções (Vice City, Tricolor, Urban Culture): públicas; o login só é pedido ao adicionar ao carrinho/comprar
 				.requestMatchers("/colecao/**").permitAll()
 				.requestMatchers("/sobre", "/frete-e-entrega", "/trocas-e-devolucoes", "/politica-de-privacidade").permitAll()
-				.requestMatchers("/css/**", "/js/**", "/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/img/**", "/brand/**", "/logo-site/**", "/favicon.ico").permitAll()
+				.requestMatchers("/css/**", "/js/**", "/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/img/**", "/brand/**", "/logo-site/**", "/campanha-img/**", "/favicon.ico").permitAll()
 				// Webhook do Asaas: sem login; o token de autenticação é conferido no AsaasWebhookTokenFilter (e de novo no controller)
 				.requestMatchers(HttpMethod.POST, "/webhooks/asaas").permitAll()
 				// Console H2 (só existe nos perfis em que está ligado; PathRequest.toH2Console() exigia o bean e quebrava no Render)

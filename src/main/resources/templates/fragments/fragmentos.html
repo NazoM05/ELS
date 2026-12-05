@@ -12,48 +12,44 @@
         <p class="anuncio" th:each="a, st : ${anuncios}" th:classappend="${st.first} ? 'ativo'" th:text="${a}">Aviso</p>
     </div>
 
-    <!-- Banner promocional (carrossel): todos os anúncios seguem o mesmo padrão neon urbano em identidade neutra (cada slide ganha um destaque de cor tirado da própria foto: classe promo-miami-acento-*).
-         Para adicionar um anúncio, copie um <article class="promo-miami-slide"> e troque imagem, selo, título, texto e link. -->
+    <!-- Banner promocional (carrossel): um slide por campanha no ar, criadas em Admin > Configurações > Campanhas e coleções
+         (imagem, textos, link e cor de destaque vêm do cadastro; a cor entra pela classe promo-camp-*, gerada em css.html). -->
+    <!-- Banner fixo no topo da página de uma coleção criada em Configurações > Campanhas (mesmo visual do carrossel, um slide só). -->
+    <section th:fragment="banner-colecao(c)" class="promo-miami" aria-label="Campanha da coleção">
+        <div class="promo-miami-trilho">
+            <article class="promo-miami-slide promo-miami-foco-centro ativo" th:classappend="${c.classeAcento()}">
+                <img class="promo-miami-imagem" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}" fetchpriority="high">
+                <div class="promo-miami-sombra" aria-hidden="true"></div>
+                <div class="promo-miami-conteudo">
+                    <span class="promo-miami-selo" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
+                    <h2><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span th:text="${c.titulo2()}">DESTAQUE.</span></h2>
+                    <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
     <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
         <div class="promo-miami-trilho">
 
-            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-azul ativo" aria-roledescription="slide" aria-label="1 de 3">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-tricolor-manto.jpg(v=2)}" alt="Torcedores comemorando com camisas listradas azul, preta e branca do manto tricolor" fetchpriority="high">
+            <article th:each="c, st : ${campanhasHome}" class="promo-miami-slide promo-miami-foco-centro"
+                     th:classappend="${c.classeAcento()} + (${st.first} ? ' ativo' : '')"
+                     aria-roledescription="slide" th:attr="aria-label=${st.count} + ' de ' + ${st.size}">
+                <img class="promo-miami-imagem" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}"
+                     th:attr="fetchpriority=${st.first} ? 'high', loading=${st.first} ? 'eager' : 'lazy'">
                 <div class="promo-miami-sombra" aria-hidden="true"></div>
                 <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo">CHEGOU · NOVA TEMPORADA</span>
-                    <h2>NOVO MANTO<br><span>DO TRICOLOR.</span></h2>
-                    <p>Vista as cores da nossa história com a nova camisa oficial.</p>
-                    <a class="promo-miami-cta" th:href="@{/colecao/tricolor}">VER COLEÇÃO <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-
-            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-turquesa" aria-roledescription="slide" aria-label="2 de 3">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-vice-city-80s.jpg(v=4)}" alt="Quatro amigos passeando ao pôr do sol em uma avenida de praia nos anos 80, com camisa havaiana, corta-vento colorido e camiseta 86 Ocean Dr." loading="lazy">
-                <div class="promo-miami-sombra" aria-hidden="true"></div>
-                <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo">VICE CITY · NOVA COLEÇÃO</span>
-                    <h2>SINTA-SE NOS 80'S.<br><span>VICE CITY.</span></h2>
-                    <p>Neon, praia e atitude. Conheça as peças da nova coleção.</p>
-                    <a class="promo-miami-cta" th:href="@{/colecao/vice-city}">VER COLEÇÃO <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-
-            <article class="promo-miami-slide promo-miami-foco-centro promo-miami-acento-ambar" aria-roledescription="slide" aria-label="3 de 3">
-                <img class="promo-miami-imagem" th:src="@{/img/banner-urban-culture.jpg(v=2)}" alt="Dois jovens em um skate park cheio de grafites: ele de moletom preto com rosas azuis na manga e ela de costas com moletom off-white estampado de rosas" loading="lazy">
-                <div class="promo-miami-sombra" aria-hidden="true"></div>
-                <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo">NAZO · URBAN CULTURE</span>
-                    <h2>A RUA É<br><span>O SEU PALCO.</span></h2>
-                    <p>Moletons e peças com grafite, pixação e atitude de skate park.</p>
-                    <a class="promo-miami-cta" th:href="@{/colecao/urban-culture}">VER COLEÇÃO <span aria-hidden="true">↗</span></a>
+                    <span class="promo-miami-selo" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
+                    <h2><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span th:text="${c.titulo2()}">DESTAQUE.</span></h2>
+                    <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
+                    <a class="promo-miami-cta" th:href="@{${c.link()}}"><th:block th:text="${c.botao()}">VER COLEÇÃO</th:block> <span aria-hidden="true">↗</span></a>
                 </div>
             </article>
 
         </div>
 
-        <button type="button" class="promo-miami-seta promo-miami-seta-anterior" aria-label="Anúncio anterior">‹</button>
-        <button type="button" class="promo-miami-seta promo-miami-seta-proxima" aria-label="Próximo anúncio">›</button>
+        <button type="button" class="promo-miami-seta promo-miami-seta-anterior" aria-label="Anúncio anterior" th:if="${#lists.size(campanhasHome) > 1}">‹</button>
+        <button type="button" class="promo-miami-seta promo-miami-seta-proxima" aria-label="Próximo anúncio" th:if="${#lists.size(campanhasHome) > 1}">›</button>
         <div class="promo-miami-pontos" role="group" aria-label="Escolher anúncio"></div>
         <span class="promo-miami-assinatura" aria-hidden="true">NAZO · URBAN CULTURE</span>
 
@@ -67,6 +63,9 @@
 
                 var atual = 0, timer = null, INTERVALO = 6500;
                 var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                // "Reduzir animações" do menu de acessibilidade (acessibilidade.js) também para o carrossel
+                function animacoesReduzidas() { return semMovimento || document.documentElement.hasAttribute('data-acess-animacoes'); }
+                document.addEventListener('nazo-acess', function () { if (animacoesReduzidas()) { clearInterval(timer); } else { reiniciar(); } });
                 var botoes = slides.map(function (s, i) {
                     var b = document.createElement('button');
                     b.type = 'button';
@@ -90,7 +89,7 @@
                 }
 
                 function iniciar() {
-                    if (semMovimento) return;
+                    if (animacoesReduzidas()) return;
                     clearInterval(timer);
                     timer = setInterval(function () { mostrar(atual + 1); }, INTERVALO);
                 }

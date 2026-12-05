@@ -28,7 +28,7 @@
         <header class="adm-topo">
             <div>
                 <h1 class="adm-titulo" th:text="${txt['pg.adminConfig.h1']}">Configurações</h1>
-                <p class="adm-sub">Personalize a cor, a logo, os textos e as cores de cada parte do site, no site todo ou em cada página.</p>
+                <p class="adm-sub">Troque a logo e a cor, ligue recursos e acessibilidade, crie campanhas e personalize textos e cores, no site todo ou em cada página.</p>
             </div>
         </header>
 
@@ -164,7 +164,11 @@
                 </th:block>
 
                 <!-- Textos e cores (site todo ou uma página) -->
-                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia'}">
+                <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{fragments/config-secoes :: recursos}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{fragments/config-secoes :: campanhas}"></th:block></th:block>
+
+                <!-- Textos e cores (site todo ou uma página) -->
+                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas'}">
                     <div class="config-cabecalho">
                         <h2 th:text="${secaoAtual.nome()}">Seção</h2>
                         <p class="adm-ajuda" th:text="${secaoAtual.descricao()}">Descrição</p>
