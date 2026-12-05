@@ -10,7 +10,9 @@
             nome: linha.dataset.nome,
             regiao: linha.dataset.regiao,
             min: linha.dataset.min,
-            max: linha.dataset.max
+            max: linha.dataset.max,
+            media: linha.dataset.media,
+            entregas: linha.dataset.entregas
         };
     });
 
@@ -21,6 +23,7 @@
         prazoBloco: raiz.querySelector('[data-info-prazo-bloco]'),
         prazo: raiz.querySelector('[data-info-prazo]'),
         dica: raiz.querySelector('[data-info-dica]'),
+        real: raiz.querySelector('[data-info-real]'),
         frete: raiz.querySelector('[data-info-frete]')
     };
     const estados = raiz.querySelectorAll('.mapa-estado');
@@ -47,6 +50,7 @@
             info.nome.textContent = 'Escolha um estado';
             info.prazoBloco.hidden = true;
             info.frete.hidden = true;
+            info.real.hidden = true;
             info.dica.hidden = false;
             return;
         }
@@ -54,6 +58,12 @@
         info.nome.textContent = p.nome;
         info.prazo.textContent = p.min + ' a ' + p.max;
         info.prazoBloco.hidden = false;
+        if (p.media) {
+            info.real.textContent = 'Média real das nossas entregas: ' + p.media + ' dias úteis (' + p.entregas + ' pedidos entregues).';
+        } else {
+            info.real.textContent = 'Prazo estimado: ainda não temos entregas suficientes neste estado para uma média real.';
+        }
+        info.real.hidden = false;
         info.dica.hidden = true;
         const minimo = ufsSul.includes(uf) ? raiz.dataset.sul : raiz.dataset.demais;
         info.frete.textContent = 'Frete grátis a partir de R$\u00a0' + minimo;

@@ -1835,6 +1835,8 @@ body.zoom-aberto { overflow: hidden; }
 .institucional-texto .mapa-frete-prazo { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--ink); }
 .mapa-frete-prazo span { font: 400 44px/1 var(--font-display); }
 .mapa-frete-prazo small { color: var(--muted); font: 800 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.institucional-texto .mapa-frete-real { color: var(--ink); font-size: 13px; line-height: 1.5; }
+.mapa-frete-real-lista { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .mapa-frete-dica { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .institucional-texto .mapa-frete-gratis { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink); font: 700 13px/1.4 var(--font-body); }
 .mapa-frete-lista { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 6px; }
