@@ -283,6 +283,6 @@ class PerfilEUsuariosTelaTests {
 				.andExpect(content().string(containsString("adm-atalho-painel")));
 		mvc.perform(get("/meus-pedidos").with(comoCliente))
 				.andExpect(content().string(not(containsString("adm-atalho-painel"))))
-				.andExpect(content().string(containsString("Voltar à loja")));
+				.andExpect(content().string(containsString("Ver produtos")));
 	}
 }
