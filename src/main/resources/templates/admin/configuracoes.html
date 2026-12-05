@@ -28,7 +28,7 @@
         <header class="adm-topo">
             <div>
                 <h1 class="adm-titulo" th:text="${txt['pg.adminConfig.h1']}">Configurações</h1>
-                <p class="adm-sub">Troque a logo e a cor, ligue recursos e acessibilidade, crie campanhas e personalize textos e cores, no site todo ou em cada página.</p>
+                <p class="adm-sub">Troque a logo e a cor, ligue recursos e acessibilidade, crie campanhas, escolha as transportadoras e personalize textos e cores, no site todo ou em cada página.</p>
             </div>
         </header>
 
@@ -148,6 +148,7 @@
                 <!-- Textos e cores (site todo ou uma página) -->
                 <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{fragments/config-secoes :: recursos}"></th:block></th:block>
                 <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{fragments/config-secoes :: campanhas}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'frete'}"><th:block th:replace="~{fragments/config-secoes :: frete}"></th:block></th:block>
 
                 <!-- Índice das páginas, em grupos -->
                 <section class="cadastro-form-box" th:if="${secaoAtual.tipo() == 'indice'}">
@@ -177,7 +178,7 @@
                 </section>
 
                 <!-- Textos e cores (site todo ou uma página) -->
-                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'indice'}">
+                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'frete' or secaoAtual.tipo() == 'indice'}">
                     <a class="config-voltar" th:if="${secaoAtual.tipo() == 'pagina'}" th:href="@{/admin/configuracoes(secao='paginas')}">
                         ← Todas as páginas <span th:text="'· ' + ${grupoDaPagina}">· Loja</span>
                     </a>

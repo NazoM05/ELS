@@ -350,6 +350,8 @@ public final class CatalogoPersonalizacao {
 				"Ligue ou desligue recursos da loja e escolha as ajudas de acessibilidade que os clientes podem usar.", null));
 		secoes.add(new Secao("campanhas", "Campanhas e coleções", "campanhas",
 				"Crie banners para a home e a página de uma nova coleção.", null));
+		secoes.add(new Secao("frete", "Frete e entrega", "frete",
+				"Ligue as transportadoras (Melhor Envio) e defina acréscimo e prazo extra.", null));
 		secoes.add(new Secao("textos", "Textos do site todo", "textos",
 				"Nome da loja, avisos, menu, carrinho, filtros e rodapé: aparecem em todas as páginas.", null));
 		secoes.add(new Secao("cores", "Cores de cada item", "cores",

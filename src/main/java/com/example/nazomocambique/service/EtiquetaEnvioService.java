@@ -52,8 +52,8 @@ public class EtiquetaEnvioService {
 
 	/** Código do serviço dos Correios do pedido (03298...), ou vazio quando ele usa a entrega padrão da loja. */
 	public static String codigoServico(Pedido p) {
-		String codigo = p.getServicoFreteCodigo();
-		if (codigo == null || codigo.isBlank()) {
+		String codigo = FreteService.codigoDosCorreios(p.getServicoFreteCodigo());
+		if (codigo.isBlank()) {
 			codigo = FreteService.codigoCorreios(p.getServicoFrete()).orElse("");
 		}
 		return codigo.matches("\\d{5}") ? codigo : "";
