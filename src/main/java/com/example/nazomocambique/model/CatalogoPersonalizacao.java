@@ -57,7 +57,7 @@ public final class CatalogoPersonalizacao {
 		}
 	}
 
-	/** Item do menu da tela de configurações. tipo: aparencia | textos | cores | pagina */
+	/** Item do menu da tela de configurações. tipo: aparencia | recursos | campanhas | textos | cores | indice | pagina */
 	public record Secao(String id, String nome, String tipo, String descricao, Pagina pagina) {
 	}
 
@@ -207,9 +207,6 @@ public final class CatalogoPersonalizacao {
 				pagina("inicio", "Início (vitrine)", "Página inicial com o catálogo de produtos.", "/home",
 						grupo("Página", opc("pg.inicio.titulo", "Nome da página (aba do navegador; vazio = só o nome da loja)", ""),
 								t("pg.inicio.tituloSecao", "Título da lista de produtos", "Produtos"))),
-				pagina("london", "Vitrine London (/london)", "Vitrine alternativa, sem carrinho.", "/london",
-						grupo("Página", opc("pg.london.titulo", "Nome da página (aba do navegador; vazio = só o nome da loja)", ""),
-								t("pg.london.tituloSecao", "Título da lista de produtos", "Produtos"))),
 				pagina("detalhes", "Detalhes do produto", "Página de cada produto (a aba mostra o nome do produto).", "/detalhes/1",
 						grupo("Topo", t("pg.detalhes.voltar", "Link voltar", "Voltar"),
 								opc("pg.detalhes.status", "Selo acima do nome", "Novo | +100 vendidos"),
@@ -357,6 +354,8 @@ public final class CatalogoPersonalizacao {
 				"Nome da loja, avisos, menu, carrinho, filtros e rodapé: aparecem em todas as páginas.", null));
 		secoes.add(new Secao("cores", "Cores de cada item", "cores",
 				"Cor de cada parte da interface em todas as páginas. Cada página pode trocar de novo na própria seção.", null));
+		secoes.add(new Secao("paginas", "Editar uma página específica", "indice",
+				"Escolha a página para mudar os textos e as cores só nela.", null));
 		for (Pagina p : PAGINAS) {
 			secoes.add(new Secao("pg-" + p.id(), p.nome(), "pagina", p.descricao(), p));
 		}
@@ -386,6 +385,57 @@ public final class CatalogoPersonalizacao {
 
 	public static Pagina pagina(String id) {
 		return PAGINAS_POR_ID.get(id);
+	}
+
+	/** Grupos do índice "Editar uma página específica": nome do grupo -> ids das páginas, na ordem de exibição. */
+	public static final String GRUPO_OUTRAS = "Outras";
+	private static final Map<String, List<String>> GRUPOS_DE_PAGINAS = new LinkedHashMap<>();
+
+	static {
+		GRUPOS_DE_PAGINAS.put("Loja", List.of("inicio", "detalhes", "favoritos"));
+		GRUPOS_DE_PAGINAS.put("Compra", List.of("checkout", "pedido"));
+		GRUPOS_DE_PAGINAS.put("Conta", List.of("login", "criarConta", "perfil"));
+		GRUPOS_DE_PAGINAS.put("Institucionais", List.of("sobre", "frete", "trocas", "privacidade"));
+		GRUPOS_DE_PAGINAS.put("Admin (telas só do administrador)", List.of("adminPedidos", "adminPedido",
+				"adminProdutos", "adminCadastrar", "adminEditar", "adminVisualizar", "adminConfig"));
+	}
+
+	/** Grupos e páginas do índice. Página que não estiver em nenhum grupo cai em "Outras" (nunca some do menu). */
+	public static Map<String, List<String>> gruposDePaginas() {
+		Map<String, List<String>> grupos = new LinkedHashMap<>();
+		java.util.Set<String> listadas = new java.util.HashSet<>();
+		GRUPOS_DE_PAGINAS.forEach((nome, ids) -> {
+			List<String> existentes = new ArrayList<>();
+			for (String id : ids) {
+				if (PAGINAS_POR_ID.containsKey(id)) {
+					existentes.add(id);
+					listadas.add(id);
+				}
+			}
+			if (!existentes.isEmpty()) {
+				grupos.put(nome, existentes);
+			}
+		});
+		List<String> restantes = new ArrayList<>();
+		for (Pagina p : PAGINAS) {
+			if (!listadas.contains(p.id())) {
+				restantes.add(p.id());
+			}
+		}
+		if (!restantes.isEmpty()) {
+			grupos.put(GRUPO_OUTRAS, restantes);
+		}
+		return grupos;
+	}
+
+	/** Nome do grupo de uma página (para o "voltar" da tela). */
+	public static String grupoDaPagina(String paginaId) {
+		for (Map.Entry<String, List<String>> e : gruposDePaginas().entrySet()) {
+			if (e.getValue().contains(paginaId)) {
+				return e.getKey();
+			}
+		}
+		return GRUPO_OUTRAS;
 	}
 
 	public static List<Secao> secoes() {

@@ -13,11 +13,8 @@
            continuam usando a lista completa abaixo. */
         var seletores = document.body.classList.contains('pg-inicio')
             ? ['.pg-inicio .promo-miami', '.pg-inicio .banner-card']
-            : document.body.classList.contains('pg-london')
-            ? ['.pg-london .promo-miami', '.pg-london .banner-card']
             : [
             'main > section', 'main > article', 'main > .container > section',
-            '.pg-london > section', '.pg-london > .container-produtos',
             '.secao-titulo', '.produto-card', '.categoria-card', '.colecao-card',
             '.banner-card', '.promo-miami', '.institucional-pagina .inst-topic-mark',
             '.institucional-pagina .inst-hero > *',

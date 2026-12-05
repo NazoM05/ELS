@@ -100,7 +100,7 @@ public class SecurityConfig {
 		.authorizeHttpRequests(auth -> auth 
 				// Públicas: login/cadastro, a vitrine (home, busca e detalhes do produto) e os arquivos que ela usa
 				.requestMatchers("/login", "/criar-conta", "/esqueci-senha", "/redefinir-senha", "/acesso-negado", "/error").permitAll()
-				.requestMatchers("/", "/home", "/london", "/outlet", "/pesquisa", "/detalhes/**", "/favoritos").permitAll()
+				.requestMatchers("/", "/home", "/outlet", "/pesquisa", "/detalhes/**", "/favoritos").permitAll()
 				// Coleções (Vice City, Tricolor, Urban Culture): públicas; o login só é pedido ao adicionar ao carrinho/comprar
 				.requestMatchers("/colecao/**").permitAll()
 				.requestMatchers("/sobre", "/frete-e-entrega", "/trocas-e-devolucoes", "/politica-de-privacidade").permitAll()

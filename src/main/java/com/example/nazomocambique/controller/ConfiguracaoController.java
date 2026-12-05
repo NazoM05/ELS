@@ -61,7 +61,15 @@ public class ConfiguracaoController {
 	public record GrupoCorTela(String nome, List<CorTela> itens, int alterados) {
 	}
 
-	public record ItemMenu(Secao secao, int alterados) {
+	/** Item do menu da esquerda: id da seção que ele abre, se é a atual e quantos itens estão fora do padrão. */
+	public record ItemMenu(String id, String nome, boolean atual, int alterados) {
+	}
+
+	/** Página listada no índice "Editar uma página específica". */
+	public record PaginaItem(String secaoId, String nome, String descricao, int alterados) {
+	}
+
+	public record GrupoPaginas(String nome, List<PaginaItem> paginas, int alterados) {
 	}
 
 	/** Modo de daltonismo como a tela precisa. */
@@ -109,14 +117,26 @@ public class ConfiguracaoController {
 		cores.put("Roxo", "#5B2A86");
 		model.addAttribute("coresPredefinidas", cores);
 
-		List<ItemMenu> menuGeral = new ArrayList<>();
-		List<ItemMenu> menuPaginas = new ArrayList<>();
+		// Menu enxuto: 5 entradas. Textos e cores do site todo são duas abas da mesma entrada, e as páginas
+		// (que são muitas) ficam atrás do índice "Editar uma página específica".
+		String atualId = atual.id();
+		boolean emPagina = "pagina".equals(atual.tipo());
+		int alteradosPaginas = 0;
 		for (Secao s : CatalogoPersonalizacao.secoes()) {
-			ItemMenu item = new ItemMenu(s, personalizacaoService.alteradosNaSecao(s));
-			("pagina".equals(s.tipo()) ? menuPaginas : menuGeral).add(item);
+			if ("pagina".equals(s.tipo())) {
+				alteradosPaginas += personalizacaoService.alteradosNaSecao(s);
+			}
 		}
-		model.addAttribute("menuGeral", menuGeral);
-		model.addAttribute("menuPaginas", menuPaginas);
+		int alteradosGeral = personalizacaoService.alteradosNaSecao(CatalogoPersonalizacao.secao("textos"))
+				+ personalizacaoService.alteradosNaSecao(CatalogoPersonalizacao.secao("cores"));
+		model.addAttribute("menu", List.of(
+				new ItemMenu("aparencia", "Cor principal e logo", "aparencia".equals(atualId), 0),
+				new ItemMenu("recursos", "Recursos e acessibilidade", "recursos".equals(atualId), 0),
+				new ItemMenu("campanhas", "Campanhas e coleções", "campanhas".equals(atualId), 0),
+				new ItemMenu("textos", "Textos e cores do site todo",
+						"textos".equals(atualId) || "cores".equals(atualId), alteradosGeral),
+				new ItemMenu("paginas", "Editar uma página específica", "paginas".equals(atualId) || emPagina,
+						alteradosPaginas)));
 		model.addAttribute("secaoAtual", atual);
 
 		Pagina pagina = atual.pagina();
@@ -124,6 +144,7 @@ public class ConfiguracaoController {
 			case "textos" -> model.addAttribute("gruposTexto", gruposTexto(CatalogoPersonalizacao.textosGerais()));
 			case "cores" -> model.addAttribute("gruposCor", gruposCor(null));
 			case "pagina" -> {
+				model.addAttribute("grupoDaPagina", CatalogoPersonalizacao.grupoDaPagina(pagina.id()));
 				model.addAttribute("gruposTexto", gruposTexto(pagina.grupos()));
 				model.addAttribute("gruposCor", gruposCor(pagina));
 			}
@@ -133,10 +154,11 @@ public class ConfiguracaoController {
 					new ModoDaltonismo("tritanopia", "Tritanopia", "dificuldade com azul"),
 					new ModoDaltonismo("acromatopsia", "Escala de cinza", "sem cores")));
 			case "campanhas" -> carregarCampanhas(model, editar);
+			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());
 			default -> {
 			}
 		}
-		if ("recursos".equals(atual.tipo()) || "campanhas".equals(atual.tipo())) {
+		if (List.of("recursos", "campanhas", "indice").contains(atual.tipo())) {
 			model.addAttribute("urlPrevia", null);
 			return "admin/configuracoes";
 		}
@@ -179,7 +201,7 @@ public class ConfiguracaoController {
 	public String salvarPersonalizacao(@RequestParam String secao, @RequestParam Map<String, String> valores,
 			RedirectAttributes redirect) {
 		Secao s = CatalogoPersonalizacao.secao(secao);
-		if (s == null || "aparencia".equals(s.tipo()) || "recursos".equals(s.tipo()) || "campanhas".equals(s.tipo())) {
+		if (s == null || !List.of("textos", "cores", "pagina").contains(s.tipo())) {
 			return "redirect:/admin/configuracoes";
 		}
 		try {
@@ -198,7 +220,7 @@ public class ConfiguracaoController {
 	@PostMapping("/personalizacao/restaurar")
 	public String restaurarPersonalizacao(@RequestParam String secao, RedirectAttributes redirect) {
 		Secao s = CatalogoPersonalizacao.secao(secao);
-		if (s == null || "aparencia".equals(s.tipo()) || "recursos".equals(s.tipo()) || "campanhas".equals(s.tipo())) {
+		if (s == null || !List.of("textos", "cores", "pagina").contains(s.tipo())) {
 			return "redirect:/admin/configuracoes";
 		}
 		try {
@@ -317,6 +339,22 @@ public class ConfiguracaoController {
 		}
 		redirect.addAttribute("secao", SECAO_CAMPANHAS);
 		return "redirect:/admin/configuracoes";
+	}
+
+	private List<GrupoPaginas> gruposDePaginas() {
+		List<GrupoPaginas> grupos = new ArrayList<>();
+		for (Map.Entry<String, List<String>> e : CatalogoPersonalizacao.gruposDePaginas().entrySet()) {
+			List<PaginaItem> itens = new ArrayList<>();
+			int total = 0;
+			for (String id : e.getValue()) {
+				CatalogoPersonalizacao.Pagina p = CatalogoPersonalizacao.pagina(id);
+				int alterados = personalizacaoService.alteradosNaSecao(CatalogoPersonalizacao.secao("pg-" + id));
+				total += alterados;
+				itens.add(new PaginaItem("pg-" + id, p.nome(), p.descricao(), alterados));
+			}
+			grupos.add(new GrupoPaginas(e.getKey(), itens, total));
+		}
+		return grupos;
 	}
 
 	private void carregarCampanhas(Model model, String editar) {

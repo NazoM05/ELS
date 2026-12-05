@@ -46,16 +46,6 @@ public class PageController {
 		return "berzerk";
 	}
 	
-	@GetMapping({"/london"})
-	public String london(@RequestParam(required = false) String busca,
-			@RequestParam(required = false) String categoria,
-			@RequestParam(required = false) String genero,
-			@RequestParam(required = false) String ordem,
-			@RequestParam(required = false) String pagina, Model model) {
-		carregarCatalogo(model, "/london", busca, categoria, genero, ordem, pagina);
-		return "home";
-	}
-
 	@GetMapping("/colecao/vice-city")
 	public String colecaoViceCity(@RequestParam(required = false) String busca,
 			@RequestParam(required = false) String categoria,
