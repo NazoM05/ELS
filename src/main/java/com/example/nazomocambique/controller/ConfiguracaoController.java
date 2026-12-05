@@ -1,11 +1,13 @@
 package com.example.nazomocambique.controller;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,11 +26,17 @@ import com.example.nazomocambique.model.CatalogoPersonalizacao.GrupoCores;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.ItemCor;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Pagina;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Secao;
+import com.example.nazomocambique.config.CorreiosProperties;
 import com.example.nazomocambique.model.Campanha;
+import com.example.nazomocambique.model.FreteConfig;
+import com.example.nazomocambique.model.Pacote;
 import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.model.Recursos;
 import com.example.nazomocambique.service.AparenciaService;
 import com.example.nazomocambique.service.CampanhaService;
+import com.example.nazomocambique.service.CotacaoMelhorEnvio;
+import com.example.nazomocambique.service.FreteConfigService;
+import com.example.nazomocambique.service.MelhorEnvioIndisponivelException;
 import com.example.nazomocambique.service.ProdutoService;
 import com.example.nazomocambique.service.RecursosService;
 import com.example.nazomocambique.service.PersonalizacaoService;
@@ -87,9 +95,17 @@ public class ConfiguracaoController {
 	private final RecursosService recursosService;
 	private final CampanhaService campanhaService;
 	private final ProdutoService produtoService;
+	private final FreteConfigService freteConfigService;
+	private final CotacaoMelhorEnvio cotacaoMelhorEnvio;
+	private final CorreiosProperties correiosProperties;
 
 	public ConfiguracaoController(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService,
-			RecursosService recursosService, CampanhaService campanhaService, ProdutoService produtoService) {
+			RecursosService recursosService, CampanhaService campanhaService, ProdutoService produtoService,
+			FreteConfigService freteConfigService, CotacaoMelhorEnvio cotacaoMelhorEnvio,
+			CorreiosProperties correiosProperties) {
+		this.freteConfigService = freteConfigService;
+		this.cotacaoMelhorEnvio = cotacaoMelhorEnvio;
+		this.correiosProperties = correiosProperties;
 		this.aparenciaService = aparenciaService;
 		this.personalizacaoService = personalizacaoService;
 		this.recursosService = recursosService;
@@ -133,6 +149,7 @@ public class ConfiguracaoController {
 				new ItemMenu("aparencia", "Cor principal e logo", "aparencia".equals(atualId), 0),
 				new ItemMenu("recursos", "Recursos e acessibilidade", "recursos".equals(atualId), 0),
 				new ItemMenu("campanhas", "Campanhas e coleções", "campanhas".equals(atualId), 0),
+				new ItemMenu("frete", "Frete e entrega", "frete".equals(atualId), 0),
 				new ItemMenu("textos", "Textos e cores do site todo",
 						"textos".equals(atualId) || "cores".equals(atualId), alteradosGeral),
 				new ItemMenu("paginas", "Editar uma página específica", "paginas".equals(atualId) || emPagina,
@@ -154,11 +171,17 @@ public class ConfiguracaoController {
 					new ModoDaltonismo("tritanopia", "Tritanopia", "dificuldade com azul"),
 					new ModoDaltonismo("acromatopsia", "Escala de cinza", "sem cores")));
 			case "campanhas" -> carregarCampanhas(model, editar);
+			case "frete" -> {
+				model.addAttribute("frete", freteConfigService.obter());
+				model.addAttribute("transportadoras", FreteConfig.TRANSPORTADORAS);
+				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
+				model.addAttribute("cepReserva", correiosProperties.cepOrigem());
+			}
 			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());
 			default -> {
 			}
 		}
-		if (List.of("recursos", "campanhas", "indice").contains(atual.tipo())) {
+		if (List.of("recursos", "campanhas", "frete", "indice").contains(atual.tipo())) {
 			model.addAttribute("urlPrevia", null);
 			return "admin/configuracoes";
 		}
@@ -231,6 +254,73 @@ public class ConfiguracaoController {
 			redirect.addFlashAttribute("erro", "Não foi possível restaurar o padrão. Tente novamente.");
 		}
 		redirect.addAttribute("secao", s.id());
+		return "redirect:/admin/configuracoes";
+	}
+
+	// ---------- frete e entrega ----------
+
+	@PostMapping("/frete/salvar")
+	public String salvarFrete(@RequestParam(required = false) String melhorEnvio,
+			@RequestParam(defaultValue = "sandbox") String ambiente, @RequestParam(defaultValue = "") String cepOrigem,
+			@RequestParam(required = false) List<String> transportadoras,
+			@RequestParam(defaultValue = "0") String acrescimo, @RequestParam(defaultValue = "0") String diasExtras,
+			RedirectAttributes redirect) {
+		try {
+			BigDecimal extra = new BigDecimal(acrescimo.trim().replace(',', '.'));
+			freteConfigService.salvar(new FreteConfig(melhorEnvio != null, ambiente, cepOrigem,
+					new HashSet<>(transportadoras == null ? List.<String>of() : transportadoras), extra,
+					Integer.parseInt(diasExtras.trim())));
+			redirect.addFlashAttribute("sucesso", "Frete salvo. As opções do checkout já seguem estas escolhas.");
+		} catch (NumberFormatException e) {
+			redirect.addFlashAttribute("erro", "Confira o acréscimo e os dias extras: use só números.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível salvar o frete. Tente novamente.");
+		}
+		redirect.addAttribute("secao", "frete");
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/frete/restaurar")
+	public String restaurarFrete(RedirectAttributes redirect) {
+		try {
+			freteConfigService.restaurarPadrao();
+			redirect.addFlashAttribute("sucesso", "Frete voltou ao padrão (Melhor Envio desligado).");
+		} catch (Exception e) {
+			e.printStackTrace();
+			redirect.addFlashAttribute("erro", "Não foi possível restaurar o frete. Tente novamente.");
+		}
+		redirect.addAttribute("secao", "frete");
+		return "redirect:/admin/configuracoes";
+	}
+
+	/** Faz uma cotação de verdade (CEP de origem para o centro de São Paulo) e conta o que voltou, por transportadora. */
+	@PostMapping("/frete/testar")
+	public String testarFrete(RedirectAttributes redirect) {
+		FreteConfig cfg = freteConfigService.obter();
+		String origem = cfg.cepOrigem().isEmpty() ? correiosProperties.cepOrigem() : cfg.cepOrigem();
+		if (!cotacaoMelhorEnvio.configurado()) {
+			redirect.addFlashAttribute("erro", "O token ainda não está configurado: defina MELHOR_ENVIO_TOKEN no servidor (Render).");
+		} else if (origem.length() != 8) {
+			redirect.addFlashAttribute("erro", "Informe o CEP de origem antes de testar.");
+		} else {
+			try {
+				var servicos = cotacaoMelhorEnvio.cotar(cfg.ambiente(), origem, "01310100", new Pacote(300, 25, 20, 4),
+						new BigDecimal("100.00"));
+				Map<String, Integer> porEmpresa = new LinkedHashMap<>();
+				servicos.forEach(sv -> porEmpresa.merge(sv.empresa(), 1, Integer::sum));
+				redirect.addFlashAttribute(servicos.isEmpty() ? "erro" : "sucesso", servicos.isEmpty()
+						? "Conexão ok, mas nenhum serviço respondeu para esse CEP de origem. Confira o CEP e as transportadoras da sua conta."
+						: "Conexão ok (" + (FreteConfig.PRODUCAO.equals(cfg.ambiente()) ? "produção" : "sandbox") + "): "
+								+ servicos.size() + " serviço(s) responderam — " + porEmpresa.entrySet().stream()
+										.map(e -> e.getKey() + " (" + e.getValue() + ")").collect(Collectors.joining(", ")) + ".");
+			} catch (MelhorEnvioIndisponivelException e) {
+				redirect.addFlashAttribute("erro", e.getMessage());
+			}
+		}
+		redirect.addAttribute("secao", "frete");
 		return "redirect:/admin/configuracoes";
 	}
 

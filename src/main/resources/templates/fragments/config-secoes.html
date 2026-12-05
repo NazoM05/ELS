@@ -76,6 +76,71 @@
     <script th:src="@{/js/config-recursos.js(v=1)}" defer></script>
 </section>
 
+<!-- ===================== Frete e entrega ===================== -->
+<section th:fragment="frete" class="cadastro-form-box">
+    <h2>Frete e entrega</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Com o Melhor Envio ligado, o cliente escolhe entre as transportadoras que você marcar, com preço e prazo calculados na hora. Se a cotação falhar, o checkout usa a entrega padrão e nunca fica sem frete.</p>
+
+    <form th:action="@{/admin/configuracoes/frete/salvar}" method="post" class="cfg-form" id="formFrete">
+
+        <fieldset class="cfg-bloco">
+            <legend>Melhor Envio</legend>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="fr-liga">Cotar as transportadoras pelo Melhor Envio</strong><span>Desligado, a loja usa os Correios (se houver contrato) ou a entrega padrão.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="melhorEnvio" id="freteLiga" th:checked="${frete.melhorEnvio()}" aria-labelledby="fr-liga"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div id="freteOpcoes" class="cfg-sub">
+                <p class="frete-token" th:classappend="${tokenConfigurado} ? 'frete-token-ok' : 'frete-token-falta'">
+                    <strong th:text="${tokenConfigurado} ? 'Token configurado no servidor' : 'Token ainda não configurado'">Token</strong>
+                    <span th:text="${tokenConfigurado} ? 'A chave fica só nas variáveis de ambiente e nunca aparece nesta tela.' : 'Crie o token no Melhor Envio e salve como variável MELHOR_ENVIO_TOKEN no Render. Por segurança ele não é digitado aqui.'">texto</span>
+                </p>
+
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong>Ambiente</strong><span>Sandbox é para testar (o token do sandbox não cobra nada). Use produção quando for vender de verdade, com o token de produção.</span></div>
+                    <div class="frete-ambiente">
+                        <label><input type="radio" name="ambiente" value="sandbox" th:checked="${frete.ambiente() == 'sandbox'}"> Sandbox (testes)</label>
+                        <label><input type="radio" name="ambiente" value="producao" th:checked="${frete.ambiente() == 'producao'}"> Produção</label>
+                    </div>
+                </div>
+
+                <div class="cfg-texto"><strong>Transportadoras</strong><span>Marque as que o cliente pode escolher. Só aparecem as que a sua conta do Melhor Envio atende.</span></div>
+                <div class="cfg-modos">
+                    <label class="cfg-modo" th:each="t : ${transportadoras}">
+                        <input type="checkbox" name="transportadoras" th:value="${t.id()}" th:checked="${frete.transportadoras().contains(t.id())}">
+                        <span><b th:text="${t.nome()}">Correios</b></span>
+                    </label>
+                </div>
+
+                <div class="frete-campos">
+                    <label class="frete-campo">CEP de origem
+                        <input type="text" name="cepOrigem" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="00000-000"
+                               th:value="${frete.cepOrigem()}">
+                        <small th:text="${#strings.isEmpty(cepReserva)} ? 'De onde a loja despacha os pedidos.' : 'Vazio usa o CEP dos Correios já configurado.'">De onde a loja despacha</small>
+                    </label>
+                    <label class="frete-campo">Acréscimo por envio (R$)
+                        <input type="text" name="acrescimo" inputmode="decimal" th:value="${#numbers.formatDecimal(frete.acrescimo(), 1, 'POINT', 2, 'COMMA')}">
+                        <small>Somado ao preço de cada opção (embalagem, manuseio).</small>
+                    </label>
+                    <label class="frete-campo">Dias extras no prazo
+                        <input type="number" name="diasExtras" min="0" max="30" th:value="${frete.diasExtras()}">
+                        <small>Tempo para separar e embalar antes de postar.</small>
+                    </label>
+                </div>
+                <p class="adm-ajuda">O frete grátis continua valendo como hoje (R$&nbsp;99 no Sul e R$&nbsp;250 nas demais regiões) e cobre a opção mais barata.</p>
+            </div>
+        </fieldset>
+
+        <div class="adm-acoes config-acoes">
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/frete/restaurar}" formnovalidate
+                    onclick="return confirm('Voltar o frete ao padrão? O Melhor Envio fica desligado.');">Restaurar padrão</button>
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/frete/testar}" formnovalidate>Testar conexão</button>
+            <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn">Salvar alterações</button>
+        </div>
+    </form>
+    <script th:src="@{/js/config-frete.js(v=1)}" defer></script>
+</section>
+
 <!-- ===================== Campanhas e coleções ===================== -->
 <section th:fragment="campanhas" class="cadastro-form-box">
     <h2>Campanhas e coleções</h2>

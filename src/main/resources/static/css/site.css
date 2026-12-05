@@ -6636,3 +6636,17 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .config-pgs-lista strong { font: 700 14px var(--font-body); }
 .config-pgs-lista a > span:not(.config-contador) { grid-column: 1; font: 500 12px/1.4 var(--font-body); color: var(--muted); }
 .config-pgs-lista .config-contador { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Configurações > Frete e entrega */
+.frete-token { display: flex; flex-direction: column; gap: 2px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; font-size: 13px; line-height: 1.45; }
+.frete-token strong { color: var(--ink); }
+.frete-token span { color: var(--muted); }
+.frete-token-ok { border-left-color: #1F7A4D; }
+.frete-token-falta { border-left-color: #E8590C; }
+.frete-ambiente { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink); }
+.frete-ambiente label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.frete-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0 10px; }
+.frete-campo { display: flex; flex-direction: column; gap: 5px; color: var(--ink); font: 800 12px var(--font-body); letter-spacing: .04em; }
+.frete-campo input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 400 15px var(--font-body); }
+.frete-campo small { color: var(--muted); font: 400 12px/1.4 var(--font-body); letter-spacing: 0; }
+@media (max-width: 760px) { .frete-campos { grid-template-columns: 1fr; } }

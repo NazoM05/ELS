@@ -39,6 +39,16 @@ class ConfiguracoesCampanhasTelaTests {
 	}
 
 	@Test
+	void adminAbreFreteEEntregaSemMostrarToken() throws Exception {
+		mvc.perform(get("/admin/configuracoes").param("secao", "frete").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Melhor Envio")))
+				.andExpect(content().string(containsString("MELHOR_ENVIO_TOKEN")))
+				.andExpect(content().string(containsString("Testar conexão")))
+				.andExpect(content().string(containsString("Azul Cargo Express")));
+	}
+
+	@Test
 	void clienteNaoAbreAsConfiguracoes() throws Exception {
 		mvc.perform(get("/admin/configuracoes").param("secao", "campanhas").with(user("cliente").roles("USUARIO")))
 				.andExpect(status().is3xxRedirection()); // acesso negado leva para /acesso-negado
