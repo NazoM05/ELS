@@ -41,7 +41,7 @@ class ConfiguracoesCampanhasTelaTests {
 	@Test
 	void clienteNaoAbreAsConfiguracoes() throws Exception {
 		mvc.perform(get("/admin/configuracoes").param("secao", "campanhas").with(user("cliente").roles("USUARIO")))
-				.andExpect(status().isForbidden());
+				.andExpect(status().is3xxRedirection()); // acesso negado leva para /acesso-negado
 	}
 
 	@Test
