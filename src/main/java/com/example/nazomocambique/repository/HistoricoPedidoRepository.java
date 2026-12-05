@@ -2,6 +2,8 @@ package com.example.nazomocambique.repository;
 
 import java.time.LocalDateTime;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,4 +34,11 @@ public interface HistoricoPedidoRepository extends JpaRepository<HistoricoPedido
 	Page<HistoricoPedido> buscar(@Param("codigo") String codigo, @Param("usuario") String usuario,
 			@Param("etapa") StatusPedido etapa, @Param("desde") LocalDateTime desde, @Param("ate") LocalDateTime ate,
 			@Param("soEtapas") boolean soEtapas, Pageable pageable);
+
+	/** Envios e entregas dos pedidos já entregues (pedido, estado, etapa, quando), em ordem: base do prazo real por estado. */
+	@Query("select p.id, p.uf, h.status, h.criadoEm from HistoricoPedido h join h.pedido p "
+			+ "where p.status = com.example.nazomocambique.model.StatusPedido.ENTREGUE "
+			+ "and h.status in (com.example.nazomocambique.model.StatusPedido.ENVIADO, com.example.nazomocambique.model.StatusPedido.ENTREGUE) "
+			+ "order by p.id, h.id")
+	List<Object[]> eventosDeEntrega();
 }
