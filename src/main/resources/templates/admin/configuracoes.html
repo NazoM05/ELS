@@ -164,8 +164,8 @@
                 </th:block>
 
                 <!-- Textos e cores (site todo ou uma página) -->
-                <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{admin/config-secoes :: recursos}"></th:block></th:block>
-                <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{admin/config-secoes :: campanhas}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{fragments/config-secoes :: recursos}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{fragments/config-secoes :: campanhas}"></th:block></th:block>
 
                 <!-- Textos e cores (site todo ou uma página) -->
                 <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas'}">
