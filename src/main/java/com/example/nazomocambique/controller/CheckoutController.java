@@ -343,9 +343,9 @@ public class CheckoutController {
 
 	// Regras de frete para a tela recalcular frete e total ao trocar o estado (o servidor confere de novo ao confirmar)
 	private void freteNaTela(Model model) {
-		model.addAttribute("freteGratisSul", PedidoService.FRETE_GRATIS_SUL);
-		model.addAttribute("freteGratisDemais", PedidoService.FRETE_GRATIS_DEMAIS);
-		model.addAttribute("valorFrete", PedidoService.VALOR_FRETE);
+		model.addAttribute("freteGratisSul", PedidoService.regrasFrete().gratisSul());
+		model.addAttribute("freteGratisDemais", PedidoService.regrasFrete().gratisDemais());
+		model.addAttribute("valorFrete", PedidoService.regrasFrete().valorPadrao());
 		model.addAttribute("ufsSul", String.join(",", PedidoService.UFS_SUL));
 	}
 

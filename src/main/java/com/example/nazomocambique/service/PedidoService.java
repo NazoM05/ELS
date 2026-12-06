@@ -41,7 +41,19 @@ import com.example.nazomocambique.repository.UsuarioRepository;
 @Service
 public class PedidoService {
 
-	/** Frete grátis para a região Sul (PR, SC, RS) a partir deste subtotal. */
+	/** Valores em uso (editáveis em Configurações > Frete e entrega; ver FreteConfigService). */
+	private static volatile com.example.nazomocambique.model.RegrasFrete regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+
+	public static com.example.nazomocambique.model.RegrasFrete regrasFrete() {
+		return regras;
+	}
+
+	/** Chamado pelo FreteConfigService ao carregar e ao salvar as configurações. */
+	public static void usarRegras(com.example.nazomocambique.model.RegrasFrete novas) {
+		regras = novas == null ? com.example.nazomocambique.model.RegrasFrete.PADRAO : novas;
+	}
+
+	/** Padrão do frete grátis para a região Sul (PR, SC, RS). */
 	public static final BigDecimal FRETE_GRATIS_SUL = new BigDecimal("99.00");
 	/** Frete grátis para os demais estados a partir deste subtotal. */
 	public static final BigDecimal FRETE_GRATIS_DEMAIS = new BigDecimal("250.00");
@@ -331,13 +343,13 @@ public class PedidoService {
 		return EmbalagemFrete.montar(unidades);
 	}
 
-	/** Subtotal mínimo para frete grátis no estado: R$ 99 no Sul, R$ 250 no resto do Brasil; null = estado não informado. */
+	/** Subtotal mínimo para frete grátis no estado (padrão R$ 99 no Sul, R$ 250 no resto); null = estado não informado. */
 	public static BigDecimal minimoFreteGratis(String uf) {
 		String sigla = uf == null ? "" : uf.trim().toUpperCase();
 		if (!UFS.contains(sigla)) {
 			return null;
 		}
-		return UFS_SUL.contains(sigla) ? FRETE_GRATIS_SUL : FRETE_GRATIS_DEMAIS;
+		return UFS_SUL.contains(sigla) ? regras.gratisSul() : regras.gratisDemais();
 	}
 
 	/**
@@ -352,7 +364,7 @@ public class PedidoService {
 		if (subtotal.signum() == 0 || subtotal.compareTo(minimo) >= 0) {
 			return BigDecimal.ZERO.setScale(2);
 		}
-		return VALOR_FRETE;
+		return regras.valorPadrao();
 	}
 
 	/** Preço sem o desconto do Outlet (mostrado riscado no resumo quando o item está em promoção). */

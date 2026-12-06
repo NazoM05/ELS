@@ -506,7 +506,7 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (1) Configurações > Frete e entrega: cotação de várias transportadoras pelo Melhor Envio (Correios, Jadlog, Azul, Loggi,
   LATAM, Buslog) ligáveis uma a uma, ambiente sandbox/produção, CEP de origem, acréscimo e dias extras, teste de conexão;
   token só pela variável `MELHOR_ENVIO_TOKEN`; sem token/desligado/fora do ar o checkout usa Correios ou a entrega padrão.
-  Frete grátis segue fixo (R$ 99 Sul, R$ 250 demais) — tornar editável é item aberto. Opção `ME-1`/`ME-2` mapeia para os
+  Frete grátis: editável desde 2026-12-05 (ver entrada própria). Opção `ME-1`/`ME-2` mapeia para os
   códigos 03298/03220 da etiqueta dos Correios. Falta validar com token real no sandbox e em produção.
   Arquivos: `service/{FreteService,FreteConfigService,MelhorEnvioClient,CotacaoMelhorEnvio}.java`, `model/FreteConfig.java`,
   `config/MelhorEnvioProperties.java`, `controller/ConfiguracaoController.java`, `fragments/config-secoes.html`, `config-frete.js`.
@@ -514,6 +514,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-05 — Frete grátis e frete fixo editáveis (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Configurações > Frete e entrega ganhou o bloco "Frete grátis e frete fixo" (mínimo no Sul, nos demais estados e frete fixo),
+  gravado em `uploads/config/frete.properties` (`RegrasFrete`, `FreteConfigService.salvar(config, regras)`); checkout, página
+  Frete e Entrega e cotação usam os valores salvos (`PedidoService.regrasFrete()`); padrão continua R$ 99 / R$ 250 / R$ 19,90.
+  Teste: `FreteMelhorEnvioTests.freteGratisEditavelValeNoCheckoutEVoltaAoPadrao`.
 
 - 2026-12-05 — Estornos com estados e reprocessamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   `pedido.estorno_status` (SOLICITADO, EM_PROCESSAMENTO, CONFIRMADO, FALHOU), `estorno_tentativas`, `estorno_proxima_em`;

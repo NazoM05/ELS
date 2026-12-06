@@ -45,17 +45,17 @@ public class InstitucionalController {
 	// Valores de frete vêm da mesma regra da finalização da compra, então a página nunca fica desatualizada
 	@ModelAttribute("freteGratisSul")
 	public BigDecimal freteGratisSul() {
-		return PedidoService.FRETE_GRATIS_SUL;
+		return PedidoService.regrasFrete().gratisSul();
 	}
 
 	@ModelAttribute("freteGratisDemais")
 	public BigDecimal freteGratisDemais() {
-		return PedidoService.FRETE_GRATIS_DEMAIS;
+		return PedidoService.regrasFrete().gratisDemais();
 	}
 
 	@ModelAttribute("valorFrete")
 	public BigDecimal valorFrete() {
-		return PedidoService.VALOR_FRETE;
+		return PedidoService.regrasFrete().valorPadrao();
 	}
 
 	@GetMapping("/sobre")
