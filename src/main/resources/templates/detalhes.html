@@ -183,22 +183,22 @@
                     <div class="vantagem-item">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"></path><path d="M17 9h4l3 3v4a2 2 0 0 1-2 2h-2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
                         <div>
-                            <strong th:text="${txt['pg.detalhes.freteDestaque']} ?: 'Frete Grátis'">Frete Grátis</strong>
-                            <span th:text="${txt['pg.detalhes.freteTexto']} ?: 'Para pedidos acima de R$ 99'">Regiões selecionadas</span>
+                            <strong th:text="${txt['pg.detalhes.freteDestaque']}">Frete grátis</strong>
+                            <span th:text="${txt['pg.detalhes.freteTexto']}">Regiões selecionadas</span>
                         </div>
                     </div>
                     <div class="vantagem-item">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <div>
-                            <strong>Envio Rápido</strong>
-                            <span th:text="${txt['pg.detalhes.prazo']} ?: 'Postagem expressa em até 24h'">Postagem rápida</span>
+                            <strong th:text="${txt['pg.detalhes.prazoDestaque']}">Envio rápido</strong>
+                            <span th:text="${txt['pg.detalhes.prazo']}">Postagem rápida</span>
                         </div>
                     </div>
                     <div class="vantagem-item">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         <div>
-                            <strong>Compra Garantida</strong>
-                            <span>Garantia de 7 dias para devolução</span>
+                            <strong th:text="${txt['pg.detalhes.garantiaDestaque']}">Compra garantida</strong>
+                            <span th:text="${txt['pg.detalhes.garantiaTexto']}">Garantia de 7 dias para devolução</span>
                         </div>
                     </div>
                 </div>
@@ -236,8 +236,8 @@
                         <span th:text="${'R$ ' + #numbers.formatDecimal(rec.preco, 1, 'POINT', 2, 'COMMA')}"></span>
                     </p>
 
-                    <p class="parcelamento" th:if="${rec.preco instanceof T(java.lang.Number)}"
-                       th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal(rec.preco / 12, 1, 'POINT', 2, 'COMMA')}"></p>
+                    <p class="parcelamento" th:if="${recursos.mostraParcelamento() and rec.preco instanceof T(java.lang.Number)}"
+                       th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal(rec.preco / recursos.parcelas(), 1, 'POINT', 2, 'COMMA')}"></p>
                 </div>
             </div>
         </section>

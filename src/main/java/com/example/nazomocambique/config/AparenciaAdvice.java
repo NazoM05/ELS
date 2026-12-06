@@ -11,6 +11,8 @@ import com.example.nazomocambique.model.Campanha;
 import com.example.nazomocambique.model.Recursos;
 import com.example.nazomocambique.service.AparenciaService;
 import com.example.nazomocambique.service.CampanhaService;
+import com.example.nazomocambique.service.PedidoService;
+import com.example.nazomocambique.service.TextosDinamicos;
 import com.example.nazomocambique.service.RecursosService;
 import com.example.nazomocambique.service.PersonalizacaoService;
 import com.example.nazomocambique.repository.ConfiguracaoCashbackRepository;
@@ -20,6 +22,9 @@ import com.example.nazomocambique.repository.ConfiguracaoCashbackRepository;
  *   site               identidade visual (cor e logo)
  *   txt                textos do site (personalizados ou padrão), por chave: ${txt['pg.login.h2']}
  *   anuncios           avisos da barra do topo que não estão em branco
+ *   colecoesMenu       coleções no ar (menu lateral e rodapé), na ordem de Configurações › Campanhas
+ *   redes, whatsappLink  links do rodapé validados (só https e wa.me)
+ * Os textos já chegam com {freteSul}, {freteDemais}, {freteFixo} e {parcelas} trocados (ver TextosDinamicos).
  *   personalizacaoCss  cores personalizadas de cada item e de cada página
  */
 @ControllerAdvice
@@ -57,12 +62,39 @@ public class AparenciaAdvice {
 
 	@ModelAttribute("txt")
 	public Map<String, String> txt() {
-		return personalizacaoService.textos();
+		return TextosDinamicos.aplicar(personalizacaoService.textos(), PedidoService.regrasFrete(),
+				recursosService.obter().parcelas());
 	}
 
 	@ModelAttribute("anuncios")
 	public List<String> anuncios() {
-		return personalizacaoService.anuncios();
+		return TextosDinamicos.anuncios(personalizacaoService.anuncios(), PedidoService.regrasFrete(),
+				recursosService.obter().parcelas());
+	}
+
+	/** Coleções que aparecem no menu lateral e no rodapé: as campanhas no ar (nome e link vêm da campanha). */
+	@ModelAttribute("colecoesMenu")
+	public List<Campanha> colecoesMenu() {
+		java.time.LocalDate hoje = CampanhaService.hoje();
+		return campanhaService.todas().stream().filter(c -> c.noAr(hoje)).toList();
+	}
+
+	/** Redes sociais do rodapé: só os endereços https preenchidos em Configurações › Textos do site. */
+	@ModelAttribute("redes")
+	public Map<String, String> redes() {
+		Map<String, String> r = new java.util.LinkedHashMap<>();
+		for (String rede : List.of("Facebook", "Instagram", "Tiktok", "Youtube")) {
+			String link = TextosDinamicos.linkRede(personalizacaoService.texto("geral.rede" + rede));
+			if (link != null) {
+				r.put(rede, link);
+			}
+		}
+		return r;
+	}
+
+	@ModelAttribute("whatsappLink")
+	public String whatsappLink() {
+		return TextosDinamicos.linkWhatsapp(personalizacaoService.texto("geral.whatsappNumero"));
 	}
 
 	@ModelAttribute("cashbackAtivo")

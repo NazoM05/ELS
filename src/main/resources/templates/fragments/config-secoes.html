@@ -28,6 +28,10 @@
                 <div class="cfg-texto"><strong id="rt-carrossel">Carrossel de banners na home</strong><span>As campanhas no ar aparecem no topo da home. Desligado, a home mostra só os produtos.</span></div>
                 <label class="cfg-sw"><input type="checkbox" name="carrossel" th:checked="${recursos.carrossel()}" aria-labelledby="rt-carrossel"><i aria-hidden="true"></i></label>
             </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><label for="rtParcelas"><strong>Parcelamento sem juros anunciado</strong></label><span>Número de vezes mostrado nos cards ("Até 3x de R$ ...") e nos textos com <code>{parcelas}</code>. Use 1 para não anunciar parcelamento.</span></div>
+                <input type="number" id="rtParcelas" name="parcelas" class="cfg-numero" min="1" max="12" step="1" required th:value="${recursos.parcelas()}">
+            </div>
         </fieldset>
 
         <fieldset class="cfg-bloco">
@@ -312,7 +316,7 @@
 <!-- ===================== Campanhas e coleções ===================== -->
 <section th:fragment="campanhas" class="cadastro-form-box">
     <h2>Campanhas e coleções</h2>
-    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher. O nome, a frase e a imagem também formam a faixa do topo da página da coleção: para mudar o texto da Vice City, do Tricolor ou da Urban Culture, clique em Editar na campanha.</p>
+    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher. O nome, a frase e a imagem também formam a faixa do topo da página da coleção: para mudar o texto da Vice City, do Tricolor ou da Urban Culture, clique em Editar na campanha. As campanhas no ar também aparecem, com o mesmo nome e na mesma ordem, no menu lateral e na coluna "Coleções" do rodapé.</p>
 
     <ul class="camp-lista" aria-label="Campanhas">
         <li class="camp-item" th:each="c : ${campanhas}">
