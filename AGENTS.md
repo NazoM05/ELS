@@ -532,6 +532,11 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Página do erro 404 (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): `templates/error/404.html`
+  (o Spring Boot usa sozinho), no mesmo molde do acesso negado, com o mascote segurança confuso embaixo da placa
+  (`static/img/mascote-perdido.png`) e o título "Opa, parece que perdemos o rastro...". CSS `.perdido-titulo`
+  (`v=20261206-404`). Teste `PaginaNaoEncontradaTests`.
+
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
   no lugar do título fixo no código; tudo vem de Configurações › Campanhas e coleções (Editar). Frase da Urban Culture trocada
