@@ -45,6 +45,10 @@ import com.example.nazomocambique.service.PedidoService;
 @Controller
 public class CheckoutController {
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.CarrinhoContaService carrinhoConta;
+
+
 	private static final Logger log = LoggerFactory.getLogger(CheckoutController.class);
 
 	private final PedidoService pedidoService;
@@ -176,6 +180,9 @@ public class CheckoutController {
 		}
 		try {
 			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback, cupom);
+			if (carrinhoConta != null) {
+				carrinhoConta.limpar(usuario.getId()); // a compra saiu: o carrinho da conta zera (em todos os aparelhos)
+			}
 			// O pedido já está gravado. Se o Pix falhar, a tela do pedido oferece "Gerar Pix" de novo.
 			if (pagamentoService.disponivel()) {
 				try {

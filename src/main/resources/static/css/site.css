@@ -1129,6 +1129,14 @@ th.listagem-col-acoes { text-align: right; }
 .rodape-col h4:not(:first-child) { margin-top: 36px; }
 .rodape-col a { display: block; padding: 7px 0; color: var(--primary-soft); font: 500 14px var(--font-body); text-decoration: none; overflow-wrap: anywhere; transition: color .15s; }
 .rodape-col a:hover { color: var(--primary-contrast); }
+/* Admin › Ações no painel */
+.acoes-busca { margin: 0 0 16px; }
+.acoes-busca-rotulo { display: block; margin: 0 0 6px; color: var(--muted); font: 600 12px var(--font-body); }
+.acoes-busca-linha { display: flex; flex-wrap: wrap; gap: 8px; }
+.acoes-busca-linha input { flex: 1 1 220px; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); font: 500 14px var(--font-body); }
+.acoes-detalhe { max-width: 380px; overflow-wrap: anywhere; }
+.acoes-paginas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin: 18px 0; font: 600 13px var(--font-body); }
+.acoes-paginas a { color: var(--ink); }
 .adm-estoque-resumo { margin: -4px 0 12px; color: var(--muted); font: 500 13px var(--font-body); }
 /* Texto só para leitor de tela */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
