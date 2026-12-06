@@ -6726,3 +6726,35 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .acesso-negado-mascote img { width: min(100%, 340px); }
 .institucional-texto .acesso-negado-destaque { line-height: 1.15; }
 .institucional-texto .acesso-negado-titulo { font-size: clamp(48px, 7vw, 80px); }
+
+/* Faixa compacta no topo das páginas de coleção (foto da campanha + nome + frase). A cor do traço vem da campanha (--pm-acento). */
+.faixa-colecao {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(130px, 18vw, 200px);
+    margin: 4px 0 22px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111;
+    isolation: isolate;
+}
+.faixa-colecao-imagem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; z-index: -2; }
+.faixa-colecao-sombra { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .38) 55%, rgba(0, 0, 0, .1) 100%), linear-gradient(0deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, 0) 60%); }
+.faixa-colecao-texto { padding: clamp(14px, 2.4vw, 26px) clamp(16px, 3vw, 32px); max-width: 760px; }
+.faixa-colecao-titulo {
+    display: inline-block;
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 4px solid var(--pm-acento, #ffb84d);
+    color: #fff;
+    font: 400 clamp(24px, 3.6vw, 42px)/1.05 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+}
+.faixa-colecao-texto p { margin: 8px 0 0; color: #f1f1f1; font: 600 clamp(13px, 1.5vw, 16px)/1.4 var(--font-body); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: no-preference) {
+    .faixa-colecao-imagem { animation: faixa-colecao-zoom 1.2s ease-out both; }
+    @keyframes faixa-colecao-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+}

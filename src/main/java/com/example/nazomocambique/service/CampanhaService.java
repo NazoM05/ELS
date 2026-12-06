@@ -68,6 +68,11 @@ public class CampanhaService {
 		this.atual = originais();
 	}
 
+	/** Frase da Urban Culture: a coleção são camisetas e moletons oversized de algodão. */
+	static final String TEXTO_URBAN_CULTURE = "Camisetas e moletons oversized para quem faz da rua o seu palco.";
+	/** Frase antiga (falava de grafite e skate park, que a coleção não tem); trocada ao carregar se ninguém a editou. */
+	static final String TEXTO_URBAN_CULTURE_ANTIGO = "Moletons e peças com grafite, pixação e atitude de skate park.";
+
 	/** As três campanhas que já estavam no carrossel. */
 	static List<Campanha> originais() {
 		return List.of(
@@ -82,7 +87,7 @@ public class CampanhaService {
 						"Quatro amigos passeando ao pôr do sol em uma avenida de praia nos anos 80, com camisa havaiana, corta-vento colorido e camiseta 86 Ocean Dr.",
 						"", null, null, true, true, true),
 				new Campanha("a0000003", "urban-culture", "Nazo · Urban Culture", "A RUA É", "O SEU PALCO.",
-						"NAZO · URBAN CULTURE", "Moletons e peças com grafite, pixação e atitude de skate park.", "VER COLEÇÃO",
+						"NAZO · URBAN CULTURE", TEXTO_URBAN_CULTURE, "VER COLEÇÃO",
 						"#FFB84D", "static:banner-urban-culture.jpg?v=2",
 						"Dois jovens em um skate park cheio de grafites: ele de moletom preto com rosas azuis na manga e ela de costas com moletom off-white estampado de rosas",
 						"", null, null, true, true, true));
@@ -105,6 +110,11 @@ public class CampanhaService {
 		for (String id : ids.split(",")) {
 			Campanha c = ler(p, id.trim());
 			if (c != null) {
+				if (c.fixa() && TEXTO_URBAN_CULTURE_ANTIGO.equals(c.texto())) {
+					c = new Campanha(c.id(), c.slug(), c.nome(), c.titulo1(), c.titulo2(), c.selo(), TEXTO_URBAN_CULTURE,
+							c.botao(), c.acento(), c.imagem(), c.alt(), c.produtos(), c.inicio(), c.fim(), c.ativa(),
+							c.noCarrossel(), c.fixa());
+				}
 				lista.add(c);
 			}
 		}
@@ -155,6 +165,11 @@ public class CampanhaService {
 	public Optional<Campanha> paginaNoAr(String slug) {
 		LocalDate hoje = hoje();
 		return atual.stream().filter(c -> !c.fixa() && c.slug().equals(slug) && c.noAr(hoje)).findFirst();
+	}
+
+	/** Campanha fixa (Vice City, Tricolor, Urban Culture) pelo endereço: dá a faixa e o texto da página da coleção. */
+	public Optional<Campanha> fixaPorSlug(String slug) {
+		return atual.stream().filter(c -> c.fixa() && c.slug().equals(slug)).findFirst();
 	}
 
 	/** Banners do carrossel da home: no ar e marcados para aparecer ali. */

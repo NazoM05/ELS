@@ -153,4 +153,22 @@ class CampanhaServiceTests {
 		assertEquals("NEON.", CampanhaService.dividirTitulo("Neon")[1]);
 		assertEquals("", CampanhaService.dividirTitulo("Neon")[0]);
 	}
+
+	@Test
+	void fraseAntigaDaUrbanCultureETrocadaMasTextoEditadoFica() throws IOException {
+		CampanhaService s = novo();
+		Campanha urban = s.fixaPorSlug("urban-culture").orElseThrow();
+		assertEquals(CampanhaService.TEXTO_URBAN_CULTURE, urban.texto());
+		assertTrue(urban.texto().length() <= 70, "cabe no limite do formulário");
+
+		// Arquivo gravado antes da mudança, ainda com a frase antiga: ao carregar vira a nova
+		s.salvar(urban.id(), urban.nome(), CampanhaService.TEXTO_URBAN_CULTURE_ANTIGO, urban.botao(), urban.acento(), urban.slug(),
+				"", "", "", true, true, null);
+		assertEquals(CampanhaService.TEXTO_URBAN_CULTURE, novo().fixaPorSlug("urban-culture").orElseThrow().texto());
+
+		// Frase escrita pelo admin não é mexida
+		s.salvar(urban.id(), urban.nome(), "Oversized de verdade.", urban.botao(), urban.acento(), urban.slug(),
+				"", "", "", true, true, null);
+		assertEquals("Oversized de verdade.", novo().fixaPorSlug("urban-culture").orElseThrow().texto());
+	}
 }

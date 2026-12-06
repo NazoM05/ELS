@@ -39,6 +39,7 @@ async function enviar(page, seletorForm) {
   await shot(page, '01b-home-completa', '/', { full: true, espera: 2000 });
   await shot(page, '02-colecao-vice-city', '/colecao/vice-city', { espera: 1500 });
   await shot(page, '03-colecao-tricolor', '/colecao/tricolor', { espera: 1500 });
+  await shot(page, '03b-colecao-urban-culture', '/colecao/urban-culture', { espera: 1500 });
   await shot(page, '04-outlet', '/outlet', { espera: 1500 });
   await shot(page, '05-busca', '/home?busca=camiseta', { espera: 1500 });
   // primeiro produto da home

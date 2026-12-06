@@ -515,6 +515,13 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
 
+- 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
+  Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
+  no lugar do título fixo no código; tudo vem de Configurações › Campanhas e coleções (Editar). Frase da Urban Culture trocada
+  para falar de camisetas e moletons oversized (a antiga, de grafite e skate park, é substituída ao carregar se ninguém a editou).
+  Fragmento `fragmentos :: faixa-colecao`, `PageController`, `CampanhaService.fixaPorSlug`, `site.css` (`v=20261205-faixa1`).
+  Testes: `FaixaColecaoTests`, `CampanhaServiceTests.fraseAntigaDaUrbanCultureETrocadaMasTextoEditadoFica`.
+
 - 2026-12-05 — Página de acesso negado com o mascote segurança (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   imagem `static/img/mascote-seguranca.png` (fundo removido), título "Pare aí!" e destaque "Você não tem o cheiro da matilha.";
   a mensagem de formulário expirado continua igual. `site.css` (`v=20261205-matilha2`).

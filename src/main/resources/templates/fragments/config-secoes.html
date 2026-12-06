@@ -312,7 +312,7 @@
 <!-- ===================== Campanhas e coleções ===================== -->
 <section th:fragment="campanhas" class="cadastro-form-box">
     <h2>Campanhas e coleções</h2>
-    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher.</p>
+    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher. O nome, a frase e a imagem também formam a faixa do topo da página da coleção: para mudar o texto da Vice City, do Tricolor ou da Urban Culture, clique em Editar na campanha.</p>
 
     <ul class="camp-lista" aria-label="Campanhas">
         <li class="camp-item" th:each="c : ${campanhas}">
@@ -357,6 +357,7 @@
             <div class="cadastro-campo">
                 <label class="adm-rotulo" for="cTexto">Frase curta do banner</label>
                 <input type="text" id="cTexto" name="texto" maxlength="70" th:value="${emEdicao != null} ? ${emEdicao.texto()}" placeholder="Ex.: Peças leves e cores vivas para a estação." autocomplete="off">
+                <p class="adm-ajuda">Aparece no banner da home e na faixa do topo da página da coleção (junto com o nome da campanha).</p>
             </div>
             <div class="camp-duas">
                 <div class="cadastro-campo">
