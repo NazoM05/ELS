@@ -407,3 +407,27 @@ if (searchForm && !buscaNoServidor) {
     sincronizar();
     window.EstiloLondonWishlist = { ler: ler, sincronizar: sincronizar, renderizar: renderizar };
 })();
+
+// Carrossel "Novidades" da home: as setas rolam o trilho uma tela de cards por vez (o dedo/rolagem continua livre)
+(function () {
+    document.querySelectorAll('[data-novidades]').forEach(function (secao) {
+        const trilho = secao.querySelector('.novidades-trilho');
+        const setas = secao.querySelectorAll('[data-novidades-passo]');
+        if (!trilho) return;
+        function atualizar() {
+            const max = trilho.scrollWidth - trilho.clientWidth - 2;
+            setas.forEach(function (b) {
+                const passo = Number(b.getAttribute('data-novidades-passo'));
+                b.disabled = passo < 0 ? trilho.scrollLeft <= 2 : trilho.scrollLeft >= max;
+            });
+        }
+        setas.forEach(function (b) {
+            b.addEventListener('click', function () {
+                trilho.scrollBy({ left: Number(b.getAttribute('data-novidades-passo')) * trilho.clientWidth * 0.9, behavior: 'smooth' });
+            });
+        });
+        trilho.addEventListener('scroll', atualizar, { passive: true });
+        window.addEventListener('resize', atualizar);
+        atualizar();
+    });
+})();

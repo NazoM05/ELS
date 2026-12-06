@@ -704,6 +704,46 @@
     </nav>
 
     <!-- Rodapé da loja: todas as páginas do cliente (vitrine, detalhes, conta, checkout, pedido, login...). O admin não usa. -->
+    <!-- Card de produto da vitrine (grade do catálogo e carrossel Novidades) -->
+    <div th:fragment="card-produto(produto)" class="produto-card"
+         th:with="temCostas=${produto.imagemCostas != null and !#strings.isEmpty(produto.imagemCostas)},
+                  imgCard=${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg}"
+         th:attr="data-produto-id=${produto.id},data-produto-nome=${produto.nome},data-produto-preco=${produto.precoComDescontoOutlet},data-produto-imagem=${imgCard},data-produto-link=@{'/detalhes/' + ${produto.id}}">
+
+        <!-- Imagem clicável: leva aos detalhes. No hover, troca a frente pelas costas (se cadastrada) -->
+        <div class="produto-media-box">
+            <a class="produto-media" th:classappend="${temCostas} ? 'tem-costas'"
+               th:href="@{'/detalhes/' + ${produto.id}}" th:aria-label="'Ver detalhes de ' + ${produto.nome}">
+                <img class="img-frente"
+                     th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/400x500/e5e5e5/0a0a0a?text=Sem+foto'"
+                     th:alt="${produto.nome}" alt="Produto" loading="lazy">
+                <img class="img-costas" th:if="${temCostas}"
+                     th:src="@{'/img/' + ${produto.imagemCostas}}"
+                     alt="" aria-hidden="true" loading="lazy">
+
+                <span class="badge-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF'"></span>
+            </a>
+            <button type="button" class="btn-favorito js-btn-favorito" aria-pressed="false"
+                    aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+        </div>
+
+        <h3><a class="produto-titulo" th:href="@{'/detalhes/' + ${produto.id}}" th:text="${produto.nome}"></a></h3>
+
+        <p class="preco">
+            <del class="preco-outlet-antigo" th:if="${produto.outlet and produto.descontoOutlet != null}"
+                 th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></del>
+            <span th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}"></span>
+        </p>
+
+        <!-- Parcelamento calculado só quando o preço é numérico (BigDecimal, Double...) -->
+        <p class="parcelamento" th:if="${recursos.mostraParcelamento() and produto.preco instanceof T(java.lang.Number)}"
+           th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal((produto.precoComDescontoOutlet) / recursos.parcelas(), 1, 'POINT', 2, 'COMMA')}"></p>
+
+        
+    </div>
+
     <footer class="rodape" th:fragment="rodape">
         <div class="rodape-topo">
 

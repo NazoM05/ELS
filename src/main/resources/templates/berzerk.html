@@ -41,6 +41,21 @@
 
         <th:block th:if="${faixaColecao != null}"><section th:replace="~{fragments/fragmentos :: faixa-colecao(${faixaColecao})}"></section></th:block>
 
+        <!-- Novidades: carrossel com os produtos cadastrados mais recentemente (só na 1ª página da home, sem filtro) -->
+        <section class="novidades" th:if="${novidades != null and !#lists.isEmpty(novidades)}"
+                 aria-roledescription="carrossel" aria-labelledby="novidadesTitulo" data-novidades>
+            <div class="novidades-cab">
+                <h2 class="secao-titulo" id="novidadesTitulo">Novidades</h2>
+                <div class="novidades-setas">
+                    <button type="button" class="novidades-seta" data-novidades-passo="-1" aria-label="Novidades anteriores">&#8249;</button>
+                    <button type="button" class="novidades-seta" data-novidades-passo="1" aria-label="Próximas novidades">&#8250;</button>
+                </div>
+            </div>
+            <div class="novidades-trilho" tabindex="0" aria-label="Produtos novos, role para o lado">
+                <th:block th:each="produto : ${novidades}"><div th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div></th:block>
+            </div>
+        </section>
+
         <h2 class="secao-titulo" th:if="${faixaColecao == null}" th:text="${paginaColecao} ? ${colecaoTitulo} : (${paginaOutlet} ? 'Outlet' : (${ordem != null} ? ${ordem.titulo} : ${txt['pg.inicio.tituloSecao']}))">Produtos</h2>
 
         <!-- Subtítulo da coleção especial (gradiente no estilo GTA 6: classe colecao-subtitulo no site.css) -->
@@ -58,44 +73,7 @@
 
         <div class="produtos-grid">
 
-            <div th:each="produto : ${listaProdutos}" class="produto-card"
-                 th:with="temCostas=${produto.imagemCostas != null and !#strings.isEmpty(produto.imagemCostas)},
-                          imgCard=${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg}"
-                 th:attr="data-produto-id=${produto.id},data-produto-nome=${produto.nome},data-produto-preco=${produto.precoComDescontoOutlet},data-produto-imagem=${imgCard},data-produto-link=@{'/detalhes/' + ${produto.id}}">
-
-                <!-- Imagem clicável: leva aos detalhes. No hover, troca a frente pelas costas (se cadastrada) -->
-                <div class="produto-media-box">
-                    <a class="produto-media" th:classappend="${temCostas} ? 'tem-costas'"
-                       th:href="@{'/detalhes/' + ${produto.id}}" th:aria-label="'Ver detalhes de ' + ${produto.nome}">
-                        <img class="img-frente"
-                             th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/400x500/e5e5e5/0a0a0a?text=Sem+foto'"
-                             th:alt="${produto.nome}" alt="Produto" loading="lazy">
-                        <img class="img-costas" th:if="${temCostas}"
-                             th:src="@{'/img/' + ${produto.imagemCostas}}"
-                             alt="" aria-hidden="true" loading="lazy">
-
-                        <span class="badge-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF'"></span>
-                    </a>
-                    <button type="button" class="btn-favorito js-btn-favorito" aria-pressed="false"
-                            aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                    </button>
-                </div>
-
-                <h3><a class="produto-titulo" th:href="@{'/detalhes/' + ${produto.id}}" th:text="${produto.nome}"></a></h3>
-
-                <p class="preco">
-                    <del class="preco-outlet-antigo" th:if="${produto.outlet and produto.descontoOutlet != null}"
-                         th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></del>
-                    <span th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}"></span>
-                </p>
-
-                <!-- Parcelamento calculado só quando o preço é numérico (BigDecimal, Double...) -->
-                <p class="parcelamento" th:if="${recursos.mostraParcelamento() and produto.preco instanceof T(java.lang.Number)}"
-                   th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal((produto.precoComDescontoOutlet) / recursos.parcelas(), 1, 'POINT', 2, 'COMMA')}"></p>
-
-                
-            </div>
+            <th:block th:each="produto : ${listaProdutos}"><div th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div></th:block>
 
         </div>
 
@@ -119,7 +97,7 @@
 
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=12)}"></script>
 
 </body>
 </html>

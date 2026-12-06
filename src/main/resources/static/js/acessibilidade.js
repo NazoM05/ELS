@@ -191,3 +191,20 @@
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', montar); } else { montar(); }
 })();
+
+/* Celular: os botões flutuantes (acessibilidade, tema, painel) cobrem o conteúdo. Ao rolar para baixo eles se recolhem;
+   voltam ao rolar para cima, ao parar no fim da página ou depois de 1,5 s parado. */
+(function () {
+  var raiz = document.documentElement, ultimo = window.scrollY, espera = null;
+  var estreito = window.matchMedia('(max-width: 760px)');
+  function mostrar() { raiz.classList.remove('fab-recolhido'); }
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (!estreito.matches) { mostrar(); ultimo = y; return; }
+    var noFim = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    if (y > ultimo + 6 && y > 80 && !noFim) { raiz.classList.add('fab-recolhido'); }
+    else if (y < ultimo - 6 || noFim) { mostrar(); }
+    ultimo = y;
+    clearTimeout(espera); espera = setTimeout(mostrar, 1500);
+  }, { passive: true });
+})();
