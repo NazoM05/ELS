@@ -215,8 +215,13 @@ public class PageController {
     return "redirect:/home";
   }
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.AvaliacaoService avaliacaoService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.ContaService contaService;
+
 	@GetMapping("/detalhes/{id}")
-	public String detalhes(@PathVariable Long id, Model model) {
+	public String detalhes(@PathVariable Long id, Model model, java.security.Principal principal) {
 		try {
 			Produto produto = produtoService.registrarVisualizacao(id);
 			model.addAttribute("produto", produto);
@@ -224,6 +229,14 @@ public class PageController {
 			
 			// "Complete o look": peças da mesma coleção que combinam com esta (calça para camiseta, boné para moletom...)
 			model.addAttribute("produtosRecomendados", produtoService.completeOLook(produto, 4));
+			// Avaliações reais (só as aprovadas aparecem) e se o cliente logado pode avaliar
+			if (avaliacaoService != null && produto != null) {
+				model.addAttribute("avaliacaoResumo", avaliacaoService.resumo(produto.getId()));
+				model.addAttribute("avaliacoes", avaliacaoService.aprovadas(produto.getId()));
+				var usuario = principal == null || contaService == null ? null
+						: contaService.buscarPorUsername(principal.getName()).orElse(null);
+				model.addAttribute("avaliacaoCliente", avaliacaoService.doCliente(produto.getId(), usuario));
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			model.addAttribute("produtosRecomendados", List.of());
