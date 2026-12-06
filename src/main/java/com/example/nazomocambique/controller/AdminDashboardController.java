@@ -37,6 +37,9 @@ public class AdminDashboardController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.example.nazomocambique.service.RelatorioVendasService relatorioVendas;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.nazomocambique.service.AvaliacaoService avaliacaoService;
+
     /** Tamanhos com até esta quantidade entram no alerta de estoque baixo. */
     static final int LIMITE_ESTOQUE_BAIXO = 2;
 
@@ -97,6 +100,7 @@ public class AdminDashboardController {
         // Conciliação: estornos que ainda não foram confirmados pelo Asaas (ou que falharam e exigem ação manual)
         model.addAttribute("estornosPendentes", pedidos.stream()
                 .filter(p -> p.getEstornoStatus() != null && !"CONFIRMADO".equals(p.getEstornoStatus())).toList());
+        model.addAttribute("avaliacoesPendentes", avaliacaoService == null ? 0L : avaliacaoService.totalPendentes());
         // Alerta de estoque: tamanhos esgotados ou quase (produtos ativos)
         var baixo = produtoService.estoqueBaixo(LIMITE_ESTOQUE_BAIXO);
         model.addAttribute("estoqueBaixo", baixo.stream().limit(12).toList());

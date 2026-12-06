@@ -211,7 +211,6 @@ public final class CatalogoPersonalizacao {
 								t("pg.inicio.tituloSecao", "Título da lista de produtos", "Produtos"))),
 				pagina("detalhes", "Detalhes do produto", "Página de cada produto (a aba mostra o nome do produto).", "/detalhes/1",
 						grupo("Topo", t("pg.detalhes.voltar", "Link voltar", "Voltar"),
-								opc("pg.detalhes.avaliacao", "Avaliação", "4.9 ★★★★★ (120)"),
 								opc("pg.detalhes.pagamento", "Condição de pagamento", "ou em até {parcelas}x sem juros"),
 								t("pg.detalhes.rotuloCor", "Rótulo da cor", "Cor:"),
 								t("pg.detalhes.rotuloTamanho", "Rótulo do tamanho", "Tamanho:"),

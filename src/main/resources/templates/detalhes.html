@@ -122,7 +122,8 @@
 
                 <h1 class="detalhes-titulo" th:text="${produto.nome}">Nome do produto</h1>
 
-                <p class="detalhes-avaliacao" th:unless="${#strings.isEmpty(txt['pg.detalhes.avaliacao'])}" th:text="${txt['pg.detalhes.avaliacao']}">4.9 ★★★★★ (120)</p>
+                <a class="detalhes-avaliacao" href="#avaliacoes" th:if="${avaliacaoResumo != null and avaliacaoResumo.total() > 0}"
+                   th:text="${avaliacaoResumo.mediaTexto()} + ' ' + ${avaliacaoResumo.estrelas()} + ' (' + ${avaliacaoResumo.total()} + (${avaliacaoResumo.total() == 1} ? ' avaliação)' : ' avaliações)')">4.9 ★★★★★ (12 avaliações)</a>
 
                 <div class="detalhes-faixa-preco">
                     <p class="preco-antigo preco-antigo-outlet" th:if="${produto.outlet}"
@@ -230,6 +231,50 @@
                 </ul>
             </div>
 
+        </section>
+
+        <!-- Avaliações reais: só de quem recebeu o produto, publicadas depois da revisão da equipe -->
+        <section class="avaliacoes" id="avaliacoes" aria-labelledby="avaliacoesTitulo" th:if="${avaliacaoResumo != null}">
+            <div class="avaliacoes-cabeca">
+                <h2 class="secao-titulo" id="avaliacoesTitulo">Avaliações</h2>
+                <p class="avaliacoes-media" th:if="${avaliacaoResumo.total() > 0}">
+                    <strong th:text="${avaliacaoResumo.mediaTexto()}">4.8</strong>
+                    <span class="avaliacoes-estrelas" th:text="${avaliacaoResumo.estrelas()}" aria-hidden="true">★★★★★</span>
+                    <span th:text="${avaliacaoResumo.total() == 1} ? '1 avaliação' : ${avaliacaoResumo.total()} + ' avaliações'">12 avaliações</span>
+                </p>
+            </div>
+            <p class="avise-me-ok" th:if="${avaliacaoOk}" th:text="${avaliacaoOk}" role="status"></p>
+            <p class="avise-me-erro" th:if="${avaliacaoErro}" th:text="${avaliacaoErro}" role="alert"></p>
+
+            <form class="avaliar-form" method="post" th:action="@{/produto/{id}/avaliar(id=${produto.id})}"
+                  th:if="${avaliacaoCliente != null and avaliacaoCliente.podeAvaliar()}">
+                <p class="avaliar-titulo"><strong>Você recebeu este produto.</strong> Conta pra gente o que achou?</p>
+                <fieldset class="avaliar-estrelas">
+                    <legend class="sr-only">Nota de 1 a 5 estrelas</legend>
+                    <th:block th:each="n : ${#numbers.sequence(5, 1)}">
+                        <input type="radio" name="nota" th:id="${'nota' + n}" th:value="${n}" required>
+                        <label th:for="${'nota' + n}" th:title="${n} + (${n == 1} ? ' estrela' : ' estrelas')">★<span class="sr-only" th:text="${n} + ' estrelas'">5 estrelas</span></label>
+                    </th:block>
+                </fieldset>
+                <label class="sr-only" for="avaliarComentario">Comentário</label>
+                <textarea id="avaliarComentario" name="comentario" rows="3" maxlength="600"
+                          placeholder="Tamanho, tecido, caimento... (opcional)" th:text="${avaliacaoComentario}"></textarea>
+                <button type="submit" class="btn-comprar btn-vermelho-cheio">Enviar avaliação</button>
+            </form>
+            <p class="avaliacoes-vazio" th:if="${avaliacaoCliente != null and avaliacaoCliente.minha() != null and avaliacaoCliente.minha().situacao.name() == 'PENDENTE'}">
+                Sua avaliação foi recebida e aparece aqui depois da revisão da equipe.</p>
+
+            <ul class="avaliacoes-lista" th:unless="${#lists.isEmpty(avaliacoes)}">
+                <li th:each="a : ${avaliacoes}">
+                    <p class="avaliacoes-item-topo">
+                        <span class="avaliacoes-estrelas" th:text="${a.estrelas}" th:attr="aria-label=${a.nota} + ' de 5 estrelas'">★★★★★</span>
+                        <strong th:text="${a.nomeExibicao}">Ana</strong>
+                        <small th:text="${a.data}">06/12/2026</small>
+                    </p>
+                    <p class="avaliacoes-texto" th:if="${a.comentario != null}" th:text="${a.comentario}">Comentário</p>
+                </li>
+            </ul>
+            <p class="avaliacoes-vazio" th:if="${#lists.isEmpty(avaliacoes)}">Este produto ainda não tem avaliações. Quem comprou e recebeu pode avaliar aqui.</p>
         </section>
 
         <section class="container-produtos" th:if="${produtosRecomendados != null and !#lists.isEmpty(produtosRecomendados)}"

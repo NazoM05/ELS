@@ -532,6 +532,15 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Avaliações reais com moderação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): só quem
+  tem pedido ENTREGUE com o produto avalia (1 a 5 estrelas + comentário opcional, uma por cliente e produto); a avaliação
+  fica pendente até o admin aprovar em `/admin/avaliacoes` (atalho no dashboard com o número de pendentes); a loja mostra
+  só as aprovadas, com o primeiro nome do cliente. A nota fixa "4.9 ★★★★★ (120)" (`pg.detalhes.avaliacao`) saiu: no lugar,
+  média e total reais (ou nada, se não há avaliação). Tabela `avaliacao` (`db/migration/V7`, `SQL-PRODUCAO.sql`).
+  Arquivos: `model/Avaliacao.java`, `repository/AvaliacaoRepository.java`, `service/AvaliacaoService.java`,
+  `controller/AvaliacaoController.java`, `PageController` (detalhes), `detalhes.html`, `admin/avaliacoes.html`,
+  `admin/dashboard.html`, `site.css` (`v=20261206-avaliacoes`). Teste: `AvaliacaoServiceTests`.
+
 - 2026-12-06 — Avise-me quando chegar (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): na página do
   produto, se algum tamanho está esgotado, o cliente escolhe o tamanho e deixa o e-mail (visitante também; limite de 20
   pedidos por IP por hora e 10 avisos pendentes por e-mail). Quando o admin salva o produto com aquele tamanho de volta
