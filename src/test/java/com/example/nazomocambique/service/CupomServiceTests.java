@@ -230,7 +230,7 @@ class CupomServiceTests {
 		mvc.perform(get("/admin/dashboard").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isOk()).andExpect(content().string(not(containsString("Gerenciar cupons"))));
 		mvc.perform(post("/admin/configuracoes/cupons/salvar").with(user("user").roles("USUARIO")).with(csrf())
-				.param("codigo", "HACK10").param("valor", "10")).andExpect(status().is3xxRedirection());
+				.param("codigo", "HACK10").param("valor", "10")).andExpect(status().isForbidden());
 		assertTrue(cupons.listar().stream().noneMatch(x -> x.getCodigo().equals("HACK10")), "cliente não cria cupom");
 	}
 }
