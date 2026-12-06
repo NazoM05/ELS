@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.env.Environment;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Visitante: endereço que não existe = 404; endereço que existe e pede login = vai para o login. */
@@ -17,6 +18,15 @@ class Visitante404Tests {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	Environment env;
+
+	/** Sem cookie ainda, o id de sessão ia na URL (";jsessionid=") e o firewall recusava o site.css: página sem estilo. */
+	@Test
+	void sessaoSoPorCookieSemIdNaUrl() {
+		org.junit.jupiter.api.Assertions.assertEquals("cookie", env.getProperty("server.servlet.session.tracking-modes"));
+	}
 
 	@Test
 	void enderecoInexistenteDaNotFoundEmVezDeLogin() throws Exception {

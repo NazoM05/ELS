@@ -562,6 +562,10 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
   `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
   (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Primeira página sem estilo (correção; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): sem cookie de sessão
+  ainda, o Tomcat colocava `;jsessionid=...` em todos os links, inclusive no `site.css`, e o firewall do Spring Security
+  recusa URL com `;` — a primeira página de um visitante (ex.: 404) abria sem CSS e com o id da sessão no endereço.
+  `server.servlet.session.tracking-modes=cookie`. Teste: `Visitante404Tests.sessaoSoPorCookieSemIdNaUrl`.
 - 2026-12-06 — Restos claros nas bordas das fotos (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): em
   peças escuras sobrava um contorno claro e pedaços do fundo branco/cinza (ex.: Camiseta Oversized Street Preta). Para
   cada foto, a cor de referência de cada pixel da borda vem do tecido mais para dentro; o que é bem mais claro que essa
