@@ -100,7 +100,7 @@ final class EmailPedidoTemplate {
 
 	private static String texto(Pedido p, Etapa e, String nome, String link, String rastreio, DanfeResumo danfe) {
 		StringBuilder sb = new StringBuilder();
-		sb.append(nome == null ? "Olá," : "Olá, " + nome + ",").append("\n\n").append(e.intro()).append("\n\n");
+		sb.append(nome == null ? "Olá," : "Olá, " + nome + ",").append("\n\n").append(e.titulo()).append("\n").append(e.intro()).append("\n\n");
 		sb.append("Pedido: ").append(p.getCodigo()).append("\n");
 		if (rastreio != null) sb.append("Código de rastreio: ").append(rastreio).append("\n");
 		sb.append("\nItens:\n");
