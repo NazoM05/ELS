@@ -112,7 +112,10 @@ SELECT v.* FROM (VALUES
     ('Corta-Vento Nazo Blueprint Verde Floresta', 'PP,P,M,G,GG,XG', 139.90, 'Poliéster', 'corta-vento-nazo-blueprint-verde-floresta.png', 'corta-vento-nazo-blueprint-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Calça Cargo Jeans Nazo Preta', '36,38,40,42,44,46', 149.90, 'Jeans', 'calca-cargo-jeans-nazo-preta.png', 'calca-cargo-jeans-nazo-preta-costas.png', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Calça Jogger Cargo Tática Nazo Grafite', 'PP,P,M,G,GG,XG', 129.90, 'Ripstop', 'calca-jogger-cargo-tatica-nazo-grafite.png', 'calca-jogger-cargo-tatica-nazo-grafite-costas.png', TRUE, 'Grafite', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Camiseta Oversized Nature Cards Verde Floresta', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-nature-cards-verde-floresta.png', 'camiseta-oversized-nature-cards-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE')
+    ('Camiseta Oversized Nature Cards Verde Floresta', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-nature-cards-verde-floresta.png', 'camiseta-oversized-nature-cards-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Clark Portaluppi Azul', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-azul.png', 'camiseta-clark-portaluppi-azul-costas.png', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Branca', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-branca.png', 'camiseta-clark-portaluppi-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Preta', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-preta.png', 'camiseta-clark-portaluppi-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -161,7 +164,10 @@ UPDATE produto SET criado_em = TIMESTAMP '2026-12-06 00:00:00' WHERE criado_em I
     'Corta-Vento Nazo Blueprint Verde Floresta',
     'Calça Cargo Jeans Nazo Preta',
     'Calça Jogger Cargo Tática Nazo Grafite',
-    'Camiseta Oversized Nature Cards Verde Floresta');
+    'Camiseta Oversized Nature Cards Verde Floresta',
+    'Camiseta Clark Portaluppi Azul',
+    'Camiseta Clark Portaluppi Branca',
+    'Camiseta Clark Portaluppi Preta');
 
 -- ACESSORIOS fica sem guia (a galeria simplesmente não mostra a 4ª miniatura).
     
