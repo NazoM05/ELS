@@ -32,6 +32,55 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
+  // ---------------- Android: toques reais na página do produto (o que intercepta cada toque, erros de JS)
+  try {
+    const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
+    const an = await actx.newPage();
+    const erros = [];
+    an.on('pageerror', e => erros.push('pageerror: ' + e.message));
+    an.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text()); });
+    await an.goto(BASE + '/detalhes/1', { waitUntil: 'networkidle' });
+    await an.waitForTimeout(1500);
+    const tocar = async (rotulo, sel) => {
+      const el = an.locator(sel).first();
+      if (!(await el.count())) { log('ANDROID', rotulo, 'não existe', sel); return; }
+      await el.scrollIntoViewIfNeeded().catch(() => {});
+      await an.waitForTimeout(400);
+      const info = await el.evaluate(e => {
+        const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const topo = document.elementFromPoint(x, y);
+        const d = n => n ? (n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : '')) : 'nada';
+        return { alvo: d(e), noPonto: d(topo), dentro: !!topo && (e === topo || e.contains(topo)), x: Math.round(x), y: Math.round(y) };
+      });
+      log('ANDROID', rotulo, JSON.stringify(info));
+      try { await el.tap({ timeout: 4000 }); log('ANDROID', rotulo, 'toque ok'); }
+      catch (e) { log('ANDROID', rotulo, 'TOQUE FALHOU', e.message.split('\n').slice(0, 6).join(' | ')); }
+      await an.waitForTimeout(500);
+    };
+    await an.screenshot({ path: `${OUT}/90-android-produto.png` });
+    await tocar('miniatura-verso', '.detalhes-mini:nth-child(2)');
+    await tocar('tamanho', '.detalhes-tamanhos button:not([disabled]):nth-of-type(2)');
+    await tocar('coracao', '.detalhes-box .fav-btn, .detalhes-box [data-fav]');
+    await tocar('ampliar', '#btnAmpliar');
+    await an.screenshot({ path: `${OUT}/91-android-zoom.png` });
+    await tocar('zoom-proxima', '#zoomProx');
+    await tocar('zoom-fechar', '#zoomFechar');
+    await tocar('foto-principal', '#imagemPrincipal');
+    await tocar('zoom-fechar-2', '#zoomFechar');
+    await tocar('adicionar-carrinho', '.detalhes-compra .js-add-carrinho:not([data-ir-checkout])');
+    await an.screenshot({ path: `${OUT}/92-android-depois.png` });
+    await tocar('fechar-carrinho', '#btnFecharCarrinho');
+    await tocar('tema', '.theme-toggle-icon:not(.is-active)');
+    await tocar('acessibilidade', '.acess-fab');
+    await an.screenshot({ path: `${OUT}/93-android-acess.png` });
+    const fixos = await an.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(e => {
+      const c = getComputedStyle(e); return (c.position === 'fixed' || c.position === 'sticky') && c.display !== 'none' && c.visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
+    }).map(e => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).trim().split(/\s+/).join('.')} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} pe=${getComputedStyle(e).pointerEvents} z=${getComputedStyle(e).zIndex}`; }));
+    log('ANDROID fixos:', JSON.stringify(fixos));
+    log('ANDROID erros:', JSON.stringify(erros));
+    await actx.close();
+  } catch (e) { log('FALHOU android', e.message); }
+
   // ---------------- visitante
   let ctx = await browser.newContext(desk);
   let page = await ctx.newPage();
