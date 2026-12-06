@@ -117,6 +117,7 @@ public class SecurityConfig {
 				.requestMatchers("/admin/**").hasRole("ADMIN")
 				// Carteira, meus pedidos, checkout e pedidos do cliente: o SEPARADOR (que só trabalha na separação) não entra
 				.requestMatchers("/carteira", "/carteira/**", "/meus-pedidos", "/meus-pedidos/**", "/checkout", "/checkout/**", "/pedido/**").hasAnyRole("ADMIN", "USUARIO")
+				.requestMatchers(HttpMethod.POST, "/produto/*/avaliar").hasAnyRole("ADMIN", "USUARIO")
 				.anyRequest().authenticated()
 				
 		  )
