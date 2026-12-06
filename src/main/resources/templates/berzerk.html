@@ -52,7 +52,7 @@
                 </div>
             </div>
             <div class="novidades-trilho" tabindex="0" aria-label="Produtos novos, role para o lado">
-                <div th:each="produto : ${novidades}" th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div>
+                <th:block th:each="produto : ${novidades}"><div th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div></th:block>
             </div>
         </section>
 
@@ -73,7 +73,7 @@
 
         <div class="produtos-grid">
 
-            <div th:each="produto : ${listaProdutos}" th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div>
+            <th:block th:each="produto : ${listaProdutos}"><div th:replace="~{fragments/fragmentos :: card-produto(${produto})}"></div></th:block>
 
         </div>
 
