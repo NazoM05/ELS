@@ -72,6 +72,14 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 			@Param("g1") Genero g1, @Param("g2") Genero g2, Pageable pageable);
 
 	/** Nomes dos produtos ativos (base da correção de digitação da busca). */
+	/** Novidades da home: ativos fora do Outlet, do cadastro mais recente para o mais antigo (sem data vai para o fim). */
+	@Query("""
+			select p from Produto p
+			where p.status = true and (p.outlet = false or p.outlet is null)
+			order by p.criadoEm desc nulls last, p.id desc
+			""")
+	List<Produto> maisRecentes(org.springframework.data.domain.Pageable pagina);
+
 	@Query("select p.nome from Produto p where p.status = true")
 	List<String> nomesAtivos();
 

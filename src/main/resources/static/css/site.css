@@ -6847,3 +6847,31 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 /* Botão "Painel admin" ao lado do botão de acessibilidade (os dois ficavam no mesmo canto, um em cima do outro) */
 body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
+
+/* Carrossel "Novidades" da home: trilho com rolagem lateral e encaixe; 2 cards no celular, 3 no tablet, 5 no computador */
+.novidades { margin: 0 0 40px; }
+.novidades-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.novidades-cab .secao-titulo { margin: 0; }
+.novidades-setas { display: flex; gap: 8px; }
+.novidades-seta { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line, #d4d4d4); border-radius: 50%; background: transparent; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; transition: background .2s ease, opacity .2s ease; }
+.novidades-seta:hover:not(:disabled), .novidades-seta:focus-visible { background: rgba(0, 0, 0, .06); }
+.novidades-seta:disabled { opacity: .35; cursor: default; }
+.novidades-trilho { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 10px) / 2.15); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
+.novidades-trilho::-webkit-scrollbar { display: none; }
+.novidades-trilho:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.novidades-trilho > .produto-card { scroll-snap-align: start; }
+@media (min-width: 768px) { .novidades-trilho { grid-auto-columns: calc((100% - 32px) / 3); gap: 16px; } }
+@media (min-width: 1200px) { .novidades-trilho { grid-auto-columns: calc((100% - 64px) / 5); } }
+@media (max-width: 600px) { .novidades-setas { display: none; } }
+:root[data-theme="dark"] .novidades-seta:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+/* Celular: botões flutuantes menores, recolhidos ao rolar para baixo (acessibilidade.js) e espaço no fim da página
+   para o último conteúdo não ficar embaixo deles */
+@media (max-width: 760px) {
+  body { padding-bottom: 68px; }
+  .acess-fab { width: 42px; height: 42px; left: 12px; bottom: 12px; }
+  .acess-fab svg { width: 22px; height: 22px; }
+  .theme-toggle { right: 12px; bottom: 14px; }
+  body:has(.acess-fab) .adm-atalho-painel { left: 62px; bottom: 12px; }
+  .acess-fab, .theme-toggle, .adm-atalho-painel { transition: opacity .2s ease, transform .2s ease; }
+  .fab-recolhido .acess-fab, .fab-recolhido .theme-toggle, .fab-recolhido .adm-atalho-painel { opacity: 0; transform: translateY(16px); pointer-events: none; }
+}

@@ -169,6 +169,11 @@ public class ProdutoService {
 	 * uma de cada tipo complementar primeiro, depois as do mesmo tipo. Mais vendidas na frente.
 	 */
 	@Transactional(readOnly = true)
+	/** Os {@code quantidade} produtos cadastrados mais recentemente (ativos, fora do Outlet), para o carrossel Novidades. */
+	public List<Produto> novidades(int quantidade) {
+		return produtoRepository.maisRecentes(org.springframework.data.domain.PageRequest.of(0, Math.max(quantidade, 1)));
+	}
+
 	public List<Produto> completeOLook(Produto produto, int limite) {
 		if (produto == null || produto.getId() == null) {
 			return List.of();

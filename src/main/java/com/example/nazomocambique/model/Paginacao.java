@@ -65,23 +65,24 @@ public class Paginacao {
 		return sb.toString();
 	}
 
-	/** Botões numéricos: primeira, última e a janela ao redor da atual, com "…" nos buracos. */
+	/**
+	 * Botões numéricos: 2 páginas antes e 2 depois da atual. Se a janela não chega na primeira página, aparece o
+	 * botão "1" para voltar a ela (com "…" quando há páginas no meio; se falta só uma, mostra o número dela).
+	 */
 	public List<Item> getItens() {
 		List<Item> itens = new ArrayList<>();
-		int anterior = 0;
-		for (int n = 1; n <= totalPaginas; n++) {
-			boolean mostrar = n == 1 || n == totalPaginas || Math.abs(n - paginaAtual) <= VIZINHAS;
-			if (!mostrar) {
-				continue;
-			}
-			if (n - anterior == 2) {
-				// Buraco de uma só página: mostra o número em vez de "…"
-				itens.add(new Item(n - 1, false, false, url(n - 1)));
-			} else if (n - anterior > 2) {
+		int inicio = Math.max(1, paginaAtual - VIZINHAS);
+		int fim = Math.min(totalPaginas, paginaAtual + VIZINHAS);
+		if (inicio > 1) {
+			itens.add(new Item(1, false, false, url(1)));
+			if (inicio == 3) {
+				itens.add(new Item(2, false, false, url(2)));
+			} else if (inicio > 3) {
 				itens.add(new Item(0, true, false, null));
 			}
+		}
+		for (int n = inicio; n <= fim; n++) {
 			itens.add(new Item(n, false, n == paginaAtual, url(n)));
-			anterior = n;
 		}
 		return itens;
 	}

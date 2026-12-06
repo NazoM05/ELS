@@ -574,6 +574,15 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
   frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
   só quem ainda usa a foto antiga. WebP geradas.
+- 2026-12-06 — Novidades na home e paginação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) carrossel "Novidades" na primeira página da home (sem busca/filtro) com os 15 produtos ativos fora do Outlet
+  cadastrados mais recentemente (`criado_em` desc, depois id desc), de qualquer coleção; trilho com rolagem lateral e
+  encaixe, setas no computador (`jshome.js` v=12), 2/3/5 cards por tela. O card virou o fragmento
+  `fragmentos :: card-produto(produto)`, usado também na grade. (2) Paginação: 2 páginas antes e 2 depois da atual;
+  se a janela não alcança a primeira, aparece o botão "1" (com "…" se houver páginas no meio). A última página deixou
+  de ter botão fixo (vai-se com "Próxima"). Testes: `PaginacaoTests`,
+  `MelhoriasCatalogoTests.homeMostraCarrosselDeNovidadesSoNaPrimeiraPaginaSemFiltro`.
+  Junto: os botões flutuantes do celular (entrada abaixo), que não tinham entrado no PR #172.
 - 2026-12-06 — Página do produto cortada para visitante (correção do bug do Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   o formulário "Avise-me" (th:action) pede o token CSRF; para quem ainda não tem sessão, o Spring tentava criar a
   sessão no meio da página, já com o começo do HTML enviado, e falhava ("Cannot create a session after the response has
