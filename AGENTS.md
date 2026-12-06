@@ -566,6 +566,10 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-06 — Camiseta Clark Portaluppi (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): 3 produtos novos
+  na coleção TRICOLOR, azul, branca e preta (R$ 69,90, PP a XG; preço por analogia, ajustável no painel): rostinho do
+  treinador no peito e, nas costas, silhueta com capa e o lettering "Clark Portaluppi". Fotos frente/costas recortadas
+  (o recorte preenche os "buracos" brancos da estampa dentro da peça) e WebP. Selo "Novo" pelo `criado_em`.
 - 2026-12-06 — Escudo nas peças Tricolor (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): fotos novas
   (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
   frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
