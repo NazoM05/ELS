@@ -4,6 +4,7 @@ import java.security.Principal;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +18,7 @@ import com.example.nazomocambique.model.NotaFiscal;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.service.CodigoPedido;
 import com.example.nazomocambique.service.ContaService;
+import com.example.nazomocambique.service.EmissorSimulado;
 import com.example.nazomocambique.service.NotaFiscalException;
 import com.example.nazomocambique.service.NotaFiscalService;
 
@@ -71,7 +73,29 @@ public class NotaFiscalController {
 	@GetMapping("/admin/pedidos/{codigo}/nota-fiscal/danfe")
 	@PreAuthorize("hasRole('ADMIN')")
 	public String danfeAdmin(@PathVariable String codigo) {
-		return redirecionarPara(notaService.doPedido(codigo).filter(NotaFiscal::isAutorizada).map(NotaFiscal::getUrlDanfe).orElse(null));
+		String url = notaService.doPedido(codigo).filter(NotaFiscal::isAutorizada).map(NotaFiscal::getUrlDanfe).orElse(null);
+		if (EmissorSimulado.DANFE_SIMULADA.equals(url)) {
+			return "redirect:/admin/pedidos/" + UriUtils.encodePathSegment(CodigoPedido.normalizar(codigo), "UTF-8") + "/nota-fiscal/simulada";
+		}
+		return redirecionarPara(url);
+	}
+
+	/** DANFE SIMULADA (fiscal.ambiente=simulado): página da loja, sem valor fiscal. */
+	@GetMapping("/admin/pedidos/{codigo}/nota-fiscal/simulada")
+	@PreAuthorize("hasRole('ADMIN')")
+	public String simuladaAdmin(@PathVariable String codigo, Model model) {
+		model.addAttribute("nota", notaService.simuladaDoPedido(codigo)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nota fiscal não disponível.")));
+		return "nota-simulada";
+	}
+
+	@GetMapping("/pedido/{id}/nota-fiscal/simulada")
+	public String simuladaCliente(@PathVariable Long id, Principal principal, Model model) {
+		Usuario u = contaService.buscarPorUsername(principal.getName())
+				.orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
+		model.addAttribute("nota", notaService.simuladaDoCliente(id, u.getId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nota fiscal não disponível.")));
+		return "nota-simulada";
 	}
 
 	/** XML da nota, para o admin (o contador costuma pedir). */
@@ -86,7 +110,11 @@ public class NotaFiscalController {
 	public String danfeCliente(@PathVariable Long id, Principal principal) {
 		Usuario u = contaService.buscarPorUsername(principal.getName())
 				.orElseThrow(() -> new IllegalStateException("Usuário autenticado não encontrado."));
-		return redirecionarPara(notaService.doCliente(id, u.getId()).map(NotaFiscal::getUrlDanfe).orElse(null));
+		String url = notaService.doCliente(id, u.getId()).map(NotaFiscal::getUrlDanfe).orElse(null);
+		if (EmissorSimulado.DANFE_SIMULADA.equals(url)) {
+			return "redirect:/pedido/" + id + "/nota-fiscal/simulada";
+		}
+		return redirecionarPara(url);
 	}
 
 	private static String redirecionarPara(String url) {

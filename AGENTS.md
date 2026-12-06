@@ -515,6 +515,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
 
+- 2026-12-05 — NF-e simulada para projeto de curso (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `FISCAL_AMBIENTE=simulado` + `FISCAL_ENABLED=true` gera nota fictícia (série SIM, chave começando em `00`) sem CNPJ, token nem
+  provedor; `FocusNfeClient` delega a `EmissorSimulado`. DANFE própria em `/pedido/{id}/nota-fiscal/simulada` e
+  `/admin/pedidos/{codigo}/nota-fiscal/simulada` (`templates/nota-simulada.html`, faixa e marca d'água "SEM VALOR FISCAL", CPF mascarado);
+  e-mail "Sua nota fiscal" avisa que é simulada. Nunca usar em venda real. Testes: `NfeSimuladaTests`, `NfeSimuladaFluxoTests`.
+
 - 2026-12-05 — E-mails de pedido pela loja (não pelo Asaas) e DANFE simplificada (pedido do responsável;
   `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): e-mails de pedido ligados por padrão, usando o mesmo SMTP da recuperação de senha;
   aviso do Asaas desligado por padrão (`ASAAS_DESATIVAR_NOTIFICACOES=true`); e-mail "Compra confirmada" agradece e lista os itens,

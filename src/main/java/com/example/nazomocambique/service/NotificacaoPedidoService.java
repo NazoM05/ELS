@@ -93,12 +93,16 @@ public class NotificacaoPedidoService {
 	/** Resumo fiscal para o bloco "DANFE simplificada": com a nota, se houver; sem ela, só o aviso de que está sendo emitida. */
 	EmailPedidoTemplate.DanfeResumo danfeDe(NotaFiscal nota) {
 		boolean ligado = fiscal.configurado();
-		boolean homologacao = !"producao".equalsIgnoreCase(fiscal.ambiente());
+		boolean homologacao = !"producao".equalsIgnoreCase(fiscal.ambiente()) && !fiscal.simulado();
 		if (nota == null || !nota.isAutorizada()) {
 			return EmailPedidoTemplate.DanfeResumo.semNota(ligado, homologacao, fiscal.cnpjEmitente());
 		}
-		return new EmailPedidoTemplate.DanfeResumo(ligado, homologacao, fiscal.cnpjEmitente(), true, nota.getNumero(),
-				nota.getSerie(), nota.getChaveAcesso(), nota.getUrlDanfe(), nota.getAutorizadaEmFormatado());
+		String url = nota.getUrlDanfe();
+		if (EmissorSimulado.DANFE_SIMULADA.equals(url)) { // a DANFE simulada é uma página da própria loja (exige login)
+			url = urlBase.isBlank() ? null : urlBase.replaceAll("/+$", "") + "/pedido/" + nota.getPedido().getId() + "/nota-fiscal/danfe";
+		}
+		return new EmailPedidoTemplate.DanfeResumo(ligado, homologacao, fiscal.simulado(), fiscal.cnpjEmitente(), true,
+				nota.getNumero(), nota.getSerie(), nota.getChaveAcesso(), url, nota.getAutorizadaEmFormatado());
 	}
 
 	private static String destinoDe(Pedido pedido) {
