@@ -166,7 +166,7 @@ class NotificacaoPedidoTests {
 	@Test
 	void danfeSimplificadaComNotaAutorizadaMostraNumeroChaveELink() {
 		Pedido p = pedido("Maria", "Camiseta");
-		var danfe = new EmailPedidoTemplate.DanfeResumo(true, false, "12345678000199", true, "123", "1", CHAVE,
+		var danfe = new EmailPedidoTemplate.DanfeResumo(true, false, false, "12345678000199", true, "123", "1", CHAVE,
 				"https://provedor.exemplo/danfe.pdf", "05/12/2026 às 21:00");
 		MensagemEmail m = EmailPedidoTemplate.montarNota(p, "cliente@teste.com", "", danfe).orElseThrow();
 		assertTrue(m.assunto().startsWith("Sua nota fiscal"));

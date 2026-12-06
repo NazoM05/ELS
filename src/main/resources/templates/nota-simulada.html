@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('DANFE simulada')}">DANFE simulada - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<body class="ns-pagina">
+    <main class="ns-folha">
+        <p class="ns-faixa">SIMULAÇÃO PARA FINS DIDÁTICOS · SEM VALOR FISCAL</p>
+        <p class="ns-faixa-cancelada" th:if="${nota.cancelada != null}" th:text="'NOTA CANCELADA em ' + ${nota.cancelada}">NOTA CANCELADA</p>
+
+        <h1 class="ns-titulo">DANFE simplificada <small>Documento Auxiliar da Nota Fiscal Eletrônica (simulado)</small></h1>
+
+        <section class="ns-bloco">
+            <h2>Emitente</h2>
+            <p><strong th:text="${nota.emitente}">Estilo London Store</strong></p>
+            <p>CNPJ fictício <span th:text="${#strings.replace(nota.cnpj, '00000000000000', '00.000.000/0000-00')}">00.000.000/0000-00</span></p>
+        </section>
+
+        <section class="ns-bloco ns-grade">
+            <div><span class="ns-rotulo">NF-e nº</span><strong th:text="${nota.numero}">123</strong></div>
+            <div><span class="ns-rotulo">Série</span><strong th:text="${nota.serie}">SIM</strong></div>
+            <div><span class="ns-rotulo">Autorizada em</span><strong th:text="${nota.autorizadaEm}">05/12/2026</strong></div>
+            <div><span class="ns-rotulo">Pedido</span><strong th:text="${nota.codigoPedido}">EL-0000</strong></div>
+        </section>
+
+        <section class="ns-bloco">
+            <h2>Chave de acesso <small>(fictícia, não consta na SEFAZ)</small></h2>
+            <p class="ns-chave" th:text="${nota.chave}">0000</p>
+        </section>
+
+        <section class="ns-bloco">
+            <h2>Destinatário</h2>
+            <p><strong th:text="${nota.destinatario}">Cliente</strong> · CPF <span th:text="${nota.cpf}">***.000.000-**</span></p>
+            <p th:text="${nota.endereco}">Endereço</p>
+        </section>
+
+        <section class="ns-bloco">
+            <h2>Itens</h2>
+            <table class="ns-tabela">
+                <thead><tr><th>#</th><th>Descrição</th><th>Qtd</th><th>Unitário</th><th>Total</th></tr></thead>
+                <tbody>
+                    <tr th:each="i : ${nota.itens}">
+                        <td th:text="${i.numero}">1</td>
+                        <td th:text="${i.descricao}">Item</td>
+                        <td th:text="${i.quantidade}">1</td>
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(i.unitario, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(i.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="ns-totais">Frete: <span th:text="${'R$ ' + #numbers.formatDecimal(nota.frete, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                · <strong>Total: <span th:text="${'R$ ' + #numbers.formatDecimal(nota.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span></strong>
+                <span th:if="${nota.pagamento != ''}" th:text="' · ' + ${nota.pagamento}"></span></p>
+        </section>
+
+        <p class="ns-aviso">Esta nota foi gerada pelo modo de simulação da loja (projeto de curso). Não foi enviada à SEFAZ, o CNPJ,
+            o número e a chave são fictícios e o documento não tem validade fiscal nem comprova a compra perante o Fisco.</p>
+    </main>
+</body>
+
+</html>

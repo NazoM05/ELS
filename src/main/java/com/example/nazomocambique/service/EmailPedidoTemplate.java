@@ -26,10 +26,10 @@ final class EmailPedidoTemplate {
 	 * O que a DANFE simplificada do e-mail precisa saber da nota. "fiscalLigado" = a loja emite NF-e; sem isso o bloco
 	 * vira só "Resumo da compra" e não promete nota fiscal. Nunca inventa número nem chave: sem nota autorizada, avisa.
 	 */
-	record DanfeResumo(boolean fiscalLigado, boolean homologacao, String cnpjEmitente, boolean autorizada, String numero,
-			String serie, String chave, String urlDanfe, String autorizadaEm) {
+	record DanfeResumo(boolean fiscalLigado, boolean homologacao, boolean simulada, String cnpjEmitente, boolean autorizada,
+			String numero, String serie, String chave, String urlDanfe, String autorizadaEm) {
 		static DanfeResumo semNota(boolean fiscalLigado, boolean homologacao, String cnpjEmitente) {
-			return new DanfeResumo(fiscalLigado, homologacao, cnpjEmitente, false, null, null, null, null, null);
+			return new DanfeResumo(fiscalLigado, homologacao, false, cnpjEmitente, false, null, null, null, null, null);
 		}
 	}
 
@@ -68,7 +68,7 @@ final class EmailPedidoTemplate {
 	static Optional<MensagemEmail> montarNota(Pedido p, String destino, String urlBase, DanfeResumo danfe) {
 		if (destino == null || destino.isBlank()) return Optional.empty();
 		Etapa e = new Etapa("Sua nota fiscal - pedido " + p.getCodigo() + " - " + LOJA, "Sua nota fiscal chegou",
-				"A nota fiscal da sua compra foi autorizada. Abaixo está a DANFE simplificada; o documento oficial pode ser aberto pelo botão.");
+				"A nota fiscal da sua compra foi autorizada. Abaixo está a DANFE simplificada; o documento completo pode ser aberto pelo link.");
 		String nome = primeiroNome(p);
 		String link = urlBase == null || urlBase.isBlank() ? null : urlBase.replaceAll("/+$", "") + "/pedido/" + p.getId();
 		return Optional.of(new MensagemEmail(destino, e.assunto(), texto(p, e, nome, link, null, danfe),
@@ -187,6 +187,7 @@ final class EmailPedidoTemplate {
 	private static String avisoNota(DanfeResumo d) {
 		if (!d.fiscalLigado()) return null;
 		if (d.autorizada()) {
+			if (d.simulada()) return "NOTA SIMULADA (projeto de curso): CNPJ, número e chave são fictícios e o documento não tem valor fiscal.";
 			return d.homologacao() ? "Nota emitida em ambiente de testes: sem valor fiscal." : null;
 		}
 		return "A nota fiscal desta compra ainda está sendo emitida. Assim que for autorizada, você recebe outro e-mail com o número e a chave de acesso.";
@@ -205,7 +206,7 @@ final class EmailPedidoTemplate {
 			sb.append("NF-e nº ").append(d.numero() == null ? "-" : d.numero()).append(" série ").append(d.serie() == null ? "-" : d.serie());
 			if (d.autorizadaEm() != null) sb.append(" - autorizada em ").append(d.autorizadaEm());
 			sb.append("\nChave de acesso: ").append(chaveEmGrupos(d.chave())).append("\n");
-			if (d.urlDanfe() != null && !d.urlDanfe().isBlank()) sb.append("DANFE oficial: ").append(d.urlDanfe()).append("\n");
+			if (d.urlDanfe() != null && d.urlDanfe().startsWith("http")) sb.append(d.simulada() ? "DANFE simulada: " : "DANFE oficial: ").append(d.urlDanfe()).append("\n");
 		}
 		String aviso = avisoNota(d);
 		if (aviso != null) sb.append(aviso).append("\n");
@@ -235,7 +236,7 @@ final class EmailPedidoTemplate {
 					.append(esc(chaveEmGrupos(d.chave()))).append("</span></p>");
 			if (d.urlDanfe() != null && d.urlDanfe().startsWith("http")) {
 				fiscal.append("<p style=\"margin:10px 0 0 0;\"><a href=\"").append(esc(d.urlDanfe()))
-						.append("\" style=\"color:#111111;font-weight:bold;\">Abrir a DANFE oficial (PDF)</a></p>");
+						.append("\" style=\"color:#111111;font-weight:bold;\">" + (d.simulada() ? "Abrir a DANFE simulada" : "Abrir a DANFE oficial (PDF)") + "</a></p>");
 			}
 		}
 		String aviso = avisoNota(d);

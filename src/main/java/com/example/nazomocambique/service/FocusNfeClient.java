@@ -38,6 +38,7 @@ public class FocusNfeClient implements EmissorNotaFiscal {
 
 	private final FiscalProperties props;
 	private final RestClient http;
+	private final EmissorSimulado simulado = new EmissorSimulado();
 
 	public FocusNfeClient(FiscalProperties props) {
 		this.props = props;
@@ -53,6 +54,7 @@ public class FocusNfeClient implements EmissorNotaFiscal {
 
 	@Override
 	public Resultado emitir(String referencia, Map<String, Object> payload) {
+		if (props.simulado()) return simulado.emitir(referencia, payload); // modo de estudo: nada sai da loja
 		try {
 			Map<String, Object> r = http.post().uri(u -> u.path("/v2/nfe").queryParam("ref", referencia).build())
 					.header("Authorization", autorizacao()).contentType(MediaType.APPLICATION_JSON).body(payload)
@@ -70,6 +72,7 @@ public class FocusNfeClient implements EmissorNotaFiscal {
 
 	@Override
 	public Optional<Resultado> consultar(String referencia) {
+		if (props.simulado()) return simulado.consultar(referencia);
 		try {
 			Map<String, Object> r = http.get().uri("/v2/nfe/{ref}", referencia).header("Authorization", autorizacao())
 					.retrieve().body(MAP);
@@ -85,6 +88,7 @@ public class FocusNfeClient implements EmissorNotaFiscal {
 
 	@Override
 	public Resultado cancelar(String referencia, String justificativa) {
+		if (props.simulado()) return simulado.cancelar(referencia, justificativa);
 		try {
 			Map<String, Object> r = http.method(HttpMethod.DELETE).uri("/v2/nfe/{ref}", referencia)
 					.header("Authorization", autorizacao()).contentType(MediaType.APPLICATION_JSON)

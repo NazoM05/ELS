@@ -87,6 +87,50 @@ public class NotaFiscalService {
 		return notaRepository.buscarPorCodigoPedido(CodigoPedido.normalizar(codigo));
 	}
 
+	/** O que a DANFE SIMULADA (página da loja) mostra. Montado dentro da transação: a página não toca no banco. */
+	public record NotaSimulada(String numero, String serie, String chave, String autorizadaEm, String cancelada,
+			String codigoPedido, String destinatario, String cpf, String endereco, String pagamento, List<Linha> itens,
+			java.math.BigDecimal frete, java.math.BigDecimal total, String emitente, String cnpj) {
+		public record Linha(int numero, String descricao, int quantidade, java.math.BigDecimal unitario, java.math.BigDecimal total) {
+		}
+	}
+
+	@Transactional(readOnly = true)
+	public Optional<NotaSimulada> simuladaDoCliente(Long pedidoId, Long usuarioId) {
+		return notaRepository.buscarDoCliente(pedidoId, usuarioId).filter(n -> n.getStatus() == StatusNotaFiscal.AUTORIZADA)
+				.flatMap(this::simulada);
+	}
+
+	@Transactional(readOnly = true)
+	public Optional<NotaSimulada> simuladaDoPedido(String codigo) {
+		return notaRepository.buscarPorCodigoPedido(CodigoPedido.normalizar(codigo)).flatMap(this::simulada);
+	}
+
+	private Optional<NotaSimulada> simulada(NotaFiscal n) {
+		if (!EmissorSimulado.DANFE_SIMULADA.equals(n.getUrlDanfe()) || n.getStatus() == StatusNotaFiscal.PENDENTE
+				|| n.getStatus() == StatusNotaFiscal.REJEITADA) {
+			return Optional.empty();
+		}
+		Pedido p = n.getPedido();
+		int[] ordem = { 0 };
+		List<NotaSimulada.Linha> itens = p.getItens().stream().map(i -> new NotaSimulada.Linha(++ordem[0],
+				i.getNomeProduto() + (i.getTamanho() == null || i.getTamanho().isBlank() ? "" : " - Tam. " + i.getTamanho()),
+				i.getQuantidade(), i.getPrecoUnitario(), i.getTotal())).toList();
+		String endereco = String.join(", ", java.util.stream.Stream.of(p.getEndereco(), p.getNumero(), p.getComplemento(),
+				p.getBairro(), p.getCidade() == null ? null : p.getCidade() + "/" + p.getUf(), p.getCep())
+				.filter(x -> x != null && !x.isBlank()).toList());
+		return Optional.of(new NotaSimulada(n.getNumero(), n.getSerie(), EmailPedidoTemplate.chaveEmGrupos(n.getChaveAcesso()), n.getAutorizadaEmFormatado(),
+				n.getCanceladaEmFormatado(), p.getCodigo(), p.getNomeDestinatario(), mascararCpf(p.getCpfParaCobranca()),
+				endereco, p.getFormaPagamento() == null ? "" : p.getFormaPagamento().getRotulo(), itens, p.getFrete(),
+				p.getTotal(), "Estilo London Store", props.cnpjEmitente()));
+	}
+
+	/** 12345678901 -> ***.456.789-** (a página da nota não mostra o CPF inteiro). */
+	static String mascararCpf(String cpf) {
+		String d = cpf == null ? "" : cpf.replaceAll("\\D", "");
+		return d.length() == 11 ? "***." + d.substring(3, 6) + "." + d.substring(6, 9) + "-**" : "";
+	}
+
 	/** Por que não dá para emitir agora; null quando já pode. Chamar dentro de transação (lê o cliente do pedido). */
 	String motivoBloqueio(Pedido p, NotaFiscal nota) {
 		if (nota != null) {
