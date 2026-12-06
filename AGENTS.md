@@ -562,6 +562,11 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
   `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
   (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Bordas das fotos e frente nova do Manto (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  conferidas as ~230 fotos de produto; as 105 com borda dura (menos de 80% da borda com transição suave) foram suavizadas:
+  a cor do tecido é espalhada para fora e só a faixa da borda do alfa recebe um desfoque leve (o miolo não muda), sem
+  franja escura ou clara. Frente nova do Manto Imortal Tricolor (`manto-imortal-tricolor-v2.png`, sem os pontinhos soltos
+  em volta; o seed troca a foto antiga). WebP regenerada das imagens alteradas.
 
 - 2026-12-06 — Imagens WebP (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): cada `.png`/`.jpg` de
   `static/img` ganhou uma versão `.webp` ao lado (qualidade 85; 76 MB → 8 MB no total) e o `/img/**` entrega a WebP

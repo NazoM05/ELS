@@ -1,7 +1,7 @@
 package com.example.nazomocambique.securityconfig;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class Visitante404Tests {
 
 	@Test
 	void enderecoProtegidoContinuaPedindoLogin() throws Exception {
-		mvc.perform(get("/meus-pedidos")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
-		mvc.perform(get("/admin/dashboard")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
+		mvc.perform(get("/meus-pedidos")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+		mvc.perform(get("/admin/dashboard")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
 	}
 }
