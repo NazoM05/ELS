@@ -558,6 +558,10 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   `service/{AvisoEstoqueService,ReposicaoEstoqueEvent}.java`, `controller/AvisoEstoqueController.java`, `ProdutoService`
   (dispara o evento), `detalhes.html`, `site.css` (`v=20261206-aviseme`). Teste: `AvisoEstoqueTests`.
 
+- 2026-12-06 — 404 para visitante (correção; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): como toda rota não listada exige
+  login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
+  `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
+  (chamada de script continua 401). Teste: `Visitante404Tests`.
 - 2026-12-06 — Bordas das fotos e frente nova do Manto (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   conferidas as ~230 fotos de produto; as 105 com borda dura (menos de 80% da borda com transição suave) foram suavizadas:
   a cor do tecido é espalhada para fora e só a faixa da borda do alfa recebe um desfoque leve (o miolo não muda), sem
