@@ -22,6 +22,13 @@ class Visitante404Tests {
 	@Autowired
 	Environment env;
 
+	/** Página grande com formulário (produto com Avise-me) cortava para o visitante: a sessão do token nascia tarde. */
+	@Test
+	void visitanteGanhaSessaoAntesDeMontarAPagina() throws Exception {
+		var r = mvc.perform(get("/home").accept(org.springframework.http.MediaType.TEXT_HTML)).andReturn();
+		org.junit.jupiter.api.Assertions.assertNotNull(r.getRequest().getSession(false));
+	}
+
 	/** Sem cookie ainda, o id de sessão ia na URL (";jsessionid=") e o firewall recusava o site.css: página sem estilo. */
 	@Test
 	void sessaoSoPorCookieSemIdNaUrl() {

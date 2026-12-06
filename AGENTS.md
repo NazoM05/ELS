@@ -566,6 +566,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-06 — Página do produto cortada para visitante (correção do bug do Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  o formulário "Avise-me" (th:action) pede o token CSRF; para quem ainda não tem sessão, o Spring tentava criar a
+  sessão no meio da página, já com o começo do HTML enviado, e falhava ("Cannot create a session after the response has
+  been committed"). O visitante recebia a página cortada, sem o `jshome.js` do fim: miniaturas, zoom, tamanhos e
+  carrinho não respondiam. `CsrfAntecipadoFilter` gera o token antes de montar qualquer página HTML.
+  Teste: `Visitante404Tests.visitanteGanhaSessaoAntesDeMontarAPagina`.
 - 2026-12-06 — Primeira página sem estilo (correção; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): sem cookie de sessão
   ainda, o Tomcat colocava `;jsessionid=...` em todos os links, inclusive no `site.css`, e o firewall do Spring Security
   recusa URL com `;` — a primeira página de um visitante (ex.: 404) abria sem CSS e com o id da sessão no endereço.
