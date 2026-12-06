@@ -550,6 +550,7 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   `mascote-porta-errada.png` e `mascote-caixa.png`; prévias em `/admin/previa-erro/401`, `/405` e `/413`.
   Recorte dos mascotes refeito sem o halo branco na borda: na faixa junto ao transparente a opacidade vem do quanto o
   pixel se afasta do branco e a cor é desmisturada do fundo (vale para os 7 mascotes das páginas de erro).
+  Sombras cinza do chão (pés do mascote) removidas nas imagens da portaria, da porta errada e da caixa.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
