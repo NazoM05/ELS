@@ -150,6 +150,15 @@ alter table pedido add column if not exists cupom_codigo varchar(30);
 alter table pedido add column if not exists desconto_cupom numeric(10,2);
 create index if not exists idx_pedido_cupom_codigo on pedido (cupom_codigo);
 
+-- 2026-12-06: avise-me quando chegar (mesmo conteúdo de db/migration/V6). Idempotente.
+create table if not exists aviso_estoque (
+    id bigserial primary key,
+    produto_id bigint not null,
+    tamanho varchar(20) not null,
+    email varchar(150) not null,
+    criado_em timestamp not null
+);
+create index if not exists idx_aviso_estoque_produto on aviso_estoque (produto_id, tamanho);
 -- 2026-12-06: avaliações de produto (mesmo conteúdo de db/migration/V7). Idempotente.
 create table if not exists avaliacao (
     id bigserial primary key,
