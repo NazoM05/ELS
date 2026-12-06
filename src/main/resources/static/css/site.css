@@ -6677,4 +6677,5 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 /* Trocas e devoluções no pedido do admin: separa uma solicitação da outra */
 .adm-devolucao + .adm-devolucao { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--borda, #e5e5e5); }
-.adm-devolucao form .adm-btn { margin-top: 8px; margin-right: 6px; }
+.adm-devolucao-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.adm-devolucao-acoes .adm-btn { flex: 1 1 140px; }

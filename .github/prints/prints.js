@@ -1,0 +1,188 @@
+// Tira os prints das telas para a apresentação. Roda no GitHub Actions com a loja no ar em localhost:8080.
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const BASE = 'http://localhost:8080';
+const OUT = 'prints';
+fs.mkdirSync(OUT, { recursive: true });
+const log = (...a) => console.log(...a);
+
+async function shot(page, nome, url, opts = {}) {
+  try {
+    if (url) await page.goto(BASE + url, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(opts.espera ?? 900);
+    // revela tudo que aparece ao rolar (reveal-scroll.js)
+    await page.evaluate(() => document.querySelectorAll('*').forEach(e => e.classList.add('revelado', 'visivel', 'is-visible')));
+    await page.screenshot({ path: `${OUT}/${nome}.png`, fullPage: opts.full ?? false });
+    log('ok', nome, page.url());
+  } catch (e) { log('FALHOU', nome, e.message); }
+}
+
+async function login(page, user, senha) {
+  await page.goto(BASE + '/login');
+  await page.fill('#username', user);
+  await page.fill('input[name=password]', senha);
+  await Promise.all([page.waitForNavigation(), page.locator('form:has(#username)').evaluate(f => f.requestSubmit())]);
+}
+
+async function enviar(page, seletorForm) {
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.locator(seletorForm).first().evaluate(f => f.requestSubmit())]);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
+
+  // ---------------- visitante
+  let ctx = await browser.newContext(desk);
+  let page = await ctx.newPage();
+  await shot(page, '01-home', '/', { espera: 2000 });
+  await shot(page, '01b-home-completa', '/', { full: true, espera: 2000 });
+  await shot(page, '02-colecao-vice-city', '/colecao/vice-city', { espera: 1500 });
+  await shot(page, '03-colecao-tricolor', '/colecao/tricolor', { espera: 1500 });
+  await shot(page, '04-outlet', '/outlet', { espera: 1500 });
+  await shot(page, '05-busca', '/home?busca=camiseta', { espera: 1500 });
+  // primeiro produto da home
+  await page.goto(BASE + '/');
+  const link = await page.locator('a[href^="/detalhes/"]').first().getAttribute('href').catch(() => '/detalhes/1');
+  await shot(page, '06-produto', link, { espera: 1500 });
+  await shot(page, '07-frete-e-entrega-mapa', '/frete-e-entrega', { espera: 2000 });
+  await shot(page, '08-trocas-e-devolucoes', '/trocas-e-devolucoes');
+  await shot(page, '09-sobre', '/sobre');
+  await shot(page, '10-login', '/login');
+  await shot(page, '11-criar-conta', '/criar-conta');
+  await shot(page, '12-esqueci-senha', '/esqueci-senha');
+  await ctx.close();
+
+  // ---------------- celular
+  ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'pt-BR' });
+  page = await ctx.newPage();
+  await shot(page, '13-celular-home', '/', { espera: 2000 });
+  await shot(page, '14-celular-produto', link, { espera: 1500 });
+  await ctx.close();
+
+  // ---------------- cliente: compra completa
+  ctx = await browser.newContext(desk);
+  page = await ctx.newPage();
+  await login(page, 'user', '1234');
+  // acha um item com estoque
+  let checkoutOk = false;
+  let itemAchado = '';
+  for (let id = 1; id <= 40 && !checkoutOk; id++) {
+    for (const t of ['M', 'G', 'P', 'GG', '40', '42', 'U', 'UNICO']) {
+      await page.goto(`${BASE}/checkout?item=${id}:${t}:1`);
+      if (await page.locator('form.checkout-grid').count() && (await page.locator('.checkout-item-aviso').count()) === 0
+          && (await page.locator('.checkout-alerta-titulo').count()) === 0) { checkoutOk = true; itemAchado = `${id}:${t}:1`; log('item', id, t); break; }
+    }
+  }
+  log('checkout encontrado:', checkoutOk);
+  const preencher = async (n, v) => { const l = page.locator(`[name=${n}]`).first(); if (await l.count()) await l.fill(v).catch(() => {}); };
+  await preencher('nome', 'Cliente Demonstração');
+  await preencher('cpf', '529.982.247-25');
+  await preencher('telefone', '(51) 99999-9999');
+  await preencher('cep', '01310-100');
+  await page.waitForTimeout(1500);
+  await preencher('endereco', 'Avenida Paulista');
+  await preencher('numero', '1000');
+  await preencher('bairro', 'Bela Vista');
+  await preencher('cidade', 'São Paulo');
+  await page.locator('[name=uf]').first().selectOption('SP').catch(() => preencher('uf', 'SP'));
+  await page.waitForTimeout(1500);
+  await page.locator('input[name=formaPagamento][value=PIX]').check({ force: true }).catch(() => {});
+  if (await page.locator('input[name=servicoFrete]').count()) await page.locator('input[name=servicoFrete]').first().check({ force: true }).catch(() => {});
+  await shot(page, '15-checkout', null, { full: true, espera: 1500 });
+  await enviar(page, 'form.checkout-grid').catch(e => log('checkout falhou', e.message));
+  if (page.url().includes('/checkout')) {
+    log('ERROS DO CHECKOUT:', await page.locator('.campo-erro, [role=alert], .cadastro-alerta').allInnerTexts());
+    await shot(page, '15b-checkout-erro', null, { full: true });
+    // segunda tentativa com os campos de novo (o ViaCEP pode ter sobrescrito algo)
+    await preencher('cpf', '529.982.247-25'); await preencher('telefone', '(51) 99999-9999'); await preencher('numero', '1000');
+    await preencher('nome', 'Cliente Demonstração');
+    await page.locator('input[name=formaPagamento][value=PIX]').check({ force: true }).catch(() => {});
+    await enviar(page, 'form.checkout-grid').catch(e => log('checkout falhou 2', e.message));
+    if (page.url().includes('/checkout')) log('ERROS 2:', await page.locator('.campo-erro, [role=alert], .cadastro-alerta').allInnerTexts());
+  }
+  const urlPedido = page.url();
+  log('pedido:', urlPedido);
+  await shot(page, '16-pedido-confirmado', null, { full: true });
+  const pedidoId = (urlPedido.match(/\/pedido\/(\d+)/) || [])[1];
+  await shot(page, '17-meus-pedidos', '/meus-pedidos');
+  await shot(page, '18-carteira-cashback', '/carteira', { full: true });
+  await shot(page, '19-perfil', '/perfil', { full: true });
+  await shot(page, '20-favoritos', '/favoritos');
+
+  // ---------------- admin avança o pedido
+  const actx = await browser.newContext(desk);
+  const ap = await actx.newPage();
+  await login(ap, 'admin', '1234');
+  await shot(ap, '21-admin-dashboard', '/admin/dashboard', { full: true, espera: 1500 });
+  await shot(ap, '22-admin-pedidos', '/admin/pedidos');
+  await ap.goto(BASE + '/admin/pedidos');
+  const hrefs = await ap.locator('a[href^="/admin/pedidos/"]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+  const codHref = hrefs.find(h => /\/admin\/pedidos\/[A-Z]{2}-/i.test(h)) || hrefs.find(h => !h.includes('buscar')) || null;
+  log('pedido admin:', codHref);
+  if (codHref) {
+    for (const st of ['PAGO', 'EM_SEPARACAO', 'SEPARADO', 'ENVIADO', 'ENTREGUE']) {
+      await ap.goto(BASE + codHref);
+      await ap.selectOption('#status', st).catch(() => {});
+      if (st === 'ENVIADO') await ap.fill('#codigoRastreio', 'AA123456789BR').catch(() => {});
+      await enviar(ap, `form[action$="/atualizar"]:has(#status)`).catch(e => log('status falhou', st, e.message));
+      if (st === 'PAGO') {
+        await ap.goto(BASE + codHref);
+        if (await ap.locator('form[action$="/nota-fiscal"]').count()) await enviar(ap, 'form[action$="/nota-fiscal"]').catch(() => {});
+      }
+    }
+    await shot(ap, '23-admin-pedido-detalhes', codHref, { full: true });
+    await shot(ap, '24-nota-fiscal-simulada', codHref + '/nota-fiscal/simulada', { full: true });
+  }
+  // cliente pede troca
+  if (pedidoId) {
+    await page.goto(`${BASE}/pedido/${pedidoId}`);
+    if (await page.locator('#motivoDevolucao').count()) {
+      await page.fill('#motivoDevolucao', 'A camiseta ficou grande, quero trocar pelo tamanho P.');
+      await page.locator('#devolucao').scrollIntoViewIfNeeded();
+      await page.locator('#devolucao').screenshot({ path: `${OUT}/25a-cliente-pede-troca.png` }).catch(e => log('FALHOU 25a', e.message));
+      await enviar(page, 'form[action$="/devolucao"]').catch(() => {});
+    }
+    await shot(page, '25-pedido-entregue-troca', `/pedido/${pedidoId}`, { full: true });
+  }
+  if (codHref) {
+    await ap.goto(BASE + codHref);
+    await ap.locator('#devolucao').screenshot({ path: `${OUT}/26-admin-troca-devolucao.png` }).catch(e => log('FALHOU 26', e.message));
+    await ap.locator('#nota-fiscal').screenshot({ path: `${OUT}/26b-admin-nota-fiscal.png` }).catch(e => log('FALHOU 26b', e.message));
+  }
+  // segundo pedido, parado em separação, para a tela do separador não ficar vazia
+  try {
+    await page.goto(`${BASE}/checkout?item=${itemAchado}`);
+    await preencher('nome', 'Maria Exemplo'); await preencher('cpf', '529.982.247-25'); await preencher('telefone', '(51) 98888-7777');
+    await preencher('cep', '90010-000'); await page.waitForTimeout(1500);
+    await preencher('endereco', 'Rua dos Andradas'); await preencher('numero', '100'); await preencher('bairro', 'Centro');
+    await preencher('cidade', 'Porto Alegre'); await page.locator('[name=uf]').first().selectOption('RS').catch(() => {});
+    await page.locator('input[name=formaPagamento][value=PIX]').check({ force: true }).catch(() => {});
+    await enviar(page, 'form.checkout-grid');
+    await ap.goto(BASE + '/admin/pedidos');
+    const hs = await ap.locator('a[href^="/admin/pedidos/"]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+    const novo = hs.find(h => /\/admin\/pedidos\/[A-Z]{2}-/i.test(h) && h !== codHref);
+    for (const st of ['PAGO', 'EM_SEPARACAO']) {
+      await ap.goto(BASE + novo); await ap.selectOption('#status', st);
+      await enviar(ap, `form[action$="/atualizar"]:has(#status)`);
+    }
+    log('segundo pedido', novo);
+    await shot(ap, '27b-admin-separacao-detalhe', novo.replace('/admin/pedidos/', '/admin/separacao/pedido/'), { full: true });
+  } catch (e) { log('FALHOU segundo pedido', e.message); }
+  await shot(ap, '27-admin-separacao', '/admin/separacao', { espera: 2000 });
+  await shot(ap, '28-admin-produtos', '/admin/produto/listar');
+  await shot(ap, '29-admin-produto-cadastro', '/admin/produto/cadastrar', { full: true });
+  await shot(ap, '30-admin-usuarios', '/admin/usuarios');
+  await shot(ap, '31-admin-pix-cashback-emails', '/admin/comercial', { full: true });
+  await shot(ap, '32-admin-auditoria', '/admin/historico');
+  await shot(ap, '33-admin-config-aparencia', '/admin/configuracoes?secao=aparencia', { full: true });
+  await shot(ap, '34-admin-config-frete', '/admin/configuracoes?secao=frete', { full: true });
+  await shot(ap, '35-admin-config-campanhas', '/admin/configuracoes?secao=campanhas', { full: true });
+  await shot(ap, '36-admin-config-textos', '/admin/configuracoes?secao=textos');
+  // separador
+  const sctx = await browser.newContext(desk);
+  const sp = await sctx.newPage();
+  await login(sp, 'separador', '1234');
+  await shot(sp, '37-separador', '/admin/separacao', { espera: 2000 });
+  await browser.close();
+})();

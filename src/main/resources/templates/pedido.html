@@ -171,7 +171,7 @@
                         <div><dt>Situação</dt><dd th:text="${d.statusRotulo}">Em análise</dd></div>
                         <div th:if="${d.resposta != null}"><dt>Resposta da loja</dt><dd th:text="${d.resposta}">resposta</dd></div>
                     </dl>
-                    <form th:if="${not #lists.isEmpty(opcoesDevolucao)}" th:action="@{'/pedido/' + ${pedido.id} + '/devolucao'}" method="post">
+                    <form th:if="${not #lists.isEmpty(opcoesDevolucao)}" th:action="@{'/pedido/' + ${pedido.id} + '/devolucao'}" method="post" class="pedido-admin-campos">
                         <label class="adm-rotulo" for="tipoDevolucao">O que você precisa?</label>
                         <select id="tipoDevolucao" name="tipo" class="adm-campo" required>
                             <option th:each="o : ${opcoesDevolucao}" th:value="${o.tipo()}" th:text="${o.rotulo() + ' (até ' + o.ateFormatado + ')'}">Troca</option>
@@ -180,7 +180,7 @@
                         <textarea id="motivoDevolucao" name="motivo" class="adm-campo" rows="3" minlength="10" maxlength="500" required
                                   placeholder="Ex.: a camiseta ficou grande, quero trocar pelo tamanho M."></textarea>
                         <p class="adm-ajuda">A peça deve estar sem uso, sem lavagem e com etiqueta. Veja a página Trocas e Devoluções.</p>
-                        <button type="submit" class="adm-btn">Enviar solicitação</button>
+                        <button type="submit" class="btn-comprar adm-btn">Enviar solicitação</button>
                     </form>
                 </section>
 
