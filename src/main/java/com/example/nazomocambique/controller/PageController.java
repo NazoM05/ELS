@@ -180,11 +180,11 @@ public class PageController {
 		String buscaCorrigida = null;
 		if (!termo.isEmpty() && colecao == null && !outlet) {
 			// Busca na vitrine principal: procura em tudo (coleções e Outlet) e corrige erro de digitação
-			var resultado = produtoService.buscar(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1);
+			var resultado = produtoService.buscarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1);
 			pagina = resultado.pagina();
 			buscaCorrigida = resultado.termoCorrigido();
 		} else {
-			pagina = produtoService.filtrar(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+			pagina = produtoService.filtrarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
 		}
 		model.addAttribute("buscaCorrigida", buscaCorrigida);
 

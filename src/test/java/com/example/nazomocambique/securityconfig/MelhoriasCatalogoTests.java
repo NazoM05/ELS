@@ -46,7 +46,7 @@ class MelhoriasCatalogoTests {
 	void filtroAceitaVariasCategoriasAoMesmoTempo() throws Exception {
 		org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(Categoria.CALCA, Categoria.CAMISETA),
 				Categoria.listaDeTexto("camiseta,CALCA,,sapato,calca"));
-		var pagina = produtoService.filtrar("", java.util.List.of(Categoria.CALCA, Categoria.BERMUDA), null,
+		var pagina = produtoService.filtrarCategorias("", java.util.List.of(Categoria.CALCA, Categoria.BERMUDA), null,
 				com.example.nazomocambique.model.Ordenacao.PADRAO, 0, false, null);
 		org.junit.jupiter.api.Assertions.assertTrue(pagina.getTotalElements() > 0);
 		org.junit.jupiter.api.Assertions.assertTrue(pagina.getContent().stream()

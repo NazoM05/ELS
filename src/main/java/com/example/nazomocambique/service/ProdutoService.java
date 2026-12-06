@@ -85,11 +85,11 @@ public class ProdutoService {
 	 */
 	public Page<Produto> filtrar(String termo, Categoria categoria, Genero genero, Ordenacao ordenacao, int pagina,
 			boolean outlet, String colecao) {
-		return filtrar(termo, categoria == null ? List.of() : List.of(categoria), genero, ordenacao, pagina, outlet, colecao);
+		return filtrarCategorias(termo, categoria == null ? List.of() : List.of(categoria), genero, ordenacao, pagina, outlet, colecao);
 	}
 
 	/** Igual ao anterior, com várias categorias ao mesmo tempo (lista vazia = todas). */
-	public Page<Produto> filtrar(String termo, List<Categoria> categorias, Genero genero, Ordenacao ordenacao, int pagina,
+	public Page<Produto> filtrarCategorias(String termo, List<Categoria> categorias, Genero genero, Ordenacao ordenacao, int pagina,
 			boolean outlet, String colecao) {
 		Ordenacao ordem = ordenacao == null ? Ordenacao.PADRAO : ordenacao;
 		String termoLimpo = (termo == null || termo.isBlank()) ? null : termo.trim();
@@ -119,11 +119,11 @@ public class ProdutoService {
 	 * resultado, tenta de novo com a digitação corrigida (ver BuscaTolerante).
 	 */
 	public ResultadoBusca buscar(String termo, Categoria categoria, Genero genero, Ordenacao ordenacao, int pagina) {
-		return buscar(termo, categoria == null ? List.of() : List.of(categoria), genero, ordenacao, pagina);
+		return buscarCategorias(termo, categoria == null ? List.of() : List.of(categoria), genero, ordenacao, pagina);
 	}
 
 	/** Igual ao anterior, com várias categorias (lista vazia = todas). */
-	public ResultadoBusca buscar(String termo, List<Categoria> categorias, Genero genero, Ordenacao ordenacao, int pagina) {
+	public ResultadoBusca buscarCategorias(String termo, List<Categoria> categorias, Genero genero, Ordenacao ordenacao, int pagina) {
 		Ordenacao ordem = ordenacao == null ? Ordenacao.PADRAO : ordenacao;
 		Genero g2 = genero == null ? null : Genero.UNISSEX;
 		boolean todas = categorias == null || categorias.isEmpty();
