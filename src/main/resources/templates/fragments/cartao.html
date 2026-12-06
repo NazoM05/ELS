@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--
+    Campos do cartão de crédito (checkout e tela do pedido). Uso:
+        <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>      (erros = mapa campo -> mensagem, ou null)
+    Os valores NUNCA são preenchidos de volta pelo servidor: por segurança o cliente digita o cartão de novo em caso de erro.
+    A máscara e a conferência rápida ficam em /js/cartao.js (o servidor confere tudo de novo).
+-->
+<body>
+<th:block th:fragment="campos(erros)">
+    <div class="cartao-campos" data-cartao-campos>
+        <div class="cadastro-campo cartao-c-numero">
+            <label for="cartaoNumero">Número do cartão <span class="cartao-bandeira" id="cartaoBandeira" aria-live="polite"></span></label>
+            <input type="text" id="cartaoNumero" name="cartaoNumero" inputmode="numeric" maxlength="23"
+                   autocomplete="cc-number" placeholder="0000 0000 0000 0000" spellcheck="false"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoNumero')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoNumero')}" th:text="${erros['cartaoNumero']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-nome">
+            <label for="cartaoNome">Nome impresso no cartão</label>
+            <input type="text" id="cartaoNome" name="cartaoNome" maxlength="60"
+                   autocomplete="cc-name" placeholder="Como está no cartão" spellcheck="false"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoNome')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoNome')}" th:text="${erros['cartaoNome']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-validade">
+            <label for="cartaoValidade">Validade</label>
+            <input type="text" id="cartaoValidade" name="cartaoValidade" inputmode="numeric" maxlength="5"
+                   autocomplete="cc-exp" placeholder="MM/AA"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoValidade')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoValidade')}" th:text="${erros['cartaoValidade']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-cvv">
+            <label for="cartaoCvv">CVV</label>
+            <input type="password" id="cartaoCvv" name="cartaoCvv" inputmode="numeric" maxlength="4"
+                   autocomplete="cc-csc" placeholder="123"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoCvv')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoCvv')}" th:text="${erros['cartaoCvv']}" role="alert"></p>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

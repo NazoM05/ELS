@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+    <title>Minha carteira | Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    
+</head>
+<body class="admin-ui pg-carteira">
+    <div th:replace="~{fragments/fragmentos :: anuncios}"></div>
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+        <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
+    </div>
+
+    <main class="cadastro-container carteira-container">
+        <header class="carteira-topo adm-topo">
+            <div>
+                <h1 class="adm-titulo">Minha carteira</h1>
+                <p class="adm-sub" th:if="${mostrarCashback}">Acompanhe seu saldo de cashback, consulte as movimentações e gerencie seus cartões.</p>
+                <p class="adm-sub" th:unless="${mostrarCashback}">Gerencie os cartões de crédito que você usa no checkout.</p>
+            </div>
+            <a class="carteira-voltar" th:href="@{/home}">← Voltar à loja</a>
+        </header>
+
+        <th:block th:if="${mostrarCashback}">
+        <section class="carteira-saldo" aria-label="Saldo disponível">
+            <p class="saldo-label">Saldo disponível para usar</p>
+            <strong class="saldo-valor" th:text="|R$ ${#numbers.formatDecimal(saldo,1,'POINT',2,'COMMA')}|">R$ 0,00</strong>
+            <p class="saldo-nota">Seu cashback é creditado após a confirmação do pagamento e pode ser utilizado em compras futuras.</p>
+        </section>
+
+        <section class="carteira-info" aria-label="Regras da carteira">
+            <article class="cadastro-form-box">
+                <h2><span aria-hidden="true">✦</span> Como funciona</h2>
+                <p>O cashback entra na carteira quando o pagamento do pedido é confirmado. Você pode aplicar o saldo disponível no checkout.</p>
+            </article>
+            <article class="cadastro-form-box">
+                <h2><span aria-hidden="true">◷</span> Prazo de validade</h2>
+                <p>Todo crédito de cashback tem validade de <strong>90 dias corridos</strong> a partir da data em que foi creditado. Após esse prazo, o valor não utilizado expira automaticamente.</p>
+            </article>
+        </section>
+        </th:block>
+
+        <!-- Cartões de crédito salvos: o checkout oferece estes cartões (o padrão já vem selecionado) -->
+        <section class="cadastro-form-box carteira-cartoes" id="cartoes" aria-labelledby="cartoes-titulo">
+            <h2 id="cartoes-titulo"><span aria-hidden="true">▣</span> Meus cartões</h2>
+            <p>Salve um ou mais cartões de crédito para escolher no checkout. O cartão marcado como <strong>padrão</strong> já vem selecionado na hora de pagar.</p>
+            <p class="carteira-aviso-ok" th:if="${cartaoSucesso != null}" th:text="${cartaoSucesso}" role="status"></p>
+            <p class="campo-erro" th:if="${cartaoErro != null}" th:text="${cartaoErro}" role="alert"></p>
+
+            <div th:if="${#lists.isEmpty(cartoes)}" class="carteira-vazia">Você ainda não salvou nenhum cartão.</div>
+            <ul class="cartoes-lista" th:unless="${#lists.isEmpty(cartoes)}">
+                <li class="cartao-salvo" th:each="c : ${cartoes}" th:classappend="${c.vencido} ? 'cartao-salvo-vencido'">
+                    <span class="cartao-salvo-marca" aria-hidden="true">▣</span>
+                    <div class="cartao-salvo-info">
+                        <strong th:text="|${c.bandeira} final ${c.finalCartao}|">Visa final 1111</strong>
+                        <small th:text="|${c.nomeTitular} · vence ${c.validadeTexto}|">Nome · vence 12/30</small>
+                    </div>
+                    <span class="cartao-tag" th:if="${c.padrao}">Padrão</span>
+                    <span class="cartao-tag cartao-tag-alerta" th:if="${c.vencido}">Vencido</span>
+                    <div class="cartao-salvo-acoes">
+                        <form th:if="${!c.padrao and !c.vencido}" th:action="@{'/carteira/cartoes/' + ${c.id} + '/padrao'}" method="post">
+                            <button class="cartao-btn" type="submit">Tornar padrão</button>
+                        </form>
+                        <form th:action="@{'/carteira/cartoes/' + ${c.id} + '/remover'}" method="post"
+                              data-confirmar="Remover este cartão da sua carteira?">
+                            <button class="cartao-btn cartao-btn-perigo" type="submit">Remover</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+
+            <p class="carteira-nota" th:if="${!cartoesDisponivel}">Salvar cartões não está disponível no momento. Tente novamente mais tarde.</p>
+            <p class="carteira-nota" th:if="${cartoesDisponivel and #lists.size(cartoes) >= cartoesLimite}"
+               th:text="|Você atingiu o limite de ${cartoesLimite} cartões. Remova um para adicionar outro.|">Limite de cartões.</p>
+            <details class="cartao-novo" th:if="${cartoesDisponivel and #lists.size(cartoes) < cartoesLimite}" th:open="${!erros.isEmpty()}">
+                <summary>+ Adicionar cartão</summary>
+                <form id="formCartaoCarteira" th:action="@{/carteira/cartoes}" method="post" novalidate>
+                    <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>
+                    <label class="cartao-padrao-check">
+                        <input type="checkbox" name="definirPadrao" value="true" th:checked="${#lists.isEmpty(cartoes)}">
+                        Usar como cartão padrão no checkout
+                    </label>
+                    <button class="btn-comprar" type="submit">Salvar cartão</button>
+                    <small class="cartao-seguranca">O cartão é validado pelo Asaas. Aqui ficam guardados só um código seguro, a bandeira e os 4 últimos dígitos: o número completo e o CVV não são armazenados, e o CVV não é pedido nas próximas compras.</small>
+                </form>
+            </details>
+        </section>
+
+        <th:block th:if="${mostrarCashback}">
+        <section class="historico-card" aria-labelledby="historico-titulo">
+            <h2 id="historico-titulo">Histórico de movimentações</h2>
+            <div th:if="${#lists.isEmpty(movimentos)}" class="carteira-vazia">Você ainda não possui movimentações na carteira.</div>
+            <div class="tabela-wrap" th:unless="${#lists.isEmpty(movimentos)}">
+                <table class="historico-tabela">
+                    <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th></tr></thead>
+                    <tbody><tr th:each="m : ${movimentos}">
+                        <td th:text="${#temporals.format(m.criadoEm,'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${m.descricao}"></td>
+                        <td><span class="tipo-mov" th:text="${m.tipo}"></span></td>
+                        <td th:text="|R$ ${#numbers.formatDecimal(m.valor,1,'POINT',2,'COMMA')}|"></td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </section>
+        </th:block>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <th:block th:replace="~{fragments/fragmentos :: carrinho-drawer}"></th:block>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/js/cartao.js(v=1)}"></script>
+    <script th:src="@{/js/carteira-cartoes.js(v=1)}"></script>
+</body>
+</html>

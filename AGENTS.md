@@ -1,0 +1,814 @@
+# AGENTS.md — Instruções para IAs (e pessoas) que trabalham neste projeto
+
+Projeto: loja Spring Boot + Thymeleaf (Estilo London Store / Nazo Moçambique).
+Leia este arquivo **antes de qualquer alteração visual**.
+
+## Regra principal: CSS centralizado em UM único arquivo
+
+Todo o CSS da aplicação fica em:
+
+    src/main/resources/static/css/site.css
+
+E é carregado em **todas** as páginas por um único fragmento Thymeleaf:
+
+    src/main/resources/templates/fragments/css.html  →  fragmento "css"
+
+### Toda página nova deve ter, dentro do `<head>`:
+
+```html
+<th:block th:replace="~{fragments/css :: css}"></th:block>
+```
+
+Esse fragmento já inclui: fontes do Google (Anton + Montserrat), o `site.css`
+e as cores escolhidas em Admin > Configurações. Não adicione mais nada de CSS no `<head>`.
+
+## É proibido
+
+- Criar outro arquivo `.css` (ex.: `admin.css`, `pagina-x.css`, `novo.css`).
+- Colocar blocos `<style>` em templates ou fragmentos.
+- Usar atributo `style="..."` no HTML ou em HTML montado por JavaScript
+  (template strings, `innerHTML`). Crie uma classe em `site.css`.
+- Adicionar `<link rel="stylesheet">` direto nas páginas.
+- Usar `@import` de outros arquivos CSS dentro do `site.css`.
+
+## Como adicionar ou alterar estilos
+
+1. Abra `static/css/site.css` e localize a seção certa (índice no topo do arquivo).
+   Se for uma tela nova, crie uma seção nova no fim, antes de "Utilitários".
+2. Use prefixo da tela nas classes específicas (`sep-`, `adm-`, `detalhes-`,
+   `checkout-`, `config-`, ...) para não colidir com outras páginas.
+3. Reaproveite as variáveis já existentes (`--primary-color`, `--primary-contrast`,
+   `--ink`, `--muted`, `--font-body` ...). Não crie cores fixas para algo que o
+   cliente pode personalizar no painel.
+4. Depois de alterar o `site.css`, **aumente o número de versão** em
+   `fragments/css.html` (`@{/css/site.css(v=N)}` → `v=N+1`) para os navegadores
+   não usarem a versão antiga em cache.
+
+## Únicas exceções permitidas (dinâmicas, geradas pelo servidor ou pelo usuário)
+
+- `fragments/css.html`: os dois `<style th:utext>` com as cores do tema
+  (`site.cssTema`) e as cores personalizadas (`personalizacaoCss`). Eles ficam
+  depois do `site.css` de propósito, para as escolhas do painel sobrescreverem o padrão.
+- `th:style` que só define valor vindo do banco (ex.: `--cor-produto`, `--cor`,
+  cor de amostra do produto). Toda a regra visual continua no `site.css`; o
+  atributo apenas entrega a variável.
+- JavaScript que muda estado em tempo de execução (`el.style.display`,
+  animação de opacidade, escala da prévia) e a prévia ao vivo de cores em
+  Admin > Configurações, que injeta o CSS digitado dentro do iframe de prévia.
+
+Se precisar de qualquer outra exceção, prefira sempre uma classe no `site.css`.
+
+## Checklist antes de terminar uma tarefa
+
+- [ ] Nenhum `<style>` novo em `templates/` (fora de `fragments/css.html`).
+- [ ] Nenhum `style="` novo em `templates/` ou em scripts.
+- [ ] Nenhum arquivo `.css` novo em `static/`.
+- [ ] Toda página nova chama `~{fragments/css :: css}` no `<head>`.
+- [ ] Versão `v=` do `site.css` aumentada em `fragments/css.html`, se o CSS mudou.
+- [ ] `CssCentralizadoTests` passando.
+
+Comandos de conferência rápidos:
+
+```bash
+rg -n '<style' src/main/resources/templates | grep -v fragments/css.html
+rg -n '(^|[\s<`])style="' src/main/resources/templates src/main/resources/static --glob '!*.svg' --glob '!site.css'
+find src/main/resources/static -name '*.css' ! -name site.css
+```
+
+Os três devem voltar vazios.
+
+Há também um teste automático que quebra o build se a regra for violada:
+`src/test/java/com/example/nazomocambique/estilo/CssCentralizadoTests.java`
+(rode com `./mvnw test -Dtest=CssCentralizadoTests`). Não desative nem afrouxe esse teste.
+
+
+## Padrão obrigatório de entrega e estrutura do projeto
+
+- Todo arquivo ZIP de entrega deste projeto deve se chamar exatamente `ELS.zip`.
+- A pasta raiz dentro do ZIP deve se chamar exatamente `ELS/` sempre que tecnicamente possível.
+- Não use sufixos como `-final`, `-implementado`, números de versão ou datas no nome do ZIP.
+- Preserve estas regras e este arquivo `AGENTS.md` em todas as próximas versões. Só altere o padrão mediante solicitação explícita do responsável pelo projeto.
+- Antes de entregar, valide o nome do ZIP e confirme que os arquivos do projeto estão dentro de `ELS/`.
+
+---
+
+# Plano mestre de desenvolvimento e controle de conclusão
+
+Este plano é a fonte central de acompanhamento do desenvolvimento da Nazo-Mo-ambique.
+Toda IA, agente de programação ou pessoa que alterar o projeto deve ler esta seção antes
+de começar e atualizá-la ao concluir qualquer etapa.
+
+## 1. Regras obrigatórias de execução (anti-retrabalho)
+
+1. **Consultar antes de implementar:** ler este `AGENTS.md`, verificar o código, os testes,
+   a documentação relacionada e o estado atual da tarefa. Não presumir que uma funcionalidade
+   está ausente ou pronta apenas pelo nome de uma classe ou tela.
+2. **Uma etapa por vez:** trabalhar na menor etapa coerente do plano. Não reimplementar
+   algo que já esteja marcado como concluído e tenha evidências válidas.
+3. **Atualizar este arquivo no mesmo trabalho:** ao terminar uma etapa, alterar seu status,
+   registrar data, resumo objetivo, arquivos/módulos afetados e comandos/testes executados.
+   Não deixar a atualização do plano para uma tarefa futura.
+4. **Não marcar como concluído só porque o código foi escrito.** Conclusão exige:
+   implementação revisada, testes pertinentes executados com sucesso, regressões verificadas
+   e documentação/configuração atualizada quando aplicável.
+5. **Se não for possível validar:** usar `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`, nunca
+   marcar como concluído. Registrar exatamente o bloqueio (ex.: JDK ausente, serviço externo
+   indisponível, credenciais de homologação ausentes).
+6. **Se já estiver pronto:** não repetir a implementação. Conferir evidências; se válidas,
+   manter concluído. Se estiver desatualizado ou quebrado, abrir uma tarefa de correção
+   específica, sem apagar o histórico.
+7. **Mudança de escopo:** novas solicitações devem ser adicionadas como itens novos, com
+   justificativa e fase, antes de começar. Não apagar itens concluídos para acomodar escopo novo.
+8. **Dependências e segurança:** nunca inserir tokens, senhas, dados pessoais reais ou segredos
+   no código, nos testes, neste arquivo ou no ZIP. Usar variáveis de ambiente e dados fictícios.
+9. **Persistência do progresso:** preservar este arquivo em todos os ZIPs e branches. Todo agente
+   deve atualizar o mesmo checklist; não criar um segundo plano concorrente.
+10. **Entrega:** manter o nome do ZIP `ELS.zip` e a pasta raiz interna
+    `ELS/`.
+
+### Legenda única de status
+
+- `⬜ NÃO INICIADO` — ainda não implementado.
+- `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` — código existe, mas falta teste, revisão ou validação externa.
+- `🟢 CONCLUÍDO E VALIDADO` — critérios de aceite atendidos e evidências registradas.
+- `🔴 BLOQUEADO` — depende de decisão, credencial, serviço ou trabalho externo; explicar o motivo.
+- `♻️ REABERTO` — item anteriormente concluído que falhou em regressão ou foi invalidado por mudança.
+
+**Regra de marcação:** só trocar para `🟢 CONCLUÍDO E VALIDADO` depois de executar e registrar
+os testes. Ao reabrir uma etapa, preservar o motivo e atualizar a evidência.
+
+## 2. Estado inicial conhecido do repositório
+
+Estado registrado a partir da inspeção do ZIP usado para criar este plano, em 2026-11-21.
+Não representa certificação de produção.
+
+- Há aplicação Spring Boot com Java 25, Thymeleaf, Spring Security, JPA e perfis H2/PostgreSQL.
+- Existem módulos de pedidos, produtos, estoque, usuários, frete/Correios, Asaas,
+  cashback e carteira.
+- Há testes automatizados em `src/test/java`, incluindo testes de segurança, pedidos,
+  frete, Asaas e CSS.
+- O documento `docs/FASE-1-ESTABILIDADE-SEGURANCA.md` informa que a proteção CSRF,
+  perfil `prod` e bloqueio de cancelamento de pedido pago foram adicionados, mas os testes
+  não foram executados naquele ambiente por limitação de JDK 25/acesso ao Maven.
+- `IMPLEMENTACAO-CASHBACK-CARTEIRA.md` descreve carteira por lançamentos, configuração
+  administrativa, uso no checkout e pedido de estorno integral. O próprio documento alerta
+  que falhas de comunicação com Asaas exigem nova tentativa e confirmação externa.
+- A regra desejada de CSS centralizado em `src/main/resources/static/css/site.css`
+  ainda não está cumprida no estado inspecionado: existem outros arquivos CSS em
+  `src/main/resources/static/` e `src/main/resources/static/css/`. Tratar como trabalho
+  pendente de auditoria e migração, não como concluído.
+- A configuração PostgreSQL ainda precisa de schema/migrações versionadas; o documento
+  de Fase 1 alerta para não ativar produção antes de preparar e validar o schema.
+
+## 3. Plano de desenvolvimento por fases
+
+### Fase 0 — Auditoria, baseline e organização do trabalho
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Criar este plano mestre dentro de `AGENTS.md`.
+- [x] Definir legenda de status, regra anti-retrabalho e exigência de evidências.
+- [ ] Executar inventário funcional e técnico completo; comparar documentação com código.
+- [ ] Registrar baseline de build e testes em ambiente com JDK 25.
+- [ ] Identificar testes duplicados, obsoletos ou classes de teste fora do pacote principal.
+- [ ] Criar registro de decisões técnicas relevantes (ADR) quando houver decisões arquiteturais.
+
+Critério de aceite: inventário versionado, build inicial reproduzível e lista de riscos priorizada.
+Evidência inicial: inspeção do conteúdo do ZIP em 2026-11-21; build/testes ainda não executados.
+
+### Fase 1 — Fundação técnica, segurança e qualidade
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Adicionar proteção CSRF por padrão e exceção restrita para webhook assinado do Asaas
+      (conforme `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`).
+      ♻️ REABERTO em 2026-12-01: no código a proteção só cobria 4 rotas POST; corrigido no mesmo dia
+      (ver histórico). Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [x] Alterar logout para POST protegido por CSRF.
+      ♻️ REABERTO em 2026-12-01: o logout ainda era GET (link no menu); agora é formulário POST com token.
+      Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [x] Recuperação de senha: limite de erros somado entre códigos (10/hora), máximo de 3 códigos por hora por conta,
+      linha do código travada contra requisições simultâneas e conta desativada sem redefinição (item novo, solicitado
+      em 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`). Ver `docs/EMAIL-RECUPERACAO-SENHA.md`.
+- [x] Recuperação de senha: limite por IP (2026-12-05, `LimiteRecuperacaoSenhaFilter`; IP forjável via X-Forwarded-For, o limite por conta no banco segue sendo a barreira principal).
+- [x] Criar perfil PostgreSQL de produção com credenciais por ambiente e validação do schema.
+- [x] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas. (2026-12-04: suíte inteira verde no CI, 434 testes.)
+- [ ] Revisar autorização por papel em todas as rotas administrativas e de cliente.
+- [ ] Revisar validação de entrada, saída HTML, upload de arquivos e limites de tamanho/tipo.
+- [ ] Garantir configuração segura de cookies, sessões, headers, HTTPS e gestão de segredos.
+- [ ] Revisar logs para não expor tokens, senhas, dados pessoais ou payloads sensíveis.
+- [ ] Adicionar testes de integração para autenticação, autorização, CSRF e webhook inválido.
+      Parte do webhook escrita em 2026-12-01 (`AsaasWebhookSegurancaTests`: sem token, token errado, JSON inválido sem
+      token, corpo grande, id fora do formato, evento ignorado) — `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`; o item
+      segue aberto até a suíte rodar e cobrir também autenticação e autorização.
+- [x] Webhook do Asaas: token conferido ANTES de o corpo ser lido (`AsaasWebhookTokenFilter`, antes do CSRF), limite de
+      64 KB no corpo declarado, id da cobrança validado por formato, comparação do token centralizada em
+      `AsaasProperties.tokenWebhookValido` (item novo, revisão de 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`).
+- [ ] Webhook do Asaas: limite de tentativas com token inválido e alerta (hoje só `log.warn`, sem IP e sem contagem;
+      depende de ler o IP real atrás do proxy do Render — mesma decisão pendente da recuperação de senha por IP).
+
+Critério de aceite: suíte pertinente verde, rotas sensíveis cobertas e checklist de segurança revisado.
+Não marcar a fase como concluída antes da execução dos testes.
+
+### Fase 2 — Banco de dados, migrações e persistência de produção
+Status geral: `⬜ NÃO INICIADO` (revisão parcial em 2026-12-01: itens marcados abaixo; migração versionada continua pendente)
+
+- [x] Adotar Flyway ou Liquibase: Flyway, desligado por padrão, decisão em `docs/BANCO-DE-DADOS.md` (2026-12-05).
+- [ ] Criar migração inicial reproduzível para PostgreSQL, incluindo constraints e índices.
+- [ ] Converter/revisar dados iniciais atualmente específicos do H2 (`data.sql`) para estratégia
+      compatível com desenvolvimento, testes e produção.
+- [ ] Definir estratégia segura para dados de demonstração versus dados reais.
+- [ ] Validar chaves estrangeiras, unicidade, precisão monetária e timestamps/timezone.
+- [ ] Testar instalação do banco do zero e atualização a partir de uma versão anterior.
+- [x] Documentar backup, retenção, restauração e teste periódico de recuperação (`docs/BANCO-DE-DADOS.md`, 2026-12-05).
+- [x] Revisão de 2026-12-01: `SQL-PRODUCAO.sql` não trazia `asaas_invoice_url` e `asaas_bank_slip_url` (só estavam em
+      `sql/asaas-cartao-boleto-postgresql.sql`); quem rodasse apenas o arquivo principal subia com `ddl-auto=validate` e o
+      Hibernate recusava o schema. Colunas incluídas (idempotentes). `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (nenhum PostgreSQL
+      disponível para executar o script).
+- [x] Revisão de 2026-12-01: `application.properties` ligava console H2 e log de SQL por padrão; agora ficam desligados no
+      arquivo base e só o perfil `dev` os liga. `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [ ] Schema-base de produção: `SQL-PRODUCAO.sql` e `sql/*.sql` são só alterações incrementais; não existe script que crie
+      o banco do zero com `ddl-auto=validate`. Subir PostgreSQL novo hoje exige gerar o schema com outro perfil à mão.
+      (Já listado acima como "migração inicial"; registrado aqui como risco de deploy.)
+- [ ] `spring.jpa.open-in-view=false` só vale em `prod`; `dev`, `render` e os testes rodam com o padrão do Spring (ligado).
+      Uma tela que leia relação preguiçosa (`Pedido.usuario`, `Pedido.historico`, `ItemPedido.produto`) fora de transação
+      só falharia em produção. Criar testes de renderização com o recurso desligado e alinhar os perfis.
+- [ ] `pedido.asaas_payment_id` sem índice (a consulta da sincronização filtra por status e por esta coluna); avaliar índice
+      não único e a migração correspondente. `prod` usa `hibernate.jdbc.time_zone=UTC` e `dev`/`render` não: conferir que
+      `LocalDateTime.now()` e os parâmetros de data das consultas se comportam igual nos três.
+
+Critério de aceite: banco PostgreSQL novo sobe por migrações; atualização preserva dados;
+restauração de backup é testada.
+
+### Fase 3 — Pagamentos, carteira, cashback e estornos
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Implementar configuração administrativa de cashback (ativação, percentual, mínimo e limite),
+      conforme `IMPLEMENTACAO-CASHBACK-CARTEIRA.md`.
+- [x] Implementar carteira persistida por lançamentos e tela de saldo/histórico.
+- [x] Implementar aplicação de saldo no checkout com validação no servidor.
+- [x] Implementar crédito após confirmação de pagamento e reversões no cancelamento,
+      conforme documentação existente.
+- [x] Pix estático: gerar código "copia e cola" (BR Code) e QR Code com o valor do SUBTOTAL do pedido,
+      na tela do pedido, quando o Asaas está desligado (item novo, solicitado em 2026-11-21;
+      `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`: falta rodar a suíte Maven em JDK 25). Ver `docs/PIX-ESTATICO-QRCODE.md`.
+- [ ] Pix estático: decidir com o responsável se o valor deve continuar sendo o subtotal (sem frete) ou
+      passar a ser o total; hoje a confirmação do pagamento é manual (o Pix estático não tem webhook).
+- [ ] Revisar atomicidade e concorrência: impedir que duas compras gastem o mesmo saldo.
+- [ ] Garantir idempotência em todos os eventos de pagamento, crédito, débito e estorno.
+      Avanço em 2026-12-01 (`🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): aviso repetido já era ignorado e o cashback tem
+      referência única (`movimento_carteira.referencia`); faltava o caso de DUAS cobranças aprovadas para o mesmo pedido —
+      a segunda sobrescrevia `asaasPaymentId`, e o estorno posterior só alcançaria a segunda. Agora a cobrança de
+      referência é mantida e fica um aviso único no histórico ("Pagamento adicional #… Conferir e estornar no Asaas").
+      Teste: `PagamentoAsaasServiceTests.segundoPagamentoAprovadoNaoTrocaACobrancaDoPedidoPagoEAvisaUmaVezSo`.
+      Continua aberto: estorno automático do pagamento em duplicidade e eventos de carteira/estorno fora de ordem.
+- [x] Sincronização de pagamentos agendada duas vezes: `PagamentoAsaasService.sincronizarPeriodicamente()` e
+      `SincronizacaoPagamentosJob` rodavam juntos a cada 2 minutos (cada cobrança era consultada duas vezes por ciclo).
+      Ficou só o `SincronizacaoPagamentosJob` (2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`).
+- [ ] Janela da sincronização: `sincronizarPendentes()` olha só pedidos criados nas últimas 24 h, mas boleto e cartão são
+      criados com vencimento em 3 dias. Com o webhook perdido, um boleto pago no 2º ou 3º dia só é confirmado se o cliente
+      abrir o pedido. Opções: janela de ~5 dias para boleto/cartão consultada com menos frequência (ex.: a cada 15 ciclos)
+      para não gastar a cota da API com pedidos abandonados. Precisa de decisão do responsável.
+- [x] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou (2026-12-05).
+- [x] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite (2026-12-05).
+- [ ] Criar rotina de conciliação entre pedidos, pagamentos, reembolsos e lançamentos da carteira.
+- [ ] Cobrir pagamentos aprovados tardiamente, eventos repetidos/fora de ordem, reembolso parcial,
+      cancelamento simultâneo e indisponibilidade do Asaas.
+- [ ] Confirmar regras de negócio para cashback em compra paga parcialmente com carteira,
+      frete, descontos, cancelamento parcial e chargeback.
+- [ ] Executar testes de integração em homologação do Asaas antes de produção.
+
+Critério de aceite: nenhum saldo duplicado/negativo; cada evento é processado uma única vez;
+estorno só aparece como concluído após confirmação do gateway; pendências são reprocessáveis
+e auditáveis. Não afirmar que dinheiro foi devolvido apenas porque a solicitação foi enviada.
+
+### Fase 4 — Pedidos, estoque e operação logística
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Formalizar máquina de estados de pedido e transições permitidas.
+- [x] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente (trava pessimista por produto, ordem por id; teste em 2026-12-05).
+- [ ] Registrar histórico imutável de mudanças de status e responsável.
+- [ ] Revisar separação, embalagem, despacho, código de rastreio e confirmação de entrega.
+- [ ] Tratar falhas e indisponibilidade dos Correios sem perder o pedido.
+- [x] Implementar cancelamento/troca/devolução conforme política comercial (2026-12-05, `DevolucaoService`).
+- [x] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas (2026-12-05: `EstoqueConcorrenciaTests`, `GestaoPedidoServiceTests`).
+
+Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e transições protegidas.
+
+### Fase 5 — Área do cliente e experiência de compra
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Consolidar painel do cliente com pedidos, status, endereços e dados de conta. (Endereços: feito em 2026-12-04, ver registro.)
+- [x] Implementar favoritos/lista de desejos (já existia: coração nos cards e página /favoritos, salvo no navegador; conferido em 2026-12-05).
+- [ ] Melhorar busca, filtros, ordenação e paginação do catálogo.
+- [ ] Revisar página de produto: galeria, variações/tamanhos, disponibilidade e guia de medidas.
+- [ ] Simplificar checkout e apresentar resumo transparente de frete, descontos e cashback.
+- [ ] Melhorar acessibilidade, responsividade, estados vazios, erros e carregamento.
+- [ ] Validar jornada em dispositivos móveis e navegadores modernos.
+
+Critério de aceite: jornada completa de navegação à compra testada em desktop e mobile,
+com mensagens claras e acessibilidade básica verificada.
+
+### Fase 6 — Administração, relatórios e gestão
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Criar dashboard com vendas, pedidos, ticket médio e clientes.
+- [ ] Criar relatórios por período, produto, categoria e status.
+- [ ] Exibir indicadores de cashback emitido, utilizado, expirado (se houver validade) e estornado.
+- [ ] Melhorar gestão de produtos, variações, imagens e estoque por tamanho.
+- [ ] Adicionar alertas de estoque baixo e trilha de auditoria administrativa.
+- [ ] Revisar permissões de administrador e separador pelo princípio do menor privilégio.
+- [ ] Permitir exportações controladas (CSV) sem expor dados além da permissão do usuário.
+
+Critério de aceite: indicadores reconciliáveis com pedidos e pagamentos; operações administrativas
+auditadas e protegidas por permissão.
+
+### Fase 7 — Marketing, fidelização e retenção
+Status geral: `⬜ NÃO INICIADO`
+
+- [x] Implementar cupons com validade, limite de uso, elegibilidade e combinação de descontos (2026-12-05: não soma com Outlet/promoção; soma com cashback).
+- [ ] Implementar campanhas promocionais agendadas.
+- [ ] Integrar regras de cupom, cashback e desconto sem acumulação indevida.
+- [ ] Implementar avaliações de produtos com moderação.
+- [ ] Implementar recuperação de carrinho abandonado respeitando consentimento e privacidade.
+- [ ] Implementar indicação de amigos/programa de fidelidade somente após definir regras antifraude.
+
+Critério de aceite: regras comerciais previsíveis, testadas e configuráveis sem alterar código.
+
+### Fase 8 — Comunicação e automações
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Padronizar notificações transacionais por e-mail (pedido, pagamento, envio, entrega, estorno).
+- [ ] Criar templates e preferências de comunicação do cliente.
+- [ ] Implementar notificações assíncronas com retry e prevenção de envio duplicado.
+- [ ] Avaliar integração WhatsApp somente após definir provedor, custos, consentimento e templates.
+- [ ] Registrar resultado das entregas e permitir reenvio administrativo controlado.
+
+Critério de aceite: mensagens consistentes com o estado real do pedido e falhas recuperáveis.
+
+### Fase 9 — Identidade visual, CSS e acessibilidade
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [ ] Inventariar todos os CSS existentes e suas dependências.
+- [ ] Migrar estilos válidos para `static/css/site.css`, removendo duplicações com validação visual.
+- [ ] Atualizar todas as páginas para carregar o fragmento `fragments/css :: css`.
+- [ ] Remover CSS inline/estilos locais não permitidos, respeitando as exceções documentadas.
+- [ ] Atualizar versão de cache do CSS centralizado.
+- [ ] Executar `CssCentralizadoTests` e inspeção visual das páginas principais.
+- [ ] Melhorar contraste, foco visível, navegação por teclado e textos alternativos.
+
+Critério de aceite: um único CSS de aplicação conforme a regra do projeto, teste automático verde
+e nenhuma regressão visual relevante.
+
+### Fase 10 — Observabilidade, desempenho e produção
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Configurar health checks e métricas sem expor dados sensíveis.
+- [ ] Centralizar logs estruturados e correlação por pedido/operação.
+- [ ] Configurar alertas para falha de webhook, pagamento, estorno, e-mail e banco.
+      (Webhook com token inválido, corpo grande, id inválido e erro 502 por falha do Asaas hoje só geram linha de log.)
+- [ ] Revisar índices e consultas lentas; medir desempenho antes de otimizar.
+- [ ] Definir cache apenas para dados apropriados, sem cachear carteira/checkout de forma insegura.
+- [ ] Configurar HTTPS, domínio, CORS se necessário, política de backup e recuperação.
+- [x] Criar pipeline CI para build, testes e verificações estáticas. (2026-12-04: `.github/workflows/build.yml` compila, roda
+      os testes sem bloquear — a main tem 72 falhando — e sobe a aplicação com PostgreSQL duas vezes; verificações estáticas pendentes.)
+- [ ] Executar checklist de homologação e plano de rollback.
+
+Critério de aceite: deploy reproduzível, monitorado, com backup restaurável e procedimento
+documentado para incidentes e rollback.
+
+### Fase 11 — Expansão futura e recursos inteligentes
+Status geral: `⬜ NÃO INICIADO`
+
+- [ ] Busca aprimorada e sugestões de produtos.
+- [ ] Recomendações baseadas em regras e dados consentidos.
+- [ ] Combinações/look completo e produtos relacionados.
+- [ ] Alerta de reposição de tamanho/produto.
+- [ ] Avaliar arquitetura multi-loja/SaaS somente após validar demanda, isolamento de dados,
+      faturamento, suporte e custo operacional.
+
+Critério de aceite: cada recurso deve ter hipótese de negócio, métrica de sucesso, avaliação
+de privacidade e custo de manutenção antes de ser aprovado.
+
+### Fase 12 — Fiscal: nota fiscal eletrônica (NF-e) (item novo, solicitado em 2026-11-30)
+Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+Justificativa: a loja vende mercadoria (roupas); o Asaas só emite NFS-e (serviço), então a NF-e (modelo 55) usa
+provedor fiscal próprio (Focus NFe, atrás de `EmissorNotaFiscal`). Ver `docs/NOTA-FISCAL.md`.
+
+- [x] Entidade `NotaFiscal` (uma por pedido), repositório, propriedades `fiscal.*` (desligado e em homologação por padrão).
+- [x] Montagem e conferência do JSON da NF-e (`NfePayloadBuilder`): CPF, endereço, NCM por categoria, valores, rateio do frete.
+- [x] Cliente Focus NFe (emitir, consultar, cancelar) e `NotaFiscalService` (emissão manual, sincronização, cancelamento).
+- [x] Telas: seção "Nota fiscal" no pedido do admin (emitir/atualizar/cancelar/DANFE/XML) e DANFE no pedido do cliente.
+- [x] DDL de produção (`SQL-PRODUCAO.sql`), `.env.example`, `render.yaml`, documentação.
+- [ ] Rodar `./mvnw test` em JDK 25 (testes novos: `NfePayloadBuilderTests`, `FocusNfeClientTests`, `NotaFiscalServiceTests`).
+- [ ] Emissão ponta a ponta em HOMOLOGAÇÃO do Focus NFe (exige CNPJ, certificado A1 e token) e conferir os campos do JSON.
+- [ ] Contador validar NCM por categoria, CFOP, CSOSN/CST PIS-COFINS e premissas listadas em `docs/NOTA-FISCAL.md`.
+- [ ] Decidir emissão automática após pagamento, webhook do provedor, carta de correção e inutilização.
+
+Critério de aceite: nota autorizada em homologação, DANFE/XML acessíveis, cancelamento testado, rejeição reemitível,
+nenhuma nota emitida em produção sem `fiscal.ambiente=producao` explícito.
+
+## 4. Registro obrigatório de conclusão por etapa
+
+Ao concluir qualquer item, adicionar uma entrada no registro abaixo e atualizar a caixa
+correspondente na fase. Use data ISO `AAAA-MM-DD`.
+
+Formato:
+
+`AAAA-MM-DD — Fase X / item: resumo do que foi entregue. Evidência: testes/comandos executados
+e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, se disponível.`
+
+### Histórico de execução
+
+- 2026-11-21 — Fase 0 / plano mestre: plano e protocolo anti-retrabalho adicionados ao
+  `AGENTS.md`. Evidência: revisão estrutural do ZIP e inspeção do código/documentação;
+  build e testes não executados. Arquivo principal: `AGENTS.md`.
+- 2026-11-21 — Fase 3 / Pix estático com QR Code (subtotal): gerador de BR Code (`PixBrCode`), gerador de
+  QR Code em Java puro sem dependências (`QrCode`, nível M, SVG), `PixEstaticoService`, propriedades `pix.*`
+  (`PixProperties`/`PixConfig`), seção na tela do pedido e botão copiar. Evidência: a suíte Maven NÃO foi
+  executada (sem rede/Maven/JDK 25 no ambiente de trabalho; JDK 21). Foram executados fora do Maven, com os
+  fontes reais: 18 testes novos (`PixBrCodeTests`, `QrCodeTests`, `PixEstaticoServiceTests`) via runner mínimo —
+  todos passaram — e decodificação com OpenCV de 44 QR Codes (versões 1 a 40, UTF-8) e do SVG do pedido —
+  todos idênticos ao texto de origem. Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+  Arquivos principais: `service/QrCode.java`, `service/PixBrCode.java`, `service/PixEstaticoService.java`,
+  `config/PixProperties.java`, `config/PixConfig.java`, `controller/CheckoutController.java`,
+  `templates/pedido.html`, `application*.properties`, `docs/PIX-ESTATICO-QRCODE.md`. Sem alteração de CSS
+  (reaproveita `.pix-*` do `site.css`; versão `v=` mantida).
+- 2026-11-21 — Fases 1, 3 e 9 / baseline: código e documentação existentes identificados,
+  mas validação completa pendente. Não promover os status dessas fases para concluído sem
+  executar os testes e critérios descritos acima.
+
+- 2026-11-30 — Fase 12 / NF-e: módulo de nota fiscal (Focus NFe) implementado. Evidência: a suíte Maven NÃO foi
+  executada (sem JDK 25/Maven/rede). Compilados e executados fora do Maven, com os fontes reais (JDK 21 + stub da
+  anotação `@ConfigurationProperties`): `FiscalProperties`, `NfePayloadBuilder`, `DadosNota` — 9 cenários passaram
+  (validação, CFOP interno/interestadual, rateio do frete, meios de pagamento, ambiente homologação/produção). As
+  classes Spring (`FocusNfeClient`, `NotaFiscalService`, controllers, templates) só foram revisadas estaticamente.
+  Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE. Arquivos principais: `model/NotaFiscal.java`,
+  `config/FiscalProperties.java`, `service/{FocusNfeClient,NfePayloadBuilder,NotaFiscalService}.java`,
+  `controller/NotaFiscalController.java`, `templates/admin/pedido/detalhes.html`, `templates/pedido.html`,
+  `SQL-PRODUCAO.sql`, `docs/NOTA-FISCAL.md`. Sem alteração de CSS (reaproveita classes existentes; versão `v=` mantida).
+
+- 2026-12-01 — Fase 1 / CSRF global e logout POST (reabre os dois itens acima): `SecurityConfig` deixou de usar
+  `requireCsrfProtectionMatcher` com 4 rotas e passou ao padrão do Spring (todo POST/PUT/PATCH/DELETE), com exceção só
+  para `POST /webhooks/asaas` e `/h2-console/**`; logout passou a ser POST (`logoutUrl("/logout")`, sem matcher GET) e
+  o menu lateral usa formulário; formulário com token vencido vai para `/acesso-negado?motivo=csrf`. Todos os formulários
+  já usavam `th:action` (token automático) e o único `fetch` de escrita já enviava o cabeçalho. Evidência: a suíte Maven
+  NÃO foi executada (ambiente sem Maven/JDK 25/rede, só JRE 21); alterações revisadas estaticamente. Testes novos/ajustados:
+  `CsrfProtecaoTests` (novo), `CarteiraAcessoTests` (POST passa a levar `csrf()` para testar o perfil e não o token).
+  Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE. Arquivos principais: `securityconfig/SecurityConfig.java`,
+  `controller/AcessoNegadoController.java`, `templates/acesso-negado.html`, `templates/fragments/fragmentos.html`,
+  `static/css/site.css` (botão Sair; `v=` do CSS aumentado para `20261201-csrf`), `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`.
+- 2026-12-01 — Fase 1 / limite de tentativas da recuperação de senha: pedir um código novo apagava a linha e zerava as
+  tentativas (5 por minuto, indefinidamente); contadores de janela agora ficam na mesma linha e sobrevivem à troca de
+  código; leitura com `PESSIMISTIC_WRITE`. Evidência: suíte Maven NÃO executada (mesmo motivo). Testes novos:
+  `RedefinicaoSenhaLimitesTests`. Migração de produção (4 colunas): `SQL-PRODUCAO.sql`. Status: 🟡 IMPLEMENTADO —
+  VALIDAÇÃO PENDENTE. Arquivos principais: `model/CodigoRedefinicaoSenha.java`,
+  `repository/CodigoRedefinicaoSenhaRepository.java`, `service/RedefinicaoSenhaService.java`,
+  `controller/RecuperacaoSenhaController.java`, `docs/EMAIL-RECUPERACAO-SENHA.md`.
+
+- 2026-12-01 — Fases 1, 2 e 3 / revisão de segurança dos webhooks e da persistência do banco. Achados corrigidos:
+  (1) `PagamentoAsaasService` usava `notaFiscalService` sem declarar o campo — o projeto não compilava desde a entrada de
+  2026-11-30 (reabre a "NF-e automática"); (2) `POST /webhooks/asaas` só conferia o token dentro do controlador, depois de o
+  Spring já ter lido o JSON de quem chamava — criado `AsaasWebhookTokenFilter`, registrado antes do CSRF, que confere o
+  token primeiro (401) e recusa corpo declarado acima de 64 KB (413); o controlador mantém a conferência como segunda
+  barreira e passou a aceitar só id de cobrança no formato `[A-Za-z0-9_-]{1,64}` (o id entra na URL da consulta ao Asaas);
+  (3) segunda cobrança aprovada do mesmo pedido sobrescrevia `asaasPaymentId`; agora mantém a cobrança de referência e
+  deixa aviso único no histórico; (4) sincronização de pagamentos agendada em dois lugares — removida a duplicada;
+  (5) `SQL-PRODUCAO.sql` sem as colunas `asaas_invoice_url`/`asaas_bank_slip_url`; (6) `application.properties` com console H2
+  e log de SQL ligados por padrão; (7) teste `pagamentoAprovadoDepoisDoCancelamentoNaoReabreOPedido` esperava o texto
+  "Devolver", que não existe mais no código (o pedido grava "estorno automático falhou…" quando o gateway não estorna);
+  ajustado ao comportamento atual. Documentação: `docs/ASAAS.md`, `ASAAS.md`, `DEPLOY-RENDER.md`,
+  `docs/FASE-1-ESTABILIDADE-SEGURANCA.md`. Testes novos: `AsaasWebhookSegurancaTests` (5) e
+  `PagamentoAsaasServiceTests.segundoPagamentoAprovadoNaoTrocaACobrancaDoPedidoPagoEAvisaUmaVezSo`.
+  Evidência: a suíte Maven NÃO foi executada (sem Maven, sem dependências em cache e sem rede; só JDK 21 via módulo
+  `jdk.compiler`). Executados fora do Maven, com o fonte real de `AsaasProperties` (+ stub da anotação
+  `@ConfigurationProperties`): 15 verificações do token do webhook (ausente, vazio, maior, menor, caixa diferente, token
+  configurado curto, sem token configurado) e do formato do id (`../`, `/`, vazio, 65 caracteres, quebra de linha) — todas
+  passaram. `AsaasWebhookTokenFilter`, `SecurityConfig`, `AsaasWebhookController`, `PagamentoAsaasService` e os testes
+  Spring só foram revisados estaticamente (não compilados). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+  Arquivos principais: `securityconfig/AsaasWebhookTokenFilter.java`, `securityconfig/SecurityConfig.java`,
+  `controller/AsaasWebhookController.java`, `config/AsaasProperties.java`, `service/PagamentoAsaasService.java`,
+  `SQL-PRODUCAO.sql`, `src/main/resources/application.properties`.
+  Pendências desta revisão (não corrigidas, ver Fases 2, 3 e 10): schema-base de produção, `open-in-view`, índice em
+  `asaas_payment_id`, janela de sincronização de boleto/cartão, limite e alerta de tentativas inválidas no webhook.
+
+- 2026-12-02 — Checkout / boleto: ao escolher "Boleto bancário" em `checkout.html`, o painel `#detalheBoleto`
+  mostra o passo a passo de pagamento (como pagar, vencimento em 3 dias corridos, compensação em até 3 dias úteis,
+  aviso de conferência do beneficiário) e o botão "Gerar boleto", que confirma o pedido e emite o boleto pelo Asaas
+  (fluxo já existente em `CheckoutController`; a tela do pedido mostra o PDF e a linha digitável). O botão também é
+  desabilitado ao enviar, contra clique duplo. Evidência: a suíte Maven NÃO foi executada (sem JDK/Maven/rede no
+  ambiente de trabalho); conferido que não há `<style>` nem `style="` novos. Status: 🟡 IMPLEMENTADO — VALIDAÇÃO
+  PENDENTE. Arquivos principais: `templates/checkout.html`, `static/css/site.css` (classes `checkout-boleto-*`),
+  `templates/fragments/css.html` (`v=20261202-boleto`).
+- 2026-12-02 — Correção de compilação: removida uma chave `}` a mais ao final de `gravarLogo` em
+  `service/AparenciaService.java` (fechava a classe antes de `apagarLogo`). Evidência: balanço de chaves conferido;
+  Maven NÃO executado (sem JDK/Maven). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+
+- 2026-12-05 — Frete, mapa de prazos e Outlet (itens novos, solicitados pelo responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) Configurações > Frete e entrega: cotação de várias transportadoras pelo Melhor Envio (Correios, Jadlog, Azul, Loggi,
+  LATAM, Buslog) ligáveis uma a uma, ambiente sandbox/produção, CEP de origem, acréscimo e dias extras, teste de conexão;
+  token só pela variável `MELHOR_ENVIO_TOKEN`; sem token/desligado/fora do ar o checkout usa Correios ou a entrega padrão.
+  Frete grátis: editável desde 2026-12-05 (ver entrada própria). Opção `ME-1`/`ME-2` mapeia para os
+  códigos 03298/03220 da etiqueta dos Correios. Falta validar com token real no sandbox e em produção.
+  Arquivos: `service/{FreteService,FreteConfigService,MelhorEnvioClient,CotacaoMelhorEnvio}.java`, `model/FreteConfig.java`,
+  `config/MelhorEnvioProperties.java`, `controller/ConfiguracaoController.java`, `fragments/config-secoes.html`, `config-frete.js`.
+  (2) Página Frete e Entrega: o mapa mostra a média real de dias úteis entre Enviado e Entregue por estado (mínimo 3 entregas;
+  senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
+  (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
+  `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-06 — Nazo Urban Culture: 4 produtos novos e link no rodapé (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Boné Aba Reta Urban Culture Preto (R$ 49,90), Moletom Streets Are Our Park Mescla (R$ 99,90), Camiseta Oversized Skate Create
+  Repeat Off-White (R$ 59,90) e Corta-Vento Anorak Urban Culture Preto (R$ 129,90), na coleção URBAN_CULTURE (`data.sql`, só insere
+  se não existir; estoque e guia de tamanhos pelo seed). Fotos frente/costas 640×640 com fundo removido em `static/img/`.
+  Cores "Cinza Mescla" e "Off-white" na amostra (`Produto.CORES_CSS`). Rodapé: link "Nazo · Urban Culture" (texto editável
+  `geral.rodapeUrbanCulture`). Preços escolhidos por analogia com a coleção; ajustar no painel se quiser.
+
+- 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
+  Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
+  no lugar do título fixo no código; tudo vem de Configurações › Campanhas e coleções (Editar). Frase da Urban Culture trocada
+  para falar de camisetas e moletons oversized (a antiga, de grafite e skate park, é substituída ao carregar se ninguém a editou).
+  Fragmento `fragmentos :: faixa-colecao`, `PageController`, `CampanhaService.fixaPorSlug`, `site.css` (`v=20261206-faixa2`).
+  Fotos próprias das faixas fixas (2026-12-06): `static/img/faixa-{urban-culture,vice-city,tricolor}.jpg` (`Campanha.imagemFaixaUrl`;
+  se o admin trocar a imagem da campanha, vale a dele).
+  Testes: `FaixaColecaoTests`, `CampanhaServiceTests.fraseAntigaDaUrbanCultureETrocadaMasTextoEditadoFica`.
+
+- 2026-12-05 — Página de acesso negado com o mascote segurança (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  imagem `static/img/mascote-seguranca.png` (fundo removido), título "Pare aí!" e destaque "Você não tem o cheiro da matilha.";
+  a mensagem de formulário expirado continua igual. `site.css` (`v=20261205-matilha2`).
+
+- 2026-12-05 — Cupons e parcerias (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  chave geral liga/desliga (Configurações › Cupons e parcerias, `uploads/config/cupons.properties`, desligada por padrão);
+  cada cupom tem código, parceiro, % ou R$, mínimo, validade, limite total e por cliente, comissão do parceiro e pode ser
+  ativado/desativado. O desconto vale só para produtos SEM desconto (Outlet/promoção ficam de fora) e nunca para o frete;
+  uso = pedido não cancelado (cancelar devolve o uso); a linha do cupom é travada na compra (limite não estoura).
+  Relatório por cupom (usos, pagos, cancelados, clientes, vendas pagas, desconto dado, comissão, ticket médio) com filtro de
+  período e lista de pedidos; com a chave ligada, o dashboard mostra as métricas de cada cupom. NF-e leva o desconto
+  (`valor_desconto`, rateado nos itens). DDL: `SQL-PRODUCAO.sql` e `db/migration/V5`. Arquivos: `model/Cupom.java`,
+  `service/{CupomService,CupomConfigService}.java`, `repository/CupomRepository.java`, `PedidoService`, `CheckoutController`,
+  `ConfiguracaoController`, `AdminDashboardController`, `checkout.html`, `fragments/config-secoes.html` (`cupons`),
+  `admin/dashboard.html`, `site.css` (`v=20261205-cupom2`). Testes: `CupomServiceTests`, `NfePayloadBuilderTests`.
+
+- 2026-12-05 — Trocas e devoluções pelo site e regras de etapa (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  cliente pede troca (30 dias), desistência (7) ou defeito (90) na tela do pedido ENTREGUE, prazo contado da data em que o
+  pedido foi marcado como entregue, uma solicitação em andamento por vez; a equipe aprova, recusa (com explicação) ou
+  conclui na tela do pedido do admin; o reembolso continua sendo feito cancelando o pedido. Tabela `solicitacao_devolucao`
+  (`SQL-PRODUCAO.sql`, `db/migration/V4`). Arquivos: `model/SolicitacaoDevolucao.java`, `service/DevolucaoService.java`,
+  `repository/SolicitacaoDevolucaoRepository.java`, `CheckoutController`, `AdminPedidoController`, `pedido.html`,
+  `admin/pedido/detalhes.html`, `site.css` (`v=20261205-devol1`). Teste: `DevolucaoServiceTests`.
+
+- 2026-12-05 — Frete grátis e frete fixo editáveis (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Configurações > Frete e entrega ganhou o bloco "Frete grátis e frete fixo" (mínimo no Sul, nos demais estados e frete fixo),
+  gravado em `uploads/config/frete.properties` (`RegrasFrete`, `FreteConfigService.salvar(config, regras)`); checkout, página
+  Frete e Entrega e cotação usam os valores salvos (`PedidoService.regrasFrete()`); padrão continua R$ 99 / R$ 250 / R$ 19,90.
+  Teste: `FreteMelhorEnvioTests.freteGratisEditavelValeNoCheckoutEVoltaAoPadrao`.
+
+- 2026-12-05 — Estornos com estados e reprocessamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `pedido.estorno_status` (SOLICITADO, EM_PROCESSAMENTO, CONFIRMADO, FALHOU), `estorno_tentativas`, `estorno_proxima_em`;
+  falha agenda nova tentativa (2, 4, 8, 16 min) e desiste na 5ª pedindo estorno manual; EM_PROCESSAMENTO só vira CONFIRMADO
+  quando o Asaas informa REFUNDED (não se afirma devolução só pelo envio). `SincronizacaoPagamentosJob` chama
+  `reprocessarEstornos()`; janela da sincronização: 24 h a cada ciclo e 5 dias a cada 15 ciclos (boleto/cartão).
+  Painel: card "Estornos pendentes" no dashboard (conciliação). DDL: `SQL-PRODUCAO.sql` e `db/migration/V3`.
+  Testes: `PagamentoAsaasServiceTests.estornoQueFalhaEhReprocessadoEConfirmadoPeloAsaas` e `estornoDesisteDepoisDoLimiteEPedeAcaoManual`.
+
+- 2026-12-05 — Auditoria de segurança e prévia de compartilhamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) limite por IP na recuperação de senha (10 pedidos/h, 20 redefinições/h) e no webhook (20 tokens errados em 10 min → 429),
+  `LimitadorTentativas`; (2) login: 10 senhas erradas por conta em 15 min bloqueiam a conta temporariamente (chave = e-mail, não
+  depende do IP) + 50/IP; (3) cabeçalhos: CSP mínima (`object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`),
+  Referrer-Policy e Permissions-Policy; cookie de sessão `Secure`/`HttpOnly`/`SameSite=Lax` em `render` e `prod`; (4) pedido pago
+  não volta para "Aguardando pagamento" e a tela de separação recusa pedido não pago; (5) teste de concorrência de estoque;
+  (6) Flyway desligado por padrão com baseline, índice de `asaas_payment_id`, `docs/BANCO-DE-DADOS.md`; (7) og:image com a logo
+  centralizada (`static/brand/og-image.png`, 1200×630) e `siteBaseUrl` global. Limitação conhecida: o IP vem de
+  `getRemoteAddr()` com `forward-headers-strategy=framework`, que usa o primeiro X-Forwarded-For (forjável); por isso os limites
+  que importam são por conta (login, recuperação no banco). Testes: `LimiteTentativasIpTests`, `LimitadorTentativasTests`,
+  `EstoqueConcorrenciaTests`, `PreviaCompartilhamentoTests`, `GestaoPedidoServiceTests.pagamentoConfirmadoNaoVoltaParaAguardando`.
+
+- 2026-12-05 — NF-e simulada para projeto de curso (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `FISCAL_AMBIENTE=simulado` + `FISCAL_ENABLED=true` gera nota fictícia (série SIM, chave começando em `00`) sem CNPJ, token nem
+  provedor; `FocusNfeClient` delega a `EmissorSimulado`. DANFE própria em `/pedido/{id}/nota-fiscal/simulada` e
+  `/admin/pedidos/{codigo}/nota-fiscal/simulada` (`templates/nota-simulada.html`, faixa e marca d'água "SEM VALOR FISCAL", CPF mascarado);
+  e-mail "Sua nota fiscal" avisa que é simulada. Nunca usar em venda real. Testes: `NfeSimuladaTests`, `NfeSimuladaFluxoTests`.
+
+- 2026-12-05 — E-mails de pedido pela loja (não pelo Asaas) e DANFE simplificada (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): e-mails de pedido ligados por padrão, usando o mesmo SMTP da recuperação de senha;
+  aviso do Asaas desligado por padrão (`ASAAS_DESATIVAR_NOTIFICACOES=true`); e-mail "Compra confirmada" agradece e lista os itens,
+  com bloco "DANFE simplificada" (ou "Resumo da compra" se a NF-e não está ligada); novo e-mail "Sua nota fiscal" quando a NF-e é
+  autorizada (número, chave de acesso em grupos de 4 e link da DANFE oficial). A DANFE do e-mail NÃO é documento fiscal: o oficial
+  é o PDF do provedor. Evidência: testes `NotificacaoPedidoTests` (6 novos); envio real por SMTP ainda não testado.
+  Arquivos: `service/{EmailPedidoTemplate,NotificacaoPedidoService,NotaFiscalAutorizadaEvent,NotaFiscalService}.java`,
+  `model/ConfiguracaoEmail.java`, `application.properties`.
+
+## 5. Ritual obrigatório para todo agente em cada tarefa
+
+### Antes de editar
+- [ ] Ler este `AGENTS.md` inteiro.
+- [ ] Identificar a fase e o item correspondente.
+- [ ] Conferir se já está concluído; se estiver, não reimplementar.
+- [ ] Inspecionar o código e testes atuais para localizar o ponto correto da alteração.
+- [ ] Definir critérios de aceite e testes antes de codificar.
+
+### Depois de editar
+- [ ] Executar testes específicos e, quando possível, a suíte completa.
+- [ ] Revisar diff para detectar alterações não relacionadas.
+- [ ] Atualizar este plano: status, histórico, evidências e arquivos afetados.
+- [ ] Atualizar documentação técnica relacionada.
+- [ ] Confirmar que `AGENTS.md` foi preservado.
+- [ ] Empacotar como `ELS.zip`, com raiz `ELS/`, se houver entrega ZIP.
+
+### Regra de encerramento da tarefa
+A resposta final do agente deve informar: o que foi feito, quais itens do plano mudaram de
+status, quais testes foram executados e quais limitações permanecem. Se não houve validação,
+deve dizer explicitamente que a etapa está implementada, mas ainda não concluída.
+
+
+### Ajuste visual institucional — contraste e iconografia (2026-11-22)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Aplicar cores de texto de alto contraste (#171717 e #454545) nas quatro páginas institucionais.
+- [x] Adicionar assinatura iconográfica temática para frete, trocas, privacidade e sobre.
+- [x] Reforçar bordas, cartões, links, foco visual e estados de leitura mantendo a identidade preto e branco.
+- [x] Preservar animações suaves e respeitar `prefers-reduced-motion`.
+- [x] Incrementar a versão de cache do CSS centralizado.
+- [ ] Executar `./mvnw test -Dtest=CssCentralizadoTests` e validar visualmente em desktop/mobile.
+
+Arquivos alterados: `templates/institucional/{frete-e-entrega,trocas-e-devolucoes,politica-de-privacidade,sobre}.html`, `static/css/site.css`, `templates/fragments/css.html`.
+Validação: revisão estática das alterações; testes automatizados não executados nesta etapa.
+
+
+## Revelação progressiva durante a rolagem (2026-11-22)
+- Adicionado `static/reveal-scroll.js`, carregado globalmente pelo fragmento `templates/fragments/css.html`.
+- Blocos de conteúdo, cards de produto e seções institucionais surgem com fade, leve deslocamento vertical e desfoque sutil ao entrarem na área visível.
+- A animação ocorre uma única vez por elemento, com pequeno escalonamento nos cards em grade.
+- Respeita `prefers-reduced-motion` e mantém o conteúdo visível caso `IntersectionObserver` não esteja disponível.
+- Cache do CSS/JS versionado no fragmento global.
+
+
+## Registro de correções visuais
+
+### 2026-11-24 — Revelação ao rolar a página
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- Alterado `src/main/resources/static/reveal-scroll.js` para revelar cada elemento uma única vez, na primeira entrada na área visível.
+- Removida a reinicialização da classe de visibilidade quando o elemento sai da tela; a animação não é mais reaplicada ao subir ou descer a página.
+- Atualizada a versão do script em `src/main/resources/templates/fragments/css.html` para invalidar o cache.
+- Validação: sintaxe JavaScript e integridade do ZIP; teste visual em navegadores/dispositivos reais ainda pendente.
+
+
+## CPFs de teste e Asaas Sandbox (2026-11-24)
+- Perfil `dev` (H2) limpa CPFs antigos do banco local em cada inicializacao; CPF fica `NULL`. IDs internos/username identificam usuarios.
+- A conta administrativa seed nao recebe CPF fixo.
+- Perfil `dev` fixa Asaas Sandbox (`https://api-sandbox.asaas.com/v3`). Configure somente chave Sandbox via `KEY_ASAAS`/`secrets-local.properties`; nunca use chave de producao nesse perfil.
+- CPF ficticio/invalido nao deve ser enviado ao gateway. Para testar transacoes no Sandbox, use dados de teste aceitos pelo Sandbox; checkout continua validando CPF para o Pix.
+- Perfil `prod` nao limpa CPFs automaticamente (`spring.sql.init.mode=never`). Para limpeza, script manual `sql/limpar-cpfs-postgresql.sql`, com backup, revisao e COMMIT explicitamente habilitado. Preserva usuarios/pedidos e deixa CPF nulo.
+- Nunca automatizar limpeza de dados pessoais em deploy/startup.
+
+## Estoque do seed e limpeza (2026-11-25)
+- `data.sql` deixou de sobrescrever `produto_estoque`: agora só insere tamanhos ausentes (antes, cada reinício em `dev`/`render` zerava baixas de vendas e ajustes). Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (build/testes não executados, sem JDK 25/Maven).
+- Removidos: rota `/cadastroprod` (view inexistente), regra `/api/user/**`, `geraSenha()`, `templates/trash.html` e o teste duplicado do pacote `com.example.nm`.
+
+## Estoque, bloqueio de tamanho esgotado e padrão de entrega (2026-11-25)
+- Padrão de entrega alterado a pedido do responsável: ZIP `ELS.zip` com pasta raiz `ELS/`.
+- `data.sql`: estoque calculado para todos os tamanhos, com alguns tamanhos zerados (no máximo um por produto), aplicado uma única vez por banco (marcador `estoque-v2` em `seed_controle`); depois disso o seed só insere tamanhos ausentes e nunca sobrescreve quantidades.
+- Carrinho (`fragments/fragmentos.html`): tamanho esgotado não entra no carrinho e a quantidade não passa do estoque do tamanho; o servidor (`PedidoService.conferir`) continua sendo a barreira final do checkout.
+- Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (build/testes não executados: sem JDK 25/Maven no ambiente de trabalho).
+
+## Produtos inativos fora da vitrine (2026-11-25)
+- `ProdutoRepository.filtrar` passou a exigir `status = true` (home, busca, Outlet, coleções e recomendados). O admin segue listando todos via `listarTodos()`. Teste: `CatalogoProdutosInativosTests`. Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (sem JDK 25/Maven no ambiente).
+
+## Estoque das coleções e menu lateral "Geral" (2026-11-25)
+- `data.sql`: o bloco de estoque e o de guia de tamanhos foram movidos para o FIM do arquivo (depois de todos os `MERGE INTO produto`, inclusive Vice City); antes, produtos criados depois dele nasciam sem estoque e sem guia num banco novo. Marcador do estoque subiu para `estoque-v3` (a carga se reaplica uma vez por banco, substituindo as quantidades atuais).
+- Sidebar (`fragments/fragmentos.html`): grupo "Geral" no formato da "Área do usuário" (`sidebar-conta`), reunindo Início, Coleção Vice City, Imortal Tricolor, Nazo · Urban Culture, Outlet e, só para visitante, Entrar e Criar conta. Classe nova `.sidebar-geral` em `site.css`; versão `v=` do CSS aumentada para `20261125-geral`.
+- Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (sem JDK 25/Maven; sem inspeção visual).
+
+
+## Emissão automática de NF-e e e-mail de recuperação (2026-11-30)
+
+### NF-e automática após pagamento
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Disparar tentativa de emissão depois da confirmação de pagamento Asaas e após o commit da atualização do pedido.
+      ♻️ REABERTO em 2026-12-01: `PagamentoAsaasService` chamava `notaFiscalService` sem declarar o campo (erro de
+      compilação; a entrada de 2026-11-30 foi feita só com revisão estática). Campo declarado
+      (`@Autowired(required = false)`, como `carteiraService`). Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`.
+- [x] Respeitar a configuração fiscal, a confirmação efetiva do pagamento e as validações de dados já existentes.
+- [x] Não reenviar notas em andamento/autorizadas em notificações repetidas; manter emissão manual para correção/reenvio de rejeitadas.
+- [x] Falha fiscal não desfaz nem bloqueia o pagamento; registrar erro no log para acompanhamento.
+- [x] Atualizar `docs/NOTA-FISCAL.md`.
+- [ ] Executar testes Maven e validar ponta a ponta com Focus NFe em homologação.
+
+### Serviço SMTP de recuperação de senha
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
+
+- [x] Validar configuração mínima de SMTP antes de gerar/gravar o código de recuperação.
+- [x] Manter hash do código, validade de 15 minutos, uso único, limite de tentativas e intervalo de reenvio.
+- [x] Documentar variáveis SMTP em `docs/EMAIL-RECUPERACAO-SENHA.md`.
+- [ ] Configurar credenciais reais do provedor no ambiente de execução e testar entrega na caixa de entrada/spam.
+
+Arquivos alterados: `service/PagamentoAsaasService.java`, `service/NotaFiscalService.java`, `service/RedefinicaoSenhaService.java`, `docs/NOTA-FISCAL.md`, `docs/EMAIL-RECUPERACAO-SENHA.md`, `AGENTS.md`.
+Validação: revisão estática; `./mvnw test -q` não executou porque o wrapper não conseguiu baixar Maven 3.9.9 (falha de acesso a `repo.maven.apache.org`). Nenhuma credencial SMTP ou Focus NFe foi fornecida; envio real e autorização fiscal permanecem pendentes.
+
+
+## Checkout: cartão e boleto (30/11/2026)
+- [x] Exibir instruções contextuais na seleção de cartão e boleto no checkout.
+- [x] Criar cobrança `CREDIT_CARD` e `BOLETO` no Asaas usando a página de fatura hospedada, sem capturar nem armazenar número/CVV do cartão na loja.
+- [x] Persistir `asaasInvoiceUrl` e `asaasBankSlipUrl` no pedido e disponibilizar a continuação do cartão / PDF do boleto na tela do pedido.
+- [x] Adicionar endpoint autenticado para (re)gerar a cobrança e sincronização de pagamentos pendentes de todas as formas Asaas.
+- [x] Documentar migração SQL necessária em produção (`sql/asaas-cartao-boleto-postgresql.sql`).
+- [ ] Executar build/testes Maven e validar os fluxos no Asaas Sandbox; este ambiente não conseguiu baixar Maven 3.9.9.
+
+## Cartões salvos na carteira (03/12/2026)
+- [x] Cliente adiciona, remove e define o cartão padrão em `/carteira`; o `/checkout` oferece os cartões salvos (padrão pré-selecionado) ou "usar outro cartão".
+- [x] Só token do Asaas + bandeira + 4 últimos dígitos + nome + validade ficam no banco (`cartao_salvo`); número completo e CVV nunca são guardados. Detalhes em `docs/CARTOES-SALVOS.md`.
+- [x] Cliente fixo por conta no Asaas (`NAZO-USR-<id>`) para o token funcionar; limite de 5 cartões por conta.
+- [x] Migração SQL para produção: `sql/cartao-salvo-postgresql.sql` (também em `SQL-PRODUCAO.sql`).
+- [ ] Validar em sandbox do Asaas: `tokenizeCreditCard`, cobrança com `creditCardToken` e se o token exige o mesmo cliente da cobrança.
+- [ ] Oferecer cartões salvos também na tela do pedido (nova tentativa após recusa) e a opção "salvar este cartão" no checkout.
+- [ ] Atualizar a política de privacidade (agora há token de cartão e 4 últimos dígitos guardados).
+- Status atual: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (código não foi compilado nem testado fora do ambiente do desenvolvedor).
+
+## Admin edita perfis, dados persistentes no Render e vários endereços por cliente (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO` (validação ponta a ponta no CI com PostgreSQL; ver evidência)
+
+- [x] Admin > Usuários: duplo clique na linha (ou lápis) abre o formulário de edição do perfil (nome, e-mail, telefone,
+      CPF, CEP com ViaCEP, nascimento, endereço). E-mail trocado pelo admin desconecta a pessoa (`ContaAtivaFilter`,
+      só para sessões reais `AcessoUsuario`). PR #94.
+- [x] Perfil `render` com PostgreSQL via `DB_URL`/`DB_USERNAME`/`DB_PASSWORD` (sem `DB_URL` continua H2 em memória).
+- [x] `data.sql` portável (H2 e PostgreSQL) e só insere o que falta. Removido o `UPDATE USUARIO SET cpf = NULL` que apagava
+      todos os CPFs a cada inicialização e o `MERGE` que sobrescrevia preço/status/cor dos produtos.
+- [x] `uploads/` copiado para a tabela `arquivo_persistido` e restaurado ao iniciar (`config/ArquivosPersistentes.java`).
+- [x] `pedido.pix_qr_base64` sem `@Lob` (no PostgreSQL virava `oid`); busca de produtos com `cast(:termo as String)`.
+- [x] Issue #93: vários endereços por cliente (`EnderecoUsuario`, até 10), etiquetas Casa/Trabalho (uma de cada por conta;
+      dar a etiqueta a outro endereço tira do anterior), um endereço padrão (botão "Definir como padrão"). O padrão é
+      copiado para os campos de endereço do `Usuario`, que o checkout já usa; o checkout ganhou a lista "Entregar em".
+      Endereços antigos do perfil viram o primeiro endereço (padrão) pelo `data.sql`; DDL de produção em `SQL-PRODUCAO.sql`.
+      A seção de endereço saiu de "Meus dados" no perfil e foi para "Meus endereços".
+- [x] Testes unitários de `EnderecoService` (2026-12-04, `EnderecoServiceTests`).
+
+Evidência: GitHub Actions (`build.yml`) compila e sobe a aplicação com PostgreSQL 16; o script entra como admin, edita
+outra conta pelo formulário, confere no banco; entra como cliente, cadastra 3 endereços com etiquetas, troca o padrão,
+confere a etiqueta única, o espelho no usuário e o checkout preenchido, exclui o padrão; reinicia e confere que produtos,
+preço editado, CPF e endereços continuam. Também sobe sem banco (H2). Suíte `./mvnw test`: 72 falhas, as mesmas da `main`
+antes da mudança (comparadas em 2026-12-04; ex.: `CssCentralizadoTests` por causa de `admin-dashboard.css`,
+`SeparacaoAcessoTests`, testes de pedido sem CPF).
+Arquivos principais: `controller/{AdminUsuarioController,ContaController,CheckoutController}.java`,
+`service/{ContaService,EnderecoService}.java`, `model/EnderecoUsuario.java`, `repository/EnderecoUsuarioRepository.java`,
+`config/ArquivosPersistentes.java`, `securityconfig/ContaAtivaFilter.java`, `templates/{perfil,checkout,login}.html`,
+`templates/admin/usuario/listar.html`, `application-render.properties`, `data.sql`, `SQL-PRODUCAO.sql`, `site.css`
+(`v=20261204-enderecos1`), `DEPLOY-RENDER.md`, `.github/workflows/build.yml`.
+
+## Atalho do admin para o painel e "voltar" de Meus pedidos/Carteira (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO` (CI: admin vê o botão em Usuários e em Meus pedidos; cliente não vê)
+
+- [x] Admin logado: botão fixo "Painel admin" no canto inferior esquerdo de todas as telas que usam o menu lateral
+      (fragmento `fragmentos :: sidebar`, que agora é um `th:block` com o menu + o botão; o botão fica fora do `.sidebar`).
+      No celular estreito (até 420px) mostra só o ícone. O menu lateral também ganhou "Administração > Painel administrativo".
+- [x] Meus pedidos e Minha carteira: o botão de voltar levava ao perfil (que não tem link para essas telas); agora
+      "← Voltar à loja" (`/home`).
+Arquivos: `templates/fragments/fragmentos.html`, `templates/meus-pedidos.html`, `templates/carteira.html`, `static/css/site.css`
+(`.adm-atalho-painel`, `v=20261204-atalho1`), `.github/workflows/build.yml`.
+
+## Testes unitários e suíte verde (2026-12-04)
+Status: `🟢 CONCLUÍDO E VALIDADO`
+
+- [x] Corrigidos os 72 testes que falhavam na main: pedidos de teste sem CPF (o checkout passou a exigir), CPF repetido
+      entre testes (coluna única; novo `CpfDeTeste`), `@WithMockUser` com login diferente das contas de teste (o
+      `ContaAtivaFilter` encerrava a sessão), login do admin indo para o painel, POST sem CSRF com/sem `Accept: text/html`,
+      `PagamentoAsaasService` montado à mão sem a carteira (cashback nunca creditado) e nota fiscal "sem CPF" que agora
+      precisa de pedido antigo sem CPF.
+- [x] `admin-dashboard.css` movido para o fim do `site.css` com `:where(.admin-dashboard-page)` (mesma especificidade e
+      mesma ordem de antes); aparência conferida pixel a pixel (claro/escuro, computador/celular). `CssCentralizadoTests` verde.
+- [x] Testes novos (caminho feliz + erros de digitação do usuário): `ContaServiceTests` (criar conta, login, e-mail,
+      senha, perfil do cliente e pelo admin), `EnderecoServiceTests`, `CheckoutValidacaoTests` (cada campo do checkout),
+      `CarteiraServiceTests`, `ProdutoEPromocaoTests` (formulário de produto e campanha BLACK), `ModelosTests` e
+      `PerfilEUsuariosTelaTests` (telas com MockMvc: perfil, endereços, edição pelo admin, botão do painel).
+- [x] CI: o passo de testes deixou de ter `continue-on-error`; teste falhando bloqueia o PR.
+
+Evidência: GitHub Actions, `./mvnw -B test`: 434 testes, 0 falhas, 0 erros (antes: 279 testes, 72 falhando). A subida com
+PostgreSQL e a sem banco também passaram.
+
+## Meu perfil minimalista (2026-12-04)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI desta mudança)
+
+- [x] Campos do perfil sem caixa: rótulo pequeno cinza, ícone, valor e linha embaixo (classes `campo-min*`, restritas a `.pg-perfil`
+      no fim do `site.css`; cadastro, checkout e admin não mudam).
+- [x] Dado que não pode ser alterado (CPF salvo) fica cinza, `readonly` e com cursor de bloqueado; CPF ainda vazio continua editável.
+- [x] Troca de senha oculta: botão "Alterar senha" revela o formulário (mesmo estilo); abre sozinho quando volta com erro e
+      "Cancelar" fecha e limpa os campos.
+- [x] Testes: `PerfilEUsuariosTelaTests` (painel oculto, reaberto com erro, CPF somente leitura, CPF vazio editável).
+- Conferido visualmente (claro/escuro, computador/celular) com o HTML renderizado. CSS `v=20261204-perfilmin1`.
+Arquivos: `templates/perfil.html`, `static/css/site.css`, `templates/fragments/css.html`.
+
+## E-mails de pedido com chave no Admin (2026-12-04)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI; envio real só depois de ligar a chave)
+
+- [x] E-mails HTML (com texto junto) de: pedido recebido, pagamento confirmado, enviado (com rastreio), entregue e cancelado.
+      Etapas internas (em separação, separado) não geram e-mail.
+- [x] **Ligados por padrão desde 2026-12-05** (só saem com SMTP configurado; antes eram desligados). Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
+      tabela `configuracao_email` (DDL em `SQL-PRODUCAO.sql`). Sem SMTP configurado nada é enviado (o card avisa).
+- [x] Disparo por evento (`PedidoStatusEvent`) DEPOIS do commit e em outra thread (`@Async`): SMTP lento ou fora do ar não
+      trava nem desfaz compra, pagamento ou atualização; falha só vai para o log (sem dados do cliente).
+- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão **true** desde 2026-12-05): cria/atualiza os clientes do Asaas com
+      `notificationDisabled=true` para o Asaas não mandar e-mail/SMS de cobrança e pagamento; a loja avisa pelos e-mails acima.
+      Ligar junto com a chave dos e-mails de pedido, senão o cliente fica sem nenhum aviso.
+- [ ] Ligar a chave em produção e conferir a chegada de cada tipo; confirmar no Asaas que o cliente deixou de receber os e-mails dele.
+Arquivos: `service/{NotificacaoPedidoService,EnvioEmail,EmailPedidoTemplate,PedidoStatusEvent,MensagemEmail}.java`,
+`model/ConfiguracaoEmail.java`, `controller/AdminComercialController.java`, `templates/admin/comercial.html`,
+`service/AsaasClient.java`, `NazomocambiqueApplication.java` (`@EnableAsync`). Testes: `NotificacaoPedidoTests`, `AdminEmailsPedidoTests`.

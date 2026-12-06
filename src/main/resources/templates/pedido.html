@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:text="${txt['pg.pedido.titulo']} + ' ' + ${pedido.codigo} + ' - ' + ${txt['geral.nomeLoja']}">Pedido - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/brand/apple-touch-icon.png(v=2)}">
+</head>
+
+<body class="checkout-pagina pg-pedido">
+    <div th:replace="~{fragments/fragmentos :: anuncios}"></div>
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+        <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
+    </div>
+
+    <main class="checkout-container pedido-container">
+        <a class="mp-voltar mp-voltar-pedido" th:href="@{/meus-pedidos}">← Meus pedidos</a>
+
+        <section class="pedido-sucesso">
+            <span class="pedido-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <h1 class="adm-titulo" th:text="${pedidoNovo} ? ${txt['pg.pedido.confirmado']} : ${txt['pg.pedido.titulo']}">Pedido confirmado!</h1>
+            <div class="pedido-codigo-box">
+                <small th:text="${txt['pg.pedido.codigoRotulo']}">Código do pedido</small>
+                <span class="pedido-codigo" th:text="${pedido.codigo}">EL-000000-AAAA</span>
+            </div>
+            <p th:text="${txt['pg.pedido.codigoAviso']}">Guarde este código: é com ele que nossa equipe acompanha o seu pedido.</p>
+            <p>
+                Feito em <span th:text="${pedido.criadoEmFormatado}">01/01/2026</span>.
+                Pagamento por <strong th:text="${pedido.formaPagamento.rotulo}">Pix</strong>.
+                Situação: <span class="status-pedido" th:classappend="'status-pedido-' + ${pedido.status.classe}" th:text="${pedido.status.rotulo}">Aguardando pagamento</span>
+            </p>
+            <p th:if="${pedido.codigoRastreio != null}">
+                Rastreio: <strong th:text="${pedido.codigoRastreio}">AA123456789BR</strong>
+            </p>
+        </section>
+
+        <section class="cadastro-form-box checkout-box pedido-pix" id="pix-box"
+                 th:if="${pixDisponivel and pedido.aguardandoPix}"
+                 th:attr="data-status-url=@{'/pedido/' + ${pedido.id} + '/status'}">
+            <h2>Pague com Pix</h2>
+            <p class="campo-erro" th:if="${pixErro}" role="alert">Não foi possível gerar o Pix agora. Tente novamente em instantes.</p>
+
+            <div class="pix-conteudo" th:if="${pedido.pixAtivo}">
+                <img class="pix-qr" th:if="${pixQrImagem != null}"
+                     th:src="${pixQrImagem}" alt="QR Code do Pix" width="220" height="220">
+                <div class="pix-texto">
+                    <p>Abra o app do seu banco, escolha pagar com Pix e escaneie o QR Code, ou use o código copia e cola:</p>
+                    <textarea id="pix-codigo" class="pix-codigo" readonly rows="4" th:text="${pedido.pixCopiaECola}"></textarea>
+                    <button type="button" class="btn-comprar" id="pix-copiar">Copiar código</button>
+                    <p class="pix-validade">Vale até <strong th:text="${pedido.pixExpiraEmFormatado}">01/01/2026 às 12:00</strong>.
+                        Esta página se atualiza sozinha quando o pagamento for confirmado.</p>
+                </div>
+            </div>
+
+            <div class="pix-conteudo" th:unless="${pedido.pixAtivo}">
+                <div class="pix-texto">
+                    <p>Não há um Pix válido para este pedido (ele ainda não foi gerado ou já venceu).</p>
+                    <form th:action="@{'/pedido/' + ${pedido.id} + '/pix'}" method="post">
+                        <button type="submit" class="btn-comprar">Gerar Pix</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="cadastro-form-box checkout-box" th:if="${!pixDisponivel and pedido.aguardandoPix}">
+            <h2>Pagamento Pix indisponível</h2>
+            <p>O Asaas ainda não está configurado neste ambiente. O pedido foi registrado, mas o pagamento Pix será liberado quando a integração Sandbox estiver ativada.</p>
+        </section>
+
+        <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}">
+            <h2>Pagamento com cartão de crédito</h2>
+            <!-- cartaoMensagem: motivo da recusa, enviado pelo servidor (flash) depois de uma tentativa com cartão -->
+            <p class="campo-erro" th:if="${cartaoMensagem != null}" th:text="${cartaoMensagem}" role="alert">Cartão não aprovado.</p>
+            <p class="campo-erro" th:if="${pagamentoErro and cartaoMensagem == null}" role="alert" th:text="${pagamentoMensagem != null} ? ${pagamentoMensagem} : 'Não foi possível processar o pagamento. Você pode tentar novamente abaixo.'">Não foi possível processar o pagamento.</p>
+            <p>Seu pedido está reservado. Informe os dados do cartão para pagar <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong> à vista. O pagamento é processado pelo Asaas e os dados do cartão não ficam guardados nesta loja.</p>
+            <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
+            <form class="cartao-pedido-form" th:if="${asaasDisponivel}" id="formCartaoPedido"
+                  th:action="@{'/pedido/' + ${pedido.id} + '/cartao'}" method="post" novalidate>
+                <th:block th:replace="~{fragments/cartao :: campos(null)}"></th:block>
+                <button class="btn-comprar" type="submit">Pagar com cartão</button>
+            </form>
+            <!-- Pedidos antigos, criados quando o cartão ainda usava a página hospedada do Asaas, mantêm esse link -->
+            <p th:if="${pedido.asaasInvoiceUrl != null and !#strings.isEmpty(pedido.asaasInvoiceUrl)}">
+                <small>Prefere pagar na página do Asaas? <a th:href="${pedido.asaasInvoiceUrl}" target="_blank" rel="noopener noreferrer">Abrir página segura</a></small>
+            </p>
+        </section>
+
+        <section class="cadastro-form-box checkout-box pedido-cobranca" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO'}">
+            <h2>Boleto bancário</h2>
+            <p class="campo-erro" th:if="${pagamentoErro}" role="alert" th:text="${pagamentoMensagem != null} ? ${pagamentoMensagem} : 'Não foi possível gerar o boleto. Confira a configuração do Asaas e tente novamente.'">Não foi possível gerar o boleto.</p>
+            <p>O boleto é emitido pelo Asaas. Após o pagamento, a confirmação ocorre automaticamente quando o banco compensar o título.</p>
+            <dl class="checkout-boleto-resumo">
+                <div><dt>Subtotal</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+                <div th:if="${pedido.frete != null}">
+                    <dt th:text="${pedido.servicoFrete != null and !#strings.isEmpty(pedido.servicoFrete)} ? |Frete (${pedido.servicoFrete}${pedido.prazoFreteDias != null ? ', ' + pedido.prazoFreteDias + ' dias úteis' : ''})| : 'Frete'">Frete</dt>
+                    <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                </div>
+                <div><dt>Valor do boleto</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+            </dl>
+            <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
+            <a class="btn-comprar" th:if="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
+               th:href="${pedido.asaasBankSlipUrl}" target="_blank" rel="noopener noreferrer">Abrir / imprimir boleto (PDF)</a>
+            <form id="formGerarBoleto" th:unless="${pedido.asaasBankSlipUrl != null and !#strings.isEmpty(pedido.asaasBankSlipUrl)}"
+                  th:action="@{'/pedido/' + ${pedido.id} + '/cobranca'}" method="post">
+                <button class="btn-comprar" type="submit" th:disabled="${!asaasDisponivel}">Gerar boleto</button>
+            </form>
+            <small>O boleto vence em 3 dias corridos a partir da emissão. A compensação bancária pode levar até 3 dias úteis.</small>
+        </section>
+
+        <div class="checkout-grid">
+            <div class="checkout-coluna">
+                <section class="cadastro-form-box checkout-box">
+                    <h2 th:text="${txt['pg.pedido.itens']}">Itens</h2>
+                    <ul class="checkout-itens">
+                        <li class="checkout-item" th:each="item : ${pedido.itens}">
+                            <img th:src="${item.imagem != null} ? @{'/img/' + ${item.imagem}} : @{/img/sem-foto.svg}"
+                                 th:alt="${item.nomeProduto}" alt="" loading="lazy">
+                            <div class="checkout-item-info">
+                                <span class="checkout-item-nome" th:text="${item.nomeProduto}">Produto</span>
+                                <p>
+                                    Tam. <strong th:text="${item.tamanho}">M</strong>
+                                    · Qtd. <strong th:text="${item.quantidade}">1</strong>
+                                    · Unit. <span th:text="${'R$ ' + #numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                                </p>
+                            </div>
+                            <span class="checkout-item-preco"
+                                  th:text="${'R$ ' + #numbers.formatDecimal(item.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="cadastro-form-box checkout-box">
+                    <h2 th:text="${txt['pg.pedido.entrega']}">Entrega</h2>
+                    <dl class="perfil-dados">
+                        <div>
+                            <dt>Recebe</dt>
+                            <dd th:text="${pedido.nomeDestinatario}">Nome</dd>
+                        </div>
+                        <div>
+                            <dt>Telefone</dt>
+                            <dd th:text="${#strings.length(pedido.telefone) == 11}
+                                    ? |(${#strings.substring(pedido.telefone,0,2)}) ${#strings.substring(pedido.telefone,2,7)}-${#strings.substring(pedido.telefone,7)}|
+                                    : |(${#strings.substring(pedido.telefone,0,2)}) ${#strings.substring(pedido.telefone,2,6)}-${#strings.substring(pedido.telefone,6)}|">(51) 99999-9999</dd>
+                        </div>
+                        <div class="pedido-endereco">
+                            <dt>Endereço</dt>
+                            <dd th:text="${pedido.enderecoCompleto}">Rua</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="cadastro-form-box checkout-box" id="devolucao"
+                         th:if="${devolucoes != null and (not #lists.isEmpty(devolucoes) or not #lists.isEmpty(opcoesDevolucao))}">
+                    <h2>Troca ou devolução</h2>
+                    <div th:if="${devolucaoSucesso != null}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${devolucaoSucesso}">Ok</div>
+                    <div th:if="${devolucaoErro != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert" th:text="${devolucaoErro}">Erro</div>
+                    <dl class="perfil-dados" th:each="d : ${devolucoes}">
+                        <div><dt th:text="${d.criadaEmFormatado}">data</dt><dd th:text="${d.tipoRotulo}">Troca</dd></div>
+                        <div><dt>Situação</dt><dd th:text="${d.statusRotulo}">Em análise</dd></div>
+                        <div th:if="${d.resposta != null}"><dt>Resposta da loja</dt><dd th:text="${d.resposta}">resposta</dd></div>
+                    </dl>
+                    <form th:if="${not #lists.isEmpty(opcoesDevolucao)}" th:action="@{'/pedido/' + ${pedido.id} + '/devolucao'}" method="post" class="pedido-admin-campos">
+                        <label class="adm-rotulo" for="tipoDevolucao">O que você precisa?</label>
+                        <select id="tipoDevolucao" name="tipo" class="adm-campo" required>
+                            <option th:each="o : ${opcoesDevolucao}" th:value="${o.tipo()}" th:text="${o.rotulo() + ' (até ' + o.ateFormatado + ')'}">Troca</option>
+                        </select>
+                        <label class="adm-rotulo" for="motivoDevolucao">Conte o que aconteceu</label>
+                        <textarea id="motivoDevolucao" name="motivo" class="adm-campo" rows="3" minlength="10" maxlength="500" required
+                                  placeholder="Ex.: a camiseta ficou grande, quero trocar pelo tamanho M."></textarea>
+                        <p class="adm-ajuda">A peça deve estar sem uso, sem lavagem e com etiqueta. Veja a página Trocas e Devoluções.</p>
+                        <button type="submit" class="btn-comprar adm-btn">Enviar solicitação</button>
+                    </form>
+                </section>
+
+                <section class="cadastro-form-box checkout-box" th:if="${notaFiscalDisponivel}">
+                    <h2>Nota fiscal</h2>
+                    <a class="adm-btn adm-btn-sec" th:href="@{'/pedido/' + ${pedido.id} + '/nota-fiscal/danfe'}"
+                       target="_blank" rel="noopener noreferrer">Abrir DANFE (PDF)</a>
+                </section>
+            </div>
+
+            <aside class="checkout-resumo" aria-label="Valores do pedido">
+                <h2 th:text="${txt['pg.pedido.valores']}">Valores</h2>
+                <dl class="checkout-totais">
+                    <div>
+                        <dt th:text="|Subtotal (${pedido.quantidadeTotal} ${pedido.quantidadeTotal == 1 ? 'item' : 'itens'})|">Subtotal</dt>
+                        <dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                    </div>
+                    <div>
+                        <dt th:text="${pedido.servicoFrete != null} ? (${pedido.prazoFreteDias != null} ? |Frete (${pedido.servicoFrete}, até ${pedido.prazoFreteDias} dias úteis)| : |Frete (${pedido.servicoFrete})|) : 'Frete'">Frete</dt>
+                        <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">Grátis</dd>
+                    </div>
+                    <div class="checkout-desconto" th:if="${pedido.temCupom}">
+                        <dt th:text="${'Cupom ' + pedido.cupomCodigo}">Cupom</dt>
+                        <dd th:text="${'– R$ ' + #numbers.formatDecimal(pedido.descontoCupom, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
+                    </div>
+                    <div class="checkout-desconto" th:if="${pedido.cashbackUsado != null and pedido.cashbackUsado.signum() > 0}">
+                        <dt>Cashback usado</dt>
+                        <dd th:text="${'– R$ ' + #numbers.formatDecimal(pedido.cashbackUsado, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
+                    </div>
+                    <div class="checkout-total">
+                        <dt>Total</dt>
+                        <dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                    </div>
+                </dl>
+                <a class="btn-comprar" th:href="@{/home}" th:text="${txt['pg.pedido.btnContinuar']}">Continuar comprando</a>
+            </aside>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <th:block th:replace="~{fragments/fragmentos :: carrinho-drawer}"></th:block>
+    <div class="overlay" id="overlay"></div>
+
+    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}"
+            th:src="@{/js/cartao.js(v=1)}"></script>
+    <script th:if="${asaasDisponivel and !pagamentoErro and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO' and (pedido.asaasBankSlipUrl == null or #strings.isEmpty(pedido.asaasBankSlipUrl))}">
+        // O boleto ainda não existe (o Asaas não respondeu na confirmação): tenta gerar sozinho, uma vez.
+        // Se falhar, a página volta com ?pagamento=erro e o botão manual continua disponível.
+        document.getElementById('formGerarBoleto')?.submit();
+    </script>
+    <script th:if="${pedidoNovo}">
+        // Compra concluída: esvazia o carrinho guardado no navegador
+        window.EstiloLondonCarrinho?.limpar();
+    </script>
+    <script th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}">
+        // Evita cobrança dupla por clique repetido e avisa que o pagamento está sendo processado
+        document.getElementById('formCartaoPedido')?.addEventListener('submit', function () {
+            var b = this.querySelector('button[type="submit"]');
+            setTimeout(function () { if (b) { b.disabled = true; b.textContent = 'Processando pagamento...'; } }, 0);
+        });
+    </script>
+    <script th:inline="javascript" th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.asaasPaymentId != null}">
+        (function () {
+            var url = /*[[@{/pedido/{id}/status(id=${pedido.id})}]]*/ '';
+            setInterval(function () {
+                fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) { if (d && d.status !== 'AGUARDANDO_PAGAMENTO') location.reload(); })
+                    .catch(function () { });
+            }, 8000);
+        })();
+    </script>
+    <script th:if="${pixDisponivel and pedido.aguardandoPix}">
+        (function () {
+            var botao = document.getElementById('pix-copiar');
+            var campo = document.getElementById('pix-codigo');
+            if (botao && campo) {
+                botao.addEventListener('click', function () {
+                    campo.select();
+                    var ok = navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.resolve(document.execCommand('copy'));
+                    Promise.resolve(ok).then(function () { botao.textContent = 'Código copiado!'; });
+                });
+            }
+        })();
+    </script>
+
+</body>
+</html>

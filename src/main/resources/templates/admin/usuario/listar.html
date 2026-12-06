@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Usuários')}">Usuários - Estilo London Store</title>
+
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/brand/apple-touch-icon.png(v=2)}">
+</head>
+
+<body class="admin-ui pg-adminUsuarios">
+
+    <!-- Busca por nome, e-mail ou perfil: filtra a tabela enquanto digita -->
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+        <form class="search-form" data-servidor action="#" method="get" id="formBuscaUsuario">
+            <input type="text" id="filtroUsuarios" autocomplete="off" placeholder="Nome, e-mail ou perfil"
+                   aria-label="Buscar usuário por nome, e-mail ou perfil">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <main class="listagem-container">
+
+        <div th:if="${mensagemOk != null}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${mensagemOk}">Conta desativada.</div>
+        <div th:if="${erro != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert" th:text="${erro}">Erro</div>
+
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo">Usuários</h1>
+                <p class="adm-sub">
+                    <span th:text="${usuarios.size() == 1} ? '1 usuário' : ${usuarios.size()} + ' usuários'">0 usuários</span>
+                    · <strong th:text="${totalAtivos == 1} ? '1 ativo' : ${totalAtivos} + ' ativos'">0 ativos</strong>
+                </p>
+                <p class="adm-sub usuarios-dica">Dê dois cliques em um usuário (ou toque no lápis) para editar os dados do perfil.</p>
+            </div>
+        </header>
+
+        <div class="listagem-abas" role="tablist">
+            <button type="button" class="listagem-aba ativa" role="tab" aria-selected="true" data-filtro="todos">
+                Todos <span class="listagem-contador" th:text="${usuarios.size()}">0</span>
+            </button>
+            <button type="button" class="listagem-aba" role="tab" aria-selected="false" data-filtro="ativos">
+                Ativos <span class="listagem-contador" th:text="${totalAtivos}">0</span>
+            </button>
+            <button type="button" class="listagem-aba" role="tab" aria-selected="false" data-filtro="inativos">
+                Desativados <span class="listagem-contador" th:text="${totalInativos}">0</span>
+            </button>
+        </div>
+
+        <section class="listagem-painel ativo" role="tabpanel">
+            <table class="listagem-tabela usuarios-tabela">
+                <thead>
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Perfil</th>
+                        <th>Situação</th>
+                        <th class="pedidos-col-num">Pedidos</th>
+                        <th class="listagem-col-preco">Total gasto</th>
+                        <th>Último pedido</th>
+                        <th class="listagem-col-acoes"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${usuarios}" th:with="u=${r.usuario}" class="usuarios-linha"
+                        th:classappend="${!u.ativo} ? 'usuario-inativo'"
+                        th:attr="data-ativo=${u.ativo},data-busca=${#strings.toLowerCase(u.nomeExibicao + ' ' + u.username + ' ' + u.rotuloPerfil)}"
+                        th:data-id="${u.id}" th:data-acao="@{'/admin/usuarios/' + ${u.id} + '/dados'}"
+                        th:data-nome="${u.nome}" th:data-email="${u.username}" th:data-telefone="${u.telefoneFormatado}"
+                        th:data-cpf="${u.cpfFormatado}" th:data-cep="${u.cepFormatado}" th:data-nascimento="${u.dataNascimento}"
+                        th:data-endereco="${u.endereco}" th:data-numero="${u.numero}" th:data-complemento="${u.complemento}"
+                        th:data-bairro="${u.bairro}" th:data-cidade="${u.cidade}" th:data-uf="${u.uf}"
+                        th:data-exibicao="${u.nomeExibicao}" title="Dois cliques para editar os dados">
+                        <td>
+                            <a class="listagem-col-nome usuario-link" th:href="@{'/admin/usuarios/' + ${u.id}}" th:text="${u.nomeExibicao}">Nome</a>
+                            <small class="listagem-meta" th:if="${!#strings.isEmpty(u.nome)}" th:text="${u.username}">email@exemplo.com</small>
+                        </td>
+                        <td>
+                            <form th:if="${r.bloqueioPerfil == null}" method="post" class="usuario-perfil-form"
+                                  th:action="@{'/admin/usuarios/' + ${u.id} + '/perfil'}"
+                                  th:attr="data-confirmar='Alterar o perfil de ' + ${u.nomeExibicao} + '? A pessoa será desconectada para o novo perfil valer.'">
+                                <select name="perfil" th:attr="aria-label='Perfil de ' + ${u.nomeExibicao}">
+                                    <option th:each="p : ${perfis}" th:value="${p.key}" th:text="${p.value}"
+                                            th:selected="${p.key == u.role}">Cliente</option>
+                                </select>
+                                <button type="submit" class="adm-btn adm-btn-sec">Salvar</button>
+                            </form>
+                            <span th:if="${r.bloqueioPerfil != null}" th:text="${u.rotuloPerfil}" th:title="${r.bloqueioPerfil}">Administrador</span>
+                        </td>
+                        <td>
+                            <span class="status-pedido" th:classappend="${u.ativo} ? 'status-usuario-ativo' : 'status-usuario-inativo'"
+                                  th:text="${u.ativo} ? 'Ativo' : 'Desativado'">Ativo</span>
+                        </td>
+                        <td class="pedidos-col-num" th:text="${r.totalPedidos}">0</td>
+                        <td class="listagem-col-preco" th:text="${'R$ ' + #numbers.formatDecimal(r.totalGasto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td class="pedidos-data" th:text="${r.ultimoPedidoEmFormatado != null} ? ${r.ultimoPedidoEmFormatado} : '—'">—</td>
+                        <td class="listagem-col-acoes">
+                            <div class="listagem-icones">
+                                <button type="button" class="listagem-icone js-editar-usuario" title="Editar dados do perfil" aria-label="Editar dados do perfil">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                </button>
+                                <a class="listagem-icone" th:href="@{'/admin/usuarios/' + ${u.id}}" title="Ver dados e pedidos" aria-label="Ver dados e pedidos">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
+
+                                <!-- Desativar: pede confirmação; bloqueado para a própria conta e para o último administrador -->
+                                <form th:if="${u.ativo and r.bloqueioDesativar == null}" method="post"
+                                      th:action="@{'/admin/usuarios/' + ${u.id} + '/status'}"
+                                      th:attr="data-confirmar='Desativar a conta de ' + ${u.nomeExibicao} + '? A pessoa não poderá mais entrar e perde a sessão aberta.'">
+                                    <input type="hidden" name="ativo" value="false">
+                                    <button type="submit" class="listagem-icone" title="Desativar conta" aria-label="Desativar conta">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+                                    </button>
+                                </form>
+                                <button type="button" class="listagem-icone" th:if="${u.ativo and r.bloqueioDesativar != null}" disabled
+                                        th:title="${r.bloqueioDesativar}" th:aria-label="${r.bloqueioDesativar}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+                                </button>
+
+                                <form th:unless="${u.ativo}" method="post" th:action="@{'/admin/usuarios/' + ${u.id} + '/status'}">
+                                    <input type="hidden" name="ativo" value="true">
+                                    <button type="submit" class="listagem-icone" title="Ativar conta" aria-label="Ativar conta">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(usuarios)}" class="listagem-vazio">
+                        <td colspan="7">Nenhum usuário cadastrado.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
+        <p class="adm-sub">“Total gasto” soma os pedidos já pagos, sem os cancelados e os que aguardam pagamento.</p>
+    </main>
+
+    <!-- Editar dados do perfil: abre com duplo clique na linha (ou no lápis). Os campos são preenchidos pelo
+         script com os dados da linha; quando o servidor devolve erro, a página volta com ele já aberto. -->
+    <dialog class="cadastro-form-box adm-dialogo" id="dlgEditarUsuario" aria-labelledby="dlgEditarTitulo"
+            th:with="ef=${editarForm != null} ? ${editarForm} : ${ {:} }, ee=${editarErros != null} ? ${editarErros} : ${ {:} }"
+            th:data-reabrir="${editarId}">
+        <div class="adm-dialogo-topo">
+            <h2 id="dlgEditarTitulo">Editar usuário</h2>
+            <button type="button" class="listagem-icone adm-dialogo-fechar" data-fechar aria-label="Fechar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <p class="adm-sub adm-dialogo-sub" id="dlgEditarSub"></p>
+        <form method="post" class="cadastro-form" id="formEditarUsuario" th:action="@{/admin/usuarios}" novalidate>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-nome">Nome</label>
+                    <input id="ed-nome" name="nome" type="text" maxlength="80" required autocomplete="off" th:value="${ef['nome']}" th:attr="aria-invalid=${ee.containsKey('nome')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('nome')}" th:text="${ee['nome']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-email">E-mail de acesso</label>
+                    <input id="ed-email" name="email" type="email" maxlength="150" required autocomplete="off" th:value="${ef['email']}" th:attr="aria-invalid=${ee.containsKey('email')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('email')}" th:text="${ee['email']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-telefone">Telefone / WhatsApp</label>
+                    <input id="ed-telefone" name="telefone" type="tel" maxlength="15" inputmode="numeric" placeholder="(51) 99999-9999" autocomplete="off" th:value="${ef['telefone']}" th:attr="aria-invalid=${ee.containsKey('telefone')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('telefone')}" th:text="${ee['telefone']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-cpf">CPF</label>
+                    <input id="ed-cpf" name="cpf" type="text" maxlength="14" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off" th:value="${ef['cpf']}" th:attr="aria-invalid=${ee.containsKey('cpf')}">
+                    <p class="campo-ajuda">Deixe em branco para manter o CPF atual.</p>
+                    <p class="campo-erro" th:if="${ee.containsKey('cpf')}" th:text="${ee['cpf']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-cep">CEP</label>
+                    <input id="ed-cep" name="cep" type="text" maxlength="9" inputmode="numeric" placeholder="00000-000" autocomplete="off" th:value="${ef['cep']}" th:attr="aria-invalid=${ee.containsKey('cep')}">
+                    <p id="ed-cepStatus" class="checkout-opcional" aria-live="polite"></p>
+                    <p class="campo-erro" th:if="${ee.containsKey('cep')}" th:text="${ee['cep']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-dataNascimento">Data de nascimento</label>
+                    <input id="ed-dataNascimento" name="dataNascimento" type="date" min="1900-01-01" th:value="${ef['dataNascimento']}" th:attr="aria-invalid=${ee.containsKey('dataNascimento')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('dataNascimento')}" th:text="${ee['dataNascimento']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c4">
+                    <label for="ed-endereco">Rua / Avenida</label>
+                    <input id="ed-endereco" name="endereco" type="text" maxlength="150" autocomplete="off" th:value="${ef['endereco']}" th:attr="aria-invalid=${ee.containsKey('endereco')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('endereco')}" th:text="${ee['endereco']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-numero">Número</label>
+                    <input id="ed-numero" name="numero" type="text" maxlength="20" placeholder="Ex.: 123 ou s/n" autocomplete="off" th:value="${ef['numero']}" th:attr="aria-invalid=${ee.containsKey('numero')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('numero')}" th:text="${ee['numero']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c3">
+                    <label for="ed-complemento">Complemento <span class="checkout-opcional">(opcional)</span></label>
+                    <input id="ed-complemento" name="complemento" type="text" maxlength="60" autocomplete="off" th:value="${ef['complemento']}" th:attr="aria-invalid=${ee.containsKey('complemento')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('complemento')}" th:text="${ee['complemento']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c3">
+                    <label for="ed-bairro">Bairro</label>
+                    <input id="ed-bairro" name="bairro" type="text" maxlength="80" autocomplete="off" th:value="${ef['bairro']}" th:attr="aria-invalid=${ee.containsKey('bairro')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('bairro')}" th:text="${ee['bairro']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c4">
+                    <label for="ed-cidade">Cidade</label>
+                    <input id="ed-cidade" name="cidade" type="text" maxlength="80" autocomplete="off" th:value="${ef['cidade']}" th:attr="aria-invalid=${ee.containsKey('cidade')}">
+                    <p class="campo-erro" th:if="${ee.containsKey('cidade')}" th:text="${ee['cidade']}" role="alert"></p>
+                </div>
+                <div class="cadastro-campo adm-c2">
+                    <label for="ed-uf">UF</label>
+                    <select id="ed-uf" name="uf" th:attr="aria-invalid=${ee.containsKey('uf')}">
+                        <option value="">--</option>
+                        <option th:each="uf : ${ufs}" th:value="${uf}" th:text="${uf}" th:selected="${#strings.equalsIgnoreCase(uf, ef['uf'])}">RS</option>
+                    </select>
+                    <p class="campo-erro" th:if="${ee.containsKey('uf')}" th:text="${ee['uf']}" role="alert"></p>
+                </div>
+                <div class="adm-acoes">
+                    <button type="button" class="adm-btn adm-btn-sec" data-fechar>Cancelar</button>
+                    <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn">Salvar atualizações</button>
+                </div>
+        </form>
+    </dialog>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script>
+        var abas = document.querySelectorAll('.listagem-aba');
+        var busca = document.getElementById('filtroUsuarios');
+        var semResultados = document.getElementById('semResultados');
+        var linhas = document.querySelectorAll('.usuarios-linha');
+        var filtro = 'todos';
+
+        abas.forEach(function (aba) {
+            aba.addEventListener('click', function () {
+                abas.forEach(function (a) { a.classList.remove('ativa'); a.setAttribute('aria-selected', 'false'); });
+                aba.classList.add('ativa');
+                aba.setAttribute('aria-selected', 'true');
+                filtro = aba.dataset.filtro;
+                filtrar();
+            });
+        });
+
+        function filtrar() {
+            var termo = busca.value.trim().toLowerCase();
+            var visiveis = 0;
+            linhas.forEach(function (linha) {
+                var ativo = linha.dataset.ativo === 'true';
+                var naAba = filtro === 'todos' || (filtro === 'ativos' ? ativo : !ativo);
+                var mostra = naAba && linha.dataset.busca.indexOf(termo) !== -1;
+                linha.style.display = mostra ? '' : 'none';
+                if (mostra) { visiveis++; }
+            });
+            if (linhas.length > 0 && visiveis === 0) {
+                semResultados.textContent = termo ? 'Nenhum usuário encontrado para “' + busca.value.trim() + '” nesta aba.' : 'Nenhum usuário nesta aba.';
+                semResultados.hidden = false;
+            } else {
+                semResultados.hidden = true;
+            }
+        }
+        busca.addEventListener('input', filtrar);
+        busca.closest('form').addEventListener('submit', function (e) { e.preventDefault(); });
+        filtrar();
+
+        // Confirmação antes de desativar uma conta
+        document.addEventListener('submit', function (e) {
+            var msg = e.target.dataset ? e.target.dataset.confirmar : null;
+            if (msg && !window.confirm(msg)) { e.preventDefault(); }
+        });
+
+        // ---------------------------------------------------------------- editar dados do perfil
+        (function () {
+            var dlg = document.getElementById('dlgEditarUsuario');
+            var form = document.getElementById('formEditarUsuario');
+            var sub = document.getElementById('dlgEditarSub');
+            if (!dlg || !form || typeof dlg.showModal !== 'function') { return; }
+            // nome do campo no formulário -> nome do data-* na linha da tabela
+            var mapa = { nome: 'nome', email: 'email', telefone: 'telefone', cpf: 'cpf', cep: 'cep',
+                dataNascimento: 'nascimento', endereco: 'endereco', numero: 'numero', complemento: 'complemento',
+                bairro: 'bairro', cidade: 'cidade', uf: 'uf' };
+            var cepStatus = document.getElementById('ed-cepStatus');
+            var cepConsultado = '';
+            var consultaId = 0;
+            function aviso(texto) { if (cepStatus) { cepStatus.textContent = texto; } }
+            function digitosCep() { return (form.elements.cep.value || '').replace(/\D/g, ''); }
+
+            function limparErros() {
+                form.querySelectorAll('.campo-erro').forEach(function (p) { p.remove(); });
+                form.querySelectorAll('[aria-invalid]').forEach(function (c) { c.setAttribute('aria-invalid', 'false'); });
+            }
+            function prepararPara(linha) {
+                form.action = linha.dataset.acao;
+                sub.textContent = linha.dataset.exibicao || '';
+                var botao = form.querySelector('button[type="submit"]');
+                botao.disabled = false;
+                botao.textContent = 'Salvar atualizações';
+            }
+            function abrir(linha) {
+                limparErros();
+                prepararPara(linha);
+                Object.keys(mapa).forEach(function (campo) {
+                    var c = form.elements[campo];
+                    if (c) { c.value = linha.dataset[mapa[campo]] || ''; }
+                });
+                cepConsultado = digitosCep();
+                aviso('');
+                dlg.showModal();
+                form.elements.nome.focus();
+            }
+
+            // Duplo clique na linha (fora de botões, links e do seletor de perfil) ou clique no lápis
+            document.querySelectorAll('.usuarios-linha').forEach(function (linha) {
+                linha.addEventListener('dblclick', function (e) {
+                    if (e.target.closest('a, button, select, input, form, label')) { return; }
+                    if (window.getSelection) { window.getSelection().removeAllRanges(); }
+                    abrir(linha);
+                });
+                var lapis = linha.querySelector('.js-editar-usuario');
+                if (lapis) { lapis.addEventListener('click', function () { abrir(linha); }); }
+            });
+
+            dlg.querySelectorAll('[data-fechar]').forEach(function (b) {
+                b.addEventListener('click', function () { dlg.close(); });
+            });
+            // Clique no fundo escuro (fora da caixa) fecha
+            dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+
+            // Máscaras (o servidor guarda só os números)
+            function mascara(nome, formatar) {
+                var campo = form.elements[nome];
+                campo.addEventListener('input', function () { campo.value = formatar(campo.value.replace(/\D/g, '')); });
+            }
+            mascara('cpf', function (d) {
+                d = d.slice(0, 11);
+                if (d.length > 9) { return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9); }
+                if (d.length > 6) { return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6); }
+                if (d.length > 3) { return d.slice(0, 3) + '.' + d.slice(3); }
+                return d;
+            });
+            mascara('telefone', function (d) {
+                d = d.slice(0, 11);
+                if (d.length <= 2) { return d.length ? '(' + d : ''; }
+                var meio = d.length > 10 ? 7 : 6;
+                return d.length <= meio ? '(' + d.slice(0, 2) + ') ' + d.slice(2)
+                    : '(' + d.slice(0, 2) + ') ' + d.slice(2, meio) + '-' + d.slice(meio);
+            });
+            mascara('cep', function (d) {
+                d = d.slice(0, 8);
+                return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+            });
+
+            // Busca de CEP (ViaCEP), a mesma do perfil e do checkout: um CEP novo substitui rua, bairro, cidade e UF
+            async function consultarCep() {
+                var cep = digitosCep();
+                if (cep.length !== 8) { cepConsultado = ''; aviso(''); return; }
+                if (cep === cepConsultado) { return; }
+                cepConsultado = cep;
+                var id = ++consultaId;
+                aviso('Buscando endereço...');
+                try {
+                    var resposta = await fetch('https://viacep.com.br/ws/' + cep + '/json/');
+                    if (!resposta.ok) { throw new Error('HTTP ' + resposta.status); }
+                    var e = await resposta.json();
+                    if (id !== consultaId) { return; }
+                    if (e.erro) { aviso('CEP não encontrado. Preencha o endereço manualmente.'); return; }
+                    if (e.logradouro) { form.elements.endereco.value = e.logradouro; }
+                    if (e.bairro) { form.elements.bairro.value = e.bairro; }
+                    if (e.localidade) { form.elements.cidade.value = e.localidade; }
+                    if (e.uf) { form.elements.uf.value = e.uf; }
+                    aviso('');
+                    form.elements[e.logradouro ? 'numero' : 'endereco'].focus();
+                } catch (_) {
+                    if (id === consultaId) {
+                        cepConsultado = '';
+                        aviso('Não foi possível buscar o CEP agora. Preencha o endereço manualmente.');
+                    }
+                }
+            }
+            form.elements.cep.addEventListener('input', consultarCep);
+            form.elements.cep.addEventListener('blur', consultarCep);
+
+            // Evita envio duplicado
+            form.addEventListener('submit', function () {
+                var botao = form.querySelector('button[type="submit"]');
+                setTimeout(function () { botao.disabled = true; botao.textContent = 'Salvando...'; }, 0);
+            });
+
+            // Voltou do servidor com erro: reabre o formulário com o que foi digitado e as mensagens
+            var reabrir = dlg.dataset.reabrir;
+            if (reabrir) {
+                var linha = document.querySelector('.usuarios-linha[data-id="' + reabrir + '"]');
+                if (linha) {
+                    prepararPara(linha);
+                    cepConsultado = digitosCep();
+                    dlg.showModal();
+                    var erro = form.querySelector('[aria-invalid="true"]');
+                    if (erro) { erro.focus(); }
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

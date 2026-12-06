@@ -1,0 +1,39 @@
+# Build artifacts
+/target/
+/build/
+/dist/
+
+# Runtime database and logs
+/dados/*.db
+/dados/*.mv.db
+/dados/*.trace.db
+*.log
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE metadata
+.classpath
+.factorypath
+.project
+.settings/
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Maven wrapper downloaded binary
+.mvn/wrapper/maven-wrapper.jar
+
+# Segredos locais, uploads e bancos locais (nunca no Git)
+/src/main/resources/secrets-local.properties
+/uploads/
+/dados/
+
+# Imagens/uploads gerados em runtime
+/uploads/

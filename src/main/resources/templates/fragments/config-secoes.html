@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--
+    Seções "Recursos e acessibilidade" e "Campanhas e coleções" da tela Configurações (admin/configuracoes.html).
+    Estilos: classes cfg-* e camp-* no site.css (nada de style inline, ver AGENTS.md).
+-->
+<body>
+
+<!-- ===================== Recursos e acessibilidade ===================== -->
+<section th:fragment="recursos" class="cadastro-form-box">
+    <h2>Recursos e acessibilidade</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Ligue ou desligue o que seus clientes podem usar. As mudanças valem para a loja assim que você salvar.</p>
+
+    <form th:action="@{/admin/configuracoes/recursos/salvar}" method="post" class="cfg-form" id="formRecursos">
+
+        <fieldset class="cfg-bloco">
+            <legend>Recursos da loja</legend>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-noturno">Modo noturno</strong><span>Mostra o botão lua/sol para o cliente escolher o tema escuro. Desligado, a loja fica sempre no tema claro.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="noturno" th:checked="${recursos.noturno()}" aria-labelledby="rt-noturno"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-favoritos">Lista de desejos</strong><span>Coração nos produtos para o cliente salvar favoritos.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="favoritos" th:checked="${recursos.favoritos()}" aria-labelledby="rt-favoritos"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-carrossel">Carrossel de banners na home</strong><span>As campanhas no ar aparecem no topo da home. Desligado, a home mostra só os produtos.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="carrossel" th:checked="${recursos.carrossel()}" aria-labelledby="rt-carrossel"><i aria-hidden="true"></i></label>
+            </div>
+        </fieldset>
+
+        <fieldset class="cfg-bloco">
+            <legend>Acessibilidade</legend>
+            <p class="adm-ajuda">Ligando o botão, a loja ganha o ícone de acessibilidade no canto da tela. Cada cliente escolhe o que quer usar, e a escolha fica salva no aparelho dele.</p>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="rt-botao">Botão de acessibilidade na loja</strong><span>Abre o menu com as ajudas marcadas abaixo.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="acessBotao" id="acessBotao" th:checked="${recursos.acessBotao()}" aria-labelledby="rt-botao"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div id="acessOpcoes" class="cfg-sub">
+                <div class="cfg-texto"><strong>Modos para daltonismo</strong><span>Ajustam as cores da loja para quem vê diferente. Marque os modos que ficam disponíveis.</span></div>
+                <div class="cfg-modos">
+                    <label class="cfg-modo" th:each="m : ${modosDaltonismo}">
+                        <input type="checkbox" name="daltonismo" th:value="${m.valor()}" th:checked="${recursos.temModo(m.valor())}">
+                        <span><b th:text="${m.nome()}">Modo</b><small th:text="${m.descricao()}">descrição</small></span>
+                    </label>
+                </div>
+
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-audio">Audiodescrição</strong><span>Botão "Ler esta página" que fala em voz alta o conteúdo e a descrição das imagens. Usa a voz do próprio aparelho do cliente.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="audio" th:checked="${recursos.audio()}" aria-labelledby="rt-audio"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-contraste">Alto contraste</strong><span>Fundo preto, texto branco e bordas bem marcadas.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="contraste" th:checked="${recursos.contraste()}" aria-labelledby="rt-contraste"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-fonte">Tamanho do texto</strong><span>Botões A− e A+ para aumentar a letra até 150%.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="fonte" th:checked="${recursos.fonte()}" aria-labelledby="rt-fonte"><i aria-hidden="true"></i></label>
+                </div>
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong id="rt-animacoes">Reduzir animações</strong><span>Para o carrossel automático e os efeitos de movimento.</span></div>
+                    <label class="cfg-sw"><input type="checkbox" name="animacoes" th:checked="${recursos.animacoes()}" aria-labelledby="rt-animacoes"><i aria-hidden="true"></i></label>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="adm-acoes config-acoes">
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/recursos/restaurar}" formnovalidate
+                    onclick="return confirm('Voltar todos os recursos e opções de acessibilidade ao padrão?');">Restaurar padrão</button>
+            <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn">Salvar alterações</button>
+        </div>
+    </form>
+    <script th:src="@{/js/config-recursos.js(v=1)}" defer></script>
+</section>
+
+<!-- ===================== Frete e entrega ===================== -->
+<section th:fragment="frete" class="cadastro-form-box">
+    <h2>Frete e entrega</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Com o Melhor Envio ligado, o cliente escolhe entre as transportadoras que você marcar, com preço e prazo calculados na hora. Se a cotação falhar, o checkout usa a entrega padrão e nunca fica sem frete.</p>
+
+    <form th:action="@{/admin/configuracoes/frete/salvar}" method="post" class="cfg-form" id="formFrete">
+
+        <fieldset class="cfg-bloco">
+            <legend>Melhor Envio</legend>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="fr-liga">Cotar as transportadoras pelo Melhor Envio</strong><span>Desligado, a loja usa os Correios (se houver contrato) ou a entrega padrão.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="melhorEnvio" id="freteLiga" th:checked="${frete.melhorEnvio()}" aria-labelledby="fr-liga"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div id="freteOpcoes" class="cfg-sub">
+                <p class="frete-token" th:classappend="${tokenConfigurado} ? 'frete-token-ok' : 'frete-token-falta'">
+                    <strong th:text="${tokenConfigurado} ? 'Token configurado no servidor' : 'Token ainda não configurado'">Token</strong>
+                    <span th:text="${tokenConfigurado} ? 'A chave fica só nas variáveis de ambiente e nunca aparece nesta tela.' : 'Crie o token no Melhor Envio e salve como variável MELHOR_ENVIO_TOKEN no Render. Por segurança ele não é digitado aqui.'">texto</span>
+                </p>
+
+                <div class="cfg-linha">
+                    <div class="cfg-texto"><strong>Ambiente</strong><span>Sandbox é para testar (o token do sandbox não cobra nada). Use produção quando for vender de verdade, com o token de produção.</span></div>
+                    <div class="frete-ambiente">
+                        <label><input type="radio" name="ambiente" value="sandbox" th:checked="${frete.ambiente() == 'sandbox'}"> Sandbox (testes)</label>
+                        <label><input type="radio" name="ambiente" value="producao" th:checked="${frete.ambiente() == 'producao'}"> Produção</label>
+                    </div>
+                </div>
+
+                <div class="cfg-texto"><strong>Transportadoras</strong><span>Marque as que o cliente pode escolher. Só aparecem as que a sua conta do Melhor Envio atende.</span></div>
+                <div class="cfg-modos">
+                    <label class="cfg-modo" th:each="t : ${transportadoras}">
+                        <input type="checkbox" name="transportadoras" th:value="${t.id()}" th:checked="${frete.transportadoras().contains(t.id())}">
+                        <span><b th:text="${t.nome()}">Correios</b></span>
+                    </label>
+                </div>
+
+                <div class="frete-campos">
+                    <label class="frete-campo">CEP de origem
+                        <input type="text" name="cepOrigem" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="00000-000"
+                               th:value="${frete.cepOrigem()}">
+                        <small th:text="${#strings.isEmpty(cepReserva)} ? 'De onde a loja despacha os pedidos.' : 'Vazio usa o CEP dos Correios já configurado.'">De onde a loja despacha</small>
+                    </label>
+                    <label class="frete-campo">Acréscimo por envio (R$)
+                        <input type="text" name="acrescimo" inputmode="decimal" th:value="${#numbers.formatDecimal(frete.acrescimo(), 1, 'POINT', 2, 'COMMA')}">
+                        <small>Somado ao preço de cada opção (embalagem, manuseio).</small>
+                    </label>
+                    <label class="frete-campo">Dias extras no prazo
+                        <input type="number" name="diasExtras" min="0" max="30" th:value="${frete.diasExtras()}">
+                        <small>Tempo para separar e embalar antes de postar.</small>
+                    </label>
+                </div>
+                <p class="adm-ajuda">O frete grátis (bloco abaixo) cobre a opção mais barata.</p>
+            </div>
+        </fieldset>
+
+        <fieldset class="cfg-bloco">
+            <legend>Frete grátis e frete fixo</legend>
+            <div class="frete-campos">
+                <label class="frete-campo">Grátis no Sul a partir de (R$)
+                    <input type="text" name="gratisSul" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.gratisSul(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>PR, SC e RS. Use 0 para frete sempre grátis.</small>
+                </label>
+                <label class="frete-campo">Grátis nos demais estados a partir de (R$)
+                    <input type="text" name="gratisDemais" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.gratisDemais(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>Subtotal dos produtos, sem o frete.</small>
+                </label>
+                <label class="frete-campo">Frete fixo (R$)
+                    <input type="text" name="valorPadrao" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.valorPadrao(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>Cobrado abaixo do mínimo quando não há cotação de transportadora.</small>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="adm-acoes config-acoes">
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/frete/restaurar}" formnovalidate
+                    onclick="return confirm('Voltar o frete ao padrão? O Melhor Envio fica desligado.');">Restaurar padrão</button>
+            <button type="submit" class="adm-btn adm-btn-sec" th:formaction="@{/admin/configuracoes/frete/testar}" formnovalidate>Testar conexão</button>
+            <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn">Salvar alterações</button>
+        </div>
+    </form>
+    <script th:src="@{/js/config-frete.js(v=1)}" defer></script>
+</section>
+
+<!-- ===================== Cupons e parcerias ===================== -->
+<section th:fragment="cupons" class="cadastro-form-box">
+    <h2>Cupons e parcerias</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Crie um cupom para cada parceiro e acompanhe quantas vezes ele foi usado e quanto vendeu. O desconto vale só para os produtos que ainda não têm desconto (Outlet e promoções ficam de fora) e nunca para o frete.</p>
+
+    <form th:action="@{/admin/configuracoes/cupons/chave}" method="post" class="cfg-form">
+        <fieldset class="cfg-bloco">
+            <legend>Chave geral</legend>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="cup-liga">Cupons ligados na loja</strong><span>Ligado: o campo de cupom aparece no checkout e o dashboard mostra as métricas de cada cupom. Desligado: nenhum cupom é aceito.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="ligado" th:checked="${cuponsLigados}" aria-labelledby="cup-liga" onchange="this.form.requestSubmit()"><i aria-hidden="true"></i></label>
+            </div>
+            <noscript><button type="submit" class="adm-btn adm-btn-sec adm-btn-pq">Salvar chave</button></noscript>
+        </fieldset>
+    </form>
+
+    <form th:action="@{/admin/configuracoes}" method="get" class="cup-filtro">
+        <input type="hidden" name="secao" value="cupons">
+        <input type="hidden" name="editar" th:if="${cupomEdicao != null}" th:value="${cupomEdicao.id}">
+        <label class="adm-rotulo" for="cupDe">Pedidos de</label>
+        <input type="date" id="cupDe" name="de" th:value="${filtroDe}">
+        <label class="adm-rotulo" for="cupAte">até</label>
+        <input type="date" id="cupAte" name="ate" th:value="${filtroAte}">
+        <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq">Filtrar</button>
+        <a class="config-link" th:if="${filtroDe != null or filtroAte != null}" th:href="@{/admin/configuracoes(secao='cupons')}">Limpar período</a>
+    </form>
+
+    <ul class="camp-lista" aria-label="Cupons">
+        <li class="camp-item" th:each="r : ${relatorioCupons}">
+            <div class="camp-nome">
+                <strong th:text="${r.cupom.codigo}">PARCEIRO10</strong>
+                <span th:text="${r.cupom.valorFormatado + ' · ' + (r.cupom.parceiro != null ? r.cupom.parceiro : 'sem parceiro') + ' · ' + r.cupom.validadeFormatada}">10% · Parceiro</span>
+            </div>
+            <dl class="cup-metricas">
+                <div><dt>Usos</dt><dd th:text="${r.usosTexto}">0</dd></div>
+                <div><dt>Pagos</dt><dd th:text="${r.pagos}">0</dd></div>
+                <div><dt>Vendas</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(r.vendas, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+                <div><dt>Desconto dado</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(r.descontoConcedido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+                <div th:if="${r.cupom.comissaoPercentual != null}"><dt>Comissão</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(r.comissao, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd></div>
+            </dl>
+            <span class="camp-estado" th:classappend="${r.cupom.ativo and !r.cupom.vencido} ? 'camp-estado-no_ar' : 'camp-estado-encerrada'"
+                  th:text="${!r.cupom.ativo} ? 'Desativado' : (${r.cupom.vencido} ? 'Vencido' : 'Ativo')">Ativo</span>
+            <div class="camp-botoes">
+                <a class="adm-btn adm-btn-sec adm-btn-pq" th:href="@{/admin/configuracoes(secao='cupons',editar=${r.cupom.id},de=${filtroDe},ate=${filtroAte})}">Editar e ver pedidos</a>
+                <form th:action="@{'/admin/configuracoes/cupons/' + ${r.cupom.id} + '/alternar'}" method="post" class="camp-form-inline">
+                    <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" th:text="${r.cupom.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+                </form>
+            </div>
+        </li>
+        <li class="camp-vazio" th:if="${#lists.isEmpty(relatorioCupons)}">Nenhum cupom ainda. Crie o primeiro abaixo.</li>
+    </ul>
+
+    <form th:action="@{/admin/configuracoes/cupons/salvar}" method="post" class="camp-form cup-form">
+        <h3 th:text="${cupomEdicao != null} ? 'Editar cupom ' + ${cupomEdicao.codigo} : 'Novo cupom'">Novo cupom</h3>
+        <input type="hidden" name="id" th:value="${cupomEdicao != null} ? ${cupomEdicao.id}">
+        <div class="camp-duas">
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupCodigo">Código</label>
+                <input type="text" id="cupCodigo" name="codigo" maxlength="30" autocomplete="off" spellcheck="false" placeholder="PARCEIRO10"
+                       th:value="${cupomEdicao != null} ? ${cupomEdicao.codigo}" th:disabled="${cupomEdicao != null}" th:required="${cupomEdicao == null}">
+                <p class="adm-ajuda">Letras, números, - ou _. Não muda depois de criado.</p>
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupParceiro">Parceiro</label>
+                <input type="text" id="cupParceiro" name="parceiro" maxlength="80" autocomplete="off" placeholder="Ex.: @influenciador"
+                       th:value="${cupomEdicao != null} ? ${cupomEdicao.parceiro}">
+            </div>
+        </div>
+        <div class="cadastro-campo">
+            <label class="adm-rotulo" for="cupDescricao">Observação interna</label>
+            <input type="text" id="cupDescricao" name="descricao" maxlength="200" autocomplete="off" placeholder="Ex.: parceria do evento de dezembro"
+                   th:value="${cupomEdicao != null} ? ${cupomEdicao.descricao}">
+        </div>
+        <div class="camp-duas">
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupTipo">Tipo de desconto</label>
+                <select id="cupTipo" name="tipo">
+                    <option value="PERCENTUAL" th:selected="${cupomEdicao == null or cupomEdicao.percentual}">Percentual (%)</option>
+                    <option value="VALOR" th:selected="${cupomEdicao != null and !cupomEdicao.percentual}">Valor fixo (R$)</option>
+                </select>
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupValor">Desconto</label>
+                <input type="text" id="cupValor" name="valor" inputmode="decimal" required placeholder="10"
+                       th:value="${cupomEdicao != null} ? ${#numbers.formatDecimal(cupomEdicao.valor, 1, 'POINT', 2, 'COMMA')}">
+            </div>
+        </div>
+        <div class="camp-duas">
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupMinimo">Compra mínima em produtos (R$)</label>
+                <input type="text" id="cupMinimo" name="minimoPedido" inputmode="decimal" placeholder="Sem mínimo"
+                       th:value="${cupomEdicao != null and cupomEdicao.minimoPedido != null} ? ${#numbers.formatDecimal(cupomEdicao.minimoPedido, 1, 'POINT', 2, 'COMMA')}">
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupComissao">Comissão do parceiro (%)</label>
+                <input type="text" id="cupComissao" name="comissaoPercentual" inputmode="decimal" placeholder="Opcional"
+                       th:value="${cupomEdicao != null and cupomEdicao.comissaoPercentual != null} ? ${#numbers.formatDecimal(cupomEdicao.comissaoPercentual, 1, 'POINT', 2, 'COMMA')}">
+                <p class="adm-ajuda">Calculada sobre as vendas pagas com o cupom.</p>
+            </div>
+        </div>
+        <div class="camp-duas">
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupDe2">Vale a partir de</label>
+                <input type="date" id="cupDe2" name="validoDe" th:value="${cupomEdicao != null} ? ${cupomEdicao.validoDe}">
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupAte2">Vale até</label>
+                <input type="date" id="cupAte2" name="validoAte" th:value="${cupomEdicao != null} ? ${cupomEdicao.validoAte}">
+            </div>
+        </div>
+        <div class="camp-duas">
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupLimite">Limite total de usos</label>
+                <input type="number" id="cupLimite" name="limiteUsos" min="1" placeholder="Sem limite" th:value="${cupomEdicao != null} ? ${cupomEdicao.limiteUsos}">
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cupPorCliente">Usos por cliente</label>
+                <input type="number" id="cupPorCliente" name="limitePorCliente" min="1" placeholder="Sem limite" th:value="${cupomEdicao != null} ? ${cupomEdicao.limitePorCliente}">
+            </div>
+        </div>
+        <label class="cfg-modo"><input type="checkbox" name="ativo" th:checked="${cupomEdicao == null or cupomEdicao.ativo}"><span><b>Cupom ativo</b><small>Desativado, o cupom deixa de valer no checkout, mas o histórico continua.</small></span></label>
+        <div class="adm-acoes">
+            <a class="adm-btn adm-btn-sec" th:if="${cupomEdicao != null}" th:href="@{/admin/configuracoes(secao='cupons')}">Novo cupom</a>
+            <button type="submit" class="btn-comprar adm-btn" th:text="${cupomEdicao != null} ? 'Salvar cupom' : 'Criar cupom'">Criar cupom</button>
+        </div>
+    </form>
+
+    <div class="cup-pedidos" th:if="${cupomEdicao != null}">
+        <h3 th:text="${'Pedidos com o cupom ' + cupomEdicao.codigo}">Pedidos</h3>
+        <p class="adm-ajuda" th:if="${cupomResumo != null}"
+           th:text="${cupomResumo.usos + ' uso(s), ' + cupomResumo.clientes + ' cliente(s), ' + cupomResumo.cancelados + ' cancelado(s) · ticket médio R$ ' + #numbers.formatDecimal(cupomResumo.ticketMedio, 1, 'POINT', 2, 'COMMA')}">resumo</p>
+        <div class="adm-table-wrap">
+            <table class="cup-tabela">
+                <thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Situação</th><th>Desconto</th><th>Total</th></tr></thead>
+                <tbody>
+                    <tr th:each="p : ${cupomPedidos}">
+                        <td><a th:href="@{'/admin/pedidos/' + ${p.codigo}}" th:text="${p.codigo}">EL-1</a></td>
+                        <td th:text="${p.criadoEmFormatado}">data</td>
+                        <td th:text="${p.nomeDestinatario}">Cliente</td>
+                        <td><span class="status-pedido" th:classappend="'status-pedido-' + ${p.status.classe}" th:text="${p.status.rotulo}">Pago</span></td>
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(p.descontoCupomOuZero, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(cupomPedidos)}"><td colspan="6">Nenhum pedido com este cupom no período.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== Campanhas e coleções ===================== -->
+<section th:fragment="campanhas" class="cadastro-form-box">
+    <h2>Campanhas e coleções</h2>
+    <p class="adm-ajuda config-ajuda-espaco">Cada campanha tem um banner no carrossel da home e uma página de coleção com os produtos que você escolher. O nome, a frase e a imagem também formam a faixa do topo da página da coleção: para mudar o texto da Vice City, do Tricolor ou da Urban Culture, clique em Editar na campanha.</p>
+
+    <ul class="camp-lista" aria-label="Campanhas">
+        <li class="camp-item" th:each="c : ${campanhas}">
+            <img class="camp-mini" th:src="@{${c.imagemUrl()}}" alt="" loading="lazy">
+            <div class="camp-nome">
+                <strong th:text="${c.nome()}">Nome</strong>
+                <span th:text="${c.link()} + (${c.fixa()} ? ' · página fixa' : ' · ' + ${c.totalProdutos()} + ' produto(s)')">/colecao/x</span>
+            </div>
+            <span class="camp-estado" th:classappend="${'camp-estado-' + c.estado(hoje).name().toLowerCase()}" th:text="${c.estado(hoje).rotulo()}">No ar</span>
+            <div class="camp-botoes">
+                <a class="adm-btn adm-btn-sec adm-btn-pq" th:href="@{/admin/configuracoes(secao='campanhas',editar=${c.id()})}">Editar</a>
+                <form th:action="@{'/admin/configuracoes/campanhas/' + ${c.id()} + '/ativa'}" method="post" class="camp-form-inline">
+                    <input type="hidden" name="ativa" th:value="${!c.ativa()}">
+                    <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" th:text="${c.ativa()} ? 'Tirar do ar' : 'Publicar'">Tirar do ar</button>
+                </form>
+                <form th:action="@{'/admin/configuracoes/campanhas/' + ${c.id()} + '/excluir'}" method="post" class="camp-form-inline">
+                    <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" th:attr="aria-label='Excluir a campanha ' + ${c.nome()}"
+                            onclick="return confirm('Excluir esta campanha? O banner e a página dela saem do ar. Não dá para desfazer.');">Excluir</button>
+                </form>
+            </div>
+        </li>
+        <li class="camp-vazio" th:if="${#lists.isEmpty(campanhas)}">Nenhuma campanha. Crie a primeira abaixo.</li>
+    </ul>
+
+    <form th:action="@{/admin/configuracoes/campanhas/restaurar}" method="post" class="camp-restaurar">
+        <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq"
+                onclick="return confirm('Voltar às três campanhas originais? As campanhas criadas por você serão apagadas.');">Restaurar as campanhas originais</button>
+    </form>
+
+    <div class="camp-grade" id="campGrade">
+        <!-- Formulário -->
+        <form th:action="@{/admin/configuracoes/campanhas/salvar}" method="post" enctype="multipart/form-data"
+              class="camp-form" id="formCampanha" th:attr="data-fixa=${emEdicao != null and emEdicao.fixa()}">
+            <h3 th:text="${emEdicao != null} ? 'Editar campanha' : 'Nova campanha'">Nova campanha</h3>
+            <input type="hidden" name="id" th:value="${emEdicao != null} ? ${emEdicao.id()}">
+
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cNome">Nome da campanha</label>
+                <input type="text" id="cNome" name="nome" maxlength="40" required th:value="${emEdicao != null} ? ${emEdicao.nome()}" placeholder="Ex.: Verão Neon" autocomplete="off">
+                <p class="adm-ajuda">A última palavra ganha a cor de destaque no banner.</p>
+            </div>
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cTexto">Frase curta do banner</label>
+                <input type="text" id="cTexto" name="texto" maxlength="70" th:value="${emEdicao != null} ? ${emEdicao.texto()}" placeholder="Ex.: Peças leves e cores vivas para a estação." autocomplete="off">
+                <p class="adm-ajuda">Aparece no banner da home e na faixa do topo da página da coleção (junto com o nome da campanha).</p>
+            </div>
+            <div class="camp-duas">
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cBotao">Texto do botão</label>
+                    <input type="text" id="cBotao" name="botao" maxlength="20" th:value="${emEdicao != null} ? ${emEdicao.botao()} : 'Ver coleção'" autocomplete="off">
+                </div>
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cAcento">Cor de destaque</label>
+                    <input type="color" id="cAcento" name="acento" class="camp-cor" th:value="${emEdicao != null} ? ${#strings.toLowerCase(emEdicao.acento())} : '#ffb84d'">
+                </div>
+            </div>
+            <div class="cadastro-campo" th:unless="${emEdicao != null and emEdicao.fixa()}">
+                <label class="adm-rotulo" for="cSlug">Endereço da página</label>
+                <div class="camp-url"><span>/colecao/</span><input type="text" id="cSlug" name="slug" maxlength="40" th:value="${emEdicao != null} ? ${emEdicao.slug()}" placeholder="verao-neon" autocomplete="off" spellcheck="false"></div>
+                <p class="adm-ajuda">Só letras minúsculas, números e hífen. Em branco, é criado a partir do nome.</p>
+            </div>
+            <div class="camp-duas">
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cInicio">Começa em</label>
+                    <input type="date" id="cInicio" name="inicio" th:value="${emEdicao != null} ? ${emEdicao.dataInicio()}">
+                </div>
+                <div class="cadastro-campo">
+                    <label class="adm-rotulo" for="cFim">Termina em</label>
+                    <input type="date" id="cFim" name="fim" th:value="${emEdicao != null} ? ${emEdicao.dataFim()}">
+                </div>
+            </div>
+            <p class="adm-ajuda">Sem datas, a campanha fica no ar até você tirá-la.</p>
+
+            <div class="cadastro-campo">
+                <label class="adm-rotulo" for="cImagem">Imagem do banner</label>
+                <div class="camp-guia">
+                    <strong>Tamanho recomendado: 1800 × 600 px (proporção 3:1)</strong>
+                    <div class="camp-guia-ex" aria-hidden="true"><span>Área livre para o texto<br>(40% da esquerda)</span><span>Foto, produto ou modelo</span></div>
+                    <ul>
+                        <li>JPG, WEBP ou PNG, até 500 KB para abrir rápido (o limite do envio é 2 MB).</li>
+                        <li>Deixe o lado esquerdo sem detalhes importantes: o texto fica ali.</li>
+                        <li>Não escreva texto na imagem. Use os campos acima.</li>
+                        <li>No celular as laterais são cortadas. Mantenha o assunto no centro.</li>
+                    </ul>
+                </div>
+                <input type="file" id="cImagem" name="imagem" accept="image/png,image/jpeg,image/webp,image/gif" th:required="${emEdicao == null}">
+                <p class="camp-valida" id="cValida" role="status" aria-live="polite"
+                   th:text="${emEdicao != null} ? 'Sem arquivo novo, a imagem atual é mantida.' : 'Nenhuma imagem escolhida.'"></p>
+            </div>
+
+            <fieldset class="cfg-bloco camp-produtos" th:unless="${emEdicao != null and emEdicao.fixa()}">
+                <legend>Produtos da coleção</legend>
+                <input type="search" id="cBuscaProd" class="config-busca" placeholder="Buscar produto…" aria-label="Buscar produto" autocomplete="off">
+                <div class="camp-prod-lista" id="cProds">
+                    <label class="camp-prod" th:each="p : ${produtosEscolha}" th:attr="data-img=${p.imagem()}">
+                        <input type="checkbox" name="produtoIds" th:value="${p.id()}" th:checked="${p.marcado()}">
+                        <span th:text="${p.nome()}">Produto</span>
+                    </label>
+                    <p class="adm-ajuda" th:if="${#lists.isEmpty(produtosEscolha)}">Nenhum produto ativo cadastrado.</p>
+                </div>
+                <p class="adm-ajuda">Os produtos continuam no catálogo normal. A página da coleção só mostra os que você marcar aqui.</p>
+            </fieldset>
+
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="cl-carrossel">Mostrar no carrossel da home</strong><span>Desligado, só a página da coleção existe.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="noCarrossel" id="cCarrossel" th:checked="${emEdicao == null or emEdicao.noCarrossel()}" aria-labelledby="cl-carrossel"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="cl-ativa">Publicada</strong><span>Desligado, fica como rascunho e não aparece para os clientes.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="ativa" th:checked="${emEdicao == null or emEdicao.ativa()}" aria-labelledby="cl-ativa"><i aria-hidden="true"></i></label>
+            </div>
+
+            <div class="adm-acoes config-acoes">
+                <a class="adm-btn adm-btn-sec" th:if="${emEdicao != null}" th:href="@{/admin/configuracoes(secao='campanhas')}">Cancelar edição</a>
+                <button type="submit" class="btn-comprar cadastro-btn-salvar adm-btn" th:text="${emEdicao != null} ? 'Salvar campanha' : 'Criar campanha'">Criar campanha</button>
+            </div>
+        </form>
+
+        <!-- Prévia -->
+        <div class="camp-previa" aria-label="Prévia da campanha">
+            <h3>Prévia</h3>
+            <div class="camp-abas" role="group" aria-label="O que visualizar">
+                <button type="button" class="adm-btn adm-btn-sec adm-btn-pq" data-aba="banner" aria-pressed="true">Banner na home</button>
+                <button type="button" class="adm-btn adm-btn-sec adm-btn-pq" data-aba="colecao" aria-pressed="false">Página da coleção</button>
+            </div>
+
+            <div id="pvBanner">
+                <div class="cp-banner" id="cpBanner" th:attr="data-imagem=${emEdicao != null} ? @{${emEdicao.imagemUrl()}}">
+                    <div class="cp-fundo" id="cpFundo"></div>
+                    <div class="cp-sombra"></div>
+                    <div class="cp-area-texto" aria-hidden="true">Área do texto</div>
+                    <div class="cp-area-cel" aria-hidden="true">Visível no celular</div>
+                    <div class="cp-texto">
+                        <span class="cp-selo">NOVA COLEÇÃO</span>
+                        <h4 id="cpTitulo">NOME DA <span>CAMPANHA.</span></h4>
+                        <p id="cpFrase"></p>
+                        <span class="cp-botao" id="cpBotao">VER COLEÇÃO</span>
+                    </div>
+                </div>
+                <label class="camp-chk"><input type="checkbox" id="cpGuia"> Mostrar a área reservada ao texto e a área visível no celular</label>
+            </div>
+
+            <div id="pvColecao" hidden>
+                <div class="cp-colecao">
+                    <div class="cp-url" id="cpUrl">/colecao/…</div>
+                    <div class="cp-cab" id="cpCab"><h4 id="cpColTitulo"></h4><small id="cpColFrase"></small></div>
+                    <div class="cp-grade" id="cpGrade"></div>
+                </div>
+            </div>
+            <p class="adm-ajuda">A prévia usa a imagem e os textos que você preencheu. Nada vai ao ar até você salvar e publicar.</p>
+        </div>
+    </div>
+
+    <script th:src="@{/js/config-campanhas.js(v=1)}" defer></script>
+</section>
+
+</body>
+</html>

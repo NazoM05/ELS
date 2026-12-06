@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: nazo-mo-ambique
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: ASAAS_ENABLED
+        value: "true"
+      - key: ASAAS_BASE_URL
+        value: https://api-sandbox.asaas.com/v3
+      # Os dois valores abaixo o Render pede na tela ao criar pelo Blueprint (não ficam no Git)
+      - key: KEY_ASAAS
+        sync: false
+      - key: ASAAS_WEBHOOK_TOKEN
+        sync: false
+      # Primeiro administrador: o Render pede na tela; sem isso nenhuma conta admin é criada
+      - key: ADMIN_INICIAL_EMAIL
+        sync: false
+      - key: ADMIN_INICIAL_SENHA
+        sync: false
+      # Nota fiscal (NF-e): desligada; ligue só em HOMOLOGAÇÃO até o contador validar NCM/CFOP/CSOSN
+      - key: FISCAL_ENABLED
+        value: "false"
+      - key: FISCAL_AMBIENTE
+        value: homologacao
+      - key: FISCAL_TOKEN
+        sync: false
+      - key: FISCAL_CNPJ_EMITENTE
+        sync: false
+      - key: FISCAL_UF_EMITENTE
+        sync: false
+      - key: FISCAL_NCM_PADRAO
+        sync: false
