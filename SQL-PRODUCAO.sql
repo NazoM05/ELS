@@ -150,6 +150,28 @@ alter table pedido add column if not exists cupom_codigo varchar(30);
 alter table pedido add column if not exists desconto_cupom numeric(10,2);
 create index if not exists idx_pedido_cupom_codigo on pedido (cupom_codigo);
 
+-- 2026-12-06: avise-me quando chegar (mesmo conteúdo de db/migration/V6). Idempotente.
+create table if not exists aviso_estoque (
+    id bigserial primary key,
+    produto_id bigint not null,
+    tamanho varchar(20) not null,
+    email varchar(150) not null,
+    criado_em timestamp not null
+);
+create index if not exists idx_aviso_estoque_produto on aviso_estoque (produto_id, tamanho);
+-- 2026-12-06: avaliações de produto (mesmo conteúdo de db/migration/V7). Idempotente.
+create table if not exists avaliacao (
+    id bigserial primary key,
+    produto_id bigint not null,
+    usuario_id bigint not null,
+    nome_exibicao varchar(40) not null,
+    nota integer not null,
+    comentario varchar(600),
+    situacao varchar(12) not null,
+    criado_em timestamp not null,
+    constraint uk_avaliacao_produto_usuario unique (produto_id, usuario_id)
+);
+create index if not exists idx_avaliacao_produto_situacao on avaliacao (produto_id, situacao);
 -- 2026-12-06: trilha das ações do painel (mesmo conteúdo de db/migration/V8). Idempotente.
 create table if not exists registro_admin (
     id bigserial primary key,

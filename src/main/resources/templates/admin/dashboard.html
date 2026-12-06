@@ -136,6 +136,7 @@
         <a th:href="@{/admin/comercial}"><span class="adm-short-icon">＄</span><span><b>Pix, Cashback e e-mails</b><small>Recebimento, benefícios e avisos de pedido</small></span><i>→</i></a>
         <a th:href="@{/admin/configuracoes}"><span class="adm-short-icon">⚙</span><span><b>Configurações</b><small>Personalize a loja</small></span><i>→</i></a>
         <a th:href="@{/admin/historico}"><span class="adm-short-icon">◷</span><span><b>Auditoria</b><small>Consulte alterações e atividades</small></span><i>→</i></a>
+        <a th:href="@{/admin/avaliacoes}"><span class="adm-short-icon">★</span><span><b>Avaliações</b><small th:text="${avaliacoesPendentes > 0} ? ${avaliacoesPendentes} + ' aguardando aprovação' : 'Moderar o que aparece na loja'">Moderar avaliações</small></span><i>→</i></a>
         <a th:href="@{/admin/relatorios/pedidos.csv}"><span class="adm-short-icon">⇩</span><span><b>Exportar pedidos (CSV)</b><small>Abre no Excel ou no Planilhas</small></span><i>→</i></a>
       </article>
     </section>

@@ -19,6 +19,9 @@ import com.example.nazomocambique.repository.ProdutoRepository;
 @Service
 public class ProdutoService {
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private org.springframework.context.ApplicationEventPublisher eventos;
+
     /** Máximo de produtos por página na vitrine. */
     public static final int PRODUTOS_POR_PAGINA = 20;
    
@@ -245,6 +248,12 @@ public class ProdutoService {
 			return salvarProduto(form);
 		}
 		Produto atual = buscarPorId(form.getId());
+		// Tamanhos esgotados antes da edição: os que voltarem a ter estoque disparam o "Avise-me quando chegar"
+		java.util.Set<String> esgotadosAntes = new java.util.HashSet<>();
+		for (String t : atual.getTamanhosDisponiveis()) {
+			Integer q = atual.getEstoque() == null ? null : atual.getEstoque().get(t);
+			if (q == null || q <= 0) esgotadosAntes.add(t);
+		}
 		atual.setNome(form.getNome());
 		atual.setPreco(form.getPreco());
 		atual.setCor(form.getCor());
@@ -264,7 +273,16 @@ public class ProdutoService {
 		atual.setImagemGuiaTamanhos(manterSeVazio(form.getImagemGuiaTamanhos(), atual.getImagemGuiaTamanhos()));
 		atual.getEstoque().clear();
 		atual.getEstoque().putAll(estoque);
-		return salvarProduto(atual);
+		Produto salvo = salvarProduto(atual);
+		java.util.Set<String> repostos = new java.util.TreeSet<>();
+		for (String t : esgotadosAntes) {
+			Integer q = estoque.get(t);
+			if (q != null && q > 0) repostos.add(t);
+		}
+		if (!repostos.isEmpty() && eventos != null && salvo.isStatus()) {
+			eventos.publishEvent(new ReposicaoEstoqueEvent(salvo.getId(), repostos));
+		}
+		return salvo;
 	}
 
 	// Valor novo se informado; senão o que já estava salvo
