@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Arquivo grande demais')}">Arquivo grande demais - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<!-- Página do erro 413: o Spring Boot usa templates/error/413.html quando o envio passa do limite
+     (spring.servlet.multipart.max-file-size=10MB por arquivo, 25MB por envio). -->
+<body class="institucional-pagina pg-arquivoGrande">
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="institucional institucional-unica pagina-erro">
+        <article class="institucional-texto acesso-negado">
+            <div class="acesso-negado-texto">
+                <p class="institucional-kicker">Erro 413</p>
+                <h1 class="adm-titulo acesso-negado-titulo perdido-titulo">Isso não passa nessa porta!</h1>
+                <p class="acesso-negado-destaque">O segurança empurrou, suou, mas não coube.</p>
+                <p>O arquivo enviado é grande demais: o limite é de 10 MB por arquivo (e 25 MB por envio).</p>
+                <p>Diminua ou comprima a imagem e tente de novo. Uma foto de produto bem otimizada fica bem abaixo disso e ainda carrega mais rápido.</p>
+                <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/}">Voltar para a loja</a></p>
+            </div>
+            <figure class="acesso-negado-mascote">
+                <img th:src="@{/img/mascote-caixa.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, Mascote da Estilo London Store, um buldogue de camiseta preta escrita Security, suando para empurrar uma caixa enorme que não passa pela porta" width="813" height="900">
+                <figcaption>Não cabe!</figcaption>
+            </figure>
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=11)}"></script>
+</body>
+</html>
