@@ -32,33 +32,9 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
-  // ---------------- Bisseção: o que trava a renderização da página do produto
-  {
-    const cands = ['', '.detalhes-galeria', '#imagemPrincipal', '.detalhes-miniaturas', '.detalhes-tag-topo', '.btn-favorito', '.detalhes-ampliar',
-      '.detalhes-info', '#avaliacoes', '.container-produtos', 'footer', '.barrabranca', '.sidebar', '.theme-toggle', '.acess-fab',
-      '#zoomModal', '.carrinho-gaveta, #carrinho, .carrinho', 'main', 'body > *:not(main)'];
-    for (const tipo of ['desk', 'pixel']) {
-      for (const c of cands) {
-        const ctx = await browser.newContext(tipo === 'pixel' ? { ...devices['Pixel 7'] } : desk);
-        const pg = await ctx.newPage();
-        if (c) await pg.addInitScript(sel => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = sel + '{display:none!important}'; document.head.appendChild(st); }); }, c);
-        let r = '?';
-        try {
-          await pg.goto(BASE + '/detalhes/1', { waitUntil: 'load', timeout: 20000 });
-          const cdp = await ctx.newCDPSession(pg);
-          r = await Promise.race([cdp.send('Page.captureScreenshot', { format: 'png' }).then(() => 'OK'), new Promise(res => setTimeout(() => res('TRAVOU'), 8000))]);
-        } catch (e) { r = 'erro ' + e.message.slice(0, 80); }
-        log('BISSECAO', tipo, c || '(nada escondido)', r);
-        await ctx.close().catch(() => {});
-      }
-    }
-    for (const u of ['/detalhes/2', '/detalhes/30', '/home', '/colecao/vice-city']) {
-      const ctx = await browser.newContext(desk); const pg = await ctx.newPage(); let r;
-      try { await pg.goto(BASE + u, { waitUntil: 'load', timeout: 20000 }); const cdp = await ctx.newCDPSession(pg);
-        r = await Promise.race([cdp.send('Page.captureScreenshot', { format: 'png' }).then(() => 'OK'), new Promise(res => setTimeout(() => res('TRAVOU'), 8000))]); } catch (e) { r = 'erro ' + e.message.slice(0, 80); }
-      log('BISSECAO url', u, r); await ctx.close().catch(() => {});
-    }
-  }
+  { const ctx = await browser.newContext(desk); const pg = await ctx.newPage();
+    await pg.goto(BASE + '/detalhes/1', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(e => log('BISSECAO goto', e.message.slice(0, 80)));
+    await pg.waitForTimeout(3000); await ctx.close(); }
   process.exit(0);
 
   // ---------------- Android: toques reais na página do produto (o que intercepta cada toque, erros de JS)
