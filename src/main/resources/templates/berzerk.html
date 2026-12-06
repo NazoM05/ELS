@@ -50,6 +50,12 @@
         <!-- Filtros combináveis: gênero + categoria + termo de busca -->
         <div th:replace="~{fragments/fragmentos :: filtros-catalogo}"></div>
 
+        <!-- Busca corrigida: nada com o termo digitado, mas achou com a palavra mais parecida -->
+        <p class="busca-corrigida" th:if="${buscaCorrigida != null}" role="status">
+            Nada com "<span th:text="${busca}">moleton</span>". Mostrando resultados para
+            "<strong th:text="${buscaCorrigida}">moletom</strong>".
+        </p>
+
         <div class="produtos-grid">
 
             <div th:each="produto : ${listaProdutos}" class="produto-card"

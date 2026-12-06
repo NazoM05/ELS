@@ -532,6 +532,16 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Melhorias de catálogo e painel (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) selo do produto calculado ("Novo" nos primeiros 30 dias pelo `criado_em`, "+10/+50/+100 vendidos" pelo contador
+  real; `Produto.getSeloStatus`), no lugar do texto fixo `pg.detalhes.status` (retirado do painel); `data.sql` preenche a
+  data das peças lançadas hoje. (2) Busca da home procura em todos os produtos ativos (coleções e Outlet inclusive) e, sem
+  resultado, corrige a digitação (`BuscaTolerante`: sem acento, Levenshtein 1–2) e avisa "Mostrando resultados para".
+  (3) "Complete o look" na página do produto: peças da mesma coleção que combinam (`ProdutoService.completeOLook`).
+  (4) Dashboard: alerta de estoque baixo (tamanhos com até 2 unidades, esgotados primeiro, link para repor) e exportação
+  de pedidos em CSV (`/admin/relatorios/pedidos.csv`, `;` e vírgula decimal, BOM, sem CPF/endereço/telefone, proteção
+  contra fórmula). Testes: `BuscaToleranteTests`, `MelhoriasCatalogoTests`. `site.css` `v=20261206-melhorias1`.
+
 - 2026-12-06 — Auditoria de Configurações x loja (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   cruzamento entre o que se edita no painel e o que a loja mostra. Corrigido: (1) textos com valores fixos que contradiziam
   a regra salva: aviso e página do produto falavam "R$ 99/R$ 250" mesmo com outro frete grátis, e os cards diziam "Até 12x"

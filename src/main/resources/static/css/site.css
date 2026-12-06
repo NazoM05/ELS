@@ -1101,6 +1101,9 @@ th.listagem-col-acoes { text-align: right; }
 .rodape-col h4:not(:first-child) { margin-top: 36px; }
 .rodape-col a { display: block; padding: 7px 0; color: var(--primary-soft); font: 500 14px var(--font-body); text-decoration: none; overflow-wrap: anywhere; transition: color .15s; }
 .rodape-col a:hover { color: var(--primary-contrast); }
+.adm-estoque-resumo { margin: -4px 0 12px; color: var(--muted); font: 500 13px var(--font-body); }
+/* Aviso de busca corrigida na vitrine */
+.busca-corrigida { margin: 0 0 18px; padding: 10px 14px; border-left: 4px solid var(--primary-color); background: var(--soft); color: var(--ink); font: 500 14px var(--font-body); }
 .rodape-col .rodape-texto { display: block; padding: 7px 0; color: var(--primary-soft); font: 500 14px var(--font-body); overflow-wrap: anywhere; }
 .rodape-base { max-width: 1440px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--primary-line); text-align: center; color: var(--primary-faint); font-size: 12px; line-height: 1.8; }
 .rodape-base p { margin: 0; }
