@@ -6758,3 +6758,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     .faixa-colecao-imagem { animation: faixa-colecao-zoom 1.2s ease-out both; }
     @keyframes faixa-colecao-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
 }
+
+/* Botão "Painel admin" ao lado do botão de acessibilidade (os dois ficavam no mesmo canto, um em cima do outro) */
+body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
