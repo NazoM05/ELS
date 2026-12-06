@@ -502,6 +502,19 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   `service/AparenciaService.java` (fechava a classe antes de `apagarLogo`). Evidência: balanço de chaves conferido;
   Maven NÃO executado (sem JDK/Maven). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
 
+- 2026-12-05 — Frete, mapa de prazos e Outlet (itens novos, solicitados pelo responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) Configurações > Frete e entrega: cotação de várias transportadoras pelo Melhor Envio (Correios, Jadlog, Azul, Loggi,
+  LATAM, Buslog) ligáveis uma a uma, ambiente sandbox/produção, CEP de origem, acréscimo e dias extras, teste de conexão;
+  token só pela variável `MELHOR_ENVIO_TOKEN`; sem token/desligado/fora do ar o checkout usa Correios ou a entrega padrão.
+  Frete grátis segue fixo (R$ 99 Sul, R$ 250 demais) — tornar editável é item aberto. Opção `ME-1`/`ME-2` mapeia para os
+  códigos 03298/03220 da etiqueta dos Correios. Falta validar com token real no sandbox e em produção.
+  Arquivos: `service/{FreteService,FreteConfigService,MelhorEnvioClient,CotacaoMelhorEnvio}.java`, `model/FreteConfig.java`,
+  `config/MelhorEnvioProperties.java`, `controller/ConfiguracaoController.java`, `fragments/config-secoes.html`, `config-frete.js`.
+  (2) Página Frete e Entrega: o mapa mostra a média real de dias úteis entre Enviado e Entregue por estado (mínimo 3 entregas;
+  senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
+  (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
+  `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
 ## 5. Ritual obrigatório para todo agente em cada tarefa
 
 ### Antes de editar
