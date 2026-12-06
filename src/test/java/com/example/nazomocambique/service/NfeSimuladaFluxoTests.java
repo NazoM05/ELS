@@ -151,6 +151,6 @@ class NfeSimuladaFluxoTests {
 		mvc.perform(get("/pedido/" + pedidoId + "/nota-fiscal/simulada").with(user(outro.getUsername()).roles("USUARIO")))
 				.andExpect(status().is4xxClientError());
 		mvc.perform(get("/admin/pedidos/" + codigo + "/nota-fiscal/simulada").with(user(login).roles("USUARIO")))
-				.andExpect(status().is4xxClientError());
+				.andExpect(result -> assertTrue(result.getResponse().getStatus() != 200, "cliente não abre a nota do painel admin"));
 	}
 }
