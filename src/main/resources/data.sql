@@ -396,3 +396,12 @@ UPDATE produto SET imagem_frente = 'saia-midi-hibisco-noite.png', imagem_costas 
 UPDATE produto SET imagem_frente = 'vestido-curto-sunset-stripes.png', imagem_costas = 'vestido-curto-sunset-stripes-costas.png' WHERE imagem_frente = 'vestido-curto-sunset-stripes.svg';
 UPDATE produto SET imagem_frente = 'camiseta-palmeiras-miami.png', imagem_costas = 'camiseta-palmeiras-miami-costas.png' WHERE imagem_frente = 'camiseta-palmeiras-miami.svg';
 UPDATE produto SET imagem_frente = 'regata-ocean-drive.png', imagem_costas = 'regata-ocean-drive-costas.png' WHERE imagem_frente = 'regata-ocean-drive.svg';
+
+-- Tricolor: regata, calças e bermudas com o escudo bordado (fotos novas com sufixo -v2; troca só quem ainda usa a foto antiga)
+UPDATE produto SET imagem_frente = 'regata-treino-tricolor-v2.png', imagem_costas = 'regata-treino-tricolor-v2-costas.png' WHERE imagem_frente = 'regata-treino-tricolor.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-preta-v2.png', imagem_costas = 'calca-esportiva-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-azul-v2.png', imagem_costas = 'calca-esportiva-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-azul.png';
+UPDATE produto SET imagem_costas = 'calca-esportiva-tricolor-branca-v2-costas.png' WHERE imagem_costas = 'calca-esportiva-tricolor-branca-costas.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-branca-v2.png', imagem_costas = 'bermuda-jogador-tricolor-branca-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-branca.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-preta-v2.png', imagem_costas = 'bermuda-jogador-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-azul-v2.png', imagem_costas = 'bermuda-jogador-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-azul.png';
