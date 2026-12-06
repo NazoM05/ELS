@@ -383,6 +383,37 @@ public class Produto {
 		public String getArquivo() { return arquivo; }
 	}
 
+	/** Dias em que um produto recém-cadastrado aparece como "Novo". */
+	public static final int DIAS_NOVO = 30;
+
+	/**
+	 * Selo acima do nome na página do produto, calculado dos dados reais: "Novo" nos primeiros 30 dias e a faixa de
+	 * vendas ("+10 vendidos", "+50 vendidos", "+100 vendidos"...). Vazio quando nenhum dos dois vale.
+	 */
+	@Transient
+	public String getSeloStatus() {
+		return seloStatus(LocalDateTime.now());
+	}
+
+	public String seloStatus(LocalDateTime agora) {
+		List<String> partes = new ArrayList<>();
+		if (criadoEm != null && criadoEm.isAfter(agora.minusDays(DIAS_NOVO))) {
+			partes.add("Novo");
+		}
+		int v = vendidas == null ? 0 : vendidas;
+		int faixa = 0;
+		for (int f : new int[] { 1000, 500, 100, 50, 10 }) {
+			if (v >= f) {
+				faixa = f;
+				break;
+			}
+		}
+		if (faixa > 0) {
+			partes.add("+" + faixa + " vendidos");
+		}
+		return String.join(" | ", partes);
+	}
+
 	/** Linha da tabela de estoque por tamanho. */
 	public static class EstoqueTamanho {
 		private final String tamanho;

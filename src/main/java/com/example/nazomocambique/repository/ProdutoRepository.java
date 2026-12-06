@@ -51,6 +51,38 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 			@Param("g1") Genero g1, @Param("g2") Genero g2, @Param("outlet") boolean outlet,
 			@Param("colecao") String colecao, Pageable pageable);
 
+	/**
+	 * Busca da vitrine principal: procura em TODOS os produtos ativos (coleções e Outlet inclusive), para quem digita
+	 * "moletom" na home achar também os da Urban Culture. Os filtros de categoria e gênero continuam valendo.
+	 */
+	@Query(value = """
+			select p from Produto p
+			where lower(p.nome) like lower(concat('%', cast(:termo as String), '%'))
+			  and (:categoria is null or p.categoria = :categoria)
+			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
+			  and p.status = true
+			""", countQuery = """
+			select count(p) from Produto p
+			where lower(p.nome) like lower(concat('%', cast(:termo as String), '%'))
+			  and (:categoria is null or p.categoria = :categoria)
+			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
+			  and p.status = true
+			""")
+	Page<Produto> buscarEmTudo(@Param("termo") String termo, @Param("categoria") Categoria categoria,
+			@Param("g1") Genero g1, @Param("g2") Genero g2, Pageable pageable);
+
+	/** Nomes dos produtos ativos (base da correção de digitação da busca). */
+	@Query("select p.nome from Produto p where p.status = true")
+	List<String> nomesAtivos();
+
+	/** Candidatos a "Complete o look": ativos, fora do Outlet, da mesma coleção (ou do catálogo normal), sem o próprio. */
+	@Query("""
+			select p from Produto p
+			where p.status = true and p.outlet = false and p.id <> :id
+			  and ((:colecao is null and p.colecao is null) or p.colecao = :colecao)
+			""")
+	List<Produto> candidatosSugestao(@Param("colecao") String colecao, @Param("id") Long id);
+
 	// UPDATE direto: não dispara @PreUpdate, então "atualizadoEm" não muda a cada visita à página.
 	@Modifying(clearAutomatically = true)
 	@Query("update Produto p set p.visualizacoes = coalesce(p.visualizacoes, 0) + 1 where p.id = :id")
