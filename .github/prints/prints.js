@@ -129,6 +129,7 @@ async function enviar(page, seletorForm) {
   await shot(page, '18-carteira-cashback', '/carteira', { full: true });
   await shot(page, '19-perfil', '/perfil', { full: true });
   await shot(page, '20-favoritos', '/favoritos');
+  await shot(page, '40-acesso-negado', '/admin/dashboard', { espera: 1200 });
 
   // ---------------- admin avança o pedido
   const actx = await browser.newContext(desk);
