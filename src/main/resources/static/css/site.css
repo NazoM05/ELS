@@ -6726,6 +6726,8 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .acesso-negado-mascote img { width: min(100%, 340px); }
 .institucional-texto .acesso-negado-destaque { line-height: 1.15; }
 .institucional-texto .acesso-negado-titulo { font-size: clamp(48px, 7vw, 80px); }
+/* Erro 404: a frase é longa, então o título fica menor que o "Pare aí!" */
+.institucional-texto .perdido-titulo { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; }
 
 /* Faixa compacta no topo das páginas de coleção (foto da campanha + nome + frase). A cor do traço vem da campanha (--pm-acento). */
 .faixa-colecao {
