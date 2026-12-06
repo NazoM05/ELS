@@ -168,7 +168,17 @@ public class PageController {
 		Categoria categoria = Categoria.deTexto(categoriaTexto);
 		Genero genero = Genero.deTexto(generoTexto);
 		Ordenacao ordem = Ordenacao.deTexto(ordemTexto);
-		Page<Produto> pagina = produtoService.filtrar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+		Page<Produto> pagina;
+		String buscaCorrigida = null;
+		if (!termo.isEmpty() && colecao == null && !outlet) {
+			// Busca na vitrine principal: procura em tudo (coleções e Outlet) e corrige erro de digitação
+			var resultado = produtoService.buscar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1);
+			pagina = resultado.pagina();
+			buscaCorrigida = resultado.termoCorrigido();
+		} else {
+			pagina = produtoService.filtrar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+		}
+		model.addAttribute("buscaCorrigida", buscaCorrigida);
 
 		Map<String, String> filtros = new LinkedHashMap<>();
 		filtros.put("busca", termo);
@@ -212,26 +222,8 @@ public class PageController {
 			model.addAttribute("produto", produto);
 			model.addAttribute("siteBaseUrl", ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString());
 			
-			if (produto != null && produto.getCategoria() != null) {
-				// Produto de coleção especial recomenda peças da mesma coleção; os demais, o catálogo normal.
-				List<Produto> recomendados = produtoService.filtrar(
-					"", 
-					produto.getCategoria(), 
-					null, 
-					Ordenacao.PADRAO,
-					0,
-					false,
-					produto.getColecao()
-				).getContent()
-				.stream()
-				.filter(p -> !p.getId().equals(id))
-				.limit(4)
-				.toList();
-				
-				model.addAttribute("produtosRecomendados", recomendados);
-			} else {
-				model.addAttribute("produtosRecomendados", List.of());
-			}
+			// "Complete o look": peças da mesma coleção que combinam com esta (calça para camiseta, boné para moletom...)
+			model.addAttribute("produtosRecomendados", produtoService.completeOLook(produto, 4));
 		} catch (Exception e) {
 			e.printStackTrace();
 			model.addAttribute("produtosRecomendados", List.of());

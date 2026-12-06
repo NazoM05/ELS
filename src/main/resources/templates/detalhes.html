@@ -118,7 +118,7 @@
 
             <!-- Coluna 2: Informações do Produto + Compra Integrada -->
             <div class="detalhes-info">
-                <p class="detalhes-status" th:unless="${#strings.isEmpty(txt['pg.detalhes.status'])}" th:text="${txt['pg.detalhes.status']}">Novo | +100 vendidos</p>
+                <p class="detalhes-status" th:unless="${#strings.isEmpty(produto.seloStatus)}" th:text="${produto.seloStatus}">Novo | +100 vendidos</p>
 
                 <h1 class="detalhes-titulo" th:text="${produto.nome}">Nome do produto</h1>
 

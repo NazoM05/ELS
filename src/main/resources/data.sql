@@ -145,6 +145,24 @@ WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 -- O primeiro manto (azul, preto e branco) passa a fazer parte da coleção Tricolor.
 UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor' AND colecao IS NULL;
 
+-- Peças lançadas em 2026-12-06: data de cadastro para o selo "Novo" (só preenche se estiver vazia).
+UPDATE produto SET criado_em = TIMESTAMP '2026-12-06 00:00:00' WHERE criado_em IS NULL AND nome IN (
+    'Boné Aba Reta Urban Culture Preto',
+    'Moletom Streets Are Our Park Mescla',
+    'Camiseta Oversized Skate Create Repeat Off-White',
+    'Corta-Vento Anorak Urban Culture Preto',
+    'Boné Dad Hat NZ Off-White',
+    'Moletom A Rua É Nossa Bordô',
+    'Corta-Vento Anorak Nazo Tags Verde Militar',
+    'Calça Cargo A Rua É Nossa Caqui',
+    'Boné Dad Hat Nazo Preto',
+    'Moletom Culture From The Streets Chumbo',
+    'Camiseta Oversized No Signal Off-White',
+    'Corta-Vento Nazo Blueprint Verde Floresta',
+    'Calça Cargo Jeans Nazo Preta',
+    'Calça Jogger Cargo Tática Nazo Grafite',
+    'Camiseta Oversized Nature Cards Verde Floresta');
+
 -- ACESSORIOS fica sem guia (a galeria simplesmente não mostra a 4ª miniatura).
     
 
