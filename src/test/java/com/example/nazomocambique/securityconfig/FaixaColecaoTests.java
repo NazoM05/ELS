@@ -22,11 +22,11 @@ class FaixaColecaoTests {
 	@Test
 	void colecoesFixasMostramAFaixa() throws Exception {
 		mvc.perform(get("/colecao/urban-culture")).andExpect(status().isOk())
-				.andExpect(content().string(containsString("class=\\"faixa-colecao")))
+				.andExpect(content().string(containsString("class=\"faixa-colecao")))
 				.andExpect(content().string(containsString("oversized")));
 		mvc.perform(get("/colecao/vice-city")).andExpect(status().isOk())
-				.andExpect(content().string(containsString("class=\\"faixa-colecao")));
+				.andExpect(content().string(containsString("class=\"faixa-colecao")));
 		mvc.perform(get("/colecao/tricolor")).andExpect(status().isOk())
-				.andExpect(content().string(containsString("class=\\"faixa-colecao")));
+				.andExpect(content().string(containsString("class=\"faixa-colecao")));
 	}
 }
