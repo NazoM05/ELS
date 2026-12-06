@@ -532,6 +532,15 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Ações no painel e carrinho na conta (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) todo POST em `/admin/**` vira um registro (quem, quando, ação com nome amigável, detalhe só de campos não sensíveis
+  e se deu certo) por `RegistroAdminInterceptor`; tela `/admin/acoes` com busca e páginas (link no Histórico de pedidos e
+  em Configurações › Em outras telas). Tabela `registro_admin` (`V8`). (2) Carrinho na conta: logado, o carrinho do
+  navegador é juntado com o salvo no servidor ao abrir a página e salvo a cada mudança (`carrinho-conta.js`,
+  `/minha-conta/carrinho`); o servidor guarda só produto/tamanho/quantidade (até 40 itens, 50 de cada) e devolve nome,
+  preço, foto e estoque atuais; a compra zera o carrinho da conta. Tabela `carrinho_salvo` (`V9`).
+  Teste: `AcoesECarrinhoContaTests`.
+
 - 2026-12-06 — Melhorias de catálogo e painel (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   (1) selo do produto calculado ("Novo" nos primeiros 30 dias pelo `criado_em`, "+10/+50/+100 vendidos" pelo contador
   real; `Produto.getSeloStatus`), no lugar do texto fixo `pg.detalhes.status` (retirado do painel); `data.sql` preenche a

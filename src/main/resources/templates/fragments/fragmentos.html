@@ -256,6 +256,10 @@
 
         <!-- Só existe para quem não está logado: o carrinho pede login na hora de adicionar um produto -->
         <span id="carrinhoExigeLogin" hidden sec:authorize="isAnonymous()" th:attr="data-url=@{/login}"></span>
+        <!-- Logado: o carrinho também fica salvo na conta (carrinho-conta.js) -->
+        <span id="carrinhoConta" hidden sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"
+              th:attr="data-url=@{/minha-conta/carrinho},data-csrf=${_csrf != null} ? ${_csrf.token} : '',data-csrf-header=${_csrf != null} ? ${_csrf.headerName} : ''"></span>
+        <script sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:src="@{/carrinho-conta.js(v=1)}" defer></script>
 
         <script>
             (() => {
@@ -621,6 +625,9 @@
                     itens: lerCarrinho,
                     urlCheckout,
                 };
+
+                // carrinho-conta.js avisa quando trouxe itens salvos na conta
+                window.addEventListener("carrinho:recarregar", renderizarCarrinho);
 
                 renderizarCarrinho();
             })();

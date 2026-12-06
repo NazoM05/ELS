@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Ações no painel')}">Ações no painel - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<body class="admin-ui pg-adminAcoes">
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="listagem-container">
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo">Ações no painel</h1>
+                <p class="adm-sub">Quem mudou o quê e quando: produtos, configurações, cupons, avaliações e pedidos.
+                    · <strong th:text="${total} + ' registro(s)'">0 registros</strong></p>
+            </div>
+            <a class="adm-voltar" th:href="@{/admin/historico}">Histórico de pedidos →</a>
+        </header>
+
+        <form class="acoes-busca" method="get" th:action="@{/admin/acoes}" role="search">
+            <label class="acoes-busca-rotulo" for="acoesBusca">Buscar por pessoa, ação ou detalhe</label>
+            <div class="acoes-busca-linha">
+                <input type="search" id="acoesBusca" name="busca" maxlength="80" th:value="${busca}" placeholder="ex.: frete, cupom, Ana">
+                <button type="submit" class="adm-btn">Buscar</button>
+            </div>
+        </form>
+
+        <section class="listagem-painel ativo" aria-label="Ações registradas">
+            <table class="listagem-tabela">
+                <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th><th>Resultado</th></tr></thead>
+                <tbody>
+                    <tr th:each="r : ${registros}">
+                        <td data-rotulo="Quando" th:text="${r.quandoFormatado}">06/12/2026 10:00:00</td>
+                        <td data-rotulo="Quem" th:text="${r.usuario}">admin</td>
+                        <td data-rotulo="Ação" th:text="${r.acao}" th:title="${r.caminho}">Salvou produto</td>
+                        <td data-rotulo="Detalhe" class="acoes-detalhe" th:text="${r.detalhe ?: '—'}">nome: Camiseta</td>
+                        <td data-rotulo="Resultado"><span class="adm-status" th:classappend="${r.sucesso} ? ' status-entregue' : ' status-cancelado'"
+                              th:text="${r.sucesso} ? 'Concluída' : 'Não concluída'">Concluída</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(registros)}" class="listagem-vazio"><td colspan="5">Nenhuma ação registrada.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <nav class="acoes-paginas" th:if="${totalPaginas > 1}" aria-label="Páginas">
+            <a th:if="${pagina > 1}" th:href="@{/admin/acoes(busca=${busca},pagina=${pagina - 1})}">← Mais recentes</a>
+            <span th:text="'Página ' + ${pagina} + ' de ' + ${totalPaginas}">Página 1 de 2</span>
+            <a th:if="${pagina < totalPaginas}" th:href="@{/admin/acoes(busca=${busca},pagina=${pagina + 1})}">Mais antigas →</a>
+        </nav>
+    </main>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=11)}"></script>
+</body>
+</html>

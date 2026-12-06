@@ -149,3 +149,22 @@ create table if not exists cupom (
 alter table pedido add column if not exists cupom_codigo varchar(30);
 alter table pedido add column if not exists desconto_cupom numeric(10,2);
 create index if not exists idx_pedido_cupom_codigo on pedido (cupom_codigo);
+
+-- 2026-12-06: trilha das ações do painel (mesmo conteúdo de db/migration/V8). Idempotente.
+create table if not exists registro_admin (
+    id bigserial primary key,
+    quando timestamp not null,
+    usuario varchar(150) not null,
+    acao varchar(120) not null,
+    detalhe varchar(300),
+    caminho varchar(200) not null,
+    sucesso boolean not null
+);
+create index if not exists idx_registro_admin_quando on registro_admin (quando);
+
+-- 2026-12-06: carrinho na conta (mesmo conteúdo de db/migration/V9). Idempotente.
+create table if not exists carrinho_salvo (
+    usuario_id bigint primary key,
+    itens varchar(4000) not null,
+    atualizado_em timestamp not null
+);
