@@ -562,6 +562,10 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
   `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
   (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Botões flutuantes no celular (pedido do responsável, Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
+  folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
+  `acessibilidade.js`). `site.css` `v=20261206-fab1`.
 - 2026-12-06 — Página do produto cortada para visitante (correção do bug do Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   o formulário "Avise-me" (th:action) pede o token CSRF; para quem ainda não tem sessão, o Spring tentava criar a
   sessão no meio da página, já com o começo do HTML enviado, e falhava ("Cannot create a session after the response has
