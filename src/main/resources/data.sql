@@ -102,7 +102,16 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Skate Create Repeat Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-skate-create-repeat-off-white.png', 'camiseta-oversized-skate-create-repeat-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Corta-Vento Anorak Urban Culture Preto', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-anorak-urban-culture-preto.png', 'corta-vento-anorak-urban-culture-preto-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Boné Dad Hat NZ Off-White', 'Único', 54.90, 'Sarja', 'bone-dad-hat-nz-off-white.png', 'bone-dad-hat-nz-off-white-costas.png', TRUE, 'Off-white', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom A Rua É Nossa Bordô', 'PP,P,M,G,GG,XG', 109.90, 'Moletom', 'moletom-a-rua-e-nossa-bordo.png', 'moletom-a-rua-e-nossa-bordo-costas.png', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
+    ('Moletom A Rua É Nossa Bordô', 'PP,P,M,G,GG,XG', 109.90, 'Moletom', 'moletom-a-rua-e-nossa-bordo.png', 'moletom-a-rua-e-nossa-bordo-costas.png', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    -- Nazo Urban Culture: anoraks, calças cargo, boné, moletom e camiseta (2026-12-06)
+    ('Corta-Vento Anorak Nazo Tags Verde Militar', 'PP,P,M,G,GG,XG', 134.90, 'Poliéster', 'corta-vento-anorak-nazo-tags-verde-militar.png', 'corta-vento-anorak-nazo-tags-verde-militar-costas.png', TRUE, 'Verde Militar', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Cargo A Rua É Nossa Caqui', '36,38,40,42,44,46', 139.90, 'Sarja', 'calca-cargo-a-rua-e-nossa-caqui.png', 'calca-cargo-a-rua-e-nossa-caqui-costas.png', TRUE, 'Caqui', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Boné Dad Hat Nazo Preto', 'Único', 54.90, 'Sarja', 'bone-dad-hat-nazo-preto.png', 'bone-dad-hat-nazo-preto-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom Culture From The Streets Chumbo', 'PP,P,M,G,GG,XG', 104.90, 'Moletom', 'moletom-culture-from-the-streets-chumbo.png', 'moletom-culture-from-the-streets-chumbo-costas.png', TRUE, 'Cinza Chumbo', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized No Signal Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-no-signal-off-white.png', 'camiseta-oversized-no-signal-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Corta-Vento Nazo Blueprint Verde Floresta', 'PP,P,M,G,GG,XG', 139.90, 'Poliéster', 'corta-vento-nazo-blueprint-verde-floresta.png', 'corta-vento-nazo-blueprint-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Cargo Jeans Nazo Preta', '36,38,40,42,44,46', 149.90, 'Jeans', 'calca-cargo-jeans-nazo-preta.png', 'calca-cargo-jeans-nazo-preta-costas.png', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Jogger Cargo Tática Nazo Grafite', 'PP,P,M,G,GG,XG', 129.90, 'Ripstop', 'calca-jogger-cargo-tatica-nazo-grafite.png', 'calca-jogger-cargo-tatica-nazo-grafite-costas.png', TRUE, 'Grafite', 'CALCA', 'UNISSEX', 'URBAN_CULTURE')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 

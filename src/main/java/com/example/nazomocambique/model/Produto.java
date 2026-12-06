@@ -128,6 +128,7 @@ public class Produto {
 	// Cores conhecidas (nome em minúsculas -> hexadecimal usado na amostra da tela de detalhes)
 	private static final Map<String, String> CORES_CSS = Map.ofEntries(
 			Map.entry("verde militar", "#6e7d47"),
+			Map.entry("verde floresta", "#1f4d3a"),
 			Map.entry("azul marinho", "#1f3a5f"),
 			Map.entry("branco", "#ffffff"),
 			Map.entry("rosa claro", "#f4d3dc"),
