@@ -30,9 +30,13 @@ public class ImagensWebConfig implements WebMvcConfigurer {
 		if (!uploads.endsWith("/")) {
 			uploads += "/"; // a pasta pode ainda não existir; o Spring exige a barra final
 		}
+		// WebP quando o navegador aceita e existe a versão .webp ao lado (sem cache de resolução: depende do Accept)
 		registry.addResourceHandler("/img/**")
 				.addResourceLocations(uploads, "classpath:/static/img/")
-				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+				.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+				.resourceChain(false)
+				.addResolver(new WebpResourceResolver())
+				.addResolver(new org.springframework.web.servlet.resource.PathResourceResolver());
 
 		// Fontes locais, caso sejam adicionadas ao projeto, também podem ficar em cache longo.
 		registry.addResourceHandler("/fonts/**")
