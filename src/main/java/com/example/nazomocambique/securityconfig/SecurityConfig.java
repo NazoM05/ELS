@@ -95,6 +95,7 @@ public class SecurityConfig {
 				PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**")))
 		// Webhook do Asaas: o token do cabeçalho é conferido antes de qualquer leitura do corpo da requisição
 		.addFilterBefore(new AsaasWebhookTokenFilter(asaasProps), CsrfFilter.class)
+		.addFilterBefore(new LimiteRecuperacaoSenhaFilter(), CsrfFilter.class)
 		// Conta desativada pelo admin perde a sessão aberta (antes da checagem de permissões)
 		.addFilterBefore(new ContaAtivaFilter(usuarioRepository), AuthorizationFilter.class)
 		.authorizeHttpRequests(auth -> auth 
