@@ -20,5 +20,6 @@ public class SincronizacaoPagamentosJob {
 	@Scheduled(initialDelay = 60_000, fixedDelayString = "${asaas.sincronizacao-intervalo-ms:120000}")
 	public void sincronizar() {
 		pagamentoService.sincronizarPendentes();
+		pagamentoService.reprocessarEstornos();
 	}
 }

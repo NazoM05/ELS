@@ -127,7 +127,25 @@
                         <small>Tempo para separar e embalar antes de postar.</small>
                     </label>
                 </div>
-                <p class="adm-ajuda">O frete grátis continua valendo como hoje (R$&nbsp;99 no Sul e R$&nbsp;250 nas demais regiões) e cobre a opção mais barata.</p>
+                <p class="adm-ajuda">O frete grátis (bloco abaixo) cobre a opção mais barata.</p>
+            </div>
+        </fieldset>
+
+        <fieldset class="cfg-bloco">
+            <legend>Frete grátis e frete fixo</legend>
+            <div class="frete-campos">
+                <label class="frete-campo">Grátis no Sul a partir de (R$)
+                    <input type="text" name="gratisSul" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.gratisSul(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>PR, SC e RS. Use 0 para frete sempre grátis.</small>
+                </label>
+                <label class="frete-campo">Grátis nos demais estados a partir de (R$)
+                    <input type="text" name="gratisDemais" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.gratisDemais(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>Subtotal dos produtos, sem o frete.</small>
+                </label>
+                <label class="frete-campo">Frete fixo (R$)
+                    <input type="text" name="valorPadrao" inputmode="decimal" required th:value="${#numbers.formatDecimal(regrasFrete.valorPadrao(), 1, 'POINT', 2, 'COMMA')}">
+                    <small>Cobrado abaixo do mínimo quando não há cotação de transportadora.</small>
+                </label>
             </div>
         </fieldset>
 

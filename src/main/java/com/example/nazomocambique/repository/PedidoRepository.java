@@ -34,6 +34,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	List<Pedido> findAllByOrderByCriadoEmDescIdDesc();
 
+	/** Pedidos com estorno em andamento ou com problema (reprocessamento e painel). */
+	List<Pedido> findAllByEstornoStatusIn(java.util.Collection<String> status);
+
 	/** Pedidos Pix que já têm cobrança no Asaas e ainda esperam pagamento (tarefa de sincronização). */
 	List<Pedido> findAllByStatusAndFormaPagamentoAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(StatusPedido status,
 			FormaPagamento formaPagamento, LocalDateTime desde);

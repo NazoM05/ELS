@@ -60,6 +60,9 @@ public class AdminDashboardController {
         model.addAttribute("produtosAtivos", produtosAtivos);
         model.addAttribute("faturamento", faturamento);
         model.addAttribute("pedidosRecentes", recentes);
+        // Conciliação: estornos que ainda não foram confirmados pelo Asaas (ou que falharam e exigem ação manual)
+        model.addAttribute("estornosPendentes", pedidos.stream()
+                .filter(p -> p.getEstornoStatus() != null && !"CONFIRMADO".equals(p.getEstornoStatus())).toList());
         return "admin/dashboard";
     }
 }

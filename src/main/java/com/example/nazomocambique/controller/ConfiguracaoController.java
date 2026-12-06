@@ -173,6 +173,7 @@ public class ConfiguracaoController {
 			case "campanhas" -> carregarCampanhas(model, editar);
 			case "frete" -> {
 				model.addAttribute("frete", freteConfigService.obter());
+				model.addAttribute("regrasFrete", freteConfigService.regras());
 				model.addAttribute("transportadoras", FreteConfig.TRANSPORTADORAS);
 				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
 				model.addAttribute("cepReserva", correiosProperties.cepOrigem());
@@ -264,15 +265,19 @@ public class ConfiguracaoController {
 			@RequestParam(defaultValue = "sandbox") String ambiente, @RequestParam(defaultValue = "") String cepOrigem,
 			@RequestParam(required = false) List<String> transportadoras,
 			@RequestParam(defaultValue = "0") String acrescimo, @RequestParam(defaultValue = "0") String diasExtras,
-			RedirectAttributes redirect) {
+			@RequestParam(required = false) String gratisSul, @RequestParam(required = false) String gratisDemais,
+			@RequestParam(required = false) String valorPadrao, RedirectAttributes redirect) {
 		try {
 			BigDecimal extra = new BigDecimal(acrescimo.trim().replace(',', '.'));
+			var atuais = freteConfigService.regras();
+			var regras = new com.example.nazomocambique.model.RegrasFrete(valor(gratisSul, atuais.gratisSul()),
+					valor(gratisDemais, atuais.gratisDemais()), valor(valorPadrao, atuais.valorPadrao()));
 			freteConfigService.salvar(new FreteConfig(melhorEnvio != null, ambiente, cepOrigem,
 					new HashSet<>(transportadoras == null ? List.<String>of() : transportadoras), extra,
-					Integer.parseInt(diasExtras.trim())));
+					Integer.parseInt(diasExtras.trim())), regras);
 			redirect.addFlashAttribute("sucesso", "Frete salvo. As opções do checkout já seguem estas escolhas.");
 		} catch (NumberFormatException e) {
-			redirect.addFlashAttribute("erro", "Confira o acréscimo e os dias extras: use só números.");
+			redirect.addFlashAttribute("erro", "Confira os valores em R$ e os dias extras: use só números.");
 		} catch (IllegalArgumentException e) {
 			redirect.addFlashAttribute("erro", e.getMessage());
 		} catch (Exception e) {
@@ -281,6 +286,16 @@ public class ConfiguracaoController {
 		}
 		redirect.addAttribute("secao", "frete");
 		return "redirect:/admin/configuracoes";
+	}
+
+	/** "1.234,50", "99,9" ou "99.90" viram BigDecimal; vazio mantém o valor atual. */
+	static BigDecimal valor(String texto, BigDecimal atual) {
+		if (texto == null || texto.isBlank()) return atual;
+		String t = texto.trim().replace("R$", "").trim();
+		if (t.contains(",")) t = t.replace(".", "").replace(',', '.');
+		BigDecimal v = new BigDecimal(t);
+		if (v.signum() < 0) throw new IllegalArgumentException("Os valores de frete não podem ser negativos.");
+		return v;
 	}
 
 	@PostMapping("/frete/restaurar")
