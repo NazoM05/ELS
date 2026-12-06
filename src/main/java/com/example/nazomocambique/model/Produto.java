@@ -137,6 +137,7 @@ public class Produto {
 			Map.entry("cinza chumbo", "#797b81"),
 			Map.entry("cinza mescla", "#a7a9ab"),
 			Map.entry("off-white", "#efe9dc"),
+			Map.entry("bordô", "#6b2230"),
 			Map.entry("rosa", "#e58ca5"),
 			Map.entry("rosa e branco", "#e0577c"),
 			Map.entry("azul jeans", "#6e8eb9"),

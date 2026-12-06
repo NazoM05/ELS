@@ -521,6 +521,7 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   se não existir; estoque e guia de tamanhos pelo seed). Fotos frente/costas 640×640 com fundo removido em `static/img/`.
   Cores "Cinza Mescla" e "Off-white" na amostra (`Produto.CORES_CSS`). Rodapé: link "Nazo · Urban Culture" (texto editável
   `geral.rodapeUrbanCulture`). Preços escolhidos por analogia com a coleção; ajustar no painel se quiser.
+  Depois: Boné Dad Hat NZ Off-White (R$ 54,90) e Moletom A Rua É Nossa Bordô (R$ 109,90); cor "Bordô" na amostra.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
