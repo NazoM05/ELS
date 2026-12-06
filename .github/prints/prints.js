@@ -167,6 +167,27 @@ async function enviar(page, seletorForm) {
     }
     await shot(page, '25-pedido-entregue-troca', `/pedido/${pedidoId}`, { full: true });
   }
+  // avaliação: o pedido entregue libera avaliar o produto; o admin aprova e a nota real aparece
+  try {
+    const prodId = itemAchado.split(':')[0];
+    await page.goto(`${BASE}/detalhes/${prodId}`);
+    if (await page.locator('form.avaliar-form').count()) {
+      await page.locator('label[for=nota5]').click();
+      await page.fill('#avaliarComentario', 'Caimento perfeito e tecido grosso. Chegou antes do prazo!');
+      await page.locator('#avaliacoes').scrollIntoViewIfNeeded();
+      await page.locator('#avaliacoes').screenshot({ path: `${OUT}/41a-cliente-avalia.png` }).catch(e => log('FALHOU 41a', e.message));
+      await enviar(page, 'form.avaliar-form');
+      await shot(ap, '42-admin-avaliacoes', '/admin/avaliacoes');
+      await enviar(ap, 'form[action$="/aprovar"]').catch(e => log('FALHOU aprovar', e.message));
+      await page.goto(`${BASE}/detalhes/${prodId}#avaliacoes`);
+      await page.waitForTimeout(1500);
+      await page.locator('#avaliacoes').scrollIntoViewIfNeeded().catch(() => {});
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${OUT}/41d-avaliacao-tela.png` }).catch(() => {});
+      await page.locator('#avaliacoes').screenshot({ path: `${OUT}/41b-avaliacao-publicada.png` }).catch(e => log('FALHOU 41b', e.message));
+      await page.locator('.detalhes-info, .detalhes-box').first().screenshot({ path: `${OUT}/41c-produto-com-nota.png` }).catch(e => log('FALHOU 41c', e.message));
+    } else { log('sem formulário de avaliação'); }
+  } catch (e) { log('FALHOU avaliacao', e.message); }
   if (codHref) {
     await ap.goto(BASE + codHref);
     await ap.locator('#devolucao').screenshot({ path: `${OUT}/26-admin-troca-devolucao.png` }).catch(e => log('FALHOU 26', e.message));
@@ -210,6 +231,44 @@ async function enviar(page, seletorForm) {
   await shot(ap, '34-admin-config-frete', '/admin/configuracoes?secao=frete', { full: true });
   await shot(ap, '35-admin-config-campanhas', '/admin/configuracoes?secao=campanhas', { full: true });
   await shot(ap, '36-admin-config-textos', '/admin/configuracoes?secao=textos');
+  // novidades de 06/12: busca corrigida, Novo + Complete o look, avise-me, páginas de erro, painel
+  try {
+    await shot(ap, '50-config-recursos-parcelamento', '/admin/configuracoes?secao=recursos', { full: true });
+    await shot(ap, '48-admin-acoes', '/admin/acoes');
+    await ap.goto(BASE + '/admin/dashboard');
+    await ap.locator('section:has(h2:has-text("Estoque baixo"))').first().screenshot({ path: `${OUT}/49-dashboard-estoque-baixo.png` }).catch(e => log('FALHOU 49', e.message));
+    for (const c of ['400', '401', '403', '404', '405', '413', '500']) {
+      await shot(ap, `47-erro-${c}`, `/admin/previa-erro/${c}`, { espera: 600 });
+    }
+  } catch (e) { log('FALHOU painel novo', e.message); }
+  try {
+    const vctx = await browser.newContext(desk);
+    const vp = await vctx.newPage();
+    await vp.goto(BASE + '/home?busca=moleton'); await vp.waitForTimeout(1200);
+    await vp.locator('.busca-corrigida').scrollIntoViewIfNeeded().catch(() => {});
+    await vp.evaluate(() => window.scrollBy(0, -120)); await vp.waitForTimeout(600);
+    await vp.screenshot({ path: `${OUT}/45-busca-corrigida.png` });
+    await shot(vp, '46-erro-404-real', '/pagina-que-nao-existe', { espera: 800 });
+    await vp.goto(BASE + '/home?busca=Nature Cards');
+    const ln = await vp.locator('a[href^="/detalhes/"]').first().getAttribute('href').catch(() => null);
+    if (ln) {
+      await shot(vp, '44-produto-novo', ln, { espera: 1500 });
+      await vp.locator('section.container-produtos').first().scrollIntoViewIfNeeded().catch(() => {});
+      await vp.waitForTimeout(1200);
+      await vp.locator('section.container-produtos').first().screenshot({ path: `${OUT}/44b-complete-o-look.png` }).catch(e => log('FALHOU 44b', e.message));
+    }
+    for (let id = 1; id <= 60; id++) {
+      await vp.goto(`${BASE}/detalhes/${id}`);
+      if (await vp.locator('#avise-me').count()) {
+        await vp.locator('#aviseEmail').fill('cliente@exemplo.com');
+        await vp.locator('#avise-me').scrollIntoViewIfNeeded();
+        await vp.locator('.detalhes-info, .detalhes-box').first().screenshot({ path: `${OUT}/43-avise-me.png` }).catch(e => log('FALHOU 43', e.message));
+        log('avise-me no produto', id);
+        break;
+      }
+    }
+    await vctx.close();
+  } catch (e) { log('FALHOU visitante novo', e.message); }
   // separador
   const sctx = await browser.newContext(desk);
   const sp = await sctx.newPage();
