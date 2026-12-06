@@ -100,7 +100,9 @@ SELECT v.* FROM (VALUES
     ('Boné Aba Reta Urban Culture Preto', 'Único', 49.90, 'Sarja', 'bone-aba-reta-urban-culture-preto.png', 'bone-aba-reta-urban-culture-preto-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
     ('Moletom Streets Are Our Park Mescla', 'PP,P,M,G,GG,XG', 99.90, 'Moletom', 'moletom-streets-are-our-park-mescla.png', 'moletom-streets-are-our-park-mescla-costas.png', TRUE, 'Cinza Mescla', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
     ('Camiseta Oversized Skate Create Repeat Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-skate-create-repeat-off-white.png', 'camiseta-oversized-skate-create-repeat-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Corta-Vento Anorak Urban Culture Preto', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-anorak-urban-culture-preto.png', 'corta-vento-anorak-urban-culture-preto-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE')
+    ('Corta-Vento Anorak Urban Culture Preto', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-anorak-urban-culture-preto.png', 'corta-vento-anorak-urban-culture-preto-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Boné Dad Hat NZ Off-White', 'Único', 54.90, 'Sarja', 'bone-dad-hat-nz-off-white.png', 'bone-dad-hat-nz-off-white-costas.png', TRUE, 'Off-white', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom A Rua É Nossa Bordô', 'PP,P,M,G,GG,XG', 109.90, 'Moletom', 'moletom-a-rua-e-nossa-bordo.png', 'moletom-a-rua-e-nossa-bordo-costas.png', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
