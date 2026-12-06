@@ -24,7 +24,11 @@ class FaixaColecaoTests {
 		mvc.perform(get("/colecao/urban-culture")).andExpect(status().isOk())
 				.andExpect(content().string(containsString("class=\"faixa-colecao")))
 				.andExpect(content().string(containsString("oversized")))
-				.andExpect(content().string(containsString("/img/faixa-urban-culture.jpg")));
+				.andExpect(content().string(containsString("/img/faixa-urban-culture.jpg")))
+				.andExpect(content().string(containsString("Moletom Streets Are Our Park Mescla")))
+				.andExpect(content().string(containsString("Corta-Vento Anorak Urban Culture Preto")));
+		mvc.perform(get("/sobre")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("href=\"/colecao/urban-culture\"")));
 		mvc.perform(get("/colecao/vice-city")).andExpect(status().isOk())
 				.andExpect(content().string(containsString("class=\"faixa-colecao")));
 		mvc.perform(get("/colecao/tricolor")).andExpect(status().isOk())

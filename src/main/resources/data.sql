@@ -95,7 +95,12 @@ SELECT v.* FROM (VALUES
     ('Camiseta Oversized Urban Culture Chumbo', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-chumbo.png', 'camiseta-oversized-urban-culture-chumbo-costas.png', TRUE, 'Cinza Chumbo', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Camiseta Oversized Urban Culture Azul Marinho', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-azul-marinho.png', 'camiseta-oversized-urban-culture-azul-marinho-costas.png', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Moletom Oversized Urban Culture Preto', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-preto.png', 'moletom-oversized-urban-culture-preto-costas.png', TRUE, 'Preto', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.png', 'moletom-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
+    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.png', 'moletom-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    -- Nazo Urban Culture: boné, moletom, camiseta e corta-vento (2026-12-06)
+    ('Boné Aba Reta Urban Culture Preto', 'Único', 49.90, 'Sarja', 'bone-aba-reta-urban-culture-preto.png', 'bone-aba-reta-urban-culture-preto-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom Streets Are Our Park Mescla', 'PP,P,M,G,GG,XG', 99.90, 'Moletom', 'moletom-streets-are-our-park-mescla.png', 'moletom-streets-are-our-park-mescla-costas.png', TRUE, 'Cinza Mescla', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Skate Create Repeat Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-skate-create-repeat-off-white.png', 'camiseta-oversized-skate-create-repeat-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Corta-Vento Anorak Urban Culture Preto', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-anorak-urban-culture-preto.png', 'corta-vento-anorak-urban-culture-preto-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 

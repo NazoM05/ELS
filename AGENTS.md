@@ -515,6 +515,13 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
 
+- 2026-12-06 — Nazo Urban Culture: 4 produtos novos e link no rodapé (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Boné Aba Reta Urban Culture Preto (R$ 49,90), Moletom Streets Are Our Park Mescla (R$ 99,90), Camiseta Oversized Skate Create
+  Repeat Off-White (R$ 59,90) e Corta-Vento Anorak Urban Culture Preto (R$ 129,90), na coleção URBAN_CULTURE (`data.sql`, só insere
+  se não existir; estoque e guia de tamanhos pelo seed). Fotos frente/costas 640×640 com fundo removido em `static/img/`.
+  Cores "Cinza Mescla" e "Off-white" na amostra (`Produto.CORES_CSS`). Rodapé: link "Nazo · Urban Culture" (texto editável
+  `geral.rodapeUrbanCulture`). Preços escolhidos por analogia com a coleção; ajustar no painel se quiser.
+
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
   no lugar do título fixo no código; tudo vem de Configurações › Campanhas e coleções (Editar). Frase da Urban Culture trocada
