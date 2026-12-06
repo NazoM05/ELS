@@ -6728,6 +6728,29 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .institucional-texto .acesso-negado-titulo { font-size: clamp(48px, 7vw, 80px); }
 /* Erro 404: a frase é longa, então o título fica menor que o "Pare aí!" */
 .institucional-texto .perdido-titulo { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; }
+/* Páginas de erro (403, 404 e 500): tudo cabe na tela sem rolar. O mascote acompanha a altura da janela
+   e textos, espaços e cartão ficam mais compactos. */
+.institucional-pagina .institucional.pagina-erro { padding-top: clamp(14px, 2.5vh, 28px); padding-bottom: clamp(16px, 3vh, 32px); }
+.institucional-pagina .pagina-erro .institucional-texto { padding: clamp(18px, 3vh, 32px) clamp(18px, 3vw, 36px); }
+.institucional-pagina .pagina-erro .acesso-negado { gap: clamp(16px, 3vw, 40px); }
+.institucional-pagina .pagina-erro .institucional-kicker { margin-bottom: 10px; }
+.institucional-pagina .pagina-erro .acesso-negado-titulo { margin-bottom: 10px; font-size: clamp(36px, min(5.5vw, 7vh), 64px); }
+.institucional-pagina .pagina-erro .perdido-titulo { font-size: clamp(28px, min(3.8vw, 5.4vh), 46px); }
+.institucional-pagina .pagina-erro .acesso-negado-destaque { margin: 6px 0 12px; font-size: clamp(20px, min(2.6vw, 3.6vh), 30px); }
+.institucional-pagina .pagina-erro .acesso-negado-texto p:not([class]) { margin: 0 0 8px; line-height: 1.55; }
+.institucional-pagina .pagina-erro .acesso-negado-acoes { margin-top: 16px; }
+.institucional-pagina .pagina-erro .acesso-negado-mascote img {
+    width: auto; max-width: 100%;
+    height: clamp(200px, calc(100svh - 300px), 440px);
+    object-fit: contain;
+}
+.institucional-pagina .pagina-erro .acesso-negado-mascote figcaption { font-size: clamp(18px, 2.4vh, 26px); }
+@media (max-width: 760px) {
+    .institucional-pagina .pagina-erro .acesso-negado { gap: 10px; }
+    .institucional-pagina .pagina-erro .acesso-negado-mascote img { height: clamp(150px, 26svh, 220px); }
+    .institucional-pagina .pagina-erro .acesso-negado-mascote figcaption { display: none; }
+    .institucional-pagina .pagina-erro .acesso-negado-texto p:not([class]) { font-size: 14px; }
+}
 
 /* Faixa compacta no topo das páginas de coleção (foto da campanha + nome + frase). A cor do traço vem da campanha (--pm-acento). */
 .faixa-colecao {
