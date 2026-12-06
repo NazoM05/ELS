@@ -6711,3 +6711,18 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     body.admin-dashboard-page .adm-tabela-larga tr { display: table-row; }
     body.admin-dashboard-page .adm-tabela-larga td { display: table-cell; padding: 8px; border-bottom: 1px solid #e9ebef; font-size: 13px; }
 }
+
+/* Acesso negado: frase de destaque do segurança */
+.acesso-negado-titulo { font-size: clamp(44px, 7vw, 76px); line-height: 1; }
+.acesso-negado-destaque {
+    margin: 10px 0 18px;
+    font: 400 clamp(26px, 3.6vw, 40px)/1.1 var(--font-display);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-left: 14px;
+    border-left: 6px solid var(--primary-color);
+}
+.acesso-negado-mascote img { width: min(100%, 340px); }
+.institucional-texto .acesso-negado-destaque { line-height: 1.15; }
+.institucional-texto .acesso-negado-titulo { font-size: clamp(48px, 7vw, 80px); }
