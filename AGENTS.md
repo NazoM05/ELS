@@ -525,7 +525,7 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`valor_desconto`, rateado nos itens). DDL: `SQL-PRODUCAO.sql` e `db/migration/V5`. Arquivos: `model/Cupom.java`,
   `service/{CupomService,CupomConfigService}.java`, `repository/CupomRepository.java`, `PedidoService`, `CheckoutController`,
   `ConfiguracaoController`, `AdminDashboardController`, `checkout.html`, `fragments/config-secoes.html` (`cupons`),
-  `admin/dashboard.html`, `site.css` (`v=20261205-cupom1`). Testes: `CupomServiceTests`, `NfePayloadBuilderTests`.
+  `admin/dashboard.html`, `site.css` (`v=20261205-cupom2`). Testes: `CupomServiceTests`, `NfePayloadBuilderTests`.
 
 - 2026-12-05 — Trocas e devoluções pelo site e regras de etapa (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   cliente pede troca (30 dias), desistência (7) ou defeito (90) na tela do pedido ENTREGUE, prazo contado da data em que o

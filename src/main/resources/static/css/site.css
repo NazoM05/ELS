@@ -6702,3 +6702,12 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .checkout-cupom-erro { margin: 0; font: 600 13px var(--font-body); color: #b91c1c; }
 .adm-cupons-resumo { margin: 0 0 12px; font: 500 14px var(--font-body); color: var(--muted); }
 .adm-cupons-resumo b { color: var(--ink); }
+/* Tabela de cupons no dashboard: no celular continua tabela, com rolagem lateral (a de pedidos vira cartões) */
+@media (max-width: 700px) {
+    body.admin-dashboard-page .adm-tabela-larga .adm-table-wrap { overflow-x: auto; }
+    body.admin-dashboard-page .adm-tabela-larga table { display: table; white-space: nowrap; }
+    body.admin-dashboard-page .adm-tabela-larga thead { display: table-header-group; }
+    body.admin-dashboard-page .adm-tabela-larga tbody { display: table-row-group; }
+    body.admin-dashboard-page .adm-tabela-larga tr { display: table-row; }
+    body.admin-dashboard-page .adm-tabela-larga td { display: table-cell; padding: 8px; border-bottom: 1px solid #e9ebef; font-size: 13px; }
+}
