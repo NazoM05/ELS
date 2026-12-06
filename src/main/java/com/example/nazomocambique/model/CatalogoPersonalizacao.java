@@ -123,6 +123,7 @@ public final class CatalogoPersonalizacao {
 						t("geral.rodapeColecoes", "Título da coluna de coleções", "Coleções"),
 						t("geral.rodapeViceCity", "Link: coleção Vice City", "Coleção Vice City"),
 						t("geral.rodapeTricolor", "Link: coleção Tricolor", "Coleção Tricolor"),
+						t("geral.rodapeUrbanCulture", "Link: coleção Nazo Urban Culture", "Nazo · Urban Culture"),
 						t("geral.rodapeNovidades", "Link: novidades", "Novidades"),
 						t("geral.rodapeCamisetas", "Link: camisetas", "Camisetas"),
 						t("geral.rodapeOversized", "Link: oversized", "Oversized"),
