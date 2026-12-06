@@ -646,7 +646,8 @@
 
     <div th:fragment="filtros-catalogo">
         <!-- Barra compacta: dois menus (gênero e categoria) e os filtros ativos como etiquetas removíveis.
-             Cada opção é um rádio do formulário de busca (form="formBusca"): escolher já recarrega a lista. -->
+             Cada opção é um campo do formulário de busca (form="formBusca"). Com JavaScript, a lista é trocada na
+             mesma página (jshome.js); sem ele, o gênero recarrega a página e as categorias têm o botão Aplicar. -->
         <div class="filtros-loja" role="group" aria-label="Filtros do catálogo">
             <details class="filtro-drop" th:classappend="${generoSelecionado != null} ? 'ativo'">
                 <summary>
@@ -670,27 +671,30 @@
                 </div>
             </details>
 
-            <details class="filtro-drop" th:classappend="${categoriaSelecionada != null} ? 'ativo'">
+            <!-- Categoria: várias de uma vez (caixas de seleção; "Todas" desmarca as outras) -->
+            <details class="filtro-drop" th:with="selecionadas=${categoriasSelecionadas != null ? categoriasSelecionadas : {}}"
+                     th:classappend="${!#lists.isEmpty(selecionadas)} ? 'ativo'">
                 <summary>
                     <span class="filtro-drop-nome" th:text="${txt['geral.filtroCategoria']}">Categoria</span>
-                    <small th:text="${categoriaSelecionada != null} ? ${categoriaSelecionada.rotulo} : 'Todas'">Todas</small>
+                    <small th:text="${#lists.isEmpty(selecionadas)} ? 'Todas' : (${#lists.size(selecionadas) == 1} ? ${selecionadas[0].rotulo} : ${#lists.size(selecionadas)} + ' selecionadas')">Todas</small>
                     <svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
                 </summary>
-                <div class="filtro-menu filtro-menu-categorias" role="radiogroup" th:aria-label="${txt['geral.filtroCategoria']}">
+                <div class="filtro-menu filtro-menu-categorias" role="group" th:aria-label="${txt['geral.filtroCategoria']}">
                     <label class="filtro-op">
-                        <input type="radio" id="filtroCategoriaTodas" name="categoria" value="" form="formBusca"
-                               th:checked="${categoriaSelecionada == null}" onchange="this.form.submit()">
+                        <input type="checkbox" id="filtroCategoriaTodas" data-filtro-todas
+                               th:checked="${#lists.isEmpty(selecionadas)}">
                         <th:block th:replace="~{:: icone-categoria(null)}"></th:block>
                         <span th:text="${txt['geral.filtroTodasCategorias']}">Todas as categorias</span>
                         <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
                     </label>
                     <label class="filtro-op" th:each="c : ${categorias}">
-                        <input type="radio" name="categoria" th:value="${c.name()}" form="formBusca"
-                               th:checked="${categoriaSelecionada == c}" onchange="this.form.submit()">
+                        <input type="checkbox" name="categoria" th:value="${c.name()}" form="formBusca"
+                               th:id="'filtroCat-' + ${c.name()}" th:checked="${#lists.contains(selecionadas, c)}">
                         <th:block th:replace="~{:: icone-categoria(${c})}"></th:block>
                         <span th:text="${c.rotulo}">Camiseta</span>
                         <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
                     </label>
+                    <noscript><button type="submit" form="formBusca" class="filtro-aplicar">Aplicar</button></noscript>
                 </div>
             </details>
 
@@ -699,10 +703,10 @@
                    th:aria-label="'Remover filtro ' + ${generoSelecionado.rotulo}">
                 <span th:text="${generoSelecionado.rotulo}">Masculino</span><b aria-hidden="true">&times;</b>
             </label>
-            <label class="filtro-tag" for="filtroCategoriaTodas" th:if="${categoriaSelecionada != null}"
-                   th:aria-label="'Remover filtro ' + ${categoriaSelecionada.rotulo}">
-                <th:block th:replace="~{:: icone-categoria(${categoriaSelecionada})}"></th:block>
-                <span th:text="${categoriaSelecionada.rotulo}">Calça</span><b aria-hidden="true">&times;</b>
+            <label class="filtro-tag" th:each="c : ${categoriasSelecionadas}" th:for="'filtroCat-' + ${c.name()}"
+                   th:aria-label="'Remover filtro ' + ${c.rotulo}">
+                <th:block th:replace="~{:: icone-categoria(${c})}"></th:block>
+                <span th:text="${c.rotulo}">Calça</span><b aria-hidden="true">&times;</b>
             </label>
 
             <span class="filtro-resultado" role="status"

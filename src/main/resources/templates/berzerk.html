@@ -31,7 +31,7 @@
 	</div>
 	
     <!-- Banner promocional: somente na primeira página da Home (nunca no Outlet nem na coleção Vice City). -->
-    <th:block th:if="${paginacao != null and paginacao.paginaAtual == 1 and (paginaOutlet == null or !paginaOutlet) and (paginaColecao == null or !paginaColecao) and recursos.carrossel() and !#lists.isEmpty(campanhasHome)}">
+    <th:block th:if="${paginacao != null and paginacao.paginaAtual == 1 and !filtrosAtivos and (paginaOutlet == null or !paginaOutlet) and (paginaColecao == null or !paginaColecao) and recursos.carrossel() and !#lists.isEmpty(campanhasHome)}">
         <section th:replace="~{fragments/fragmentos :: banner-novidades}"></section>
     </th:block>
 	
@@ -97,7 +97,7 @@
 
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=13)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
 
 </body>
 </html>

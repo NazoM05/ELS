@@ -43,6 +43,22 @@ class MelhoriasCatalogoTests {
 	}
 
 	@Test
+	void filtroAceitaVariasCategoriasAoMesmoTempo() throws Exception {
+		org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(Categoria.CALCA, Categoria.CAMISETA),
+				Categoria.listaDeTexto("camiseta,CALCA,,sapato,calca"));
+		var pagina = produtoService.filtrarCategorias("", java.util.List.of(Categoria.CALCA, Categoria.BERMUDA), null,
+				com.example.nazomocambique.model.Ordenacao.PADRAO, 0, false, null);
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getTotalElements() > 0);
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getContent().stream()
+				.allMatch(p -> p.getCategoria() == Categoria.CALCA || p.getCategoria() == Categoria.BERMUDA));
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getContent().stream().anyMatch(p -> p.getCategoria() == Categoria.CALCA)
+				&& pagina.getContent().stream().anyMatch(p -> p.getCategoria() == Categoria.BERMUDA));
+		mvc.perform(get("/home").param("categoria", "CALCA").param("categoria", "BERMUDA")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("2 selecionadas")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("novidades-trilho"))));
+	}
+
+	@Test
 	void homeMostraCarrosselDeNovidadesSoNaPrimeiraPaginaSemFiltro() throws Exception {
 		var novidades = produtoService.novidades(15);
 		org.junit.jupiter.api.Assertions.assertEquals(15, novidades.size());

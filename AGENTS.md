@@ -574,6 +574,15 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
   frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
   só quem ainda usa a foto antiga. WebP geradas.
+- 2026-12-06 — Catálogo sem recarregar, várias categorias, paginação redonda e rodapé "rasgado" (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): (1) filtros, "Limpar filtros" e paginação trocam só o `<main>` por fetch
+  (`jshome.js` v=14), com a URL atualizada (voltar do navegador funciona) e a barra de filtros parada no mesmo lugar;
+  com filtro ativo o banner da home não aparece; qualquer falha carrega a página normal. (2) Categoria aceita várias
+  ao mesmo tempo (caixas de seleção; URL `?categoria=CALCA&categoria=CAMISETA` ou `CALCA,CAMISETA`;
+  `Categoria.listaDeTexto`, consultas com `in :categorias`). (3) Paginação com números redondos e setas em pílula.
+  (4) Topo do rodapé: a página branca "rasga" sobre o preto (SVG fractal com fibras e sombra, emenda a cada 1200px;
+  variante escura no tema noturno). `site.css` `v=20261206-rasgo`.
+  Teste: `MelhoriasCatalogoTests.filtroAceitaVariasCategoriasAoMesmoTempo`.
 - 2026-12-06 — Filtros do catálogo modernizados (pedido do responsável, opção B com ícones; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   barra compacta com dois menus (`<details>`) "Gênero ▾" e "Categoria ▾"; cada opção continua sendo um rádio do
   formulário de busca (escolher recarrega a lista, filtros na URL como antes); categorias com ícone de traço
