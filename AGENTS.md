@@ -545,6 +545,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   para caber sem rolar (conferido em 1366×768, 1440×900 e 390×844). `site.css` `v=20261206-erros`.
   Depois: página do erro 400 (`templates/error/400.html`), mascote entalado na casinha (`static/img/mascote-entalado.png`),
   "Eita, esse pedido entalou na porta!"; prévia em `/admin/previa-erro/400`.
+  Depois: páginas 401 (portaria, "Crachá, por favor!", botão Fazer login), 405 (porta errada, "Por essa porta, não!")
+  e 413 (caixa que não passa, "Isso não passa nessa porta!", limite de 10 MB). Imagens `mascote-portaria.png`,
+  `mascote-porta-errada.png` e `mascote-caixa.png`; prévias em `/admin/previa-erro/401`, `/405` e `/413`.
+  Recorte dos mascotes refeito sem o halo branco na borda: na faixa junto ao transparente a opacidade vem do quanto o
+  pixel se afasta do branco e a cor é desmisturada do fundo (vale para os 7 mascotes das páginas de erro).
+  Sombras cinza do chão (pés do mascote) removidas nas imagens da portaria, da porta errada e da caixa.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
