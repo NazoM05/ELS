@@ -52,6 +52,24 @@ class NfeSimuladaFluxoTests {
 	@Autowired
 	UsuarioRepository usuarioRepository;
 
+	private static final java.util.concurrent.atomic.AtomicLong SEQ = new java.util.concurrent.atomic.AtomicLong(200_000_000L);
+
+	/** CPF válido e único (só dígitos): a coluna de CPF do usuário é única. */
+	private static String cpfFicticio() {
+		String base = String.valueOf(SEQ.incrementAndGet());
+		int[] d = new int[11];
+		for (int i = 0; i < 9; i++) d[i] = base.charAt(i) - '0';
+		for (int k = 9; k < 11; k++) {
+			int soma = 0;
+			for (int i = 0; i < k; i++) soma += d[i] * (k + 1 - i);
+			int dv = 11 - (soma % 11);
+			d[k] = dv >= 10 ? 0 : dv;
+		}
+		StringBuilder sb = new StringBuilder();
+		for (int x : d) sb.append(x);
+		return sb.toString();
+	}
+
 	private String codigo;
 	private Long pedidoId;
 	private String login;
@@ -74,7 +92,7 @@ class NfeSimuladaFluxoTests {
 		u.setUsername(login);
 		u.setNome("Cliente Simulado");
 		u.setRole("ROLE_USUARIO");
-		u.setCpf("52998224725");
+		u.setCpf(cpfFicticio());
 		Long usuarioId = usuarioRepository.save(u).getId();
 
 		DadosEntrega d = new DadosEntrega();
