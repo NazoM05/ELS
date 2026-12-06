@@ -57,22 +57,26 @@ async function enviar(page, seletorForm) {
       catch (e) { log('ANDROID', rotulo, 'TOQUE FALHOU', e.message.split('\n').slice(0, 6).join(' | ')); }
       await an.waitForTimeout(500);
     };
-    await an.screenshot({ path: `${OUT}/90-android-produto.png` });
+    const fontes = await Promise.race([an.evaluate(() => ({ status: document.fonts.status, faces: Array.from(document.fonts).map(f => f.family + ' ' + f.weight + ' ' + f.status) })), new Promise(r => setTimeout(() => r('evaluate travou'), 5000))]);
+    log('ANDROID fontes', JSON.stringify(fontes));
+    const cdp = await actx.newCDPSession(an);
+    const foto = async (nome) => { try { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${nome}.png`, Buffer.from(r.data, 'base64')); } catch (e) { log('ANDROID foto falhou', nome, e.message); } };
+    await foto('90-android-produto');
     await tocar('miniatura-verso', '.detalhes-mini:nth-child(2)');
     await tocar('tamanho', '.detalhes-tamanhos button:not([disabled]):nth-of-type(2)');
     await tocar('coracao', '.detalhes-box .fav-btn, .detalhes-box [data-fav]');
     await tocar('ampliar', '#btnAmpliar');
-    await an.screenshot({ path: `${OUT}/91-android-zoom.png` });
+    await foto('91-android-zoom');
     await tocar('zoom-proxima', '#zoomProx');
     await tocar('zoom-fechar', '#zoomFechar');
     await tocar('foto-principal', '#imagemPrincipal');
     await tocar('zoom-fechar-2', '#zoomFechar');
     await tocar('adicionar-carrinho', '.detalhes-compra .js-add-carrinho:not([data-ir-checkout])');
-    await an.screenshot({ path: `${OUT}/92-android-depois.png` });
+    await foto('92-android-depois');
     await tocar('fechar-carrinho', '#btnFecharCarrinho');
     await tocar('tema', '.theme-toggle-icon:not(.is-active)');
     await tocar('acessibilidade', '.acess-fab');
-    await an.screenshot({ path: `${OUT}/93-android-acess.png` });
+    await foto('93-android-acess');
     const fixos = await an.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(e => {
       const c = getComputedStyle(e); return (c.position === 'fixed' || c.position === 'sticky') && c.display !== 'none' && c.visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
     }).map(e => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).trim().split(/\s+/).join('.')} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} pe=${getComputedStyle(e).pointerEvents} z=${getComputedStyle(e).zIndex}`; }));
