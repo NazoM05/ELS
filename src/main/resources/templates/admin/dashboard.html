@@ -58,6 +58,21 @@
       <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon">↗</span><small>Faturamento confirmado</small><strong class="adm-money" th:text="${#numbers.formatCurrency(faturamento)}">R$ 0,00</strong><em>Pedidos pagos, em separação, enviados ou entregues</em></a>
     </section>
 
+    <section class="adm-panel adm-orders" th:if="${not #lists.isEmpty(estornosPendentes)}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">CONCILIAÇÃO</span><h2>Estornos pendentes</h2></div></div>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Situação do estorno</th><th>Tentativas</th></tr></thead>
+        <tbody>
+          <tr th:each="pedido : ${estornosPendentes}">
+            <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
+            <td th:text="${pedido.nomeDestinatario}">Cliente</td>
+            <td th:text="${#numbers.formatCurrency(pedido.total)}">R$ 0,00</td>
+            <td th:text="${pedido.estornoRotulo}">Estorno</td>
+            <td th:text="${pedido.estornoTentativas ?: 0}">0</td>
+          </tr>
+        </tbody></table>
+      </div>
+    </section>
     <section class="adm-content-grid">
       <article class="adm-panel adm-orders">
         <div class="adm-panel-head"><div><span class="adm-eyebrow">ACOMPANHAMENTO</span><h2>Pedidos recentes</h2></div><a th:href="@{/admin/pedidos}">Ver todos →</a></div>

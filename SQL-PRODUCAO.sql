@@ -110,3 +110,8 @@ CREATE TABLE IF NOT EXISTS configuracao_email (
 
 -- 2026-12-05: índice da sincronização de pagamentos (mesmo conteúdo de db/migration/V2). Idempotente.
 create index if not exists idx_pedido_asaas_payment_id on pedido (asaas_payment_id);
+
+-- 2026-12-05: estados do estorno (mesmo conteúdo de db/migration/V3). Idempotente.
+alter table pedido add column if not exists estorno_status varchar(20);
+alter table pedido add column if not exists estorno_tentativas integer;
+alter table pedido add column if not exists estorno_proxima_em timestamp;

@@ -139,6 +139,18 @@ public class Pedido {
 	@Column(length = 40)
 	private String asaasStatus;
 
+	/**
+	 * Estorno do pagamento (só pedidos cancelados com pagamento aprovado). null = sem estorno.
+	 * SOLICITADO = aguardando (nova) tentativa; EM_PROCESSAMENTO = Asaas aceitou o pedido de estorno;
+	 * CONFIRMADO = Asaas informou REFUNDED; FALHOU = esgotou as tentativas automáticas (fazer no painel do Asaas).
+	 */
+	@Column(length = 20)
+	private String estornoStatus;
+
+	private Integer estornoTentativas;
+
+	private LocalDateTime estornoProximaEm;
+
 	/** URL da fatura hospedada pelo Asaas (cartão) e PDF do boleto, sem armazenar dados de cartão. */
 	@Column(length = 500)
 	private String asaasInvoiceUrl;
@@ -318,5 +330,17 @@ public class Pedido {
 	@Transient
 	public boolean isPagamentoConfirmado() {
 		return status != StatusPedido.AGUARDANDO_PAGAMENTO && status != StatusPedido.CANCELADO;
+	}
+
+	/** Texto do estorno para as telas; vazio quando não há estorno. */
+	public String getEstornoRotulo() {
+		if (estornoStatus == null) return "";
+		return switch (estornoStatus) {
+			case "SOLICITADO" -> "Estorno aguardando nova tentativa";
+			case "EM_PROCESSAMENTO" -> "Estorno solicitado ao Asaas (aguardando confirmação)";
+			case "CONFIRMADO" -> "Estorno confirmado pelo Asaas";
+			case "FALHOU" -> "Estorno falhou: fazer manualmente no Asaas";
+			default -> estornoStatus;
+		};
 	}
 }

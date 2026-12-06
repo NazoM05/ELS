@@ -267,8 +267,8 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
       criados com vencimento em 3 dias. Com o webhook perdido, um boleto pago no 2º ou 3º dia só é confirmado se o cliente
       abrir o pedido. Opções: janela de ~5 dias para boleto/cartão consultada com menos frequência (ex.: a cada 15 ciclos)
       para não gastar a cota da API com pedidos abandonados. Precisa de decisão do responsável.
-- [ ] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou.
-- [ ] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite.
+- [x] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou (2026-12-05).
+- [x] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite (2026-12-05).
 - [ ] Criar rotina de conciliação entre pedidos, pagamentos, reembolsos e lançamentos da carteira.
 - [ ] Cobrir pagamentos aprovados tardiamente, eventos repetidos/fora de ordem, reembolso parcial,
       cancelamento simultâneo e indisponibilidade do Asaas.
@@ -514,6 +514,14 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-05 — Estornos com estados e reprocessamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `pedido.estorno_status` (SOLICITADO, EM_PROCESSAMENTO, CONFIRMADO, FALHOU), `estorno_tentativas`, `estorno_proxima_em`;
+  falha agenda nova tentativa (2, 4, 8, 16 min) e desiste na 5ª pedindo estorno manual; EM_PROCESSAMENTO só vira CONFIRMADO
+  quando o Asaas informa REFUNDED (não se afirma devolução só pelo envio). `SincronizacaoPagamentosJob` chama
+  `reprocessarEstornos()`; janela da sincronização: 24 h a cada ciclo e 5 dias a cada 15 ciclos (boleto/cartão).
+  Painel: card "Estornos pendentes" no dashboard (conciliação). DDL: `SQL-PRODUCAO.sql` e `db/migration/V3`.
+  Testes: `PagamentoAsaasServiceTests.estornoQueFalhaEhReprocessadoEConfirmadoPeloAsaas` e `estornoDesisteDepoisDoLimiteEPedeAcaoManual`.
 
 - 2026-12-05 — NF-e simulada para projeto de curso (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   `FISCAL_AMBIENTE=simulado` + `FISCAL_ENABLED=true` gera nota fictícia (série SIM, chave começando em `00`) sem CNPJ, token nem

@@ -84,6 +84,17 @@ class PagamentoAsaasServiceTests {
 		boolean recusarCartao;
 		boolean falhar;
 		Pagamento pagamento;
+		/** Por padrão o falso não estorna (como antes); os testes de estorno ligam. */
+		boolean estornoOk;
+		int estornos;
+
+		@Override
+		public void estornar(String paymentId) {
+			if (!estornoOk) {
+				throw new PagamentoIndisponivelException("Estorno indisponível (teste).");
+			}
+			estornos++;
+		}
 
 		@Override
 		public Pix criarPix(SolicitacaoPix s) {
@@ -512,6 +523,53 @@ class PagamentoAsaasServiceTests {
 		// O gateway falso não sabe estornar: o pedido guarda a pendência de estorno para nova tentativa.
 		assertTrue(lido.getHistoricoRecente().get(0).getObservacao().contains("estorno automático falhou"));
 		assertEquals("approved_refund_pending", lido.getAsaasStatus());
+	}
+
+	private void vencerEspera(Pedido p) {
+		Pedido lido = ler(p);
+		lido.setEstornoProximaEm(java.time.LocalDateTime.now().minusMinutes(1));
+		pedidoRepository.save(lido);
+	}
+
+	@Test
+	void estornoQueFalhaEhReprocessadoEConfirmadoPeloAsaas() {
+		Pedido p = vender();
+		gestao.atualizar(p.getCodigo(), StatusPedido.CANCELADO, "", "Cliente desistiu", "Ana");
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal());
+		servico.processarNotificacao(ID_ASAAS);
+		assertEquals("SOLICITADO", ler(p).getEstornoStatus());
+		assertEquals(1, ler(p).getEstornoTentativas());
+
+		// Ainda não chegou a vez: nada acontece
+		gateway.estornoOk = true;
+		servico.reprocessarEstornos();
+		assertEquals(0, gateway.estornos);
+
+		vencerEspera(p);
+		servico.reprocessarEstornos();
+		assertEquals(1, gateway.estornos);
+		assertEquals("EM_PROCESSAMENTO", ler(p).getEstornoStatus());
+
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "REFUNDED", p.getCodigo(), p.getTotal());
+		vencerEspera(p);
+		servico.reprocessarEstornos();
+		assertEquals("CONFIRMADO", ler(p).getEstornoStatus());
+		assertTrue(ler(p).getHistoricoRecente().get(0).getObservacao().contains("Estorno confirmado"));
+	}
+
+	@Test
+	void estornoDesisteDepoisDoLimiteEPedeAcaoManual() {
+		Pedido p = vender();
+		gestao.atualizar(p.getCodigo(), StatusPedido.CANCELADO, "", "Cliente desistiu", "Ana");
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal());
+		servico.processarNotificacao(ID_ASAAS);
+		for (int i = 0; i < PagamentoAsaasService.MAX_TENTATIVAS_ESTORNO; i++) {
+			vencerEspera(p);
+			servico.reprocessarEstornos();
+		}
+		Pedido lido = ler(p);
+		assertEquals("FALHOU", lido.getEstornoStatus());
+		assertTrue(lido.getHistoricoRecente().get(0).getObservacao().contains("manualmente"));
 	}
 
 	@Test
