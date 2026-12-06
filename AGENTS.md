@@ -539,6 +539,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: página do erro 500 (`templates/error/500.html`) no mesmo molde, com o mascote investigando com a lupa
   (`static/img/mascote-investigando.png`), "Não sei o que tá acontecendo aqui... ...mas eu vou descobrir." Não mostra
   detalhes técnicos do erro. Teste `ErroServidorTests`.
+  Prévia só para admin: `/admin/previa-erro/403`, `/404` e `/500` (`PreviaErroController`, mesmo código de status),
+  para abrir as páginas de erro a qualquer hora. Teste `PreviaErroTests`.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
