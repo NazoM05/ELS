@@ -336,7 +336,8 @@ public class NotaFiscalService {
 		return new DadosNota("NF-" + p.getCodigo(), OffsetDateTime.now(FUSO), p.getNomeDestinatario(), p.getCpfParaCobranca(),
 				p.getTelefone(), u.getEmail(), p.getCep(), p.getEndereco(), p.getNumero(), p.getComplemento(),
 				p.getBairro(), p.getCidade(), p.getUf(), itens, p.getFrete(), p.getTotal(),
-				p.getCashbackUsado() == null ? java.math.BigDecimal.ZERO : p.getCashbackUsado(), p.getFormaPagamento());
+				p.getCashbackUsado() == null ? java.math.BigDecimal.ZERO : p.getCashbackUsado(), p.getFormaPagamento(),
+				p.getDescontoCupomOuZero());
 	}
 
 	private static DadosNota.Item itemDe(ItemPedido i) {

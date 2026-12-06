@@ -64,6 +64,12 @@ public class ResumoCheckout {
 		return Math.min(99, subtotal.multiply(BigDecimal.valueOf(100)).divide(meta, 0, java.math.RoundingMode.DOWN).intValue());
 	}
 
+	/** Soma dos itens SEM desconto (Outlet/promoção): só sobre ela vale o desconto de cupom. */
+	public BigDecimal getSubtotalSemPromocao() {
+		return linhas.stream().filter(l -> l.getErro() == null && !l.isEmPromocao()).map(Linha::getTotal)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
 	public boolean isVazio() { return linhas.isEmpty(); }
 	public boolean isTemErros() { return linhas.stream().anyMatch(l -> l.getErro() != null); }
 	public boolean isFreteGratis() { return frete != null && frete.signum() == 0; }

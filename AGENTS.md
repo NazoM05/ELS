@@ -324,7 +324,7 @@ auditadas e protegidas por permissão.
 ### Fase 7 — Marketing, fidelização e retenção
 Status geral: `⬜ NÃO INICIADO`
 
-- [ ] Implementar cupons com validade, limite de uso, elegibilidade e combinação de descontos.
+- [x] Implementar cupons com validade, limite de uso, elegibilidade e combinação de descontos (2026-12-05: não soma com Outlet/promoção; soma com cashback).
 - [ ] Implementar campanhas promocionais agendadas.
 - [ ] Integrar regras de cupom, cashback e desconto sem acumulação indevida.
 - [ ] Implementar avaliações de produtos com moderação.
@@ -514,6 +514,18 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-05 — Cupons e parcerias (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  chave geral liga/desliga (Configurações › Cupons e parcerias, `uploads/config/cupons.properties`, desligada por padrão);
+  cada cupom tem código, parceiro, % ou R$, mínimo, validade, limite total e por cliente, comissão do parceiro e pode ser
+  ativado/desativado. O desconto vale só para produtos SEM desconto (Outlet/promoção ficam de fora) e nunca para o frete;
+  uso = pedido não cancelado (cancelar devolve o uso); a linha do cupom é travada na compra (limite não estoura).
+  Relatório por cupom (usos, pagos, cancelados, clientes, vendas pagas, desconto dado, comissão, ticket médio) com filtro de
+  período e lista de pedidos; com a chave ligada, o dashboard mostra as métricas de cada cupom. NF-e leva o desconto
+  (`valor_desconto`, rateado nos itens). DDL: `SQL-PRODUCAO.sql` e `db/migration/V5`. Arquivos: `model/Cupom.java`,
+  `service/{CupomService,CupomConfigService}.java`, `repository/CupomRepository.java`, `PedidoService`, `CheckoutController`,
+  `ConfiguracaoController`, `AdminDashboardController`, `checkout.html`, `fragments/config-secoes.html` (`cupons`),
+  `admin/dashboard.html`, `site.css` (`v=20261205-cupom1`). Testes: `CupomServiceTests`, `NfePayloadBuilderTests`.
 
 - 2026-12-05 — Trocas e devoluções pelo site e regras de etapa (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   cliente pede troca (30 dias), desistência (7) ou defeito (90) na tela do pedido ENTREGUE, prazo contado da data em que o

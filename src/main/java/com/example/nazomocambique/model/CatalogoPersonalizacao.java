@@ -352,6 +352,8 @@ public final class CatalogoPersonalizacao {
 				"Crie banners para a home e a página de uma nova coleção.", null));
 		secoes.add(new Secao("frete", "Frete e entrega", "frete",
 				"Ligue as transportadoras (Melhor Envio) e defina acréscimo e prazo extra.", null));
+		secoes.add(new Secao("cupons", "Cupons e parcerias", "cupons",
+				"Crie cupons de desconto para parceiros, ligue ou desligue cada um e acompanhe quantas vezes foram usados.", null));
 		secoes.add(new Secao("textos", "Textos do site todo", "textos",
 				"Nome da loja, avisos, menu, carrinho, filtros e rodapé: aparecem em todas as páginas.", null));
 		secoes.add(new Secao("cores", "Cores de cada item", "cores",

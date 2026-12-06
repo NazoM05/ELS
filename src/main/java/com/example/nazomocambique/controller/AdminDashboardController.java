@@ -31,6 +31,9 @@ public class AdminDashboardController {
         this.usuarioRepository = usuarioRepository;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.nazomocambique.service.CupomService cupomService;
+
     @GetMapping("/admin/dashboard")
     public String dashboard(Model model) {
         List<Pedido> pedidos = pedidosService.listarTodos();
@@ -60,6 +63,16 @@ public class AdminDashboardController {
         model.addAttribute("produtosAtivos", produtosAtivos);
         model.addAttribute("faturamento", faturamento);
         model.addAttribute("pedidosRecentes", recentes);
+        // Cupons e parcerias: só com a chave geral ligada em Configurações
+        boolean cuponsLigados = cupomService != null && cupomService.ligado();
+        model.addAttribute("cuponsLigados", cuponsLigados);
+        if (cuponsLigados) {
+            var relatorio = cupomService.relatorio(null, null);
+            model.addAttribute("metricasCupons", relatorio);
+            model.addAttribute("cuponsVendas", relatorio.stream().map(r -> r.vendas()).reduce(BigDecimal.ZERO, BigDecimal::add));
+            model.addAttribute("cuponsUsos", relatorio.stream().mapToLong(r -> r.usos()).sum());
+            model.addAttribute("cuponsDesconto", relatorio.stream().map(r -> r.descontoConcedido()).reduce(BigDecimal.ZERO, BigDecimal::add));
+        }
         // Conciliação: estornos que ainda não foram confirmados pelo Asaas (ou que falharam e exigem ação manual)
         model.addAttribute("estornosPendentes", pedidos.stream()
                 .filter(p -> p.getEstornoStatus() != null && !"CONFIRMADO".equals(p.getEstornoStatus())).toList());
