@@ -6724,3 +6724,5 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     border-left: 6px solid var(--primary-color);
 }
 .acesso-negado-mascote img { width: min(100%, 340px); }
+.institucional-texto .acesso-negado-destaque { line-height: 1.15; }
+.institucional-texto .acesso-negado-titulo { font-size: clamp(48px, 7vw, 80px); }

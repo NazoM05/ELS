@@ -517,7 +517,7 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
 
 - 2026-12-05 — Página de acesso negado com o mascote segurança (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   imagem `static/img/mascote-seguranca.png` (fundo removido), título "Pare aí!" e destaque "Você não tem o cheiro da matilha.";
-  a mensagem de formulário expirado continua igual. `site.css` (`v=20261205-matilha1`).
+  a mensagem de formulário expirado continua igual. `site.css` (`v=20261205-matilha2`).
 
 - 2026-12-05 — Cupons e parcerias (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   chave geral liga/desliga (Configurações › Cupons e parcerias, `uploads/config/cupons.properties`, desligada por padrão);
