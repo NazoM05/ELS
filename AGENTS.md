@@ -526,6 +526,9 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Caqui (139,90), Boné Dad Hat Nazo Preto (54,90), Moletom Culture From The Streets Chumbo (104,90), Camiseta Oversized
   No Signal Off-White (59,90), Corta-Vento Nazo Blueprint Verde Floresta (139,90), Calça Cargo Jeans Nazo Preta (149,90)
   e Calça Jogger Cargo Tática Nazo Grafite (129,90); cor "Verde Floresta" na amostra.
+  Depois: fotos novas das Camisetas Oversized Urban Culture (Preta, Off-White, Chumbo, Azul Marinho), com nome `-v2` para
+  não ficar a foto antiga em cache; o seed troca a foto só de quem ainda usa a antiga. Nova: Camiseta Oversized Nature Cards
+  Verde Floresta (59,90).
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
