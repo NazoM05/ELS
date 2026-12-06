@@ -83,7 +83,8 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository, AsaasProperties asaasProps) {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository, AsaasProperties asaasProps,
+			org.springframework.context.ApplicationContext contexto) {
 		LimiteLoginFilter limiteLogin = new LimiteLoginFilter();
 		http
 		// CSRF ligado para TODA operação que altera dados (POST, PUT, PATCH, DELETE), inclusive login e logout.
@@ -123,7 +124,8 @@ public class SecurityConfig {
 				.anyRequest().authenticated()
 				
 		  )
-		 .exceptionHandling(ex -> ex.accessDeniedHandler(acessoNegado()))
+		 .exceptionHandling(ex -> ex.accessDeniedHandler(acessoNegado())
+				 .authenticationEntryPoint(new PaginaInexistenteEntryPoint(contexto)))
 		 .formLogin(form -> form
 	    			.loginPage("/login")
 	    			.loginProcessingUrl("/perform_login")
