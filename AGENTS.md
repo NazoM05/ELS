@@ -536,6 +536,9 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (o Spring Boot usa sozinho), no mesmo molde do acesso negado, com o mascote segurança confuso embaixo da placa
   (`static/img/mascote-perdido.png`) e o título "Opa, parece que perdemos o rastro...". CSS `.perdido-titulo`
   (`v=20261206-404`). Teste `PaginaNaoEncontradaTests`.
+  Depois: página do erro 500 (`templates/error/500.html`) no mesmo molde, com o mascote investigando com a lupa
+  (`static/img/mascote-investigando.png`), "Não sei o que tá acontecendo aqui... ...mas eu vou descobrir." Não mostra
+  detalhes técnicos do erro. Teste `ErroServidorTests`.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
