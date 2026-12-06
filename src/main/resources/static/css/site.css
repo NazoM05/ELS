@@ -6739,8 +6739,8 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     background: #111;
     isolation: isolate;
 }
-.faixa-colecao-imagem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; z-index: -2; }
-.faixa-colecao-sombra { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .38) 55%, rgba(0, 0, 0, .1) 100%), linear-gradient(0deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, 0) 60%); }
+.faixa-colecao-imagem { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; z-index: -2; }
+.faixa-colecao-sombra { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 0, 0, .7) 0%, rgba(0, 0, 0, .4) 40%, rgba(0, 0, 0, 0) 70%), linear-gradient(0deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, 0) 55%); }
 .faixa-colecao-texto { padding: clamp(14px, 2.4vw, 26px) clamp(16px, 3vw, 32px); max-width: 760px; }
 .faixa-colecao-titulo {
     display: inline-block;
