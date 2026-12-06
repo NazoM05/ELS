@@ -148,6 +148,8 @@
          trocado pelos dois elementos. O atalho fica FORA do .sidebar para não sair da tela junto com o menu. -->
     <th:block th:fragment="sidebar">
     <div class="sidebar" id="sidebar">
+        <!-- Camada com rolagem: no celular termina acima da barra do Safari; o fundo do .sidebar vai até o fim da tela -->
+        <div class="sidebar-rolagem">
         <a class="sidebar-logo" th:href="@{/}" th:aria-label="${txt['geral.nomeCurto']} + ' - página inicial'">
             <img th:src="${site.logoPersonalizada} ? @{'/logo-site/' + ${site.logoArquivo}} : @{/brand/logo-el-branca.png}" th:alt="${txt['geral.nomeCurto']}">
         </a>
@@ -184,6 +186,7 @@
                 </form>
             </div>
         </nav>
+        </div>
     </div>
     <!-- Administrador logado: botão fixo no canto inferior esquerdo de todas as telas para voltar ao painel -->
     <a class="adm-atalho-painel" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}"
@@ -718,7 +721,7 @@
                     <h4 th:text="${txt['geral.rodapeAtendimento']}">Atendimento</h4>
                     <a href="#" th:unless="${#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</a>
                     <a th:unless="${#strings.isEmpty(txt['geral.rodapeEmail'])}" th:href="'mailto:' + ${txt['geral.rodapeEmail']}"
-                       th:text="${txt['geral.rodapeEmail']}">contato@seudominio.com.br</a>
+                       th:text="${txt['geral.rodapeEmail']}">suporteelsonline@gmail.com</a>
                 </div>
 
                 <div class="rodape-col">
