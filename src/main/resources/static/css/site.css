@@ -6847,3 +6847,15 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 /* Botão "Painel admin" ao lado do botão de acessibilidade (os dois ficavam no mesmo canto, um em cima do outro) */
 body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
+
+/* Celular: botões flutuantes menores, recolhidos ao rolar para baixo (acessibilidade.js) e espaço no fim da página
+   para o último conteúdo não ficar embaixo deles */
+@media (max-width: 760px) {
+  body { padding-bottom: 68px; }
+  .acess-fab { width: 42px; height: 42px; left: 12px; bottom: 12px; }
+  .acess-fab svg { width: 22px; height: 22px; }
+  .theme-toggle { right: 12px; bottom: 14px; }
+  body:has(.acess-fab) .adm-atalho-painel { left: 62px; bottom: 12px; }
+  .acess-fab, .theme-toggle, .adm-atalho-painel { transition: opacity .2s ease, transform .2s ease; }
+  .fab-recolhido .acess-fab, .fab-recolhido .theme-toggle, .fab-recolhido .adm-atalho-painel { opacity: 0; transform: translateY(16px); pointer-events: none; }
+}
