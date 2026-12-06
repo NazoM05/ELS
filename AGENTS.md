@@ -532,6 +532,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Imagens WebP (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): cada `.png`/`.jpg` de
+  `static/img` ganhou uma versão `.webp` ao lado (qualidade 85; 76 MB → 8 MB no total) e o `/img/**` entrega a WebP
+  quando o navegador aceita (`WebpResourceResolver`, mesma URL, `Vary: Accept` pelo `VaryAcceptFilter`). Imagem sem WebP
+  (ex.: enviada pelo admin) e navegador antigo recebem a original. **Ao trocar uma imagem de `static/img`, gere a `.webp`
+  de novo** (senão a antiga continua sendo entregue). Teste: `ImagensWebpTests`.
+
 - 2026-12-06 — Auditoria de Configurações x loja (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   cruzamento entre o que se edita no painel e o que a loja mostra. Corrigido: (1) textos com valores fixos que contradiziam
   a regra salva: aviso e página do produto falavam "R$ 99/R$ 250" mesmo com outro frete grátis, e os cards diziam "Até 12x"
