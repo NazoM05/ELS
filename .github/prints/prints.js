@@ -60,6 +60,24 @@ async function enviar(page, seletorForm) {
   await shot(page, '14-celular-produto', link, { espera: 1500 });
   await ctx.close();
 
+  // ---------------- admin liga os cupons e cria um cupom de parceiro
+  {
+    const c0 = await browser.newContext(desk);
+    const a0 = await c0.newPage();
+    await login(a0, 'admin', '1234');
+    await a0.goto(BASE + '/admin/configuracoes?secao=cupons');
+    await a0.evaluate(() => { const i = document.querySelector('input[name=ligado]'); i.checked = true; i.form.requestSubmit(); });
+    await a0.waitForLoadState('networkidle');
+    await a0.goto(BASE + '/admin/configuracoes?secao=cupons');
+    await a0.fill('#cupCodigo', 'PARCEIRO10');
+    await a0.fill('#cupParceiro', '@influenciadora');
+    await a0.fill('#cupValor', '10');
+    await a0.fill('#cupComissao', '5');
+    await a0.fill('#cupLimite', '100');
+    await enviar(a0, 'form.cup-form').catch(e => log('cupom falhou', e.message));
+    await c0.close();
+  }
+
   // ---------------- cliente: compra completa
   ctx = await browser.newContext(desk);
   page = await ctx.newPage();
@@ -75,6 +93,7 @@ async function enviar(page, seletorForm) {
     }
   }
   log('checkout encontrado:', checkoutOk);
+  await page.goto(`${BASE}/checkout?item=${itemAchado}&cupom=PARCEIRO10`);
   const preencher = async (n, v) => { const l = page.locator(`[name=${n}]`).first(); if (await l.count()) await l.fill(v).catch(() => {}); };
   await preencher('nome', 'Cliente Demonstração');
   await preencher('cpf', '529.982.247-25');
@@ -90,6 +109,7 @@ async function enviar(page, seletorForm) {
   await page.locator('input[name=formaPagamento][value=PIX]').check({ force: true }).catch(() => {});
   if (await page.locator('input[name=servicoFrete]').count()) await page.locator('input[name=servicoFrete]').first().check({ force: true }).catch(() => {});
   await shot(page, '15-checkout', null, { full: true, espera: 1500 });
+  await page.locator('aside.checkout-resumo').screenshot({ path: `${OUT}/15c-checkout-cupom.png` }).catch(e => log('FALHOU 15c', e.message));
   await enviar(page, 'form.checkout-grid').catch(e => log('checkout falhou', e.message));
   if (page.url().includes('/checkout')) {
     log('ERROS DO CHECKOUT:', await page.locator('.campo-erro, [role=alert], .cadastro-alerta').allInnerTexts());
@@ -175,6 +195,15 @@ async function enviar(page, seletorForm) {
   await shot(ap, '30-admin-usuarios', '/admin/usuarios');
   await shot(ap, '31-admin-pix-cashback-emails', '/admin/comercial', { full: true });
   await shot(ap, '32-admin-auditoria', '/admin/historico');
+  await ap.goto(BASE + '/admin/dashboard');
+  await ap.locator('#cupons').screenshot({ path: `${OUT}/21b-dashboard-cupons.png` }).catch(e => log('FALHOU 21b', e.message));
+  await shot(ap, '38-admin-config-cupons', '/admin/configuracoes?secao=cupons', { full: true });
+  await ap.goto(BASE + '/admin/configuracoes?secao=cupons');
+  const ed = await ap.locator('a:has-text("Editar e ver pedidos")').first().getAttribute('href').catch(() => null);
+  if (ed) {
+    await ap.goto(BASE + ed);
+    await ap.locator('.cup-pedidos').screenshot({ path: `${OUT}/39-cupom-pedidos.png` }).catch(e => log('FALHOU 39', e.message));
+  }
   await shot(ap, '33-admin-config-aparencia', '/admin/configuracoes?secao=aparencia', { full: true });
   await shot(ap, '34-admin-config-frete', '/admin/configuracoes?secao=frete', { full: true });
   await shot(ap, '35-admin-config-campanhas', '/admin/configuracoes?secao=campanhas', { full: true });
