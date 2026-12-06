@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Prévia das páginas de erro, só para o admin (/admin/** exige ADMIN no SecurityConfig).
- * As páginas 404 e 500 não têm endereço próprio: o Spring Boot as mostra quando o erro acontece.
+ * As páginas 400, 404 e 500 não têm endereço próprio: o Spring Boot as mostra quando o erro acontece.
  * Aqui dá para abrir cada uma a qualquer hora (ex.: na apresentação), com o mesmo código de status.
  */
 @Controller
@@ -20,6 +20,9 @@ public class PreviaErroController {
 	@GetMapping("/admin/previa-erro/{codigo}")
 	public String previa(@PathVariable String codigo, Model model, HttpServletResponse response) {
 		switch (codigo) {
+		case "400":
+			response.setStatus(HttpStatus.BAD_REQUEST.value());
+			return "error/400";
 		case "403":
 			response.setStatus(HttpStatus.FORBIDDEN.value());
 			model.addAttribute("formularioExpirado", false);

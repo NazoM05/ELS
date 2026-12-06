@@ -31,6 +31,10 @@ class PreviaErroTests {
 		mvc.perform(get("/admin/previa-erro/403").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isForbidden())
 				.andExpect(content().string(containsString("Pare aí!")));
+		mvc.perform(get("/admin/previa-erro/400").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().string(containsString("Eita, esse pedido entalou na porta!")))
+				.andExpect(content().string(containsString("/img/mascote-entalado.png")));
 		mvc.perform(get("/admin/previa-erro/999").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isNotFound());
 	}
