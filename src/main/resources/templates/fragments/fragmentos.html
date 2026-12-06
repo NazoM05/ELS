@@ -29,6 +29,16 @@
         </div>
     </section>
 
+    <!-- Faixa compacta no topo da página de uma coleção: foto, nome (com traço na cor da campanha) e frase -->
+    <section th:fragment="faixa-colecao(c)" class="faixa-colecao" th:classappend="${c.classeAcento()}">
+        <img class="faixa-colecao-imagem" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}" fetchpriority="high">
+        <div class="faixa-colecao-sombra" aria-hidden="true"></div>
+        <div class="faixa-colecao-texto">
+            <h1 class="faixa-colecao-titulo" th:text="${c.nome()}">Coleção</h1>
+            <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da coleção.</p>
+        </div>
+    </section>
+
     <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
         <div class="promo-miami-trilho">
 

@@ -52,7 +52,7 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/vice-city", "Coleção Vice City", Produto.COLECAO_VICE_CITY,
+		return colecao(model, "/colecao/vice-city", "vice-city", "Coleção Vice City", Produto.COLECAO_VICE_CITY,
 				busca, categoria, genero, ordem, pagina);
 	}
 
@@ -62,7 +62,7 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/tricolor", "Imortal Tricolor", Produto.COLECAO_TRICOLOR,
+		return colecao(model, "/colecao/tricolor", "tricolor", "Imortal Tricolor", Produto.COLECAO_TRICOLOR,
 				busca, categoria, genero, ordem, pagina);
 	}
 
@@ -72,16 +72,19 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/urban-culture", "Nazo · Urban Culture Oversized",
+		return colecao(model, "/colecao/urban-culture", "urban-culture", "Nazo · Urban Culture Oversized",
 				Produto.COLECAO_URBAN_CULTURE, busca, categoria, genero, ordem, pagina);
 	}
 
 	/** Página de uma coleção especial: mesma vitrine, só com os produtos da coleção (acesso público). */
-	private String colecao(Model model, String caminho, String titulo, String colecao, String busca,
+	private String colecao(Model model, String caminho, String slug, String titulo, String colecao, String busca,
 			String categoria, String genero, String ordem, String pagina) {
 		carregarCatalogo(model, caminho, busca, categoria, genero, ordem, pagina, false, colecao);
 		model.addAttribute("paginaColecao", true);
-		model.addAttribute("colecaoTitulo", titulo);
+		// Faixa da coleção: nome, frase e foto vêm da campanha fixa (editável em Configurações > Campanhas e coleções)
+		Campanha faixa = campanhaService.fixaPorSlug(slug).orElse(null);
+		model.addAttribute("faixaColecao", faixa);
+		model.addAttribute("colecaoTitulo", faixa != null ? faixa.nome() : titulo);
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", colecao.equals(Produto.COLECAO_TRICOLOR) ? "tricolor" : "padrao");
 		return "berzerk";
@@ -124,6 +127,7 @@ public class PageController {
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", "padrao");
 		model.addAttribute("campanhaAtual", campanha);
+		model.addAttribute("faixaColecao", campanha);
 		return "berzerk";
 	}
 
