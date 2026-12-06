@@ -23,7 +23,7 @@ ALTER TABLE produto ADD COLUMN IF NOT EXISTS desconto_outlet INTEGER;
 -- =====================================================================
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
 SELECT v.* FROM (VALUES
-    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor.png', 'manto-imortal-tricolor-costas.png', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
+    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-v2.png', 'manto-imortal-tricolor-costas.png', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
     ('Camisa Militar', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar.png', 'camisa-militar-costas.png', TRUE, 'Verde Militar', 'CAMISA', 'MASCULINO'),
     ('Camisa Polo Listrada', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camisa-polo-listrada.png', 'camisa-polo-listrada-costas.png', FALSE, 'Azul Marinho', 'CAMISA', 'MASCULINO'),
     ('Camiseta Básica Branca', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-branca.png', 'camiseta-basica-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
@@ -313,7 +313,7 @@ UPDATE produto SET imagem_frente = 'camiseta-estampa-floral.png', imagem_costas 
 UPDATE produto SET imagem_frente = 'camiseta-oversized-preta.png', imagem_costas = 'camiseta-oversized-preta-costas.png' WHERE imagem_frente = 'camiseta-oversized-preta.svg';
 UPDATE produto SET imagem_frente = 'jaqueta-corta-vento.png', imagem_costas = 'jaqueta-corta-vento-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento.svg';
 UPDATE produto SET imagem_frente = 'jaqueta-jeans.png', imagem_costas = 'jaqueta-jeans-costas.png' WHERE imagem_frente = 'jaqueta-jeans.svg';
-UPDATE produto SET imagem_frente = 'manto-imortal-tricolor.png', imagem_costas = 'manto-imortal-tricolor-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor.svg';
+UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-v2.png', imagem_costas = 'manto-imortal-tricolor-costas.png' WHERE imagem_frente IN ('manto-imortal-tricolor.svg', 'manto-imortal-tricolor.png');
 UPDATE produto SET imagem_frente = 'moletom-com-capuz-rosa.png', imagem_costas = 'moletom-com-capuz-rosa-costas.png' WHERE imagem_frente = 'moletom-com-capuz-rosa.svg';
 UPDATE produto SET imagem_frente = 'regata-fitness.png', imagem_costas = 'regata-fitness-costas.png' WHERE imagem_frente = 'regata-fitness.svg';
 UPDATE produto SET imagem_frente = 'saia-midi-floral.png', imagem_costas = 'saia-midi-floral-costas.png' WHERE imagem_frente = 'saia-midi-floral.svg';
