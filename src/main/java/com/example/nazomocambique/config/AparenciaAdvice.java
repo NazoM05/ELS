@@ -40,6 +40,16 @@ public class AparenciaAdvice {
 		this.cashbackRepository = cashbackRepository;
 	}
 
+	/** Endereço público do site (https no Render), para links absolutos das prévias de compartilhamento. */
+	@ModelAttribute("siteBaseUrl")
+	public String siteBaseUrl() {
+		try {
+			return org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+		} catch (IllegalStateException semRequisicao) {
+			return "";
+		}
+	}
+
 	@ModelAttribute("site")
 	public Aparencia site() {
 		return aparenciaService.obter();
