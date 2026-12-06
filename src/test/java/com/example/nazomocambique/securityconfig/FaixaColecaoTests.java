@@ -28,7 +28,10 @@ class FaixaColecaoTests {
 				.andExpect(content().string(containsString("Moletom Streets Are Our Park Mescla")))
 				.andExpect(content().string(containsString("Corta-Vento Anorak Urban Culture Preto")))
 				.andExpect(content().string(containsString("Boné Dad Hat NZ Off-White")))
-				.andExpect(content().string(containsString("Moletom A Rua É Nossa Bordô")));
+				.andExpect(content().string(containsString("Moletom A Rua É Nossa Bordô")))
+				.andExpect(content().string(containsString("Calça Cargo A Rua É Nossa Caqui")))
+				.andExpect(content().string(containsString("Corta-Vento Nazo Blueprint Verde Floresta")))
+				.andExpect(content().string(containsString("Calça Jogger Cargo Tática Nazo Grafite")));
 		mvc.perform(get("/sobre")).andExpect(status().isOk())
 				.andExpect(content().string(containsString("href=\"/colecao/urban-culture\"")));
 		mvc.perform(get("/colecao/vice-city")).andExpect(status().isOk())
