@@ -6,9 +6,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Chave liga/desliga dos e-mails de pedido (uma linha só, id 1). Começa DESLIGADA: enquanto o administrador não
- * ligar em Admin > Pix, Cashback e e-mails, nenhum e-mail de pedido sai, mesmo com o SMTP configurado.
- * Cada tipo de aviso também pode ser desligado separadamente.
+ * Chave liga/desliga dos e-mails de pedido (uma linha só, id 1). Começa LIGADA: a loja avisa o cliente pelo mesmo
+ * SMTP da recuperação de senha (sem SMTP configurado nada é enviado). O administrador pode desligar tudo, ou cada
+ * tipo de aviso, em Admin > Pix, Cashback e e-mails.
  */
 @Entity
 @Table(name = "configuracao_email")
@@ -18,7 +18,7 @@ public class ConfiguracaoEmail {
 	private Long id = 1L;
 
 	@Column(nullable = false)
-	private boolean ativo = false;
+	private boolean ativo = true;
 
 	@Column(nullable = false)
 	private boolean pedidoRecebido = true;

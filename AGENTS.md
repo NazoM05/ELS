@@ -515,6 +515,15 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
 
+- 2026-12-05 — E-mails de pedido pela loja (não pelo Asaas) e DANFE simplificada (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): e-mails de pedido ligados por padrão, usando o mesmo SMTP da recuperação de senha;
+  aviso do Asaas desligado por padrão (`ASAAS_DESATIVAR_NOTIFICACOES=true`); e-mail "Compra confirmada" agradece e lista os itens,
+  com bloco "DANFE simplificada" (ou "Resumo da compra" se a NF-e não está ligada); novo e-mail "Sua nota fiscal" quando a NF-e é
+  autorizada (número, chave de acesso em grupos de 4 e link da DANFE oficial). A DANFE do e-mail NÃO é documento fiscal: o oficial
+  é o PDF do provedor. Evidência: testes `NotificacaoPedidoTests` (6 novos); envio real por SMTP ainda não testado.
+  Arquivos: `service/{EmailPedidoTemplate,NotificacaoPedidoService,NotaFiscalAutorizadaEvent,NotaFiscalService}.java`,
+  `model/ConfiguracaoEmail.java`, `application.properties`.
+
 ## 5. Ritual obrigatório para todo agente em cada tarefa
 
 ### Antes de editar
@@ -720,11 +729,11 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI; envio real s
 
 - [x] E-mails HTML (com texto junto) de: pedido recebido, pagamento confirmado, enviado (com rastreio), entregue e cancelado.
       Etapas internas (em separação, separado) não geram e-mail.
-- [x] **Desligados por padrão.** Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
+- [x] **Ligados por padrão desde 2026-12-05** (só saem com SMTP configurado; antes eram desligados). Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
       tabela `configuracao_email` (DDL em `SQL-PRODUCAO.sql`). Sem SMTP configurado nada é enviado (o card avisa).
 - [x] Disparo por evento (`PedidoStatusEvent`) DEPOIS do commit e em outra thread (`@Async`): SMTP lento ou fora do ar não
       trava nem desfaz compra, pagamento ou atualização; falha só vai para o log (sem dados do cliente).
-- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão false): cria/atualiza os clientes do Asaas com
+- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão **true** desde 2026-12-05): cria/atualiza os clientes do Asaas com
       `notificationDisabled=true` para o Asaas não mandar e-mail/SMS de cobrança e pagamento; a loja avisa pelos e-mails acima.
       Ligar junto com a chave dos e-mails de pedido, senão o cliente fica sem nenhum aviso.
 - [ ] Ligar a chave em produção e conferir a chegada de cada tipo; confirmar no Asaas que o cliente deixou de receber os e-mails dele.

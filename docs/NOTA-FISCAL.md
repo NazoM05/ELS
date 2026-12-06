@@ -54,7 +54,13 @@ Consumidor final pessoa física, não contribuinte de ICMS, venda pela internet,
 ## Não incluído (próximos passos)
 
 Webhook do Focus (hoje há consulta periódica), carta de correção,
-inutilização de numeração, devolução/nota de entrada, e-mail do DANFE ao cliente.
+inutilização de numeração, devolução/nota de entrada.
+
+## E-mails ao cliente (2026-12-05)
+
+No e-mail de compra confirmada o cliente recebe a **DANFE simplificada** (emitente, destinatário, itens, totais). Quando a SEFAZ
+autoriza a nota, sai outro e-mail "Sua nota fiscal" com número, série, chave de acesso e o link da DANFE oficial (PDF do provedor).
+A versão do e-mail é só um resumo e não substitui a DANFE oficial. Sem integração fiscal ligada o bloco vira "Resumo da compra".
 
 ## Arquivos
 
