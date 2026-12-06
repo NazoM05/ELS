@@ -562,6 +562,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
   `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
   (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Restos claros nas bordas das fotos (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): em
+  peças escuras sobrava um contorno claro e pedaços do fundo branco/cinza (ex.: Camiseta Oversized Street Preta). Para
+  cada foto, a cor de referência de cada pixel da borda vem do tecido mais para dentro; o que é bem mais claro que essa
+  referência, sem cor e encostado no lado de fora é removido (3 passadas) e a borda é suavizada de novo. Listras e
+  estampas que cruzam a borda ficam (a referência delas é a própria listra). 140 fotos corrigidas; WebP regeneradas.
+
 - 2026-12-06 — Bordas das fotos e frente nova do Manto (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   conferidas as ~230 fotos de produto; as 105 com borda dura (menos de 80% da borda com transição suave) foram suavizadas:
   a cor do tecido é espalhada para fora e só a faixa da borda do alfa recebe um desfoque leve (o miolo não muda), sem
