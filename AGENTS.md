@@ -529,6 +529,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: fotos novas das Camisetas Oversized Urban Culture (Preta, Off-White, Chumbo, Azul Marinho), com nome `-v2` para
   não ficar a foto antiga em cache; o seed troca a foto só de quem ainda usa a antiga. Nova: Camiseta Oversized Nature Cards
   Verde Floresta (59,90).
+  Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
+  o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
