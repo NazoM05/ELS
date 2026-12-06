@@ -110,6 +110,7 @@ public class SecurityConfig {
 				.requestMatchers("/css/**", "/js/**", "/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/img/**", "/brand/**", "/logo-site/**", "/campanha-img/**", "/favicon.ico").permitAll()
 				// Webhook do Asaas: sem login; o token de autenticação é conferido no AsaasWebhookTokenFilter (e de novo no controller)
 				.requestMatchers(HttpMethod.POST, "/webhooks/asaas").permitAll()
+				.requestMatchers(HttpMethod.POST, "/produto/*/avise-me").permitAll()
 				// Console H2 (só existe nos perfis em que está ligado; PathRequest.toH2Console() exigia o bean e quebrava no Render)
 				.requestMatchers("/h2-console", "/h2-console/**").hasRole("ADMIN")
 				// Separação de pedidos: somente ADMIN e SEPARADOR (precisa vir antes da regra geral de /admin/**)

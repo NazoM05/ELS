@@ -532,6 +532,14 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Avise-me quando chegar (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): na página do
+  produto, se algum tamanho está esgotado, o cliente escolhe o tamanho e deixa o e-mail (visitante também; limite de 20
+  pedidos por IP por hora e 10 avisos pendentes por e-mail). Quando o admin salva o produto com aquele tamanho de volta
+  ao estoque, sai um e-mail por pessoa (depois do commit, pelo SMTP da loja) e o pedido de aviso é apagado. Sem SMTP o
+  aviso fica guardado. Tabela `aviso_estoque` (`db/migration/V6`, `SQL-PRODUCAO.sql`). Arquivos: `model/AvisoEstoque.java`,
+  `service/{AvisoEstoqueService,ReposicaoEstoqueEvent}.java`, `controller/AvisoEstoqueController.java`, `ProdutoService`
+  (dispara o evento), `detalhes.html`, `site.css` (`v=20261206-aviseme`). Teste: `AvisoEstoqueTests`.
+
 - 2026-12-06 — Melhorias de catálogo e painel (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   (1) selo do produto calculado ("Novo" nos primeiros 30 dias pelo `criado_em`, "+10/+50/+100 vendidos" pelo contador
   real; `Produto.getSeloStatus`), no lugar do texto fixo `pg.detalhes.status` (retirado do painel); `data.sql` preenche a
