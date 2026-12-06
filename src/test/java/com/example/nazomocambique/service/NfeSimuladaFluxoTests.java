@@ -142,7 +142,13 @@ class NfeSimuladaFluxoTests {
 				.andExpect(status().isOk()).andExpect(content().string(containsString("SEM VALOR FISCAL")));
 		mvc.perform(get("/pedido/" + pedidoId + "/nota-fiscal/danfe").with(user(login).roles("USUARIO")))
 				.andExpect(redirectedUrl("/pedido/" + pedidoId + "/nota-fiscal/simulada"));
-		mvc.perform(get("/pedido/" + pedidoId + "/nota-fiscal/simulada").with(user("outro@teste.com").roles("USUARIO")))
+		Usuario outro = new Usuario();
+		outro.setUsername("outro" + System.nanoTime() + "@teste.com");
+		outro.setNome("Outro Cliente");
+		outro.setRole("ROLE_USUARIO");
+		outro.setCpf(cpfFicticio());
+		usuarioRepository.save(outro);
+		mvc.perform(get("/pedido/" + pedidoId + "/nota-fiscal/simulada").with(user(outro.getUsername()).roles("USUARIO")))
 				.andExpect(status().is4xxClientError());
 		mvc.perform(get("/admin/pedidos/" + codigo + "/nota-fiscal/simulada").with(user(login).roles("USUARIO")))
 				.andExpect(status().is4xxClientError());
