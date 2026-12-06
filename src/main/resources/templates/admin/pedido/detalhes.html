@@ -130,6 +130,28 @@
                     </dl>
                 </section>
 
+                <section class="cadastro-form-box checkout-box" id="devolucao" th:if="${devolucoes != null and not #lists.isEmpty(devolucoes)}">
+                    <h2>Trocas e devoluções</h2>
+                    <div th:each="d : ${devolucoes}" class="adm-devolucao">
+                        <dl class="perfil-dados">
+                            <div><dt>Pedido em</dt><dd th:text="${d.criadaEmFormatado}">data</dd></div>
+                            <div><dt>Tipo</dt><dd th:text="${d.tipoRotulo}">Troca</dd></div>
+                            <div><dt>Situação</dt><dd th:text="${d.statusRotulo}">Em análise</dd></div>
+                            <div><dt>Motivo do cliente</dt><dd th:text="${d.motivo}">motivo</dd></div>
+                            <div th:if="${d.resposta != null}"><dt>Resposta</dt><dd th:text="${d.resposta}">resposta</dd></div>
+                        </dl>
+                        <form th:if="${d.aberta}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/devolucao/' + ${d.id}}" method="post">
+                            <label class="adm-rotulo" th:for="${'resp' + d.id}">Resposta ao cliente</label>
+                            <textarea th:id="${'resp' + d.id}" name="resposta" class="adm-campo" rows="2" maxlength="500"
+                                      placeholder="Ex.: aprovado; envie a peça pelos Correios com o código ..."></textarea>
+                            <p class="adm-ajuda">Para devolver o dinheiro, depois de receber a peça cancele o pedido (o estoque volta e o estorno é pedido ao Asaas).</p>
+                            <button type="submit" name="status" value="APROVADA" class="adm-btn" th:if="${d.status == 'ABERTA'}">Aprovar</button>
+                            <button type="submit" name="status" value="CONCLUIDA" class="adm-btn">Concluir</button>
+                            <button type="submit" name="status" value="RECUSADA" class="adm-btn adm-btn-sec">Recusar</button>
+                        </form>
+                    </div>
+                </section>
+
                 <section class="cadastro-form-box checkout-box" id="nota-fiscal">
                     <h2>Nota fiscal (NF-e)</h2>
                     <p class="adm-ajuda" th:if="${fiscal.homologacao and fiscal.ligado}">Ambiente de HOMOLOGAÇÃO: as notas não têm valor fiscal.</p>

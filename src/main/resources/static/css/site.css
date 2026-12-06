@@ -6674,3 +6674,7 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .ns-totais { margin-top: 8px !important; text-align: right; }
 .ns-aviso { position: relative; margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 @media (max-width: 600px) { .ns-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ns-folha { margin: 0; border-width: 0; } }
+
+/* Trocas e devoluções no pedido do admin: separa uma solicitação da outra */
+.adm-devolucao + .adm-devolucao { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--borda, #e5e5e5); }
+.adm-devolucao form .adm-btn { margin-top: 8px; margin-right: 6px; }

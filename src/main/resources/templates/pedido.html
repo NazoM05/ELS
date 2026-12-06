@@ -161,6 +161,29 @@
                     </dl>
                 </section>
 
+                <section class="cadastro-form-box checkout-box" id="devolucao"
+                         th:if="${devolucoes != null and (not #lists.isEmpty(devolucoes) or not #lists.isEmpty(opcoesDevolucao))}">
+                    <h2>Troca ou devolução</h2>
+                    <div th:if="${devolucaoSucesso != null}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${devolucaoSucesso}">Ok</div>
+                    <div th:if="${devolucaoErro != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert" th:text="${devolucaoErro}">Erro</div>
+                    <dl class="perfil-dados" th:each="d : ${devolucoes}">
+                        <div><dt th:text="${d.criadaEmFormatado}">data</dt><dd th:text="${d.tipoRotulo}">Troca</dd></div>
+                        <div><dt>Situação</dt><dd th:text="${d.statusRotulo}">Em análise</dd></div>
+                        <div th:if="${d.resposta != null}"><dt>Resposta da loja</dt><dd th:text="${d.resposta}">resposta</dd></div>
+                    </dl>
+                    <form th:if="${not #lists.isEmpty(opcoesDevolucao)}" th:action="@{'/pedido/' + ${pedido.id} + '/devolucao'}" method="post">
+                        <label class="adm-rotulo" for="tipoDevolucao">O que você precisa?</label>
+                        <select id="tipoDevolucao" name="tipo" class="adm-campo" required>
+                            <option th:each="o : ${opcoesDevolucao}" th:value="${o.tipo()}" th:text="${o.rotulo() + ' (até ' + o.ateFormatado + ')'}">Troca</option>
+                        </select>
+                        <label class="adm-rotulo" for="motivoDevolucao">Conte o que aconteceu</label>
+                        <textarea id="motivoDevolucao" name="motivo" class="adm-campo" rows="3" minlength="10" maxlength="500" required
+                                  placeholder="Ex.: a camiseta ficou grande, quero trocar pelo tamanho M."></textarea>
+                        <p class="adm-ajuda">A peça deve estar sem uso, sem lavagem e com etiqueta. Veja a página Trocas e Devoluções.</p>
+                        <button type="submit" class="adm-btn">Enviar solicitação</button>
+                    </form>
+                </section>
+
                 <section class="cadastro-form-box checkout-box" th:if="${notaFiscalDisponivel}">
                     <h2>Nota fiscal</h2>
                     <a class="adm-btn adm-btn-sec" th:href="@{'/pedido/' + ${pedido.id} + '/nota-fiscal/danfe'}"

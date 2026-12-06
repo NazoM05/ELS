@@ -55,6 +55,9 @@ public class CheckoutController {
 	private final CartaoSalvoService cartaoSalvoService;
 	private final EnderecoService enderecoService;
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.DevolucaoService devolucaoService;
+
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
 			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
 			com.example.nazomocambique.service.NotaFiscalService notaFiscalService, CartaoSalvoService cartaoSalvoService,
@@ -229,6 +232,10 @@ public class CheckoutController {
 		model.addAttribute("pixQrImagem", qrImagem);
 		model.addAttribute("notaFiscalDisponivel", notaFiscalService.doCliente(id, usuario.getId())
 				.map(n -> n.getUrlDanfe() != null && !n.getUrlDanfe().isBlank()).orElse(false));
+		if (devolucaoService != null) {
+			model.addAttribute("devolucoes", devolucaoService.doPedido(id));
+			model.addAttribute("opcoesDevolucao", devolucaoService.opcoes(id, usuario.getId()));
+		}
 		// QR Code Pix estático com o total do pedido. Com o Asaas ligado vale o Pix do gateway (confirmação automática).
 		return "pedido";
 	}
@@ -289,6 +296,20 @@ public class CheckoutController {
 			redirect.addFlashAttribute("cartaoMensagem", e.getMessage());
 			return "redirect:/pedido/" + id + "?pagamento=erro";
 		}
+	}
+
+	/** Cliente pede troca, desistência ou defeito de um pedido entregue. */
+	@PostMapping("/pedido/{id}/devolucao")
+	public String solicitarDevolucao(@PathVariable Long id, @RequestParam(defaultValue = "") String tipo,
+			@RequestParam(defaultValue = "") String motivo, Principal principal, RedirectAttributes redirect) {
+		Usuario usuario = usuarioLogado(principal);
+		try {
+			devolucaoService.solicitar(id, usuario.getId(), tipo, motivo);
+			redirect.addFlashAttribute("devolucaoSucesso", "Solicitação enviada. A equipe responde por aqui e por e-mail.");
+		} catch (com.example.nazomocambique.service.DevolucaoService.DevolucaoException e) {
+			redirect.addFlashAttribute("devolucaoErro", e.getMessage());
+		}
+		return "redirect:/pedido/" + id + "#devolucao";
 	}
 
 	/** IP do comprador, exigido pelo Asaas no pagamento com cartão (antifraude). Atrás de proxy usa X-Forwarded-For. */

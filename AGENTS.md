@@ -284,12 +284,12 @@ e auditáveis. Não afirmar que dinheiro foi devolvido apenas porque a solicita�
 Status geral: `⬜ NÃO INICIADO`
 
 - [ ] Formalizar máquina de estados de pedido e transições permitidas.
-- [ ] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente.
+- [x] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente (trava pessimista por produto, ordem por id; teste em 2026-12-05).
 - [ ] Registrar histórico imutável de mudanças de status e responsável.
 - [ ] Revisar separação, embalagem, despacho, código de rastreio e confirmação de entrega.
 - [ ] Tratar falhas e indisponibilidade dos Correios sem perder o pedido.
-- [ ] Implementar cancelamento/troca/devolução conforme política comercial.
-- [ ] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas.
+- [x] Implementar cancelamento/troca/devolução conforme política comercial (2026-12-05, `DevolucaoService`).
+- [x] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas (2026-12-05: `EstoqueConcorrenciaTests`, `GestaoPedidoServiceTests`).
 
 Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e transições protegidas.
 
@@ -297,7 +297,7 @@ Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e tra
 Status geral: `⬜ NÃO INICIADO`
 
 - [ ] Consolidar painel do cliente com pedidos, status, endereços e dados de conta. (Endereços: feito em 2026-12-04, ver registro.)
-- [ ] Implementar favoritos/lista de desejos.
+- [x] Implementar favoritos/lista de desejos (já existia: coração nos cards e página /favoritos, salvo no navegador; conferido em 2026-12-05).
 - [ ] Melhorar busca, filtros, ordenação e paginação do catálogo.
 - [ ] Revisar página de produto: galeria, variações/tamanhos, disponibilidade e guia de medidas.
 - [ ] Simplificar checkout e apresentar resumo transparente de frete, descontos e cashback.
@@ -514,6 +514,14 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-05 — Trocas e devoluções pelo site e regras de etapa (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  cliente pede troca (30 dias), desistência (7) ou defeito (90) na tela do pedido ENTREGUE, prazo contado da data em que o
+  pedido foi marcado como entregue, uma solicitação em andamento por vez; a equipe aprova, recusa (com explicação) ou
+  conclui na tela do pedido do admin; o reembolso continua sendo feito cancelando o pedido. Tabela `solicitacao_devolucao`
+  (`SQL-PRODUCAO.sql`, `db/migration/V4`). Arquivos: `model/SolicitacaoDevolucao.java`, `service/DevolucaoService.java`,
+  `repository/SolicitacaoDevolucaoRepository.java`, `CheckoutController`, `AdminPedidoController`, `pedido.html`,
+  `admin/pedido/detalhes.html`, `site.css` (`v=20261205-devol1`). Teste: `DevolucaoServiceTests`.
 
 - 2026-12-05 — Frete grátis e frete fixo editáveis (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   Configurações > Frete e entrega ganhou o bloco "Frete grátis e frete fixo" (mínimo no Sul, nos demais estados e frete fixo),

@@ -115,3 +115,16 @@ create index if not exists idx_pedido_asaas_payment_id on pedido (asaas_payment_
 alter table pedido add column if not exists estorno_status varchar(20);
 alter table pedido add column if not exists estorno_tentativas integer;
 alter table pedido add column if not exists estorno_proxima_em timestamp;
+
+-- 2026-12-05: trocas e devoluções (mesmo conteúdo de db/migration/V4). Idempotente.
+create table if not exists solicitacao_devolucao (
+    id bigserial primary key,
+    pedido_id bigint not null references pedido(id),
+    tipo varchar(20) not null,
+    motivo varchar(500) not null,
+    status varchar(20) not null,
+    resposta varchar(500),
+    criada_em timestamp,
+    atualizada_em timestamp
+);
+create index if not exists idx_solicitacao_devolucao_pedido on solicitacao_devolucao (pedido_id);
