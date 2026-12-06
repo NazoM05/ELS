@@ -33,6 +33,7 @@
 
                 <p class="login-erro" th:if="${param.error}" role="alert" th:text="${txt['pg.login.erro']}">E-mail ou senha incorretos.</p>
                 <p class="login-info" th:if="${param.logout}">Você saiu da sua conta.</p>
+                <p class="login-erro" th:if="${param.bloqueado}" role="alert">Muitas tentativas com senha errada. Aguarde 15 minutos ou use "Esqueci minha senha".</p>
                 <p class="login-erro" th:if="${param.desativada}" role="alert">Esta conta foi desativada. Fale com a loja se achar que é um engano.</p>
                 <p class="login-info" th:if="${param.perfil}">O perfil da sua conta foi alterado. Entre novamente.</p>
                 <p class="login-info" th:if="${param.email}">O e-mail de acesso da sua conta foi alterado pela loja. Entre com o novo e-mail.</p>

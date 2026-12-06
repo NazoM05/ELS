@@ -188,7 +188,7 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
 - [x] Recuperação de senha: limite de erros somado entre códigos (10/hora), máximo de 3 códigos por hora por conta,
       linha do código travada contra requisições simultâneas e conta desativada sem redefinição (item novo, solicitado
       em 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`). Ver `docs/EMAIL-RECUPERACAO-SENHA.md`.
-- [ ] Recuperação de senha: limite por IP (exige ler o IP real atrás do proxy do Render; decisão pendente).
+- [x] Recuperação de senha: limite por IP (2026-12-05, `LimiteRecuperacaoSenhaFilter`; IP forjável via X-Forwarded-For, o limite por conta no banco segue sendo a barreira principal).
 - [x] Criar perfil PostgreSQL de produção com credenciais por ambiente e validação do schema.
 - [x] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas. (2026-12-04: suíte inteira verde no CI, 434 testes.)
 - [ ] Revisar autorização por papel em todas as rotas administrativas e de cliente.
@@ -211,14 +211,14 @@ Não marcar a fase como concluída antes da execução dos testes.
 ### Fase 2 — Banco de dados, migrações e persistência de produção
 Status geral: `⬜ NÃO INICIADO` (revisão parcial em 2026-12-01: itens marcados abaixo; migração versionada continua pendente)
 
-- [ ] Adotar Flyway ou Liquibase (escolher uma ferramenta e documentar a decisão).
+- [x] Adotar Flyway ou Liquibase: Flyway, desligado por padrão, decisão em `docs/BANCO-DE-DADOS.md` (2026-12-05).
 - [ ] Criar migração inicial reproduzível para PostgreSQL, incluindo constraints e índices.
 - [ ] Converter/revisar dados iniciais atualmente específicos do H2 (`data.sql`) para estratégia
       compatível com desenvolvimento, testes e produção.
 - [ ] Definir estratégia segura para dados de demonstração versus dados reais.
 - [ ] Validar chaves estrangeiras, unicidade, precisão monetária e timestamps/timezone.
 - [ ] Testar instalação do banco do zero e atualização a partir de uma versão anterior.
-- [ ] Documentar backup, retenção, restauração e teste periódico de recuperação.
+- [x] Documentar backup, retenção, restauração e teste periódico de recuperação (`docs/BANCO-DE-DADOS.md`, 2026-12-05).
 - [x] Revisão de 2026-12-01: `SQL-PRODUCAO.sql` não trazia `asaas_invoice_url` e `asaas_bank_slip_url` (só estavam em
       `sql/asaas-cartao-boleto-postgresql.sql`); quem rodasse apenas o arquivo principal subia com `ddl-auto=validate` e o
       Hibernate recusava o schema. Colunas incluídas (idempotentes). `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (nenhum PostgreSQL
@@ -514,6 +514,18 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
   (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
   `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-05 — Auditoria de segurança e prévia de compartilhamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) limite por IP na recuperação de senha (10 pedidos/h, 20 redefinições/h) e no webhook (20 tokens errados em 10 min → 429),
+  `LimitadorTentativas`; (2) login: 10 senhas erradas por conta em 15 min bloqueiam a conta temporariamente (chave = e-mail, não
+  depende do IP) + 50/IP; (3) cabeçalhos: CSP mínima (`object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`),
+  Referrer-Policy e Permissions-Policy; cookie de sessão `Secure`/`HttpOnly`/`SameSite=Lax` em `render` e `prod`; (4) pedido pago
+  não volta para "Aguardando pagamento" e a tela de separação recusa pedido não pago; (5) teste de concorrência de estoque;
+  (6) Flyway desligado por padrão com baseline, índice de `asaas_payment_id`, `docs/BANCO-DE-DADOS.md`; (7) og:image com a logo
+  centralizada (`static/brand/og-image.png`, 1200×630) e `siteBaseUrl` global. Limitação conhecida: o IP vem de
+  `getRemoteAddr()` com `forward-headers-strategy=framework`, que usa o primeiro X-Forwarded-For (forjável); por isso os limites
+  que importam são por conta (login, recuperação no banco). Testes: `LimiteTentativasIpTests`, `LimitadorTentativasTests`,
+  `EstoqueConcorrenciaTests`, `PreviaCompartilhamentoTests`, `GestaoPedidoServiceTests.pagamentoConfirmadoNaoVoltaParaAguardando`.
 
 - 2026-12-05 — NF-e simulada para projeto de curso (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   `FISCAL_AMBIENTE=simulado` + `FISCAL_ENABLED=true` gera nota fictícia (série SIM, chave começando em `00`) sem CNPJ, token nem

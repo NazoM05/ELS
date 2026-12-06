@@ -136,6 +136,14 @@ class GestaoPedidoServiceTests {
 	}
 
 	@Test
+	void pagamentoConfirmadoNaoVoltaParaAguardando() {
+		Pedido p = vender(1);
+		gestao.atualizar(p.getCodigo(), StatusPedido.PAGO, null, null, "Ana");
+		assertThrows(AtualizacaoPedidoException.class,
+				() -> gestao.atualizar(p.getCodigo(), StatusPedido.AGUARDANDO_PAGAMENTO, null, null, "Ana"));
+	}
+
+	@Test
 	void rastreioComCaracteresEstranhosERecusado() {
 		Pedido p = vender(1);
 		assertThrows(AtualizacaoPedidoException.class,

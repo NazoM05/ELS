@@ -101,6 +101,10 @@ public class GestaoPedidoService {
 		if (atual == StatusPedido.CANCELADO && novoStatus != StatusPedido.CANCELADO) {
 			throw new AtualizacaoPedidoException("Pedido cancelado não pode voltar para outra etapa (o estoque já foi devolvido).");
 		}
+		if (novoStatus == StatusPedido.AGUARDANDO_PAGAMENTO && atual != StatusPedido.AGUARDANDO_PAGAMENTO) {
+			// Pagamento confirmado não "volta": o cashback já foi creditado e a nota pode ter sido emitida. Se foi engano, cancele.
+			throw new AtualizacaoPedidoException("Pedido com pagamento confirmado não volta para \"Aguardando pagamento\". Se foi engano, cancele o pedido.");
+		}
 
 		boolean mudouStatus = novoStatus != atual;
 		String rastreioAtual = pedido.getCodigoRastreio() == null ? "" : pedido.getCodigoRastreio();
