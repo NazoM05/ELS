@@ -99,6 +99,8 @@ public class SecurityConfig {
 		.addFilterBefore(new AsaasWebhookTokenFilter(asaasProps), CsrfFilter.class)
 		.addFilterBefore(new LimiteRecuperacaoSenhaFilter(), CsrfFilter.class)
 		.addFilterBefore(limiteLogin, CsrfFilter.class)
+		// Token CSRF (e sessão) criados antes de montar a página: ver CsrfAntecipadoFilter
+		.addFilterAfter(new CsrfAntecipadoFilter(), CsrfFilter.class)
 		// Conta desativada pelo admin perde a sessão aberta (antes da checagem de permissões)
 		.addFilterBefore(new ContaAtivaFilter(usuarioRepository), AuthorizationFilter.class)
 		.authorizeHttpRequests(auth -> auth 
