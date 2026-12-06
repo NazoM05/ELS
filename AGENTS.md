@@ -543,6 +543,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   para abrir as páginas de erro a qualquer hora. Teste `PreviaErroTests`.
   Páginas de erro compactas (`<main class="... pagina-erro">`): mascote com altura pela janela e textos menores,
   para caber sem rolar (conferido em 1366×768, 1440×900 e 390×844). `site.css` `v=20261206-erros`.
+  Depois: página do erro 400 (`templates/error/400.html`), mascote entalado na casinha (`static/img/mascote-entalado.png`),
+  "Eita, esse pedido entalou na porta!"; prévia em `/admin/previa-erro/400`.
 
 - 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
   Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
