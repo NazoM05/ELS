@@ -140,14 +140,16 @@
                             <div><dt>Motivo do cliente</dt><dd th:text="${d.motivo}">motivo</dd></div>
                             <div th:if="${d.resposta != null}"><dt>Resposta</dt><dd th:text="${d.resposta}">resposta</dd></div>
                         </dl>
-                        <form th:if="${d.aberta}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/devolucao/' + ${d.id}}" method="post">
+                        <form th:if="${d.aberta}" th:action="@{'/admin/pedidos/' + ${pedido.codigo} + '/devolucao/' + ${d.id}}" method="post" class="pedido-admin-campos">
                             <label class="adm-rotulo" th:for="${'resp' + d.id}">Resposta ao cliente</label>
                             <textarea th:id="${'resp' + d.id}" name="resposta" class="adm-campo" rows="2" maxlength="500"
                                       placeholder="Ex.: aprovado; envie a peça pelos Correios com o código ..."></textarea>
                             <p class="adm-ajuda">Para devolver o dinheiro, depois de receber a peça cancele o pedido (o estoque volta e o estorno é pedido ao Asaas).</p>
-                            <button type="submit" name="status" value="APROVADA" class="adm-btn" th:if="${d.status == 'ABERTA'}">Aprovar</button>
-                            <button type="submit" name="status" value="CONCLUIDA" class="adm-btn">Concluir</button>
-                            <button type="submit" name="status" value="RECUSADA" class="adm-btn adm-btn-sec">Recusar</button>
+                            <div class="adm-devolucao-acoes">
+                                <button type="submit" name="status" value="APROVADA" class="btn-comprar adm-btn" th:if="${d.status == 'ABERTA'}">Aprovar</button>
+                                <button type="submit" name="status" value="CONCLUIDA" class="btn-comprar adm-btn">Concluir</button>
+                                <button type="submit" name="status" value="RECUSADA" class="adm-btn adm-btn-sec">Recusar</button>
+                            </div>
                         </form>
                     </div>
                 </section>
