@@ -29,6 +29,7 @@ import lombok.Setter;
  * item no momento da compra, então editar o produto depois não altera pedidos antigos.
  */
 @Entity
+@jakarta.persistence.Table(name = "pedido", indexes = @jakarta.persistence.Index(name = "idx_pedido_asaas_payment_id", columnList = "asaas_payment_id"))
 @Getter
 @Setter
 public class Pedido {

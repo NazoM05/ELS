@@ -107,3 +107,6 @@ CREATE TABLE IF NOT EXISTS configuracao_email (
     pedido_entregue BOOLEAN NOT NULL,
     pedido_cancelado BOOLEAN NOT NULL
 );
+
+-- 2026-12-05: índice da sincronização de pagamentos (mesmo conteúdo de db/migration/V2). Idempotente.
+create index if not exists idx_pedido_asaas_payment_id on pedido (asaas_payment_id);
