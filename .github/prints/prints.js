@@ -297,7 +297,13 @@ async function enviar(page, seletorForm) {
     await vp.locator('.busca-corrigida').scrollIntoViewIfNeeded().catch(() => {});
     await vp.evaluate(() => window.scrollBy(0, -120)); await vp.waitForTimeout(600);
     await vp.screenshot({ path: `${OUT}/45-busca-corrigida.png` });
-    await shot(vp, '46-erro-404-real', '/pagina-que-nao-existe', { espera: 800 });
+    const r404 = await vp.goto(BASE + '/pagina-que-nao-existe');
+    const h404 = await r404.text();
+    log('404 status', r404.status(), 'ctype', r404.headers()['content-type'], 'csp', r404.headers()['content-security-policy']);
+    log('404 head', h404.slice(0, 2500).replace(/\s+/g, ' '));
+    const css = await vp.evaluate(() => Array.from(document.styleSheets).map(s => s.href + ' regras=' + (() => { try { return s.cssRules.length; } catch (e) { return 'x'; } })()));
+    log('404 folhas', JSON.stringify(css));
+        await shot(vp, '46-erro-404-real', '/pagina-que-nao-existe', { espera: 800 });
     await vp.goto(BASE + '/home?busca=Nature Cards');
     const ln = await vp.locator('a[href^="/detalhes/"]').first().getAttribute('href').catch(() => null);
     if (ln) {
