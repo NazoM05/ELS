@@ -96,7 +96,7 @@ SELECT u.id, NULL, u.cep, u.endereco, u.numero, u.complemento, u.bairro, u.cidad
 -- Atenção: pedido.pix_qr_base64 deixou de ser @Lob na entidade e passou a VARCHAR(100000). Se no seu banco de
 -- produção a coluna for do tipo "oid", converta com lo_get antes de publicar (não converta com ::text, perde o conteúdo).
 
--- Chave liga/desliga dos e-mails de pedido (Admin > Pix, Cashback e e-mails). Sem a linha, os e-mails ficam DESLIGADOS.
+-- Chave liga/desliga dos e-mails de pedido (Admin > Pix, Cashback e e-mails). Sem a linha, os e-mails ficam LIGADOS (só saem se o SMTP estiver configurado).
 -- Executar antes de publicar a versão no perfil prod (ddl-auto=validate). Pode rodar mais de uma vez.
 CREATE TABLE IF NOT EXISTS configuracao_email (
     id BIGINT PRIMARY KEY,

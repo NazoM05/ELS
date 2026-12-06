@@ -43,9 +43,12 @@ class NotificacaoPedidoTests {
 	// ---------------------------------------------------------------- chave
 
 	@Test
-	void comecaDesligadaENaoEnviaNada() {
+	void comecaLigadaMasSoNasEtapasQueGeramAviso() {
 		ConfiguracaoEmail c = new ConfiguracaoEmail();
-		assertFalse(c.isAtivo());
+		assertTrue(c.isAtivo());
+		assertTrue(c.enviaPara(StatusPedido.PAGO));
+		assertFalse(c.enviaPara(StatusPedido.EM_SEPARACAO));
+		c.setAtivo(false);
 		for (StatusPedido s : StatusPedido.values()) assertFalse(c.enviaPara(s), s.name());
 	}
 
@@ -131,5 +134,73 @@ class NotificacaoPedidoTests {
 			MensagemEmail m = EmailPedidoTemplate.montar(p, s, "cliente@teste.com", "").orElseThrow();
 			assertTrue(m.assunto().endsWith("Estilo London Store"), s.name());
 		}
+	}
+
+	// ---------------------------------------------------------------- compra confirmada e DANFE simplificada
+
+	private static final String CHAVE = "35261112345678000199550010000001231000001230";
+
+	@Test
+	void compraConfirmadaAgradeceEListaOsItens() {
+		Pedido p = pedido("Maria da Silva", "Camiseta Vice City");
+		MensagemEmail m = EmailPedidoTemplate.montar(p, StatusPedido.PAGO, "cliente@teste.com", "").orElseThrow();
+		assertTrue(m.assunto().startsWith("Compra confirmada"));
+		for (String corpo : new String[] { m.texto(), m.html() }) {
+			assertTrue(corpo.contains("Obrigado pela sua compra") || corpo.contains("agradecemos"), "agradecimento");
+			assertTrue(corpo.contains("Camiseta Vice City"), "item comprado");
+		}
+	}
+
+	@Test
+	void danfeSimplificadaSemNotaAvisaQueAindaEstaSendoEmitidaESemInventarNumero() {
+		Pedido p = pedido("Maria", "Camiseta");
+		var danfe = EmailPedidoTemplate.DanfeResumo.semNota(true, false, "12345678000199");
+		MensagemEmail m = EmailPedidoTemplate.montar(p, StatusPedido.PAGO, "cliente@teste.com", "", danfe).orElseThrow();
+		assertTrue(m.html().contains("DANFE SIMPLIFICADA"));
+		assertTrue(m.html().contains("12.345.678/0001-99"), "CNPJ formatado");
+		assertTrue(m.html().contains("ainda está sendo emitida"));
+		assertFalse(m.html().contains("Chave de acesso"));
+		assertTrue(m.texto().contains("ainda está sendo emitida"));
+	}
+
+	@Test
+	void danfeSimplificadaComNotaAutorizadaMostraNumeroChaveELink() {
+		Pedido p = pedido("Maria", "Camiseta");
+		var danfe = new EmailPedidoTemplate.DanfeResumo(true, false, "12345678000199", true, "123", "1", CHAVE,
+				"https://provedor.exemplo/danfe.pdf", "05/12/2026 às 21:00");
+		MensagemEmail m = EmailPedidoTemplate.montarNota(p, "cliente@teste.com", "", danfe).orElseThrow();
+		assertTrue(m.assunto().startsWith("Sua nota fiscal"));
+		assertTrue(m.html().contains("NF-e nº 123"));
+		assertTrue(m.html().contains("3526 1112 3456 7800 0199 5500 1000 0001 2310 0000 1230"), "chave em grupos de 4");
+		assertTrue(m.html().contains("https://provedor.exemplo/danfe.pdf"));
+		assertTrue(m.texto().contains("Chave de acesso: 3526 1112"));
+		assertFalse(m.html().contains("ainda está sendo emitida"));
+	}
+
+	@Test
+	void semIntegracaoFiscalVirajSoResumoDaCompraENaoPrometeNota() {
+		Pedido p = pedido("Maria", "Camiseta");
+		var danfe = EmailPedidoTemplate.DanfeResumo.semNota(false, true, "");
+		MensagemEmail m = EmailPedidoTemplate.montar(p, StatusPedido.PAGO, "cliente@teste.com", "", danfe).orElseThrow();
+		assertTrue(m.html().contains("RESUMO DA COMPRA"));
+		assertFalse(m.html().contains("DANFE"));
+		assertFalse(m.html().contains("nota fiscal"));
+	}
+
+	@Test
+	void danfeSoApareceNoEmailDeCompraConfirmada() {
+		Pedido p = pedido("Maria", "Camiseta");
+		var danfe = EmailPedidoTemplate.DanfeResumo.semNota(true, false, "12345678000199");
+		assertFalse(EmailPedidoTemplate.montar(p, StatusPedido.ENVIADO, "cliente@teste.com", "", danfe).orElseThrow()
+				.html().contains("DANFE SIMPLIFICADA"));
+	}
+
+	@Test
+	void nomeComHtmlNaoViraTagNaDanfe() {
+		Pedido p = pedido("<script>x</script>", "<b>Camiseta</b>");
+		var danfe = EmailPedidoTemplate.DanfeResumo.semNota(true, false, "");
+		MensagemEmail m = EmailPedidoTemplate.montar(p, StatusPedido.PAGO, "cliente@teste.com", "", danfe).orElseThrow();
+		assertFalse(m.html().contains("<script>"));
+		assertFalse(m.html().contains("<b>Camiseta"));
 	}
 }

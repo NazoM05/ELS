@@ -11,10 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.example.nazomocambique.config.FiscalProperties;
 import com.example.nazomocambique.model.ConfiguracaoEmail;
+import com.example.nazomocambique.model.NotaFiscal;
 import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.StatusPedido;
 import com.example.nazomocambique.repository.ConfiguracaoEmailRepository;
+import com.example.nazomocambique.repository.NotaFiscalRepository;
 import com.example.nazomocambique.repository.PedidoRepository;
 
 /**
@@ -31,13 +34,18 @@ public class NotificacaoPedidoService {
 	private final ConfiguracaoEmailRepository configuracoes;
 	private final PedidoRepository pedidos;
 	private final EnvioEmail envio;
+	private final NotaFiscalRepository notas;
+	private final FiscalProperties fiscal;
 	private final String urlBase;
 
 	public NotificacaoPedidoService(ConfiguracaoEmailRepository configuracoes, PedidoRepository pedidos, EnvioEmail envio,
+			NotaFiscalRepository notas, FiscalProperties fiscal,
 			@Value("${app.url-publica:${RENDER_EXTERNAL_URL:}}") String urlBase) {
 		this.configuracoes = configuracoes;
 		this.pedidos = pedidos;
 		this.envio = envio;
+		this.notas = notas;
+		this.fiscal = fiscal;
 		this.urlBase = urlBase == null ? "" : urlBase.trim();
 	}
 
@@ -60,12 +68,51 @@ public class NotificacaoPedidoService {
 		}
 	}
 
+	/** A NF-e foi autorizada: manda ao cliente a DANFE simplificada com número e chave (mesma chave "pagamento confirmado"). */
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+	@Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
+	public void aoAutorizarNota(NotaFiscalAutorizadaEvent evento) {
+		try {
+			ConfiguracaoEmail cfg = configuracao();
+			if (!cfg.enviaPara(StatusPedido.PAGO) || !envio.configurado()) return;
+			Optional<Pedido> pedido = pedidos.findById(evento.pedidoId());
+			Optional<NotaFiscal> nota = notas.findByPedidoId(evento.pedidoId());
+			if (pedido.isEmpty() || nota.isEmpty() || !nota.get().isAutorizada()) return;
+			montarNota(pedido.get(), nota.get()).ifPresent(envio::enviar);
+		} catch (RuntimeException e) {
+			LOG.warn("E-mail da nota do pedido {} não preparado: {}: {}", evento.pedidoId(), e.getClass().getSimpleName(), e.getMessage());
+		}
+	}
+
+	Optional<MensagemEmail> montarNota(Pedido pedido, NotaFiscal nota) {
+		String destino = destinoDe(pedido);
+		if (destino == null) return Optional.empty();
+		return EmailPedidoTemplate.montarNota(pedido, destino, urlBase, danfeDe(nota));
+	}
+
+	/** Resumo fiscal para o bloco "DANFE simplificada": com a nota, se houver; sem ela, só o aviso de que está sendo emitida. */
+	EmailPedidoTemplate.DanfeResumo danfeDe(NotaFiscal nota) {
+		boolean ligado = fiscal.configurado();
+		boolean homologacao = !"producao".equalsIgnoreCase(fiscal.ambiente());
+		if (nota == null || !nota.isAutorizada()) {
+			return EmailPedidoTemplate.DanfeResumo.semNota(ligado, homologacao, fiscal.cnpjEmitente());
+		}
+		return new EmailPedidoTemplate.DanfeResumo(ligado, homologacao, fiscal.cnpjEmitente(), true, nota.getNumero(),
+				nota.getSerie(), nota.getChaveAcesso(), nota.getUrlDanfe(), nota.getAutorizadaEmFormatado());
+	}
+
+	private static String destinoDe(Pedido pedido) {
+		var u = pedido.getUsuario();
+		if (u == null) return null;
+		String destino = u.getEmail() == null || u.getEmail().isBlank() ? u.getUsername() : u.getEmail();
+		return destino == null || !destino.contains("@") ? null : destino;
+	}
+
 	/** Monta a mensagem do pedido para a etapa (vazio se a etapa não gera e-mail ou o cliente não tem e-mail). */
 	Optional<MensagemEmail> montar(Pedido pedido, StatusPedido status) {
-		var u = pedido.getUsuario();
-		if (u == null) return Optional.empty();
-		String destino = u.getEmail() == null || u.getEmail().isBlank() ? u.getUsername() : u.getEmail();
-		if (destino == null || !destino.contains("@")) return Optional.empty();
-		return EmailPedidoTemplate.montar(pedido, status, destino, urlBase);
+		String destino = destinoDe(pedido);
+		if (destino == null) return Optional.empty();
+		NotaFiscal nota = pedido.getId() == null ? null : notas.findByPedidoId(pedido.getId()).orElse(null);
+		return EmailPedidoTemplate.montar(pedido, status, destino, urlBase, danfeDe(nota));
 	}
 }

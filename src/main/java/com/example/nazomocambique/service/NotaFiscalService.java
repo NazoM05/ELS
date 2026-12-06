@@ -43,6 +43,8 @@ public class NotaFiscalService {
 	private final PedidoRepository pedidoRepository;
 	private final NotaFiscalRepository notaRepository;
 	private final TransactionTemplate tx;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private org.springframework.context.ApplicationEventPublisher eventos;
 
 	public NotaFiscalService(FiscalProperties props, EmissorNotaFiscal emissor, PedidoRepository pedidoRepository,
 			NotaFiscalRepository notaRepository, PlatformTransactionManager transactionManager) {
@@ -264,6 +266,8 @@ public class NotaFiscalService {
 		n.setMensagem(r.mensagem().isEmpty() ? null : limitar(r.mensagem(), 500));
 		if (r.status() == StatusNotaFiscal.AUTORIZADA && n.getAutorizadaEm() == null) {
 			n.setAutorizadaEm(LocalDateTime.now());
+			// O e-mail só sai depois do commit (e uma única vez: autorizadaEm só é preenchida na primeira autorização)
+			if (eventos != null) eventos.publishEvent(new NotaFiscalAutorizadaEvent(n.getPedido().getId()));
 		}
 		if (r.status() == StatusNotaFiscal.CANCELADA && n.getCanceladaEm() == null) {
 			n.setCanceladaEm(LocalDateTime.now());

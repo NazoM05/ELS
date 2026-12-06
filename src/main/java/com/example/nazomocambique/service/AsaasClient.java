@@ -35,7 +35,7 @@ public class AsaasClient implements GatewayPagamento {
      * notificationDisabled=true: o Asaas deixa de mandar e-mail/SMS de cobrança e de pagamento confirmado, e quem avisa
      * o cliente é a própria loja (e-mails de pedido, ligados em Admin). Desligado por padrão.
      */
-    @org.springframework.beans.factory.annotation.Value("${asaas.desativar-notificacoes:false}")
+    @org.springframework.beans.factory.annotation.Value("${asaas.desativar-notificacoes:true}")
     private boolean desativarNotificacoes;
 
     /** Cliente que o Asaas acabou de devolver ainda recebe notificações? Então desliga (vale para clientes antigos). */
