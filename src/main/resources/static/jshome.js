@@ -431,3 +431,23 @@ if (searchForm && !buscaNoServidor) {
         atualizar();
     });
 })();
+
+// Filtros do catálogo: só um menu aberto por vez; fecha ao clicar fora ou com Esc
+(function () {
+    const menus = document.querySelectorAll('.filtro-drop');
+    if (!menus.length) return;
+    menus.forEach(function (m) {
+        m.addEventListener('toggle', function () {
+            if (m.open) menus.forEach(function (o) { if (o !== m) o.open = false; });
+        });
+    });
+    document.addEventListener('click', function (e) {
+        menus.forEach(function (m) { if (m.open && !m.contains(e.target)) m.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        menus.forEach(function (m) {
+            if (m.open) { m.open = false; m.querySelector('summary').focus(); }
+        });
+    });
+})();

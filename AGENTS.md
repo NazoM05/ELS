@@ -574,6 +574,12 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
   frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
   só quem ainda usa a foto antiga. WebP geradas.
+- 2026-12-06 — Filtros do catálogo modernizados (pedido do responsável, opção B com ícones; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  barra compacta com dois menus (`<details>`) "Gênero ▾" e "Categoria ▾"; cada opção continua sendo um rádio do
+  formulário de busca (escolher recarrega a lista, filtros na URL como antes); categorias com ícone de traço
+  (`fragmentos :: icone-categoria(c)`); filtros ativos viram etiquetas pretas com × (o × marca o "Todos" do grupo);
+  total de produtos e "Limpar filtros" à direita. Só um menu aberto por vez, fecha ao clicar fora ou com Esc
+  (`jshome.js` v=13). No celular os dois menus dividem a linha. `site.css` `v=20261206-filtros`.
 - 2026-12-06 — Novidades na home e paginação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   (1) carrossel "Novidades" na primeira página da home (sem busca/filtro) com os 15 produtos ativos fora do Outlet
   cadastrados mais recentemente (`criado_em` desc, depois id desc), de qualquer coleção; trilho com rolagem lateral e

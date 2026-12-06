@@ -226,7 +226,7 @@
     <th:block th:replace="~{fragments/fragmentos :: carrinho-drawer}"></th:block>
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=12)}"></script>
+    <script th:src="@{/jshome.js(v=13)}"></script>
     <script th:if="${asaasDisponivel and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'CARTAO'}"
             th:src="@{/js/cartao.js(v=1)}"></script>
     <script th:if="${asaasDisponivel and !pagamentoErro and pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pedido.formaPagamento.name() == 'BOLETO' and (pedido.asaasBankSlipUrl == null or #strings.isEmpty(pedido.asaasBankSlipUrl))}">
