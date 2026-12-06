@@ -85,8 +85,8 @@
                 </p>
 
                 <!-- Parcelamento calculado só quando o preço é numérico (BigDecimal, Double...) -->
-                <p class="parcelamento" th:if="${produto.preco instanceof T(java.lang.Number)}"
-                   th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal((produto.precoComDescontoOutlet) / 12, 1, 'POINT', 2, 'COMMA')}"></p>
+                <p class="parcelamento" th:if="${recursos.mostraParcelamento() and produto.preco instanceof T(java.lang.Number)}"
+                   th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal((produto.precoComDescontoOutlet) / recursos.parcelas(), 1, 'POINT', 2, 'COMMA')}"></p>
 
                 
             </div>

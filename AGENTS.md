@@ -532,6 +532,20 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
   o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
 
+- 2026-12-06 — Auditoria de Configurações x loja (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  cruzamento entre o que se edita no painel e o que a loja mostra. Corrigido: (1) textos com valores fixos que contradiziam
+  a regra salva: aviso e página do produto falavam "R$ 99/R$ 250" mesmo com outro frete grátis, e os cards diziam "Até 12x"
+  enquanto o aviso e o produto diziam "3x sem juros"; agora há marcadores `{freteSul}`, `{freteDemais}`, `{freteFixo}` e
+  `{parcelas}` (`service/TextosDinamicos.java`, aplicados no `AparenciaAdvice`) e o parcelamento anunciado é um campo em
+  Recursos (`Recursos.parcelas`, 1 a 12, padrão 3; 1 esconde cards e textos com `{parcelas}`). O checkout ainda não divide
+  a cobrança no Asaas (sem `installmentCount`); o número é só o anunciado. (2) Menu lateral e rodapé listavam coleções fixas
+  no código: agora vêm das campanhas no ar (`colecoesMenu`); campanha nova aparece e rascunho some. (3) 15 campos de texto
+  editáveis que não apareciam em lugar nenhum foram retirados; títulos e links do menu lateral e a faixa de vantagens do
+  produto passaram a ser editáveis. (4) Links do rodapé: WhatsApp e redes sociais apontavam para "#"; agora há número do
+  WhatsApp (vira wa.me) e endereços das redes (só https; vazio esconde o ícone). (5) Menu de Configurações ganhou "Em outras
+  telas" (Pix, Cashback, E-mails de pedido, prévia das páginas de erro). Testes: `TextosDinamicosTests`,
+  `ConfiguracoesCruzadasTests`. `site.css` `v=20261206-config`.
+
 - 2026-12-06 — Página do erro 404 (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): `templates/error/404.html`
   (o Spring Boot usa sozinho), no mesmo molde do acesso negado, com o mascote segurança confuso embaixo da placa
   (`static/img/mascote-perdido.png`) e o título "Opa, parece que perdemos o rastro...". CSS `.perdido-titulo`

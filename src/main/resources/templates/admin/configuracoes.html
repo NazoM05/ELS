@@ -55,6 +55,12 @@
                     <span class="config-contador" th:if="${i.alterados() > 0}" th:text="${i.alterados()}"
                           th:title="${i.alterados()} + ' alterado(s)'">2</span>
                 </a>
+                <!-- O que se configura em outras telas do painel, para não precisar procurar -->
+                <p class="config-menu-titulo">Em outras telas</p>
+                <a class="config-menu-externo" th:href="@{/admin/pix}">Pix (chave e QR Code)</a>
+                <a class="config-menu-externo" th:href="@{/admin/cashback}">Cashback</a>
+                <a class="config-menu-externo" th:href="@{/admin/comercial} + '#emails'">E-mails de pedido</a>
+                <a class="config-menu-externo" th:href="@{/admin/previa-erro/404}">Páginas de erro (prévia)</a>
             </nav>
 
             <div class="config-conteudo">
@@ -206,6 +212,9 @@
                         <!-- Textos -->
                         <fieldset class="config-bloco" th:if="${gruposTexto != null}">
                             <legend>Textos</legend>
+                            <p class="adm-ajuda config-marcadores">Marcadores que a loja troca pelo valor configurado:
+                                <code>{freteSul}</code>, <code>{freteDemais}</code> e <code>{freteFixo}</code> (Frete e entrega) e
+                                <code>{parcelas}</code> (Recursos e acessibilidade). Assim o texto acompanha a regra quando ela muda.</p>
                             <div class="config-grupo" th:each="g : ${gruposTexto}">
                                 <h3 th:text="${g.nome()}">Grupo</h3>
                                 <div class="config-campo" th:each="c : ${g.campos()}" th:classappend="${c.alterado()} ? 'alterado'">

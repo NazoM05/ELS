@@ -56,7 +56,7 @@ public class RecursosService {
 				bool(p, "carrossel", padrao.carrossel()), bool(p, "acessBotao", padrao.acessBotao()),
 				modos(p.getProperty("daltonismo")), bool(p, "audio", padrao.audio()),
 				bool(p, "contraste", padrao.contraste()), bool(p, "fonte", padrao.fonte()),
-				bool(p, "animacoes", padrao.animacoes()));
+				bool(p, "animacoes", padrao.animacoes()), inteiro(p, "parcelas", padrao.parcelas()));
 	}
 
 	public Recursos obter() {
@@ -66,7 +66,8 @@ public class RecursosService {
 	/** Salva tudo de uma vez. Modos de daltonismo desconhecidos são ignorados. */
 	public synchronized void salvar(Recursos novos) throws IOException {
 		Recursos limpo = new Recursos(novos.noturno(), novos.favoritos(), novos.carrossel(), novos.acessBotao(),
-				filtrarModos(novos.daltonismo()), novos.audio(), novos.contraste(), novos.fonte(), novos.animacoes());
+				filtrarModos(novos.daltonismo()), novos.audio(), novos.contraste(), novos.fonte(), novos.animacoes(),
+				novos.parcelas());
 		Properties p = new Properties();
 		p.setProperty("noturno", String.valueOf(limpo.noturno()));
 		p.setProperty("favoritos", String.valueOf(limpo.favoritos()));
@@ -77,6 +78,7 @@ public class RecursosService {
 		p.setProperty("contraste", String.valueOf(limpo.contraste()));
 		p.setProperty("fonte", String.valueOf(limpo.fonte()));
 		p.setProperty("animacoes", String.valueOf(limpo.animacoes()));
+		p.setProperty("parcelas", String.valueOf(limpo.parcelas()));
 		Files.createDirectories(arquivo.getParent());
 		try (Writer escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
 			p.store(escritor, "Recursos e acessibilidade (gerado pela tela Configuracoes)");
@@ -92,6 +94,15 @@ public class RecursosService {
 	private static boolean bool(Properties p, String chave, boolean padrao) {
 		String v = p.getProperty(chave);
 		return v == null ? padrao : Boolean.parseBoolean(v.trim());
+	}
+
+	private static int inteiro(Properties p, String chave, int padrao) {
+		try {
+			String v = p.getProperty(chave);
+			return v == null ? padrao : Integer.parseInt(v.trim());
+		} catch (NumberFormatException e) {
+			return padrao;
+		}
 	}
 
 	private static Set<String> modos(String csv) {

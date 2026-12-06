@@ -429,12 +429,23 @@ public class ConfiguracaoController {
 			@RequestParam(required = false) String acessBotao, @RequestParam(required = false) List<String> daltonismo,
 			@RequestParam(required = false) String audio, @RequestParam(required = false) String contraste,
 			@RequestParam(required = false) String fonte, @RequestParam(required = false) String animacoes,
-			RedirectAttributes redirect) {
+			@RequestParam(defaultValue = "3") String parcelas, RedirectAttributes redirect) {
 		try {
 			Set<String> modos = new HashSet<>(daltonismo == null ? List.<String>of() : daltonismo);
+			int vezes;
+			try {
+				vezes = Integer.parseInt(parcelas.trim());
+			} catch (NumberFormatException e) {
+				vezes = -1;
+			}
+			if (vezes < 1 || vezes > Recursos.PARCELAS_MAX) {
+				throw new IllegalArgumentException("Parcelamento: use um número de 1 a " + Recursos.PARCELAS_MAX + ".");
+			}
 			recursosService.salvar(new Recursos(noturno != null, favoritos != null, carrossel != null, acessBotao != null,
-					modos, audio != null, contraste != null, fonte != null, animacoes != null));
+					modos, audio != null, contraste != null, fonte != null, animacoes != null, vezes));
 			redirect.addFlashAttribute("sucesso", "Recursos salvos. As mudanças já valem para a loja.");
+		} catch (IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
 		} catch (Exception e) {
 			e.printStackTrace();
 			redirect.addFlashAttribute("erro", "Não foi possível salvar os recursos. Tente novamente.");
