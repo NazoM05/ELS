@@ -45,6 +45,22 @@ class NfePayloadBuilderTests {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
+	void descontoDeCupomEntraNaNotaEFechaOTotal() {
+		DadosNota base = dados("RS", "52998224725", new BigDecimal("10.00"), new BigDecimal("190.00"), BigDecimal.ZERO);
+		DadosNota d = new DadosNota(base.referencia(), base.emissao(), base.nome(), base.cpf(), base.telefone(), base.email(),
+				base.cep(), base.logradouro(), base.numero(), base.complemento(), base.bairro(), base.municipio(), base.uf(),
+				base.itens(), base.frete(), base.valorPago(), base.cashbackUsado(), base.forma(), new BigDecimal("20.00"));
+		assertTrue(NfePayloadBuilder.problemas(d, props("homologacao", "61091000")).isEmpty());
+		Map<String, Object> n = NfePayloadBuilder.montar(d, props("homologacao", "61091000"));
+		assertEquals("20.00", n.get("valor_desconto"));
+		assertEquals("190.00", n.get("valor_total"));
+		BigDecimal soma = ((List<Map<String, Object>>) n.get("items")).stream()
+				.map(i -> new BigDecimal((String) i.getOrDefault("valor_desconto", "0"))).reduce(BigDecimal.ZERO, BigDecimal::add);
+		assertEquals(0, soma.compareTo(new BigDecimal("20.00")), "desconto rateado entre os itens soma o total");
+	}
+
+	@Test
 	void valoresQueNaoFecham() {
 		assertFalse(NfePayloadBuilder.problemas(dados("RS", "52998224725", BigDecimal.ZERO, new BigDecimal("199.00"),
 				BigDecimal.ZERO), props("homologacao", "61091000")).isEmpty());

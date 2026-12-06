@@ -83,6 +83,14 @@
                             <dt th:text="${pedido.servicoFrete != null} ? |Frete (${pedido.servicoFrete})| : 'Frete'">Frete</dt>
                             <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">Grátis</dd>
                         </div>
+                        <div class="checkout-desconto" th:if="${pedido.temCupom}">
+                            <dt th:text="${'Cupom ' + pedido.cupomCodigo}">Cupom</dt>
+                            <dd th:text="${'– R$ ' + #numbers.formatDecimal(pedido.descontoCupom, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
+                        </div>
+                        <div class="checkout-desconto" th:if="${pedido.cashbackUsado != null and pedido.cashbackUsado.signum() > 0}">
+                            <dt>Cashback usado</dt>
+                            <dd th:text="${'– R$ ' + #numbers.formatDecimal(pedido.cashbackUsado, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
+                        </div>
                         <div class="checkout-total">
                             <dt>Total</dt>
                             <dd th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>

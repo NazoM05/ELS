@@ -171,6 +171,15 @@ public class PedidoService {
 
 	@Transactional
 	public Pedido finalizar(Long usuarioId, DadosEntrega dados, List<ItemCarrinho> itens, boolean usarCashback) {
+		return finalizar(usuarioId, dados, itens, usarCashback, null);
+	}
+
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private CupomService cupomService;
+
+	/** Igual ao anterior, aplicando um cupom (opcional) ao subtotal dos produtos. */
+	@Transactional
+	public Pedido finalizar(Long usuarioId, DadosEntrega dados, List<ItemCarrinho> itens, boolean usarCashback, String cupom) {
 		Map<String, String> errosCampos = validarEntrega(dados);
 		List<String> mensagens = new ArrayList<>();
 		if (itens == null || itens.isEmpty()) {
@@ -220,16 +229,31 @@ public class PedidoService {
 			pedido.setServicoFreteCodigo(resumo.getFreteEscolhido().codigo());
 			pedido.setPrazoFreteDias(resumo.getFreteEscolhido().prazoDias());
 		}
+		BigDecimal totalComCupom = resumo.getTotal();
+		if (cupom != null && !cupom.isBlank()) {
+			if (cupomService == null) {
+				throw new CheckoutException(Map.of("cupom", "Cupons não estão disponíveis agora."), List.of());
+			}
+			try {
+				CupomService.Aplicacao ap = cupomService.usar(cupom, usuarioId, resumo.getSubtotal(), resumo.getSubtotalSemPromocao());
+				pedido.setCupomCodigo(ap.codigo());
+				pedido.setDescontoCupom(ap.desconto());
+				totalComCupom = totalComCupom.subtract(ap.desconto());
+			} catch (CupomService.CupomException e) {
+				throw new CheckoutException(Map.of("cupom", e.getMessage()), List.of("Cupom: " + e.getMessage()));
+			}
+		}
 		BigDecimal cashback = BigDecimal.ZERO;
 		if (usarCashback && carteiraService != null) {
-			cashback = carteiraService.saldo(usuarioId).min(resumo.getTotal()).setScale(2, RoundingMode.DOWN);
+			cashback = carteiraService.saldo(usuarioId).min(totalComCupom).setScale(2, RoundingMode.DOWN);
 		}
 		pedido.setCashbackUsado(cashback);
-		pedido.setTotal(resumo.getTotal().subtract(cashback));
+		pedido.setTotal(totalComCupom.subtract(cashback));
 		pedido.setCodigo(gerarCodigoUnico());
 		pedido.setStatus(StatusPedido.AGUARDANDO_PAGAMENTO);
 		pedido.registrarAlteracao(null, StatusPedido.AGUARDANDO_PAGAMENTO, false, null, null, "Cliente",
-				usuario == null ? null : usuario.getUsername(), "Pedido feito na loja.");
+				usuario == null ? null : usuario.getUsername(),
+				pedido.getCupomCodigo() == null ? "Pedido feito na loja." : "Pedido feito na loja com o cupom " + pedido.getCupomCodigo() + ".");
 
 		// Baixa do estoque por tamanho + contador de vendidas de cada produto
 		for (ResumoCheckout.Linha linha : linhas) {

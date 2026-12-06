@@ -6679,3 +6679,35 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .adm-devolucao + .adm-devolucao { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--borda, #e5e5e5); }
 .adm-devolucao-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .adm-devolucao-acoes .adm-btn { flex: 1 1 140px; }
+
+/* Configurações > Cupons e parcerias (reaproveita .camp-* das campanhas) */
+.cup-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 14px; }
+.cup-filtro input[type="date"] { min-height: 40px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font: 500 13px var(--font-body); }
+.cup-filtro .config-link { font: 600 13px var(--font-body); color: var(--ink); }
+.cup-metricas { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; flex: 2 1 320px; }
+.cup-metricas div { display: flex; flex-direction: column; min-width: 70px; }
+.cup-metricas dt { font: 700 10px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cup-metricas dd { margin: 0; font: 700 14px var(--font-body); color: var(--ink); white-space: nowrap; }
+.cup-form { margin-top: 22px; }
+.cup-pedidos { margin-top: 28px; }
+.cup-pedidos h3 { margin: 0 0 6px; }
+.cup-tabela { width: 100%; border-collapse: collapse; font: 500 13px var(--font-body); }
+.cup-tabela th, .cup-tabela td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.cup-tabela th { font: 700 11px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.checkout-cupom { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.checkout-cupom-linha { display: flex; gap: 8px; }
+.checkout-cupom-linha input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font: 600 14px var(--font-body); text-transform: uppercase; }
+.checkout-cupom-linha .adm-btn { min-height: 44px; }
+.checkout-cupom-ok { margin: 0; font: 600 13px var(--font-body); color: #15803d; }
+.checkout-cupom-erro { margin: 0; font: 600 13px var(--font-body); color: #b91c1c; }
+.adm-cupons-resumo { margin: 0 0 12px; font: 500 14px var(--font-body); color: var(--muted); }
+.adm-cupons-resumo b { color: var(--ink); }
+/* Tabela de cupons no dashboard: no celular continua tabela, com rolagem lateral (a de pedidos vira cartões) */
+@media (max-width: 700px) {
+    body.admin-dashboard-page .adm-tabela-larga .adm-table-wrap { overflow-x: auto; }
+    body.admin-dashboard-page .adm-tabela-larga table { display: table; white-space: nowrap; }
+    body.admin-dashboard-page .adm-tabela-larga thead { display: table-header-group; }
+    body.admin-dashboard-page .adm-tabela-larga tbody { display: table-row-group; }
+    body.admin-dashboard-page .adm-tabela-larga tr { display: table-row; }
+    body.admin-dashboard-page .adm-tabela-larga td { display: table-cell; padding: 8px; border-bottom: 1px solid #e9ebef; font-size: 13px; }
+}

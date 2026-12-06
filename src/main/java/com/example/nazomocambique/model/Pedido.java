@@ -29,7 +29,9 @@ import lombok.Setter;
  * item no momento da compra, então editar o produto depois não altera pedidos antigos.
  */
 @Entity
-@jakarta.persistence.Table(name = "pedido", indexes = @jakarta.persistence.Index(name = "idx_pedido_asaas_payment_id", columnList = "asaas_payment_id"))
+@jakarta.persistence.Table(name = "pedido", indexes = {
+		@jakarta.persistence.Index(name = "idx_pedido_asaas_payment_id", columnList = "asaas_payment_id"),
+		@jakarta.persistence.Index(name = "idx_pedido_cupom_codigo", columnList = "cupom_codigo") })
 @Getter
 @Setter
 public class Pedido {
@@ -127,6 +129,13 @@ public class Pedido {
 
 	@Column(precision = 10, scale = 2, nullable = false)
 	private BigDecimal cashbackUsado = BigDecimal.ZERO;
+
+	/** Cupom usado na compra (código em maiúsculas) e o desconto que ele deu nos produtos. */
+	@Column(length = 30)
+	private String cupomCodigo;
+
+	@Column(precision = 10, scale = 2)
+	private BigDecimal descontoCupom;
 
 	private LocalDateTime criadoEm;
 
@@ -342,5 +351,14 @@ public class Pedido {
 			case "FALHOU" -> "Estorno falhou: fazer manualmente no Asaas";
 			default -> estornoStatus;
 		};
+	}
+
+	public boolean isTemCupom() {
+		return cupomCodigo != null && descontoCupom != null && descontoCupom.signum() > 0;
+	}
+
+	/** Desconto do cupom (zero quando não houve cupom). */
+	public BigDecimal getDescontoCupomOuZero() {
+		return descontoCupom == null ? BigDecimal.ZERO : descontoCupom;
 	}
 }

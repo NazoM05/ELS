@@ -45,8 +45,8 @@ public final class NfePayloadBuilder {
 				.distinct().forEach(c -> erros.add("Falta o NCM da categoria " + c
 						+ " (fiscal.ncm-por-categoria." + c + " ou fiscal.ncm-padrao). Confirme o NCM com o contador."));
 		BigDecimal subtotal = subtotal(d);
-		if (d.valorPago().add(d.cashbackUsado()).compareTo(subtotal.add(d.frete())) != 0) {
-			erros.add("Os valores do pedido não fecham (itens + frete difere do total pago + carteira).");
+		if (d.valorPago().add(d.cashbackUsado()).compareTo(subtotal.subtract(d.desconto()).add(d.frete())) != 0) {
+			erros.add("Os valores do pedido não fecham (itens - desconto + frete difere do total pago + carteira).");
 		}
 		return erros;
 	}
@@ -91,7 +91,11 @@ public final class NfePayloadBuilder {
 
 		n.put("valor_produtos", dinheiro(subtotal));
 		n.put("valor_frete", dinheiro(frete));
-		n.put("valor_total", dinheiro(subtotal.add(frete)));
+		BigDecimal desconto = d.desconto().setScale(2, RoundingMode.HALF_UP);
+		if (desconto.signum() > 0) {
+			n.put("valor_desconto", dinheiro(desconto));
+		}
+		n.put("valor_total", dinheiro(subtotal.subtract(desconto).add(frete)));
 
 		List<Map<String, Object>> pagamentos = new ArrayList<>();
 		if (d.valorPago().signum() > 0) {
@@ -104,12 +108,17 @@ public final class NfePayloadBuilder {
 
 		List<Map<String, Object>> itens = new ArrayList<>();
 		BigDecimal freteRestante = frete;
+		BigDecimal descontoRestante = desconto;
 		for (int i = 0; i < d.itens().size(); i++) {
 			DadosNota.Item it = d.itens().get(i);
 			BigDecimal freteItem = i == d.itens().size() - 1 ? freteRestante
 					: subtotal.signum() == 0 ? BigDecimal.ZERO
 							: frete.multiply(it.total()).divide(subtotal, 2, RoundingMode.HALF_DOWN);
 			freteRestante = freteRestante.subtract(freteItem);
+			BigDecimal descontoItem = i == d.itens().size() - 1 ? descontoRestante
+					: subtotal.signum() == 0 ? BigDecimal.ZERO
+							: desconto.multiply(it.total()).divide(subtotal, 2, RoundingMode.HALF_DOWN);
+			descontoRestante = descontoRestante.subtract(descontoItem);
 			Map<String, Object> m = new LinkedHashMap<>();
 			m.put("numero_item", String.valueOf(i + 1));
 			m.put("codigo_produto", limitar(it.codigo(), 60));
@@ -124,6 +133,9 @@ public final class NfePayloadBuilder {
 			m.put("quantidade_tributavel", String.valueOf(it.quantidade()));
 			m.put("valor_unitario_tributavel", dinheiro(it.valorUnitario()));
 			m.put("valor_frete", dinheiro(freteItem));
+			if (descontoItem.signum() > 0) {
+				m.put("valor_desconto", dinheiro(descontoItem));
+			}
 			m.put("icms_origem", p.icmsOrigem());
 			m.put("icms_situacao_tributaria", p.icmsSituacaoTributaria());
 			m.put("pis_situacao_tributaria", p.pisSituacaoTributaria());

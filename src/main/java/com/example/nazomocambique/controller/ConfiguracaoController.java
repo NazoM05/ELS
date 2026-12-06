@@ -115,6 +115,8 @@ public class ConfiguracaoController {
 
 	@GetMapping
 	public String tela(@RequestParam(required = false) String secao, @RequestParam(required = false) String editar,
+			@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
+			@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate,
 			Model model) {
 		Secao atual = CatalogoPersonalizacao.secao(secao);
 		if (atual == null) {
@@ -150,6 +152,7 @@ public class ConfiguracaoController {
 				new ItemMenu("recursos", "Recursos e acessibilidade", "recursos".equals(atualId), 0),
 				new ItemMenu("campanhas", "Campanhas e coleções", "campanhas".equals(atualId), 0),
 				new ItemMenu("frete", "Frete e entrega", "frete".equals(atualId), 0),
+				new ItemMenu("cupons", "Cupons e parcerias", "cupons".equals(atualId), 0),
 				new ItemMenu("textos", "Textos e cores do site todo",
 						"textos".equals(atualId) || "cores".equals(atualId), alteradosGeral),
 				new ItemMenu("paginas", "Editar uma página específica", "paginas".equals(atualId) || emPagina,
@@ -178,11 +181,12 @@ public class ConfiguracaoController {
 				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
 				model.addAttribute("cepReserva", correiosProperties.cepOrigem());
 			}
+			case "cupons" -> carregarCupons(model, editar, de, ate);
 			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());
 			default -> {
 			}
 		}
-		if (List.of("recursos", "campanhas", "frete", "indice").contains(atual.tipo())) {
+		if (List.of("recursos", "campanhas", "frete", "cupons", "indice").contains(atual.tipo())) {
 			model.addAttribute("urlPrevia", null);
 			return "admin/configuracoes";
 		}
@@ -256,6 +260,84 @@ public class ConfiguracaoController {
 		}
 		redirect.addAttribute("secao", s.id());
 		return "redirect:/admin/configuracoes";
+	}
+
+	// ---------- cupons e parcerias ----------
+
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.CupomService cupomService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.CupomConfigService cupomConfigService;
+
+	private void carregarCupons(Model model, String editar, java.time.LocalDate de, java.time.LocalDate ate) {
+		model.addAttribute("cuponsLigados", cupomConfigService != null && cupomConfigService.ligado());
+		model.addAttribute("relatorioCupons", cupomService == null ? List.of() : cupomService.relatorio(de, ate));
+		model.addAttribute("filtroDe", de);
+		model.addAttribute("filtroAte", ate);
+		com.example.nazomocambique.model.Cupom emEdicao = null;
+		if (editar != null && editar.matches("\\d{1,18}") && cupomService != null) {
+			emEdicao = cupomService.porId(Long.valueOf(editar)).orElse(null);
+		}
+		model.addAttribute("cupomEdicao", emEdicao);
+		if (emEdicao != null) {
+			model.addAttribute("cupomResumo", cupomService.resumoDe(emEdicao, de, ate));
+			model.addAttribute("cupomPedidos", cupomService.pedidosDo(emEdicao, de, ate));
+		}
+	}
+
+	@PostMapping("/cupons/chave")
+	public String chaveCupons(@RequestParam(required = false) String ligado, RedirectAttributes redirect) {
+		try {
+			cupomConfigService.definir(ligado != null);
+			redirect.addFlashAttribute("sucesso", ligado != null
+					? "Cupons ligados: o campo aparece no checkout e o dashboard mostra as métricas."
+					: "Cupons desligados: nenhum cupom é aceito no checkout.");
+		} catch (Exception e) {
+			redirect.addFlashAttribute("erro", "Não foi possível salvar. Tente novamente.");
+		}
+		redirect.addAttribute("secao", "cupons");
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/cupons/salvar")
+	public String salvarCupom(@RequestParam(required = false) Long id, @RequestParam(defaultValue = "") String codigo,
+			@RequestParam(defaultValue = "") String parceiro, @RequestParam(defaultValue = "") String descricao,
+			@RequestParam(defaultValue = "PERCENTUAL") String tipo, @RequestParam(defaultValue = "") String valor,
+			@RequestParam(defaultValue = "") String minimoPedido,
+			@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate validoDe,
+			@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate validoAte,
+			@RequestParam(defaultValue = "") String limiteUsos, @RequestParam(defaultValue = "") String limitePorCliente,
+			@RequestParam(defaultValue = "") String comissaoPercentual, @RequestParam(required = false) String ativo,
+			RedirectAttributes redirect) {
+		try {
+			var c = cupomService.salvar(id, codigo, parceiro, descricao, tipo, valor(valor, null), valor(minimoPedido, null),
+					validoDe, validoAte, inteiro(limiteUsos), inteiro(limitePorCliente), valor(comissaoPercentual, null),
+					ativo != null);
+			redirect.addFlashAttribute("sucesso", "Cupom " + c.getCodigo() + (id == null ? " criado." : " salvo."));
+		} catch (NumberFormatException e) {
+			redirect.addFlashAttribute("erro", "Confira os números do cupom: use só números (ex.: 10 ou 15,90).");
+		} catch (com.example.nazomocambique.service.CupomService.CupomException | IllegalArgumentException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		}
+		redirect.addAttribute("secao", "cupons");
+		if (id != null) redirect.addAttribute("editar", id);
+		return "redirect:/admin/configuracoes";
+	}
+
+	@PostMapping("/cupons/{id}/alternar")
+	public String alternarCupom(@org.springframework.web.bind.annotation.PathVariable Long id, RedirectAttributes redirect) {
+		try {
+			cupomService.alternarAtivo(id);
+			redirect.addFlashAttribute("sucesso", "Situação do cupom atualizada.");
+		} catch (com.example.nazomocambique.service.CupomService.CupomException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		}
+		redirect.addAttribute("secao", "cupons");
+		return "redirect:/admin/configuracoes";
+	}
+
+	private static Integer inteiro(String texto) {
+		return texto == null || texto.isBlank() ? null : Integer.valueOf(texto.trim());
 	}
 
 	// ---------- frete e entrega ----------

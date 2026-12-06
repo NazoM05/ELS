@@ -149,6 +149,7 @@
                 <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{fragments/config-secoes :: recursos}"></th:block></th:block>
                 <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{fragments/config-secoes :: campanhas}"></th:block></th:block>
                 <th:block th:if="${secaoAtual.tipo() == 'frete'}"><th:block th:replace="~{fragments/config-secoes :: frete}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'cupons'}"><th:block th:replace="~{fragments/config-secoes :: cupons}"></th:block></th:block>
 
                 <!-- Índice das páginas, em grupos -->
                 <section class="cadastro-form-box" th:if="${secaoAtual.tipo() == 'indice'}">
@@ -178,7 +179,7 @@
                 </section>
 
                 <!-- Textos e cores (site todo ou uma página) -->
-                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'frete' or secaoAtual.tipo() == 'indice'}">
+                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'frete' or secaoAtual.tipo() == 'cupons' or secaoAtual.tipo() == 'indice'}">
                     <a class="config-voltar" th:if="${secaoAtual.tipo() == 'pagina'}" th:href="@{/admin/configuracoes(secao='paginas')}">
                         ← Todas as páginas <span th:text="'· ' + ${grupoDaPagina}">· Loja</span>
                     </a>
