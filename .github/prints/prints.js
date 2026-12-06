@@ -32,11 +32,6 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
-  { const ctx = await browser.newContext(desk); const pg = await ctx.newPage();
-    await pg.goto(BASE + '/detalhes/1', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(e => log('BISSECAO goto', e.message.slice(0, 80)));
-    await pg.waitForTimeout(3000); await ctx.close(); }
-  process.exit(0);
-
   // ---------------- Android: toques reais na página do produto (o que intercepta cada toque, erros de JS)
   try {
     const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
