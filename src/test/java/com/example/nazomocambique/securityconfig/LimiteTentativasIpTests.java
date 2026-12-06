@@ -42,4 +42,21 @@ class LimiteTentativasIpTests {
 		assertEquals(429, status(post("/webhooks/asaas")
 				.header("asaas-access-token", "token-de-teste-do-webhook-com-mais-de-32-caracteres").content("{}")));
 	}
+
+	@Test
+	void dezSenhasErradasBloqueiamAContaPorUmTempo() throws Exception {
+		for (int i = 0; i < 10; i++) {
+			mvc.perform(post("/perform_login").param("username", "alvo@exemplo.com").param("password", "errada" + i).with(csrf()))
+					.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/login?error=true"));
+		}
+		mvc.perform(post("/perform_login").param("username", "ALVO@exemplo.com").param("password", "outra").with(csrf()))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/login?bloqueado=true"));
+	}
+
+	@Test
+	void cabecalhosDeSegurancaPresentes() throws Exception {
+		var r = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/login")).andReturn().getResponse();
+		org.junit.jupiter.api.Assertions.assertTrue(r.getHeader("Content-Security-Policy").contains("object-src 'none'"));
+		assertEquals("strict-origin-when-cross-origin", r.getHeader("Referrer-Policy"));
+	}
 }

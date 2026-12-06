@@ -206,6 +206,9 @@ public class AdminPedidoController {
 			if (atual == null) {
 				return ResponseEntity.status(404).body(Map.of("erro", "Pedido não encontrado."));
 			}
+			if (atual.getStatus() == StatusPedido.AGUARDANDO_PAGAMENTO) {
+				return ResponseEntity.badRequest().body(Map.of("erro", "Pedido ainda não foi pago: não pode ir para a separação."));
+			}
 			String rastreio = atual.getCodigoRastreio();
 			if (novo == StatusPedido.ENVIADO && (rastreio == null || rastreio.isBlank()) && atual.isEtiquetaGerada()) {
 				rastreio = atual.getCorreiosCodigoObjeto(); // o cliente só vê o rastreio quando o pedido sai
