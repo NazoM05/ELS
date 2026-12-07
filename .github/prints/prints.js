@@ -32,58 +32,60 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
-  // ---------------- Android: toques reais na página do produto (o que intercepta cada toque, erros de JS)
-  try {
-    const actx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
-    const an = await actx.newPage();
-    const erros = [];
-    an.on('pageerror', e => erros.push('pageerror: ' + e.message));
-    an.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text()); });
-    await an.goto(BASE + '/detalhes/1', { waitUntil: 'networkidle' });
-    await an.waitForTimeout(1500);
-    const tocar = async (rotulo, sel) => {
-      const el = an.locator(sel).first();
-      if (!(await el.count())) { log('ANDROID', rotulo, 'não existe', sel); return; }
-      await el.scrollIntoViewIfNeeded().catch(() => {});
-      await an.waitForTimeout(400);
-      const info = await el.evaluate(e => {
-        const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-        const topo = document.elementFromPoint(x, y);
-        const d = n => n ? (n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : '')) : 'nada';
-        return { alvo: d(e), noPonto: d(topo), dentro: !!topo && (e === topo || e.contains(topo)), x: Math.round(x), y: Math.round(y) };
-      });
-      log('ANDROID', rotulo, JSON.stringify(info));
-      try { await el.tap({ timeout: 4000 }); log('ANDROID', rotulo, 'toque ok'); }
-      catch (e) { log('ANDROID', rotulo, 'TOQUE FALHOU', e.message.split('\n').slice(0, 6).join(' | ')); }
-      await an.waitForTimeout(500);
-    };
-    const fontes = await Promise.race([an.evaluate(() => ({ status: document.fonts.status, faces: Array.from(document.fonts).map(f => f.family + ' ' + f.weight + ' ' + f.status) })), new Promise(r => setTimeout(() => r('evaluate travou'), 5000))]);
-    log('ANDROID fontes', JSON.stringify(fontes));
-    const cdp = await actx.newCDPSession(an);
-    const foto = async (nome) => { try { const r = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${OUT}/${nome}.png`, Buffer.from(r.data, 'base64')); } catch (e) { log('ANDROID foto falhou', nome, e.message); } };
-    await foto('90-android-produto');
-    await tocar('miniatura-verso', '.detalhes-mini:nth-child(2)');
-    await tocar('tamanho', '.detalhes-tamanhos button:not([disabled]):nth-of-type(2)');
-    await tocar('coracao', '.detalhes-box .fav-btn, .detalhes-box [data-fav]');
-    await tocar('ampliar', '#btnAmpliar');
-    await foto('91-android-zoom');
-    await tocar('zoom-proxima', '#zoomProx');
-    await tocar('zoom-fechar', '#zoomFechar');
-    await tocar('foto-principal', '#imagemPrincipal');
-    await tocar('zoom-fechar-2', '#zoomFechar');
-    await tocar('adicionar-carrinho', '.detalhes-compra .js-add-carrinho:not([data-ir-checkout])');
-    await foto('92-android-depois');
-    await tocar('fechar-carrinho', '#btnFecharCarrinho');
-    await tocar('tema', '.theme-toggle-icon:not(.is-active)');
-    await tocar('acessibilidade', '.acess-fab');
-    await foto('93-android-acess');
-    const fixos = await an.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(e => {
-      const c = getComputedStyle(e); return (c.position === 'fixed' || c.position === 'sticky') && c.display !== 'none' && c.visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
-    }).map(e => { const r = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).trim().split(/\s+/).join('.')} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} pe=${getComputedStyle(e).pointerEvents} z=${getComputedStyle(e).zIndex}`; }));
-    log('ANDROID fixos:', JSON.stringify(fixos));
-    log('ANDROID erros:', JSON.stringify(erros));
-    await actx.close();
-  } catch (e) { log('FALHOU android', e.message); }
+  // ---------------- LinkedIn: telas em alta resolução
+  {
+    const L = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+    const lp = await L.newPage();
+    const revela = () => lp.evaluate(() => document.querySelectorAll('*').forEach(e => e.classList.add('revelado', 'visivel', 'is-visible')));
+    try {
+      await lp.goto(BASE + '/', { waitUntil: 'networkidle' }); await lp.waitForTimeout(2500); await revela();
+      await lp.screenshot({ path: `${OUT}/li-01-home.png` });
+      const nov = lp.locator('.novidades').first();
+      await nov.scrollIntoViewIfNeeded(); await lp.waitForTimeout(800);
+      await lp.evaluate(() => window.scrollBy(0, -110)); await lp.waitForTimeout(500);
+      await lp.screenshot({ path: `${OUT}/li-02-novidades.png` });
+      const fil = lp.locator('.filtros-loja').first();
+      await fil.scrollIntoViewIfNeeded(); await lp.evaluate(() => window.scrollBy(0, -130));
+      await lp.locator('.filtro-drop').nth(1).locator('summary').click(); await lp.waitForTimeout(700);
+      await lp.screenshot({ path: `${OUT}/li-03-filtros.png` });
+      await lp.locator('.filtros-loja input[name="categoria"]').first().check(); await lp.waitForTimeout(2500);
+      await lp.keyboard.press('Escape'); await lp.waitForTimeout(400); await revela();
+      await lp.screenshot({ path: `${OUT}/li-04-filtrado.png` });
+      await lp.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await lp.waitForTimeout(900); await revela();
+      await lp.screenshot({ path: `${OUT}/li-05-rodape.png` });
+      const det = await lp.locator('a[href^="/detalhes/"]').first().getAttribute('href').catch(() => '/detalhes/1');
+      await lp.goto(BASE + det, { waitUntil: 'networkidle' }); await lp.waitForTimeout(2000); await revela();
+      await lp.screenshot({ path: `${OUT}/li-06-produto.png` });
+      await lp.goto(BASE + '/colecao/tricolor', { waitUntil: 'networkidle' }); await lp.waitForTimeout(2000); await revela();
+      await lp.screenshot({ path: `${OUT}/li-07-tricolor.png` });
+      await lp.goto(BASE + '/colecao/urban-culture', { waitUntil: 'networkidle' }); await lp.waitForTimeout(2000); await revela();
+      await lp.screenshot({ path: `${OUT}/li-08-urban.png` });
+      log('ok linkedin desktop');
+    } catch (e) { log('FALHOU linkedin', e.message); }
+    await L.close();
+    const M = await browser.newContext({ ...devices['iPhone 13'], locale: 'pt-BR' });
+    const mp = await M.newPage();
+    try {
+      await mp.goto(BASE + '/', { waitUntil: 'networkidle' }); await mp.waitForTimeout(2500);
+      await mp.evaluate(() => document.querySelectorAll('*').forEach(e => e.classList.add('revelado', 'visivel', 'is-visible')));
+      await mp.screenshot({ path: `${OUT}/li-09-celular-home.png` });
+      await mp.locator('.novidades').first().scrollIntoViewIfNeeded(); await mp.evaluate(() => window.scrollBy(0, -90)); await mp.waitForTimeout(800);
+      await mp.screenshot({ path: `${OUT}/li-10-celular-novidades.png` });
+      log('ok linkedin celular');
+    } catch (e) { log('FALHOU linkedin celular', e.message); }
+    await M.close();
+    try {
+      const A = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'pt-BR' });
+      const ap = await A.newPage();
+      await login(ap, 'admin', '1234');
+      await ap.goto(BASE + '/admin/dashboard', { waitUntil: 'networkidle' }); await ap.waitForTimeout(2000);
+      await ap.screenshot({ path: `${OUT}/li-11-admin-dashboard.png` });
+      await ap.goto(BASE + '/admin/configuracoes?secao=aparencia', { waitUntil: 'networkidle' }); await ap.waitForTimeout(2000);
+      await ap.screenshot({ path: `${OUT}/li-12-admin-config.png` });
+      await A.close();
+      log('ok linkedin admin');
+    } catch (e) { log('FALHOU linkedin admin', e.message); }
+  }
 
   // ---------------- visitante
   let ctx = await browser.newContext(desk);
