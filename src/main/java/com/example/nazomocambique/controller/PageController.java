@@ -29,6 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller 
 public class PageController {
 
+	static final int QUANTIDADE_NOVIDADES = 15;
+
 	ProdutoService produtoService;
 	CampanhaService campanhaService;
 	public PageController (ProdutoService produtoService, CampanhaService campanhaService) {
@@ -43,6 +45,12 @@ public class PageController {
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
 		carregarCatalogo(model, "/home", busca, categoria, genero, ordem, pagina);
+		// Carrossel "Novidades": só na primeira página da home, sem busca nem filtro
+		boolean semFiltro = (busca == null || busca.isBlank()) && (categoria == null || categoria.isBlank())
+				&& (genero == null || genero.isBlank()) && (ordem == null || ordem.isBlank());
+		if (semFiltro && numeroDaPagina(pagina) == 1) {
+			model.addAttribute("novidades", produtoService.novidades(QUANTIDADE_NOVIDADES));
+		}
 		return "berzerk";
 	}
 	
@@ -101,27 +109,27 @@ public class PageController {
 		Campanha campanha = campanhaService.paginaNoAr(slug)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		String termo = busca == null ? "" : busca.trim();
-		Categoria cat = Categoria.deTexto(categoria);
+		List<Categoria> cats = Categoria.listaDeTexto(categoria);
 		Genero gen = Genero.deTexto(genero);
 		String termoMinusculo = termo.toLowerCase();
 		List<Produto> produtos = produtoService.ativosPorIds(campanha.idsProdutos()).stream()
 				.filter(p -> termo.isEmpty() || (p.getNome() != null && p.getNome().toLowerCase().contains(termoMinusculo)))
-				.filter(p -> cat == null || p.getCategoria() == cat)
+				.filter(p -> cats.isEmpty() || cats.contains(p.getCategoria()))
 				.filter(p -> gen == null || p.getGenero() == gen || p.getGenero() == Genero.UNISSEX)
 				.toList();
 
 		String caminho = campanha.link();
 		Map<String, String> filtros = new LinkedHashMap<>();
 		filtros.put("busca", termo);
-		filtros.put("categoria", cat == null ? null : cat.name());
+		filtros.put("categoria", juntar(cats));
 		filtros.put("genero", gen == null ? null : gen.name());
 		model.addAttribute("listaProdutos", produtos);
 		model.addAttribute("paginacao", new Paginacao(1, 1, produtos.size(), caminho, filtros));
 		model.addAttribute("busca", termo);
-		model.addAttribute("categoriaSelecionada", cat);
+		model.addAttribute("categoriasSelecionadas", cats);
 		model.addAttribute("generoSelecionado", gen);
 		model.addAttribute("ordem", Ordenacao.PADRAO);
-		model.addAttribute("filtrosAtivos", !termo.isEmpty() || cat != null || gen != null);
+		model.addAttribute("filtrosAtivos", !termo.isEmpty() || !cats.isEmpty() || gen != null);
 		model.addAttribute("paginaColecao", true);
 		model.addAttribute("colecaoTitulo", campanha.nome());
 		model.addAttribute("colecaoCaminho", caminho);
@@ -165,24 +173,24 @@ public class PageController {
 	private void carregarCatalogo(Model model, String caminho, String busca, String categoriaTexto,
 			String generoTexto, String ordemTexto, String paginaTexto, boolean outlet, String colecao) {
 		String termo = busca == null ? "" : busca.trim();
-		Categoria categoria = Categoria.deTexto(categoriaTexto);
+		List<Categoria> categorias = Categoria.listaDeTexto(categoriaTexto);
 		Genero genero = Genero.deTexto(generoTexto);
 		Ordenacao ordem = Ordenacao.deTexto(ordemTexto);
 		Page<Produto> pagina;
 		String buscaCorrigida = null;
 		if (!termo.isEmpty() && colecao == null && !outlet) {
 			// Busca na vitrine principal: procura em tudo (coleções e Outlet) e corrige erro de digitação
-			var resultado = produtoService.buscar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1);
+			var resultado = produtoService.buscarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1);
 			pagina = resultado.pagina();
 			buscaCorrigida = resultado.termoCorrigido();
 		} else {
-			pagina = produtoService.filtrar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+			pagina = produtoService.filtrarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
 		}
 		model.addAttribute("buscaCorrigida", buscaCorrigida);
 
 		Map<String, String> filtros = new LinkedHashMap<>();
 		filtros.put("busca", termo);
-		filtros.put("categoria", categoria == null ? null : categoria.name());
+		filtros.put("categoria", juntar(categorias));
 		filtros.put("genero", genero == null ? null : genero.name());
 		filtros.put("ordem", ordem == Ordenacao.PADRAO ? null : ordem.getParametro());
 
@@ -190,11 +198,17 @@ public class PageController {
 		model.addAttribute("paginacao", new Paginacao(pagina.getNumber() + 1, pagina.getTotalPages(),
 				pagina.getTotalElements(), caminho, filtros));
 		model.addAttribute("busca", termo);
-		model.addAttribute("categoriaSelecionada", categoria);
+		model.addAttribute("categoriasSelecionadas", categorias);
 		model.addAttribute("generoSelecionado", genero);
 		model.addAttribute("ordem", ordem);
-		model.addAttribute("filtrosAtivos", !termo.isEmpty() || categoria != null || genero != null
+		model.addAttribute("filtrosAtivos", !termo.isEmpty() || !categorias.isEmpty() || genero != null
 				|| ordem != Ordenacao.PADRAO);
+	}
+
+	/** Categorias escolhidas no formato da URL ("CALCA,CAMISETA"); nenhuma = null (sem o parâmetro). */
+	private static String juntar(List<Categoria> categorias) {
+		return categorias.isEmpty() ? null
+				: String.join(",", categorias.stream().map(Categoria::name).toList());
 	}
 
 	private int numeroDaPagina(String texto) {

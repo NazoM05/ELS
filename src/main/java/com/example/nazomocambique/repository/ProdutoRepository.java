@@ -33,7 +33,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 	@Query(value = """
 			select p from Produto p
 			where (cast(:termo as String) is null or lower(p.nome) like lower(concat('%', cast(:termo as String), '%')))
-			  and (:categoria is null or p.categoria = :categoria)
+			  and (:todasCategorias = true or p.categoria in :categorias)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
 			  and p.outlet = :outlet
@@ -41,15 +41,15 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 			""", countQuery = """
 			select count(p) from Produto p
 			where (cast(:termo as String) is null or lower(p.nome) like lower(concat('%', cast(:termo as String), '%')))
-			  and (:categoria is null or p.categoria = :categoria)
+			  and (:todasCategorias = true or p.categoria in :categorias)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
 			  and p.outlet = :outlet
 			  and ((:colecao is null and p.colecao is null) or p.colecao = :colecao)
 			""")
-	Page<Produto> filtrar(@Param("termo") String termo, @Param("categoria") Categoria categoria,
+	Page<Produto> filtrar(@Param("termo") String termo, @Param("categorias") java.util.Collection<Categoria> categorias,
 			@Param("g1") Genero g1, @Param("g2") Genero g2, @Param("outlet") boolean outlet,
-			@Param("colecao") String colecao, Pageable pageable);
+			@Param("colecao") String colecao, @Param("todasCategorias") boolean todasCategorias, Pageable pageable);
 
 	/**
 	 * Busca da vitrine principal: procura em TODOS os produtos ativos (coleções e Outlet inclusive), para quem digita
@@ -58,20 +58,29 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 	@Query(value = """
 			select p from Produto p
 			where lower(p.nome) like lower(concat('%', cast(:termo as String), '%'))
-			  and (:categoria is null or p.categoria = :categoria)
+			  and (:todasCategorias = true or p.categoria in :categorias)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
 			""", countQuery = """
 			select count(p) from Produto p
 			where lower(p.nome) like lower(concat('%', cast(:termo as String), '%'))
-			  and (:categoria is null or p.categoria = :categoria)
+			  and (:todasCategorias = true or p.categoria in :categorias)
 			  and (:g1 is null or p.genero = :g1 or p.genero = :g2)
 			  and p.status = true
 			""")
-	Page<Produto> buscarEmTudo(@Param("termo") String termo, @Param("categoria") Categoria categoria,
-			@Param("g1") Genero g1, @Param("g2") Genero g2, Pageable pageable);
+	Page<Produto> buscarEmTudo(@Param("termo") String termo, @Param("categorias") java.util.Collection<Categoria> categorias,
+			@Param("g1") Genero g1, @Param("g2") Genero g2, @Param("todasCategorias") boolean todasCategorias,
+			Pageable pageable);
 
 	/** Nomes dos produtos ativos (base da correção de digitação da busca). */
+	/** Novidades da home: ativos fora do Outlet, do cadastro mais recente para o mais antigo (sem data vai para o fim). */
+	@Query("""
+			select p from Produto p
+			where p.status = true and (p.outlet = false or p.outlet is null)
+			order by p.criadoEm desc nulls last, p.id desc
+			""")
+	List<Produto> maisRecentes(org.springframework.data.domain.Pageable pagina);
+
 	@Query("select p.nome from Produto p where p.status = true")
 	List<String> nomesAtivos();
 

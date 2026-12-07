@@ -407,3 +407,138 @@ if (searchForm && !buscaNoServidor) {
     sincronizar();
     window.EstiloLondonWishlist = { ler: ler, sincronizar: sincronizar, renderizar: renderizar };
 })();
+
+// Carrossel "Novidades" da home: as setas rolam o trilho uma tela de cards por vez (o dedo/rolagem continua livre)
+function iniciarNovidades(raiz) {
+    (raiz || document).querySelectorAll('[data-novidades]').forEach(function (secao) {
+        const trilho = secao.querySelector('.novidades-trilho');
+        const setas = secao.querySelectorAll('[data-novidades-passo]');
+        if (!trilho) return;
+        function atualizar() {
+            const max = trilho.scrollWidth - trilho.clientWidth - 2;
+            setas.forEach(function (b) {
+                const passo = Number(b.getAttribute('data-novidades-passo'));
+                b.disabled = passo < 0 ? trilho.scrollLeft <= 2 : trilho.scrollLeft >= max;
+            });
+        }
+        setas.forEach(function (b) {
+            b.addEventListener('click', function () {
+                trilho.scrollBy({ left: Number(b.getAttribute('data-novidades-passo')) * trilho.clientWidth * 0.9, behavior: 'smooth' });
+            });
+        });
+        trilho.addEventListener('scroll', atualizar, { passive: true });
+        window.addEventListener('resize', atualizar);
+        atualizar();
+    });
+}
+iniciarNovidades(document);
+
+// Catálogo sem recarregar a página: filtros (gênero, várias categorias, limpar) e paginação trocam só a lista.
+// Os menus abrem um por vez e fecham ao clicar fora ou com Esc. Sem JavaScript, o formulário funciona como antes.
+(function () {
+    const form = document.getElementById('formBusca');
+    const principal = () => document.querySelector('main.container-produtos');
+    const menus = () => Array.from(document.querySelectorAll('.filtro-drop'));
+    let controle = null;
+
+    function iniciarMenus() {
+        menus().forEach(function (m) {
+            m.addEventListener('toggle', function () {
+                if (m.open) menus().forEach(function (o) { if (o !== m) o.open = false; });
+            });
+        });
+    }
+    iniciarMenus();
+    document.addEventListener('click', function (e) {
+        menus().forEach(function (m) { if (m.open && !m.contains(e.target)) m.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        menus().forEach(function (m) {
+            if (m.open) { m.open = false; m.querySelector('summary').focus(); }
+        });
+    });
+
+    if (!form || !principal() || !window.fetch || !window.DOMParser) return;
+
+    function urlDoFormulario() {
+        const params = new URLSearchParams();
+        new FormData(form).forEach(function (valor, nome) {
+            if (String(valor).trim() !== '') params.append(nome, valor);
+        });
+        const q = params.toString();
+        return form.getAttribute('action') + (q ? '?' + q : '');
+    }
+
+    function barra() { return document.querySelector('.filtros-loja'); }
+
+    async function carregar(url, opcoes) {
+        opcoes = opcoes || {};
+        if (controle) controle.abort();
+        controle = new AbortController();
+        const atual = principal();
+        const menuAberto = menus().findIndex(function (m) { return m.open; });
+        const topoAntes = barra() ? barra().getBoundingClientRect().top : 0;
+        atual.classList.add('catalogo-carregando');
+        try {
+            const resposta = await fetch(url, { signal: controle.signal, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
+            if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+            const doc = new DOMParser().parseFromString(await resposta.text(), 'text/html');
+            const novo = doc.querySelector('main.container-produtos');
+            if (!novo) throw new Error('sem catálogo');
+            atual.replaceWith(novo);
+            if (!opcoes.semHistorico) history.pushState({ catalogo: true }, '', url);
+            if (doc.title) document.title = doc.title;
+            iniciarNovidades(novo);
+            iniciarMenus();
+            if (opcoes.manterMenu && menuAberto > -1 && menus()[menuAberto]) menus()[menuAberto].open = true;
+            if (window.EstiloLondonWishlist) window.EstiloLondonWishlist.sincronizar();
+            document.dispatchEvent(new CustomEvent('catalogo:atualizado'));
+            const b = barra();
+            if (b) {
+                if (opcoes.rolarParaLista) {
+                    const topoBarra = b.getBoundingClientRect().top;
+                    if (topoBarra < 0 || topoBarra > window.innerHeight * 0.6) {
+                        window.scrollBy({ top: topoBarra - 90, behavior: 'smooth' });
+                    }
+                } else {
+                    // a barra de filtros fica no mesmo lugar da tela (o carrossel some quando há filtro)
+                    window.scrollBy(0, b.getBoundingClientRect().top - topoAntes);
+                }
+            }
+        } catch (erro) {
+            if (erro.name === 'AbortError') return;
+            window.location.href = url; // qualquer falha: carrega a página do jeito normal
+        }
+    }
+
+    // Mudança num filtro: para antes do onchange="this.form.submit()" do campo (fase de captura) e troca só a lista
+    document.addEventListener('change', function (e) {
+        const campo = e.target;
+        if (!campo.closest || !campo.closest('.filtros-loja')) return;
+        e.stopPropagation();
+        const todas = document.querySelector('[data-filtro-todas]');
+        const caixas = Array.from(document.querySelectorAll('.filtros-loja input[name="categoria"]'));
+        if (campo.hasAttribute('data-filtro-todas')) {
+            if (!campo.checked && !caixas.some(function (c) { return c.checked; })) { campo.checked = true; return; }
+            caixas.forEach(function (c) { c.checked = false; });
+            campo.checked = true;
+        } else if (campo.name === 'categoria' && todas) {
+            todas.checked = !caixas.some(function (c) { return c.checked; });
+        }
+        carregar(urlDoFormulario(), { manterMenu: true });
+    }, true);
+
+    // Paginação e "Limpar filtros": mesmo esquema, rolando até a lista se ela estiver fora da tela
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest && e.target.closest('.paginacao a, .filtro-limpar');
+        if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        if (!principal() || !principal().contains(link)) return;
+        e.preventDefault();
+        carregar(link.href, { rolarParaLista: true });
+    });
+
+    window.addEventListener('popstate', function () {
+        if (principal()) carregar(window.location.href, { semHistorico: true });
+    });
+})();

@@ -43,6 +43,36 @@ class MelhoriasCatalogoTests {
 	}
 
 	@Test
+	void filtroAceitaVariasCategoriasAoMesmoTempo() throws Exception {
+		org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(Categoria.CALCA, Categoria.CAMISETA),
+				Categoria.listaDeTexto("camiseta,CALCA,,sapato,calca"));
+		var pagina = produtoService.filtrarCategorias("", java.util.List.of(Categoria.CALCA, Categoria.BERMUDA), null,
+				com.example.nazomocambique.model.Ordenacao.PADRAO, 0, false, null);
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getTotalElements() > 0);
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getContent().stream()
+				.allMatch(p -> p.getCategoria() == Categoria.CALCA || p.getCategoria() == Categoria.BERMUDA));
+		org.junit.jupiter.api.Assertions.assertTrue(pagina.getContent().stream().anyMatch(p -> p.getCategoria() == Categoria.CALCA)
+				&& pagina.getContent().stream().anyMatch(p -> p.getCategoria() == Categoria.BERMUDA));
+		mvc.perform(get("/home").param("categoria", "CALCA").param("categoria", "BERMUDA")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("2 selecionadas")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("novidades-trilho"))));
+	}
+
+	@Test
+	void homeMostraCarrosselDeNovidadesSoNaPrimeiraPaginaSemFiltro() throws Exception {
+		var novidades = produtoService.novidades(15);
+		org.junit.jupiter.api.Assertions.assertEquals(15, novidades.size());
+		org.junit.jupiter.api.Assertions.assertTrue(novidades.stream().noneMatch(Produto::isOutlet));
+		mvc.perform(get("/home")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("novidades-trilho")))
+				.andExpect(content().string(containsString(novidades.get(0).getNome())));
+		mvc.perform(get("/home").param("busca", "bone")).andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("novidades-trilho"))));
+		mvc.perform(get("/home").param("pagina", "2")).andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("novidades-trilho"))));
+	}
+
+	@Test
 	void completeOLookSugerePecasQueCombinamDaMesmaColecao() throws Exception {
 		Produto camiseta = produtoRepository.findAllByNomeContainingIgnoreCase("Camiseta Oversized No Signal").get(0);
 		var sugestoes = produtoService.completeOLook(camiseta, 4);

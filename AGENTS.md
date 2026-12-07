@@ -562,6 +562,42 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
   `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
   (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Botões flutuantes no celular (pedido do responsável, Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
+  folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
+  `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-06 — Camiseta Clark Portaluppi (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): 3 produtos novos
+  na coleção TRICOLOR, azul, branca e preta (R$ 69,90, PP a XG; preço por analogia, ajustável no painel): rostinho do
+  treinador no peito e, nas costas, silhueta com capa e o lettering "Clark Portaluppi". Fotos frente/costas recortadas
+  (o recorte preenche os "buracos" brancos da estampa dentro da peça) e WebP. Selo "Novo" pelo `criado_em`.
+- 2026-12-06 — Escudo nas peças Tricolor (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): fotos novas
+  (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
+  frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
+  só quem ainda usa a foto antiga. WebP geradas.
+- 2026-12-06 — Catálogo sem recarregar, várias categorias, paginação redonda e rodapé "rasgado" (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): (1) filtros, "Limpar filtros" e paginação trocam só o `<main>` por fetch
+  (`jshome.js` v=14), com a URL atualizada (voltar do navegador funciona) e a barra de filtros parada no mesmo lugar;
+  com filtro ativo o banner da home não aparece; qualquer falha carrega a página normal. (2) Categoria aceita várias
+  ao mesmo tempo (caixas de seleção; URL `?categoria=CALCA&categoria=CAMISETA` ou `CALCA,CAMISETA`;
+  `Categoria.listaDeTexto`, consultas com `in :categorias`). (3) Paginação com números redondos e setas em pílula.
+  (4) Topo do rodapé: a página branca "rasga" sobre o preto (SVG fractal com fibras e sombra, emenda a cada 1200px;
+  variante escura no tema noturno). `site.css` `v=20261206-rasgo`.
+  Teste: `MelhoriasCatalogoTests.filtroAceitaVariasCategoriasAoMesmoTempo`.
+- 2026-12-06 — Filtros do catálogo modernizados (pedido do responsável, opção B com ícones; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  barra compacta com dois menus (`<details>`) "Gênero ▾" e "Categoria ▾"; cada opção continua sendo um rádio do
+  formulário de busca (escolher recarrega a lista, filtros na URL como antes); categorias com ícone de traço
+  (`fragmentos :: icone-categoria(c)`); filtros ativos viram etiquetas pretas com × (o × marca o "Todos" do grupo);
+  total de produtos e "Limpar filtros" à direita. Só um menu aberto por vez, fecha ao clicar fora ou com Esc
+  (`jshome.js` v=13). No celular os dois menus dividem a linha. `site.css` `v=20261206-filtros`.
+- 2026-12-06 — Novidades na home e paginação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) carrossel "Novidades" na primeira página da home (sem busca/filtro) com os 15 produtos ativos fora do Outlet
+  cadastrados mais recentemente (`criado_em` desc, depois id desc), de qualquer coleção; trilho com rolagem lateral e
+  encaixe, setas no computador (`jshome.js` v=12), 2/3/5 cards por tela. O card virou o fragmento
+  `fragmentos :: card-produto(produto)`, usado também na grade. (2) Paginação: 2 páginas antes e 2 depois da atual;
+  se a janela não alcança a primeira, aparece o botão "1" (com "…" se houver páginas no meio). A última página deixou
+  de ter botão fixo (vai-se com "Próxima"). Testes: `PaginacaoTests`,
+  `MelhoriasCatalogoTests.homeMostraCarrosselDeNovidadesSoNaPrimeiraPaginaSemFiltro`.
+  Junto: os botões flutuantes do celular (entrada abaixo), que não tinham entrado no PR #172.
 - 2026-12-06 — Página do produto cortada para visitante (correção do bug do Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   o formulário "Avise-me" (th:action) pede o token CSRF; para quem ainda não tem sessão, o Spring tentava criar a
   sessão no meio da página, já com o começo do HTML enviado, e falhava ("Cannot create a session after the response has

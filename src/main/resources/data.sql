@@ -112,7 +112,10 @@ SELECT v.* FROM (VALUES
     ('Corta-Vento Nazo Blueprint Verde Floresta', 'PP,P,M,G,GG,XG', 139.90, 'Poliéster', 'corta-vento-nazo-blueprint-verde-floresta.png', 'corta-vento-nazo-blueprint-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Calça Cargo Jeans Nazo Preta', '36,38,40,42,44,46', 149.90, 'Jeans', 'calca-cargo-jeans-nazo-preta.png', 'calca-cargo-jeans-nazo-preta-costas.png', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Calça Jogger Cargo Tática Nazo Grafite', 'PP,P,M,G,GG,XG', 129.90, 'Ripstop', 'calca-jogger-cargo-tatica-nazo-grafite.png', 'calca-jogger-cargo-tatica-nazo-grafite-costas.png', TRUE, 'Grafite', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Camiseta Oversized Nature Cards Verde Floresta', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-nature-cards-verde-floresta.png', 'camiseta-oversized-nature-cards-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE')
+    ('Camiseta Oversized Nature Cards Verde Floresta', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-nature-cards-verde-floresta.png', 'camiseta-oversized-nature-cards-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Clark Portaluppi Azul', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-azul.png', 'camiseta-clark-portaluppi-azul-costas.png', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Branca', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-branca.png', 'camiseta-clark-portaluppi-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Preta', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-preta.png', 'camiseta-clark-portaluppi-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -161,7 +164,10 @@ UPDATE produto SET criado_em = TIMESTAMP '2026-12-06 00:00:00' WHERE criado_em I
     'Corta-Vento Nazo Blueprint Verde Floresta',
     'Calça Cargo Jeans Nazo Preta',
     'Calça Jogger Cargo Tática Nazo Grafite',
-    'Camiseta Oversized Nature Cards Verde Floresta');
+    'Camiseta Oversized Nature Cards Verde Floresta',
+    'Camiseta Clark Portaluppi Azul',
+    'Camiseta Clark Portaluppi Branca',
+    'Camiseta Clark Portaluppi Preta');
 
 -- ACESSORIOS fica sem guia (a galeria simplesmente não mostra a 4ª miniatura).
     
@@ -396,3 +402,12 @@ UPDATE produto SET imagem_frente = 'saia-midi-hibisco-noite.png', imagem_costas 
 UPDATE produto SET imagem_frente = 'vestido-curto-sunset-stripes.png', imagem_costas = 'vestido-curto-sunset-stripes-costas.png' WHERE imagem_frente = 'vestido-curto-sunset-stripes.svg';
 UPDATE produto SET imagem_frente = 'camiseta-palmeiras-miami.png', imagem_costas = 'camiseta-palmeiras-miami-costas.png' WHERE imagem_frente = 'camiseta-palmeiras-miami.svg';
 UPDATE produto SET imagem_frente = 'regata-ocean-drive.png', imagem_costas = 'regata-ocean-drive-costas.png' WHERE imagem_frente = 'regata-ocean-drive.svg';
+
+-- Tricolor: regata, calças e bermudas com o escudo bordado (fotos novas com sufixo -v2; troca só quem ainda usa a foto antiga)
+UPDATE produto SET imagem_frente = 'regata-treino-tricolor-v2.png', imagem_costas = 'regata-treino-tricolor-v2-costas.png' WHERE imagem_frente = 'regata-treino-tricolor.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-preta-v2.png', imagem_costas = 'calca-esportiva-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-azul-v2.png', imagem_costas = 'calca-esportiva-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-azul.png';
+UPDATE produto SET imagem_costas = 'calca-esportiva-tricolor-branca-v2-costas.png' WHERE imagem_costas = 'calca-esportiva-tricolor-branca-costas.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-branca-v2.png', imagem_costas = 'bermuda-jogador-tricolor-branca-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-branca.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-preta-v2.png', imagem_costas = 'bermuda-jogador-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-azul-v2.png', imagem_costas = 'bermuda-jogador-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-azul.png';
