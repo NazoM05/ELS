@@ -84,6 +84,7 @@ async function enviar(page, seletorForm) {
       await m.evaluate(() => window.scrollTo(0, 500)); await m.waitForTimeout(500);
       await m.screenshot({ path: `${OUT}/mo-06-celular-barra.png` });
       const r = await m.locator('.detalhes-botoes').boundingBox();
+      log('MOTION barra diag', await m.evaluate(() => { const b = document.querySelector('.detalhes-botoes'); const cs = getComputedStyle(b); const out = ['pos=' + cs.position + ' bottom=' + cs.bottom + ' w=' + innerWidth]; for (let e = b.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e); const f = [c.transform !== 'none' && 'transform:' + c.transform, c.filter !== 'none' && 'filter', c.backdropFilter && c.backdropFilter !== 'none' && 'backdrop', c.contain !== 'none' && 'contain:' + c.contain, c.willChange !== 'auto' && 'will-change:' + c.willChange, c.perspective !== 'none' && 'perspective', c.containerType && c.containerType !== 'normal' && 'container:' + c.containerType].filter(Boolean); if (f.length) out.push(e.tagName + '.' + e.className + ' ' + f.join(',')); } return out.join(' || '); }));
       log('MOTION barra celular', JSON.stringify(r), 'janela', m.viewportSize().height);
       await m.locator('.detalhes-tamanhos button:not([disabled])').first().tap();
       await m.locator('.detalhes-botoes .js-add-carrinho:not([data-ir-checkout])').first().tap(); await m.waitForTimeout(300);
