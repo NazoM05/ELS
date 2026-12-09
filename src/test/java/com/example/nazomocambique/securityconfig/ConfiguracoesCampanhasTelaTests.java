@@ -57,7 +57,7 @@ class ConfiguracoesCampanhasTelaTests {
 	@Test
 	void homeTrazOCarrosselDasCampanhasEAsOpcoesDeAcessibilidade() throws Exception {
 		mvc.perform(get("/home")).andExpect(status().isOk())
-				.andExpect(content().string(containsString("data-promo-carrossel")))
+				.andExpect(content().string(containsString("data-hero")))
 				.andExpect(content().string(containsString("promo-camp-a0000001")))
 				.andExpect(content().string(containsString("name=\"nazo-recursos\"")));
 	}
