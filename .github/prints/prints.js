@@ -52,7 +52,7 @@ async function enviar(page, seletorForm) {
       log('MOTION detalhe url', p.url(), 'vt', await p.evaluate(() => getComputedStyle(document.getElementById('imagemPrincipal')).viewTransitionName));
       const tam = p.locator('.detalhes-tamanhos button:not([disabled])').first();
       if (await tam.count()) await tam.click();
-      const add = p.locator('.detalhes-compra .js-add-carrinho:not([data-ir-checkout])').first();
+      const add = p.locator('.detalhes-botoes .js-add-carrinho:not([data-ir-checkout])').first();
       await add.click(); await p.waitForTimeout(200);
       log('MOTION botao', await add.getAttribute('class'), 'sacola', await p.locator('#carrinhoQtdTotal').textContent());
       await p.screenshot({ path: `${OUT}/mo-03-adicionado.png` });
@@ -82,7 +82,7 @@ async function enviar(page, seletorForm) {
       const r = await m.locator('.detalhes-botoes').boundingBox();
       log('MOTION barra celular', JSON.stringify(r), 'janela', m.viewportSize().height);
       await m.locator('.detalhes-tamanhos button:not([disabled])').first().tap();
-      await m.locator('.detalhes-compra .js-add-carrinho:not([data-ir-checkout])').first().tap(); await m.waitForTimeout(300);
+      await m.locator('.detalhes-botoes .js-add-carrinho:not([data-ir-checkout])').first().tap(); await m.waitForTimeout(300);
       log('MOTION celular sacola', await m.locator('#carrinhoQtdTotal').textContent());
     } catch (e) { log('FALHOU motion celular', e.message); }
     await M.close();
