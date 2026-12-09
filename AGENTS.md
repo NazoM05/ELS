@@ -566,6 +566,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-09 — Botão "virar" do card (celular) sem fundo: só o símbolo, preto no modo claro e branco no escuro (`:root[data-theme="dark"] .btn-virar`), com uma sombra fina no traço para ler sobre qualquer peça; área de toque de 44 px.
+
 - 2026-12-09 — "Adicionado ✓" na página do produto: o hover de `.pg-detalhes .btn-vermelho-borda` (com !important e seletor mais forte) ganhava do estado `.motion-feito` enquanto o mouse seguia no botão, e os dois textos apareciam sobrepostos. Seletores `:root .pg-detalhes …motion-feito(:hover:not(:disabled))` fixam texto transparente e fundo vermelho, nos dois temas.
 
 - 2026-12-09 — Incentivo ao perfil completo: `model/CompletudePerfil` (nome, telefone, CPF, nascimento, endereço → % e pendências com âncora). `/perfil` mostra no topo o card `.perfil-completude` (barra + itens que levam ao campo; verde quando 100%). A home (`berzerk.html`) mostra o fragmento `aviso-perfil` só para cliente logado (ROLE_USUARIO) com perfil incompleto; fecha por 7 dias (localStorage `els-aviso-perfil-fechado`). É só um convite: nenhuma promoção passou a exigir o perfil completo. Testes em `CompletudePerfilTests`.
