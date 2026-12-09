@@ -29,6 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller 
 public class PageController {
 
+	static final int QUANTIDADE_NOVIDADES = 15;
+
 	ProdutoService produtoService;
 	CampanhaService campanhaService;
 	public PageController (ProdutoService produtoService, CampanhaService campanhaService) {
@@ -41,8 +43,15 @@ public class PageController {
 			@RequestParam(required = false) String categoria,
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
-			@RequestParam(required = false) String pagina, Model model) {
+			@RequestParam(required = false) String pagina, Model model, java.security.Principal principal) {
 		carregarCatalogo(model, "/home", busca, categoria, genero, ordem, pagina);
+		carregarAvisoPerfil(model, principal);
+		// Carrossel "Novidades": só na primeira página da home, sem busca nem filtro
+		boolean semFiltro = (busca == null || busca.isBlank()) && (categoria == null || categoria.isBlank())
+				&& (genero == null || genero.isBlank()) && (ordem == null || ordem.isBlank());
+		if (semFiltro && numeroDaPagina(pagina) == 1) {
+			model.addAttribute("novidades", produtoService.novidades(QUANTIDADE_NOVIDADES));
+		}
 		return "berzerk";
 	}
 	
@@ -52,7 +61,7 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/vice-city", "Coleção Vice City", Produto.COLECAO_VICE_CITY,
+		return colecao(model, "/colecao/vice-city", "vice-city", "Coleção Vice City", Produto.COLECAO_VICE_CITY,
 				busca, categoria, genero, ordem, pagina);
 	}
 
@@ -62,7 +71,7 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/tricolor", "Imortal Tricolor", Produto.COLECAO_TRICOLOR,
+		return colecao(model, "/colecao/tricolor", "tricolor", "Imortal Tricolor", Produto.COLECAO_TRICOLOR,
 				busca, categoria, genero, ordem, pagina);
 	}
 
@@ -72,16 +81,19 @@ public class PageController {
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model) {
-		return colecao(model, "/colecao/urban-culture", "Nazo · Urban Culture Oversized",
+		return colecao(model, "/colecao/urban-culture", "urban-culture", "Nazo · Urban Culture Oversized",
 				Produto.COLECAO_URBAN_CULTURE, busca, categoria, genero, ordem, pagina);
 	}
 
 	/** Página de uma coleção especial: mesma vitrine, só com os produtos da coleção (acesso público). */
-	private String colecao(Model model, String caminho, String titulo, String colecao, String busca,
+	private String colecao(Model model, String caminho, String slug, String titulo, String colecao, String busca,
 			String categoria, String genero, String ordem, String pagina) {
 		carregarCatalogo(model, caminho, busca, categoria, genero, ordem, pagina, false, colecao);
 		model.addAttribute("paginaColecao", true);
-		model.addAttribute("colecaoTitulo", titulo);
+		// Faixa da coleção: nome, frase e foto vêm da campanha fixa (editável em Configurações > Campanhas e coleções)
+		Campanha faixa = campanhaService.fixaPorSlug(slug).orElse(null);
+		model.addAttribute("faixaColecao", faixa);
+		model.addAttribute("colecaoTitulo", faixa != null ? faixa.nome() : titulo);
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", colecao.equals(Produto.COLECAO_TRICOLOR) ? "tricolor" : "padrao");
 		return "berzerk";
@@ -98,32 +110,33 @@ public class PageController {
 		Campanha campanha = campanhaService.paginaNoAr(slug)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		String termo = busca == null ? "" : busca.trim();
-		Categoria cat = Categoria.deTexto(categoria);
+		List<Categoria> cats = Categoria.listaDeTexto(categoria);
 		Genero gen = Genero.deTexto(genero);
 		String termoMinusculo = termo.toLowerCase();
 		List<Produto> produtos = produtoService.ativosPorIds(campanha.idsProdutos()).stream()
 				.filter(p -> termo.isEmpty() || (p.getNome() != null && p.getNome().toLowerCase().contains(termoMinusculo)))
-				.filter(p -> cat == null || p.getCategoria() == cat)
+				.filter(p -> cats.isEmpty() || cats.contains(p.getCategoria()))
 				.filter(p -> gen == null || p.getGenero() == gen || p.getGenero() == Genero.UNISSEX)
 				.toList();
 
 		String caminho = campanha.link();
 		Map<String, String> filtros = new LinkedHashMap<>();
 		filtros.put("busca", termo);
-		filtros.put("categoria", cat == null ? null : cat.name());
+		filtros.put("categoria", juntar(cats));
 		filtros.put("genero", gen == null ? null : gen.name());
 		model.addAttribute("listaProdutos", produtos);
 		model.addAttribute("paginacao", new Paginacao(1, 1, produtos.size(), caminho, filtros));
 		model.addAttribute("busca", termo);
-		model.addAttribute("categoriaSelecionada", cat);
+		model.addAttribute("categoriasSelecionadas", cats);
 		model.addAttribute("generoSelecionado", gen);
 		model.addAttribute("ordem", Ordenacao.PADRAO);
-		model.addAttribute("filtrosAtivos", !termo.isEmpty() || cat != null || gen != null);
+		model.addAttribute("filtrosAtivos", !termo.isEmpty() || !cats.isEmpty() || gen != null);
 		model.addAttribute("paginaColecao", true);
 		model.addAttribute("colecaoTitulo", campanha.nome());
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", "padrao");
 		model.addAttribute("campanhaAtual", campanha);
+		model.addAttribute("faixaColecao", campanha);
 		return "berzerk";
 	}
 
@@ -161,14 +174,24 @@ public class PageController {
 	private void carregarCatalogo(Model model, String caminho, String busca, String categoriaTexto,
 			String generoTexto, String ordemTexto, String paginaTexto, boolean outlet, String colecao) {
 		String termo = busca == null ? "" : busca.trim();
-		Categoria categoria = Categoria.deTexto(categoriaTexto);
+		List<Categoria> categorias = Categoria.listaDeTexto(categoriaTexto);
 		Genero genero = Genero.deTexto(generoTexto);
 		Ordenacao ordem = Ordenacao.deTexto(ordemTexto);
-		Page<Produto> pagina = produtoService.filtrar(termo, categoria, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+		Page<Produto> pagina;
+		String buscaCorrigida = null;
+		if (!termo.isEmpty() && colecao == null && !outlet) {
+			// Busca na vitrine principal: procura em tudo (coleções e Outlet) e corrige erro de digitação
+			var resultado = produtoService.buscarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1);
+			pagina = resultado.pagina();
+			buscaCorrigida = resultado.termoCorrigido();
+		} else {
+			pagina = produtoService.filtrarCategorias(termo, categorias, genero, ordem, numeroDaPagina(paginaTexto) - 1, outlet, colecao);
+		}
+		model.addAttribute("buscaCorrigida", buscaCorrigida);
 
 		Map<String, String> filtros = new LinkedHashMap<>();
 		filtros.put("busca", termo);
-		filtros.put("categoria", categoria == null ? null : categoria.name());
+		filtros.put("categoria", juntar(categorias));
 		filtros.put("genero", genero == null ? null : genero.name());
 		filtros.put("ordem", ordem == Ordenacao.PADRAO ? null : ordem.getParametro());
 
@@ -176,11 +199,17 @@ public class PageController {
 		model.addAttribute("paginacao", new Paginacao(pagina.getNumber() + 1, pagina.getTotalPages(),
 				pagina.getTotalElements(), caminho, filtros));
 		model.addAttribute("busca", termo);
-		model.addAttribute("categoriaSelecionada", categoria);
+		model.addAttribute("categoriasSelecionadas", categorias);
 		model.addAttribute("generoSelecionado", genero);
 		model.addAttribute("ordem", ordem);
-		model.addAttribute("filtrosAtivos", !termo.isEmpty() || categoria != null || genero != null
+		model.addAttribute("filtrosAtivos", !termo.isEmpty() || !categorias.isEmpty() || genero != null
 				|| ordem != Ordenacao.PADRAO);
+	}
+
+	/** Categorias escolhidas no formato da URL ("CALCA,CAMISETA"); nenhuma = null (sem o parâmetro). */
+	private static String juntar(List<Categoria> categorias) {
+		return categorias.isEmpty() ? null
+				: String.join(",", categorias.stream().map(Categoria::name).toList());
 	}
 
 	private int numeroDaPagina(String texto) {
@@ -201,32 +230,43 @@ public class PageController {
     return "redirect:/home";
   }
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.AvaliacaoService avaliacaoService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.ContaService contaService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.EnderecoService enderecoService;
+
+	/** Cliente logado com perfil incompleto: a home mostra o convite para completar (promoções e campanhas). */
+	private void carregarAvisoPerfil(Model model, java.security.Principal principal) {
+		if (principal == null || contaService == null || enderecoService == null) return;
+		try {
+			contaService.buscarPorUsername(principal.getName())
+					.filter(u -> u.getRole() == null || "ROLE_USUARIO".equals(u.getRole()))
+					.map(u -> com.example.nazomocambique.model.CompletudePerfil.de(u, enderecoService.listar(u.getId()).size()))
+					.filter(c -> !c.isCompleto())
+					.ifPresent(c -> model.addAttribute("avisoPerfil", c));
+		} catch (RuntimeException e) {
+			// o aviso é só um convite: se falhar, a home abre normalmente
+		}
+	}
+
 	@GetMapping("/detalhes/{id}")
-	public String detalhes(@PathVariable Long id, Model model) {
+	public String detalhes(@PathVariable Long id, Model model, java.security.Principal principal) {
 		try {
 			Produto produto = produtoService.registrarVisualizacao(id);
 			model.addAttribute("produto", produto);
 			model.addAttribute("siteBaseUrl", ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString());
 			
-			if (produto != null && produto.getCategoria() != null) {
-				// Produto de coleção especial recomenda peças da mesma coleção; os demais, o catálogo normal.
-				List<Produto> recomendados = produtoService.filtrar(
-					"", 
-					produto.getCategoria(), 
-					null, 
-					Ordenacao.PADRAO,
-					0,
-					false,
-					produto.getColecao()
-				).getContent()
-				.stream()
-				.filter(p -> !p.getId().equals(id))
-				.limit(4)
-				.toList();
-				
-				model.addAttribute("produtosRecomendados", recomendados);
-			} else {
-				model.addAttribute("produtosRecomendados", List.of());
+			// "Complete o look": peças da mesma coleção que combinam com esta (calça para camiseta, boné para moletom...)
+			model.addAttribute("produtosRecomendados", produtoService.completeOLook(produto, 4));
+			// Avaliações reais (só as aprovadas aparecem) e se o cliente logado pode avaliar
+			if (avaliacaoService != null && produto != null) {
+				model.addAttribute("avaliacaoResumo", avaliacaoService.resumo(produto.getId()));
+				model.addAttribute("avaliacoes", avaliacaoService.aprovadas(produto.getId()));
+				var usuario = principal == null || contaService == null ? null
+						: contaService.buscarPorUsername(principal.getName()).orElse(null);
+				model.addAttribute("avaliacaoCliente", avaliacaoService.doCliente(produto.getId(), usuario));
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

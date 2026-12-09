@@ -41,7 +41,19 @@ import com.example.nazomocambique.repository.UsuarioRepository;
 @Service
 public class PedidoService {
 
-	/** Frete grátis para a região Sul (PR, SC, RS) a partir deste subtotal. */
+	/** Valores em uso (editáveis em Configurações > Frete e entrega; ver FreteConfigService). */
+	private static volatile com.example.nazomocambique.model.RegrasFrete regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+
+	public static com.example.nazomocambique.model.RegrasFrete regrasFrete() {
+		return regras;
+	}
+
+	/** Chamado pelo FreteConfigService ao carregar e ao salvar as configurações. */
+	public static void usarRegras(com.example.nazomocambique.model.RegrasFrete novas) {
+		regras = novas == null ? com.example.nazomocambique.model.RegrasFrete.PADRAO : novas;
+	}
+
+	/** Padrão do frete grátis para a região Sul (PR, SC, RS). */
 	public static final BigDecimal FRETE_GRATIS_SUL = new BigDecimal("99.00");
 	/** Frete grátis para os demais estados a partir deste subtotal. */
 	public static final BigDecimal FRETE_GRATIS_DEMAIS = new BigDecimal("250.00");
@@ -159,6 +171,15 @@ public class PedidoService {
 
 	@Transactional
 	public Pedido finalizar(Long usuarioId, DadosEntrega dados, List<ItemCarrinho> itens, boolean usarCashback) {
+		return finalizar(usuarioId, dados, itens, usarCashback, null);
+	}
+
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private CupomService cupomService;
+
+	/** Igual ao anterior, aplicando um cupom (opcional) ao subtotal dos produtos. */
+	@Transactional
+	public Pedido finalizar(Long usuarioId, DadosEntrega dados, List<ItemCarrinho> itens, boolean usarCashback, String cupom) {
 		Map<String, String> errosCampos = validarEntrega(dados);
 		List<String> mensagens = new ArrayList<>();
 		if (itens == null || itens.isEmpty()) {
@@ -208,16 +229,31 @@ public class PedidoService {
 			pedido.setServicoFreteCodigo(resumo.getFreteEscolhido().codigo());
 			pedido.setPrazoFreteDias(resumo.getFreteEscolhido().prazoDias());
 		}
+		BigDecimal totalComCupom = resumo.getTotal();
+		if (cupom != null && !cupom.isBlank()) {
+			if (cupomService == null) {
+				throw new CheckoutException(Map.of("cupom", "Cupons não estão disponíveis agora."), List.of());
+			}
+			try {
+				CupomService.Aplicacao ap = cupomService.usar(cupom, usuarioId, resumo.getSubtotal(), resumo.getSubtotalSemPromocao());
+				pedido.setCupomCodigo(ap.codigo());
+				pedido.setDescontoCupom(ap.desconto());
+				totalComCupom = totalComCupom.subtract(ap.desconto());
+			} catch (CupomService.CupomException e) {
+				throw new CheckoutException(Map.of("cupom", e.getMessage()), List.of("Cupom: " + e.getMessage()));
+			}
+		}
 		BigDecimal cashback = BigDecimal.ZERO;
 		if (usarCashback && carteiraService != null) {
-			cashback = carteiraService.saldo(usuarioId).min(resumo.getTotal()).setScale(2, RoundingMode.DOWN);
+			cashback = carteiraService.saldo(usuarioId).min(totalComCupom).setScale(2, RoundingMode.DOWN);
 		}
 		pedido.setCashbackUsado(cashback);
-		pedido.setTotal(resumo.getTotal().subtract(cashback));
+		pedido.setTotal(totalComCupom.subtract(cashback));
 		pedido.setCodigo(gerarCodigoUnico());
 		pedido.setStatus(StatusPedido.AGUARDANDO_PAGAMENTO);
 		pedido.registrarAlteracao(null, StatusPedido.AGUARDANDO_PAGAMENTO, false, null, null, "Cliente",
-				usuario == null ? null : usuario.getUsername(), "Pedido feito na loja.");
+				usuario == null ? null : usuario.getUsername(),
+				pedido.getCupomCodigo() == null ? "Pedido feito na loja." : "Pedido feito na loja com o cupom " + pedido.getCupomCodigo() + ".");
 
 		// Baixa do estoque por tamanho + contador de vendidas de cada produto
 		for (ResumoCheckout.Linha linha : linhas) {
@@ -331,13 +367,13 @@ public class PedidoService {
 		return EmbalagemFrete.montar(unidades);
 	}
 
-	/** Subtotal mínimo para frete grátis no estado: R$ 99 no Sul, R$ 250 no resto do Brasil; null = estado não informado. */
+	/** Subtotal mínimo para frete grátis no estado (padrão R$ 99 no Sul, R$ 250 no resto); null = estado não informado. */
 	public static BigDecimal minimoFreteGratis(String uf) {
 		String sigla = uf == null ? "" : uf.trim().toUpperCase();
 		if (!UFS.contains(sigla)) {
 			return null;
 		}
-		return UFS_SUL.contains(sigla) ? FRETE_GRATIS_SUL : FRETE_GRATIS_DEMAIS;
+		return UFS_SUL.contains(sigla) ? regras.gratisSul() : regras.gratisDemais();
 	}
 
 	/**
@@ -352,7 +388,7 @@ public class PedidoService {
 		if (subtotal.signum() == 0 || subtotal.compareTo(minimo) >= 0) {
 			return BigDecimal.ZERO.setScale(2);
 		}
-		return VALOR_FRETE;
+		return regras.valorPadrao();
 	}
 
 	/** Preço sem o desconto do Outlet (mostrado riscado no resumo quando o item está em promoção). */

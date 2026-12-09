@@ -277,7 +277,7 @@
 
                 <!-- Frete depende do estado e do CEP: a tela recalcula ao trocar a UF ou o CEP; o servidor confere de novo ao confirmar -->
                 <dl class="checkout-totais" id="checkoutTotais"
-                    th:attr="data-subtotal=${resumo.subtotal},data-sul=${freteGratisSul},data-demais=${freteGratisDemais},data-valor-frete=${valorFrete},data-ufs-sul=${ufsSul},data-url-frete=@{/frete/cotar}">
+                    th:attr="data-cupom=${cupomDesconto != null ? cupomDesconto : 0},data-subtotal=${resumo.subtotal},data-sul=${freteGratisSul},data-demais=${freteGratisDemais},data-valor-frete=${valorFrete},data-ufs-sul=${ufsSul},data-url-frete=@{/frete/cotar}">
                     <div>
                         <dt th:text="|Subtotal (${resumo.quantidadeTotal} ${resumo.quantidadeTotal == 1 ? 'item' : 'itens'})|">Subtotal</dt>
                         <dd th:text="${'R$ ' + #numbers.formatDecimal(resumo.temDesconto ? resumo.subtotalOriginal : resumo.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
@@ -285,6 +285,10 @@
                     <div class="checkout-desconto" th:if="${resumo.temDesconto}">
                         <dt>Desconto promocional</dt>
                         <dd th:text="${'– R$ ' + #numbers.formatDecimal(resumo.desconto, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
+                    </div>
+                    <div class="checkout-desconto" th:if="${cupomDesconto != null and cupomDesconto.signum() > 0}">
+                        <dt th:text="${'Cupom ' + cupomCodigo}">Cupom</dt>
+                        <dd th:text="${'– R$ ' + #numbers.formatDecimal(cupomDesconto, 1, 'POINT', 2, 'COMMA')}">– R$ 0,00</dd>
                     </div>
                     <div>
                         <dt>Frete</dt>
@@ -304,11 +308,22 @@
                         </div>
                     </div>
                     <div class="checkout-cashback checkout-cashback-pad" th:if="${saldoCarteira != null and saldoCarteira.signum() > 0}">
-                        <label><input type="checkbox" id="usarCashback" name="usarCashback" value="true" th:attr="data-saldo=${saldoCarteira},data-total=${resumo.total}"> Usar meu cashback (saldo: <strong th:text="|R$ ${#numbers.formatDecimal(saldoCarteira,1,'POINT',2,'COMMA')}|"></strong>). O desconto será aplicado ao confirmar o pedido.</label>
+                        <label><input type="checkbox" id="usarCashback" name="usarCashback" value="true" th:attr="data-saldo=${saldoCarteira},data-total=${(cupomDesconto != null ? resumo.total.subtract(cupomDesconto) : resumo.total)}"> Usar meu cashback (saldo: <strong th:text="|R$ ${#numbers.formatDecimal(saldoCarteira,1,'POINT',2,'COMMA')}|"></strong>). O desconto será aplicado ao confirmar o pedido.</label>
+                    </div>
+                    <div class="checkout-cupom" id="checkoutCupom" th:if="${cupomLigado}">
+                        <label class="adm-rotulo" for="cupom">Cupom de desconto</label>
+                        <div class="checkout-cupom-linha">
+                            <input type="text" id="cupom" name="cupom" maxlength="30" autocomplete="off" spellcheck="false"
+                                   placeholder="Digite o código" th:value="${cupomCodigo != null and !#strings.isEmpty(cupomCodigo)} ? ${cupomCodigo} : ${cupomDigitado}">
+                            <button type="button" class="adm-btn adm-btn-sec js-aplicar-cupom" th:text="${cupomCodigo != null and !#strings.isEmpty(cupomCodigo)} ? 'Trocar' : 'Aplicar'">Aplicar</button>
+                        </div>
+                        <p class="checkout-cupom-ok" th:if="${cupomDescricao != null}" th:text="${cupomDescricao}" role="status">10% de desconto</p>
+                        <p class="checkout-cupom-erro" th:if="${cupomErro != null}" th:text="${cupomErro}" role="alert">Cupom inválido</p>
+                        <p class="checkout-cupom-erro" th:if="${erros != null and erros.containsKey('cupom')}" th:text="${erros['cupom']}" role="alert">Cupom inválido</p>
                     </div>
                     <div class="checkout-total">
                         <dt>Total</dt>
-                        <dd id="totalValor" th:text="${'R$ ' + #numbers.formatDecimal(resumo.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                        <dd id="totalValor" th:text="${'R$ ' + #numbers.formatDecimal((cupomDesconto != null ? resumo.total.subtract(cupomDesconto) : resumo.total), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
                     </div>
                 </dl>
 
@@ -329,7 +344,7 @@
     <th:block th:replace="~{fragments/fragmentos :: carrinho-drawer}"></th:block>
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
     <script th:src="@{/js/cartao.js(v=1)}"></script>
     <script th:src="@{/js/cartao-salvo.js(v=1)}"></script>
     <script>
@@ -417,8 +432,9 @@
                     const frete = gratis ? 0 : num('valorFrete');
                     document.getElementById('freteValor').textContent = gratis ? 'Grátis' : brl(frete);
                     const cb = document.getElementById('usarCashback');
-                    const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), subtotal + frete) : 0;
-                    document.getElementById('totalValor').textContent = brl(subtotal + frete - desconto);
+                    const cupom = num('cupom') || 0;
+                    const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), subtotal - cupom + frete) : 0;
+                    document.getElementById('totalValor').textContent = brl(subtotal - cupom + frete - desconto);
                     mostrarProgresso(subtotal, gratis ? 0 : minimo - subtotal, gratis);
                 };
 
@@ -435,7 +451,7 @@
                     campoServico.value = opcao.codigo;
                     document.getElementById('freteValor').textContent = opcao.valor === 0 ? 'Grátis' : brl(opcao.valor);
                     const cb = document.getElementById('usarCashback');
-                    const base = dados.subtotal + opcao.valor;
+                    const base = dados.subtotal - (num('cupom') || 0) + opcao.valor;
                     const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), base) : 0;
                     document.getElementById('totalValor').textContent = brl(base - desconto);
                     mostrarProgresso(dados.subtotal, dados.faltaParaFreteGratis || 0, opcao.valor === 0);
@@ -640,6 +656,17 @@
                 }, 0);
             });
         })();
+    document.querySelector('.js-aplicar-cupom')?.addEventListener('click', () => {
+                    // Recarrega o resumo com o cupom: só os itens e o código vão no endereço (nada de dados pessoais)
+                    const url = new URL(window.location.origin + window.location.pathname);
+                    document.querySelectorAll('form.checkout-grid input[name="item"]').forEach((i) => url.searchParams.append('item', i.value));
+                    const codigo = (document.getElementById('cupom').value || '').trim();
+                    if (codigo) url.searchParams.set('cupom', codigo);
+                    window.location.assign(url.toString());
+                });
+                document.getElementById('cupom')?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); document.querySelector('.js-aplicar-cupom')?.click(); }
+                });
     document.getElementById('usarCashback')?.addEventListener('change', () => {
                     const uf = document.getElementById('uf');
                     if (uf) uf.dispatchEvent(new Event('change'));

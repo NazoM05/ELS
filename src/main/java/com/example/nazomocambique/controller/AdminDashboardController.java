@@ -31,6 +31,33 @@ public class AdminDashboardController {
         this.usuarioRepository = usuarioRepository;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.nazomocambique.service.CupomService cupomService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.nazomocambique.service.RelatorioVendasService relatorioVendas;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.example.nazomocambique.service.AvaliacaoService avaliacaoService;
+
+    /** Tamanhos com até esta quantidade entram no alerta de estoque baixo. */
+    static final int LIMITE_ESTOQUE_BAIXO = 2;
+
+    /** Pedidos em CSV (Excel/Planilhas), com filtro opcional de período pela data do pedido. */
+    @GetMapping("/admin/relatorios/pedidos.csv")
+    public org.springframework.http.ResponseEntity<byte[]> pedidosCsv(
+            @org.springframework.web.bind.annotation.RequestParam(required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
+            @org.springframework.web.bind.annotation.RequestParam(required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate) {
+        String nome = "pedidos" + (de != null ? "-de-" + de : "") + (ate != null ? "-ate-" + ate : "") + ".csv";
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nome + "\"")
+                .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(relatorioVendas.pedidosCsv(de, ate));
+    }
+
     @GetMapping("/admin/dashboard")
     public String dashboard(Model model) {
         List<Pedido> pedidos = pedidosService.listarTodos();
@@ -60,6 +87,25 @@ public class AdminDashboardController {
         model.addAttribute("produtosAtivos", produtosAtivos);
         model.addAttribute("faturamento", faturamento);
         model.addAttribute("pedidosRecentes", recentes);
+        // Cupons e parcerias: só com a chave geral ligada em Configurações
+        boolean cuponsLigados = cupomService != null && cupomService.ligado();
+        model.addAttribute("cuponsLigados", cuponsLigados);
+        if (cuponsLigados) {
+            var relatorio = cupomService.relatorio(null, null);
+            model.addAttribute("metricasCupons", relatorio);
+            model.addAttribute("cuponsVendas", relatorio.stream().map(r -> r.vendas()).reduce(BigDecimal.ZERO, BigDecimal::add));
+            model.addAttribute("cuponsUsos", relatorio.stream().mapToLong(r -> r.usos()).sum());
+            model.addAttribute("cuponsDesconto", relatorio.stream().map(r -> r.descontoConcedido()).reduce(BigDecimal.ZERO, BigDecimal::add));
+        }
+        // Conciliação: estornos que ainda não foram confirmados pelo Asaas (ou que falharam e exigem ação manual)
+        model.addAttribute("estornosPendentes", pedidos.stream()
+                .filter(p -> p.getEstornoStatus() != null && !"CONFIRMADO".equals(p.getEstornoStatus())).toList());
+        model.addAttribute("avaliacoesPendentes", avaliacaoService == null ? 0L : avaliacaoService.totalPendentes());
+        // Alerta de estoque: tamanhos esgotados ou quase (produtos ativos)
+        var baixo = produtoService.estoqueBaixo(LIMITE_ESTOQUE_BAIXO);
+        model.addAttribute("estoqueBaixo", baixo.stream().limit(12).toList());
+        model.addAttribute("estoqueBaixoTotal", baixo.size());
+        model.addAttribute("limiteEstoqueBaixo", LIMITE_ESTOQUE_BAIXO);
         return "admin/dashboard";
     }
 }

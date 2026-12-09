@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Página não encontrada')}">Página não encontrada - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<!-- Página do erro 404: o Spring Boot usa templates/error/404.html sozinho quando a página não existe. -->
+<body class="institucional-pagina pg-paginaNaoEncontrada">
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="institucional institucional-unica pagina-erro">
+        <article class="institucional-texto acesso-negado">
+            <div class="acesso-negado-texto">
+                <p class="institucional-kicker">Erro 404</p>
+                <h1 class="adm-titulo acesso-negado-titulo perdido-titulo">Opa, parece que perdemos o rastro...</h1>
+                <p class="acesso-negado-destaque">Nem o faro do segurança achou esta página.</p>
+                <p>O endereço pode ter sido digitado errado, ou a página mudou de lugar ou saiu do ar.</p>
+                <p>Volte para a loja e siga a trilha a partir de lá: as coleções e as novidades continuam no mesmo lugar.</p>
+                <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/}">Voltar para a loja</a></p>
+            </div>
+            <figure class="acesso-negado-mascote">
+                <img th:src="@{/img/mascote-perdido.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, coçando a cabeça confuso embaixo de uma placa com setas para vários lados" width="515" height="900">
+                <figcaption>Para onde foi?</figcaption>
+            </figure>
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=14)}"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Pedido inválido')}">Pedido inválido - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<!-- Página do erro 400: o Spring Boot usa templates/error/400.html sozinho quando o pedido chega inválido
+     (parâmetro faltando, número com letras na URL, formulário quebrado). Não mostra detalhes técnicos. -->
+<body class="institucional-pagina pg-pedidoInvalido">
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="institucional institucional-unica pagina-erro">
+        <article class="institucional-texto acesso-negado">
+            <div class="acesso-negado-texto">
+                <p class="institucional-kicker">Erro 400</p>
+                <h1 class="adm-titulo acesso-negado-titulo perdido-titulo">Eita, esse pedido entalou na porta!</h1>
+                <p class="acesso-negado-destaque">Até o segurança tentou passar e ficou preso.</p>
+                <p>O pedido chegou torto: alguma informação veio faltando ou num formato que a casinha não reconhece. A porta é desse tamanho, não adianta forçar.</p>
+                <p>Confira o endereço ou volte e faça o caminho de novo pelo site. Enquanto isso, alguém chama o marceneiro.</p>
+                <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/}">Voltar para a loja</a></p>
+            </div>
+            <figure class="acesso-negado-mascote">
+                <img th:src="@{/img/mascote-entalado.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, entalado na porta de uma casinha de cachorro quebrada, com cara de assustado e estrelinhas girando na cabeça" width="789" height="900">
+                <figcaption>Entalei...</figcaption>
+            </figure>
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=14)}"></script>
+</body>
+</html>

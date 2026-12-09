@@ -44,6 +44,8 @@ public class FreteConfigService {
 
 	@PostConstruct
 	void carregar() {
+		regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+		PedidoService.usarRegras(regras);
 		if (!Files.isRegularFile(arquivo)) {
 			return;
 		}
@@ -63,10 +65,50 @@ public class FreteConfigService {
 		} catch (NumberFormatException e) {
 			atual = padrao;
 		}
+		try {
+			regras = new com.example.nazomocambique.model.RegrasFrete(numero(p, "gratisSul"), numero(p, "gratisDemais"),
+					numero(p, "valorPadrao"));
+		} catch (NumberFormatException e) {
+			regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+		}
+		PedidoService.usarRegras(regras);
+	}
+
+	private static BigDecimal numero(Properties p, String chave) {
+		String v = p.getProperty(chave);
+		return v == null || v.isBlank() ? null : new BigDecimal(v.trim());
 	}
 
 	public FreteConfig obter() {
 		return atual;
+	}
+
+	private volatile com.example.nazomocambique.model.RegrasFrete regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+
+	public com.example.nazomocambique.model.RegrasFrete regras() {
+		return regras;
+	}
+
+	static final BigDecimal MAX_MINIMO_GRATIS = new BigDecimal("10000.00");
+	static final BigDecimal MAX_FRETE_PADRAO = new BigDecimal("500.00");
+
+	/** Salva junto as regras de frete grátis/frete fixo. @throws IllegalArgumentException com a mensagem para o administrador */
+	public synchronized void salvar(FreteConfig novo, com.example.nazomocambique.model.RegrasFrete novasRegras) throws IOException {
+		com.example.nazomocambique.model.RegrasFrete r = novasRegras == null ? regras : novasRegras;
+		if (r.gratisSul().compareTo(MAX_MINIMO_GRATIS) > 0 || r.gratisDemais().compareTo(MAX_MINIMO_GRATIS) > 0) {
+			throw new IllegalArgumentException("O mínimo para frete grátis pode ser de no máximo R$ 10.000,00.");
+		}
+		if (r.valorPadrao().compareTo(MAX_FRETE_PADRAO) > 0) {
+			throw new IllegalArgumentException("O frete fixo pode ser de no máximo R$ 500,00.");
+		}
+		com.example.nazomocambique.model.RegrasFrete anterior = regras;
+		regras = r;
+		try {
+			salvar(novo);
+		} catch (IOException | RuntimeException e) {
+			regras = anterior;
+			throw e;
+		}
 	}
 
 	/** Valida e salva tudo de uma vez. @throws IllegalArgumentException com a mensagem para o administrador */
@@ -90,16 +132,22 @@ public class FreteConfigService {
 		p.setProperty("transportadoras", String.join(",", limpo.transportadoras().stream().sorted().toList()));
 		p.setProperty("acrescimo", limpo.acrescimo().toPlainString());
 		p.setProperty("diasExtras", String.valueOf(limpo.diasExtras()));
+		p.setProperty("gratisSul", regras.gratisSul().toPlainString());
+		p.setProperty("gratisDemais", regras.gratisDemais().toPlainString());
+		p.setProperty("valorPadrao", regras.valorPadrao().toPlainString());
 		Files.createDirectories(arquivo.getParent());
 		try (Writer escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
 			p.store(escritor, "Frete e entrega (gerado pela tela Configuracoes)");
 		}
 		atual = limpo;
+		PedidoService.usarRegras(regras);
 	}
 
 	public synchronized void restaurarPadrao() throws IOException {
 		Files.deleteIfExists(arquivo);
 		atual = FreteConfig.padrao();
+		regras = com.example.nazomocambique.model.RegrasFrete.PADRAO;
+		PedidoService.usarRegras(regras);
 	}
 
 	private static Set<String> ids(String csv, FreteConfig padrao) {

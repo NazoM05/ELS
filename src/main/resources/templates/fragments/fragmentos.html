@@ -29,6 +29,16 @@
         </div>
     </section>
 
+    <!-- Faixa compacta no topo da página de uma coleção: foto, nome (com traço na cor da campanha) e frase -->
+    <section th:fragment="faixa-colecao(c)" class="faixa-colecao" th:classappend="${c.classeAcento()}">
+        <img class="faixa-colecao-imagem" th:src="@{${c.imagemFaixaUrl()}}" th:alt="${c.altFaixa()}" fetchpriority="high">
+        <div class="faixa-colecao-sombra" aria-hidden="true"></div>
+        <div class="faixa-colecao-texto">
+            <h1 class="faixa-colecao-titulo" th:text="${c.nome()}">Coleção</h1>
+            <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da coleção.</p>
+        </div>
+    </section>
+
     <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
         <div class="promo-miami-trilho">
 
@@ -156,18 +166,20 @@
         <nav>
             <!-- Na loja pública, inclusive o administrador visualiza a mesma navegação do cliente. -->
             <div class="sidebar-conta sidebar-geral" sec:authorize="!hasRole('SEPARADOR') or hasRole('ADMIN')">
-                <p class="sidebar-conta-titulo">Geral</p>
+                <p class="sidebar-conta-titulo" th:text="${txt['geral.menuGeralTitulo']}">Geral</p>
                 <a class="sidebar-conta-link" th:href="@{/home}" th:text="${txt['geral.menuInicio']}">Início</a>
-                <a class="sidebar-conta-link sidebar-vice" th:href="@{/colecao/vice-city}"><span class="sidebar-vice-texto">Coleção Vice City</span></a>
-                <a class="sidebar-conta-link" th:href="@{/colecao/tricolor}">Imortal Tricolor</a>
-                <a class="sidebar-conta-link" th:href="@{/colecao/urban-culture}">Nazo · Urban Culture</a>
-                <a class="sidebar-conta-link" th:href="@{/outlet}">Outlet</a>
+                <!-- Coleções no ar, na ordem de Configurações > Campanhas e coleções (Vice City mantém o estilo neon) -->
+                <th:block th:each="c : ${colecoesMenu}">
+                    <a th:if="${c.slug() == 'vice-city'}" class="sidebar-conta-link sidebar-vice" th:href="@{${c.link()}}"><span class="sidebar-vice-texto" th:text="${c.nome()}">Coleção Vice City</span></a>
+                    <a th:unless="${c.slug() == 'vice-city'}" class="sidebar-conta-link" th:href="@{${c.link()}}" th:text="${c.nome()}">Coleção</a>
+                </th:block>
+                <a class="sidebar-conta-link" th:href="@{/outlet}" th:text="${txt['geral.menuOutlet']}">Outlet</a>
                 <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()" th:text="${txt['geral.menuEntrar']}">Login</a>
             </div>
 
             <div class="sidebar-conta sidebar-geral" sec:authorize="hasRole('ADMIN')">
-                <p class="sidebar-conta-titulo">Administração</p>
-                <a class="sidebar-conta-link" th:href="@{/admin/dashboard}">Painel administrativo</a>
+                <p class="sidebar-conta-titulo" th:text="${txt['geral.menuAdminTitulo']}">Administração</p>
+                <a class="sidebar-conta-link" th:href="@{/admin/dashboard}" th:text="${txt['geral.menuPainel']}">Painel administrativo</a>
             </div>
 
             <div class="sidebar-admin" sec:authorize="hasRole('SEPARADOR') and !hasRole('ADMIN')">
@@ -176,10 +188,9 @@
             </div>
 
             <div class="sidebar-conta" sec:authorize="isAuthenticated()">
-                <p class="sidebar-conta-titulo" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')">Área do usuário</p>
-                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')">Meus pedidos</a>
-                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('ADMIN')">Minha carteira</a>
-                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasRole('USUARIO')">Minha carteira</a>
+                <p class="sidebar-conta-titulo" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:text="${txt['geral.menuAreaUsuario']}">Área do usuário</p>
+                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:text="${txt['geral.menuMeusPedidos']}">Meus pedidos</a>
+                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:text="${txt['geral.menuCarteira']}">Minha carteira</a>
                 <a class="sidebar-conta-link" th:href="@{/perfil}" th:text="${txt['geral.menuPerfil']}">Perfil</a>
                 <form class="sidebar-sair-form" th:action="@{/logout}" method="post">
                     <button type="submit" class="sidebar-conta-link sidebar-sair" th:text="${txt['geral.menuSair']}">Sair</button>
@@ -248,6 +259,10 @@
 
         <!-- Só existe para quem não está logado: o carrinho pede login na hora de adicionar um produto -->
         <span id="carrinhoExigeLogin" hidden sec:authorize="isAnonymous()" th:attr="data-url=@{/login}"></span>
+        <!-- Logado: o carrinho também fica salvo na conta (carrinho-conta.js) -->
+        <span id="carrinhoConta" hidden sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"
+              th:attr="data-url=@{/minha-conta/carrinho},data-csrf=${_csrf != null} ? ${_csrf.token} : '',data-csrf-header=${_csrf != null} ? ${_csrf.headerName} : ''"></span>
+        <script sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:src="@{/carrinho-conta.js(v=1)}" defer></script>
 
         <script>
             (() => {
@@ -423,6 +438,8 @@
 
                     salvarCarrinho(itens);
                     renderizarCarrinho();
+                    // motion.js usa o evento para o pulso do botão, o "Adicionado ✓" e a peça voando até a sacola.
+                    window.dispatchEvent(new CustomEvent("carrinho:adicionado", { detail: { id: String(id), imagem: imagem || "" } }));
                     // Visitante: o item já está salvo. Em "Comprar agora" o próprio fluxo segue para o checkout
                     // (o Spring Security pede o login e volta ao checkout com os itens); nos demais casos vai ao login.
                     if (!irCheckout && exigirLogin()) return true;
@@ -614,6 +631,9 @@
                     urlCheckout,
                 };
 
+                // carrinho-conta.js avisa quando trouxe itens salvos na conta
+                window.addEventListener("carrinho:recarregar", renderizarCarrinho);
+
                 renderizarCarrinho();
             })();
         </script>
@@ -630,37 +650,74 @@
     </form>
 
     <div th:fragment="filtros-catalogo">
+        <!-- Barra compacta: dois menus (gênero e categoria) e os filtros ativos como etiquetas removíveis.
+             Cada opção é um campo do formulário de busca (form="formBusca"). Com JavaScript, a lista é trocada na
+             mesma página (jshome.js); sem ele, o gênero recarrega a página e as categorias têm o botão Aplicar. -->
         <div class="filtros-loja" role="group" aria-label="Filtros do catálogo">
-            <div class="filtro-grupo">
-                <span class="filtro-rotulo" id="rotuloFiltroGenero" th:text="${txt['geral.filtroGenero']}">Gênero</span>
-                <div class="adm-chips filtro-chips" role="radiogroup" aria-labelledby="rotuloFiltroGenero">
-                    <label class="adm-chip">
-                        <input type="radio" name="genero" value="" form="formBusca"
+            <details class="filtro-drop" th:classappend="${generoSelecionado != null} ? 'ativo'">
+                <summary>
+                    <span class="filtro-drop-nome" th:text="${txt['geral.filtroGenero']}">Gênero</span>
+                    <small th:text="${generoSelecionado != null} ? ${generoSelecionado.rotulo} : ${txt['geral.filtroTodos']}">Todos</small>
+                    <svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+                </summary>
+                <div class="filtro-menu" role="radiogroup" th:aria-label="${txt['geral.filtroGenero']}">
+                    <label class="filtro-op">
+                        <input type="radio" id="filtroGeneroTodos" name="genero" value="" form="formBusca"
                                th:checked="${generoSelecionado == null}" onchange="this.form.submit()">
                         <span th:text="${txt['geral.filtroTodos']}">Todos</span>
+                        <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
                     </label>
-                    <label class="adm-chip" th:each="g : ${generosFiltro}">
+                    <label class="filtro-op" th:each="g : ${generosFiltro}">
                         <input type="radio" name="genero" th:value="${g.name()}" form="formBusca"
                                th:checked="${generoSelecionado == g}" onchange="this.form.submit()">
                         <span th:text="${g.rotulo}">Masculino</span>
+                        <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
                     </label>
                 </div>
-            </div>
+            </details>
 
-            <div class="filtro-grupo">
-                <label class="filtro-rotulo" for="filtroCategoria" th:text="${txt['geral.filtroCategoria']}">Categoria</label>
-                <select id="filtroCategoria" name="categoria" form="formBusca" onchange="this.form.submit()">
-                    <option value="" th:text="${txt['geral.filtroTodasCategorias']}">Todas as categorias</option>
-                    <option th:each="c : ${categorias}" th:value="${c.name()}" th:text="${c.rotulo}"
-                            th:selected="${categoriaSelecionada == c}">Camiseta</option>
-                </select>
-            </div>
+            <!-- Categoria: várias de uma vez (caixas de seleção; "Todas" desmarca as outras) -->
+            <details class="filtro-drop" th:with="selecionadas=${categoriasSelecionadas != null ? categoriasSelecionadas : {}}"
+                     th:classappend="${!#lists.isEmpty(selecionadas)} ? 'ativo'">
+                <summary>
+                    <span class="filtro-drop-nome" th:text="${txt['geral.filtroCategoria']}">Categoria</span>
+                    <small th:text="${#lists.isEmpty(selecionadas)} ? 'Todas' : (${#lists.size(selecionadas) == 1} ? ${selecionadas[0].rotulo} : ${#lists.size(selecionadas)} + ' selecionadas')">Todas</small>
+                    <svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+                </summary>
+                <div class="filtro-menu filtro-menu-categorias" role="group" th:aria-label="${txt['geral.filtroCategoria']}">
+                    <label class="filtro-op">
+                        <input type="checkbox" id="filtroCategoriaTodas" data-filtro-todas
+                               th:checked="${#lists.isEmpty(selecionadas)}">
+                        <th:block th:replace="~{:: icone-categoria(null)}"></th:block>
+                        <span th:text="${txt['geral.filtroTodasCategorias']}">Todas as categorias</span>
+                        <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
+                    </label>
+                    <label class="filtro-op" th:each="c : ${categorias}">
+                        <input type="checkbox" name="categoria" th:value="${c.name()}" form="formBusca"
+                               th:id="'filtroCat-' + ${c.name()}" th:checked="${#lists.contains(selecionadas, c)}">
+                        <th:block th:replace="~{:: icone-categoria(${c})}"></th:block>
+                        <span th:text="${c.rotulo}">Camiseta</span>
+                        <svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>
+                    </label>
+                    <noscript><button type="submit" form="formBusca" class="filtro-aplicar">Aplicar</button></noscript>
+                </div>
+            </details>
 
+            <!-- Filtros ativos: o × marca o "Todos" do grupo, que recarrega a lista sem aquele filtro -->
+            <label class="filtro-tag" for="filtroGeneroTodos" th:if="${generoSelecionado != null}"
+                   th:aria-label="'Remover filtro ' + ${generoSelecionado.rotulo}">
+                <span th:text="${generoSelecionado.rotulo}">Masculino</span><b aria-hidden="true">&times;</b>
+            </label>
+            <label class="filtro-tag" th:each="c : ${categoriasSelecionadas}" th:for="'filtroCat-' + ${c.name()}"
+                   th:aria-label="'Remover filtro ' + ${c.rotulo}">
+                <th:block th:replace="~{:: icone-categoria(${c})}"></th:block>
+                <span th:text="${c.rotulo}">Calça</span><b aria-hidden="true">&times;</b>
+            </label>
+
+            <span class="filtro-resultado" role="status"
+                  th:text="${paginacao.totalItens == 1} ? '1 produto' : ${paginacao.totalItens} + ' produtos'">0 produtos</span>
             <a class="filtro-limpar" th:if="${filtrosAtivos}" th:href="${paginaColecao} ? @{${colecaoCaminho}} : (${paginaOutlet} ? @{/outlet} : @{/home})" th:text="${txt['geral.filtroLimpar']}">Limpar filtros</a>
         </div>
-
-        <p class="filtro-resultado" role="status"
-           th:text="${paginacao.totalItens == 1} ? '1 produto encontrado' : ${paginacao.totalItens} + ' produtos encontrados'">0 produtos</p>
 
         <p class="filtro-vazio" th:if="${#lists.isEmpty(listaProdutos)}">
             <th:block th:text="${txt['geral.filtroVazio']}">Nenhum produto encontrado com esses filtros.</th:block>
@@ -689,22 +746,117 @@
     </nav>
 
     <!-- Rodapé da loja: todas as páginas do cliente (vitrine, detalhes, conta, checkout, pedido, login...). O admin não usa. -->
+    <!-- Ícone de cada categoria (traço simples, cor do texto). Categoria nula = "todas" (grade). -->
+    <th:block th:fragment="icone-categoria(c)">
+        <svg class="filtro-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false" th:switch="${c == null ? 'TODAS' : c.name()}">
+            <path th:case="'TODAS'" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>
+            <path th:case="'CAMISETA'" d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-2.5 3-4 3S9 5 8 3z"/>
+            <path th:case="'CAMISA'" d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3-4 4zM12 7v14M12 11h.01M12 15h.01"/>
+            <path th:case="'BLUSA'" d="M9 3c0 2 1.3 3 3 3s3-1 3-3l4 2-1 5-2-1 1 12H7l1-12-2 1-1-5z"/>
+            <path th:case="'CALCA'" d="M7 3h10l1 18h-5l-1-10-1 10H6zM7 6h10"/>
+            <path th:case="'BERMUDA'" d="M6 4h12l2 12h-6l-2-5-2 5H4zM6 7h12"/>
+            <path th:case="'MOLETOM'" d="M9 4a3 3 0 0 0 6 0l5 3-2 4-2-1v11H8V10l-2 1-2-4zM10 15h4v3h-4z"/>
+            <path th:case="'JAQUETA'" d="M8 3L3 7l2 4 2-1v11h10V10l2 1 2-4-5-4-3 3zM12 6v15"/>
+            <path th:case="'SAIA'" d="M8 4h8l4 16H4zM8 7h8"/>
+            <path th:case="'VESTIDO'" d="M9 3h6l-1 5 5 13H5l5-13z"/>
+            <path th:case="'ACESSORIOS'" d="M3 15c0-5 4-8 9-8s9 3 9 8zM3 15h18M12 7V5"/>
+            <path th:case="*" d="M5 5h14v14H5z"/>
+        </svg>
+    </th:block>
+
+    <!-- Card de produto da vitrine (grade do catálogo e carrossel Novidades) -->
+    <!-- Convite para completar o perfil (home, cliente logado com cadastro incompleto). Fecha por 7 dias. -->
+    <aside th:fragment="aviso-perfil(c)" class="aviso-perfil" id="avisoPerfil" hidden aria-label="Complete seu perfil">
+        <div class="aviso-perfil-anel" th:attr="data-percentual=${c.percentual}" aria-hidden="true">
+            <span th:text="${c.percentual} + '%'">60%</span>
+        </div>
+        <div class="aviso-perfil-texto">
+            <strong>Complete seu perfil e fique elegível</strong>
+            <span>Algumas promoções e campanhas são só para clientes com cadastro completo.
+                Falta<th:block th:text="${#lists.size(c.pendentes) > 1} ? 'm ' + ${#lists.size(c.pendentes)} + ' itens' : ' 1 item'"> 2 itens</th:block>.</span>
+        </div>
+        <a class="aviso-perfil-btn" th:href="@{/perfil}">Completar perfil</a>
+        <button type="button" class="aviso-perfil-fechar" aria-label="Fechar aviso" title="Fechar">&times;</button>
+        <script>
+            (function () {
+                var aviso = document.getElementById("avisoPerfil");
+                if (!aviso) return;
+                var CHAVE = "els-aviso-perfil-fechado";
+                var fechadoEm = 0;
+                try { fechadoEm = Number(localStorage.getItem(CHAVE)) || 0; } catch (e) {}
+                if (Date.now() - fechadoEm < 7 * 24 * 60 * 60 * 1000) return;
+                aviso.hidden = false;
+                var anel = aviso.querySelector(".aviso-perfil-anel");
+                if (anel) anel.style.setProperty("--pct", anel.getAttribute("data-percentual") || "0");
+                aviso.querySelector(".aviso-perfil-fechar").addEventListener("click", function () {
+                    try { localStorage.setItem(CHAVE, String(Date.now())); } catch (e) {}
+                    aviso.classList.add("aviso-perfil-saindo");
+                    setTimeout(function () { aviso.hidden = true; }, 260);
+                });
+            })();
+        </script>
+    </aside>
+
+    <div th:fragment="card-produto(produto)" class="produto-card"
+         th:with="temCostas=${produto.imagemCostas != null and !#strings.isEmpty(produto.imagemCostas)},
+                  imgCard=${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg}"
+         th:attr="data-produto-id=${produto.id},data-produto-nome=${produto.nome},data-produto-preco=${produto.precoComDescontoOutlet},data-produto-imagem=${imgCard},data-produto-link=@{'/detalhes/' + ${produto.id}}">
+
+        <!-- Imagem clicável: leva aos detalhes. No hover, troca a frente pelas costas (se cadastrada) -->
+        <div class="produto-media-box">
+            <a class="produto-media" th:classappend="${temCostas} ? 'tem-costas'"
+               th:href="@{'/detalhes/' + ${produto.id}}" th:aria-label="'Ver detalhes de ' + ${produto.nome}">
+                <img class="img-frente"
+                     th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/400x500/e5e5e5/0a0a0a?text=Sem+foto'"
+                     th:alt="${produto.nome}" alt="Produto" loading="lazy">
+                <img class="img-costas" th:if="${temCostas}"
+                     th:src="@{'/img/' + ${produto.imagemCostas}}"
+                     alt="" aria-hidden="true" loading="lazy">
+
+                <span class="badge-desconto" th:if="${produto.outlet}" th:text="${produto.descontoOutlet} + '% OFF'"></span>
+            </a>
+            <!-- Sem hover (celular): alterna frente e costas da peça -->
+            <button type="button" class="btn-virar js-btn-virar" th:if="${temCostas}" aria-pressed="false"
+                    aria-label="Ver as costas da peça" title="Ver as costas">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+            </button>
+            <button type="button" class="btn-favorito js-btn-favorito" aria-pressed="false"
+                    aria-label="Adicionar aos favoritos" title="Adicionar aos favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+        </div>
+
+        <h3><a class="produto-titulo" th:href="@{'/detalhes/' + ${produto.id}}" th:text="${produto.nome}"></a></h3>
+
+        <p class="preco">
+            <del class="preco-outlet-antigo" th:if="${produto.outlet and produto.descontoOutlet != null}"
+                 th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}"></del>
+            <span th:text="${'R$ ' + #numbers.formatDecimal(produto.precoComDescontoOutlet, 1, 'POINT', 2, 'COMMA')}"></span>
+        </p>
+
+        <!-- Parcelamento calculado só quando o preço é numérico (BigDecimal, Double...) -->
+        <p class="parcelamento" th:if="${recursos.mostraParcelamento() and produto.preco instanceof T(java.lang.Number)}"
+           th:text="${txt['geral.cardParcelamento']} + ' R$ ' + ${#numbers.formatDecimal((produto.precoComDescontoOutlet) / recursos.parcelas(), 1, 'POINT', 2, 'COMMA')}"></p>
+
+        
+    </div>
+
     <footer class="rodape" th:fragment="rodape">
         <div class="rodape-topo">
 
             <div class="rodape-marca">
                 <span class="rodape-logo" th:text="${txt['geral.nomeCurto']}">Estilo London</span>
-                <div class="rodape-redes">
-                    <a href="#" aria-label="Facebook">
+                <div class="rodape-redes" th:unless="${#maps.isEmpty(redes)}">
+                    <a th:if="${redes.containsKey('Facebook')}" th:href="${redes['Facebook']}" target="_blank" rel="noopener" aria-label="Facebook">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg>
                     </a>
-                    <a href="#" aria-label="Instagram">
+                    <a th:if="${redes.containsKey('Instagram')}" th:href="${redes['Instagram']}" target="_blank" rel="noopener" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg>
                     </a>
-                    <a href="#" aria-label="TikTok">
+                    <a th:if="${redes.containsKey('Tiktok')}" th:href="${redes['Tiktok']}" target="_blank" rel="noopener" aria-label="TikTok">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3h-2.8v11.4a2.4 2.4 0 1 1-2.4-2.4c.2 0 .4 0 .6.1V9.2a5.2 5.2 0 1 0 4.6 5.2V8.6a6.5 6.5 0 0 0 3.8 1.2V7a3.8 3.8 0 0 1-3.8-4z"/></svg>
                     </a>
-                    <a href="#" aria-label="YouTube">
+                    <a th:if="${redes.containsKey('Youtube')}" th:href="${redes['Youtube']}" target="_blank" rel="noopener" aria-label="YouTube">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
                     </a>
                 </div>
@@ -719,15 +871,15 @@
                     <a th:href="@{/politica-de-privacidade}" th:text="${txt['geral.rodapePrivacidade']}">Política de Privacidade</a>
 
                     <h4 th:text="${txt['geral.rodapeAtendimento']}">Atendimento</h4>
-                    <a href="#" th:unless="${#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</a>
+                    <a th:if="${whatsappLink != null and !#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:href="${whatsappLink}" target="_blank" rel="noopener" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</a>
+                    <span class="rodape-texto" th:if="${whatsappLink == null and !#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</span>
                     <a th:unless="${#strings.isEmpty(txt['geral.rodapeEmail'])}" th:href="'mailto:' + ${txt['geral.rodapeEmail']}"
                        th:text="${txt['geral.rodapeEmail']}">suporteelsonline@gmail.com</a>
                 </div>
 
                 <div class="rodape-col">
                     <h4 th:text="${txt['geral.rodapeColecoes']}">Coleções</h4>
-                    <a th:href="@{/colecao/vice-city}" th:text="${txt['geral.rodapeViceCity']}">Coleção Vice City</a>
-                    <a th:href="@{/colecao/tricolor}" th:text="${txt['geral.rodapeTricolor']}">Coleção Tricolor</a>
+                    <a th:each="c : ${colecoesMenu}" th:href="@{${c.link()}}" th:text="${c.nome()}">Coleção</a>
                     <a th:href="@{/outlet}" th:text="${txt['geral.rodapeOutlet']}">Outlet</a>
                 </div>
             </div>

@@ -29,6 +29,9 @@ import lombok.Setter;
  * item no momento da compra, então editar o produto depois não altera pedidos antigos.
  */
 @Entity
+@jakarta.persistence.Table(name = "pedido", indexes = {
+		@jakarta.persistence.Index(name = "idx_pedido_asaas_payment_id", columnList = "asaas_payment_id"),
+		@jakarta.persistence.Index(name = "idx_pedido_cupom_codigo", columnList = "cupom_codigo") })
 @Getter
 @Setter
 public class Pedido {
@@ -127,6 +130,13 @@ public class Pedido {
 	@Column(precision = 10, scale = 2, nullable = false)
 	private BigDecimal cashbackUsado = BigDecimal.ZERO;
 
+	/** Cupom usado na compra (código em maiúsculas) e o desconto que ele deu nos produtos. */
+	@Column(length = 30)
+	private String cupomCodigo;
+
+	@Column(precision = 10, scale = 2)
+	private BigDecimal descontoCupom;
+
 	private LocalDateTime criadoEm;
 
 	private LocalDateTime atualizadoEm;
@@ -137,6 +147,18 @@ public class Pedido {
 
 	@Column(length = 40)
 	private String asaasStatus;
+
+	/**
+	 * Estorno do pagamento (só pedidos cancelados com pagamento aprovado). null = sem estorno.
+	 * SOLICITADO = aguardando (nova) tentativa; EM_PROCESSAMENTO = Asaas aceitou o pedido de estorno;
+	 * CONFIRMADO = Asaas informou REFUNDED; FALHOU = esgotou as tentativas automáticas (fazer no painel do Asaas).
+	 */
+	@Column(length = 20)
+	private String estornoStatus;
+
+	private Integer estornoTentativas;
+
+	private LocalDateTime estornoProximaEm;
 
 	/** URL da fatura hospedada pelo Asaas (cartão) e PDF do boleto, sem armazenar dados de cartão. */
 	@Column(length = 500)
@@ -317,5 +339,26 @@ public class Pedido {
 	@Transient
 	public boolean isPagamentoConfirmado() {
 		return status != StatusPedido.AGUARDANDO_PAGAMENTO && status != StatusPedido.CANCELADO;
+	}
+
+	/** Texto do estorno para as telas; vazio quando não há estorno. */
+	public String getEstornoRotulo() {
+		if (estornoStatus == null) return "";
+		return switch (estornoStatus) {
+			case "SOLICITADO" -> "Estorno aguardando nova tentativa";
+			case "EM_PROCESSAMENTO" -> "Estorno solicitado ao Asaas (aguardando confirmação)";
+			case "CONFIRMADO" -> "Estorno confirmado pelo Asaas";
+			case "FALHOU" -> "Estorno falhou: fazer manualmente no Asaas";
+			default -> estornoStatus;
+		};
+	}
+
+	public boolean isTemCupom() {
+		return cupomCodigo != null && descontoCupom != null && descontoCupom.signum() > 0;
+	}
+
+	/** Desconto do cupom (zero quando não houve cupom). */
+	public BigDecimal getDescontoCupomOuZero() {
+		return descontoCupom == null ? BigDecimal.ZERO : descontoCupom;
 	}
 }

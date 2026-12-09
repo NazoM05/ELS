@@ -18,12 +18,25 @@ Ainda falta rodar `./mvnw test` e executar uma emissão ponta a ponta em **homol
 - Contador definindo **NCM por categoria**, **CFOP** e **regime/CSOSN**. A loja não adivinha dado tributário:
   sem NCM da categoria a nota não é emitida.
 
+## Modo simulado (projeto de curso, sem CNPJ)
+
+Para demonstrar o fluxo completo sem empresa, certificado nem provedor: `FISCAL_ENABLED=true` e `FISCAL_AMBIENTE=simulado`.
+Não precisa de token, CNPJ, UF nem NCM. O que acontece:
+
+- Nenhuma chamada de rede: o `FocusNfeClient` delega ao `EmissorSimulado`, que "autoriza" na hora uma nota **fictícia**
+  (série `SIM`, número inventado, chave de 44 dígitos começando em `00`, que nunca existe na SEFAZ).
+- A DANFE é uma página da própria loja (`/pedido/{id}/nota-fiscal/simulada`, e `/admin/pedidos/{codigo}/nota-fiscal/simulada`)
+  com faixa e marca d'água **"SEM VALOR FISCAL"**, emitente fictício (CNPJ 00.000.000/0000-00) e CPF mascarado.
+- O e-mail "Sua nota fiscal" também sai, avisando que a nota é simulada.
+- O pedido ainda precisa de CPF válido (a mesma conferência da emissão real).
+- **Nunca usar em venda de verdade**: a nota não tem validade nenhuma. Para emitir de verdade, volte a `homologacao`/`producao`.
+
 ## Configuração (variáveis de ambiente)
 
 | Variável | Padrão | Função |
 |---|---|---|
 | `FISCAL_ENABLED` | `false` | liga a emissão |
-| `FISCAL_AMBIENTE` | `homologacao` | `producao` só se escrito explicitamente |
+| `FISCAL_AMBIENTE` | `homologacao` | `producao` só se escrito explicitamente; `simulado` = nota fictícia sem provedor (estudo) |
 | `FISCAL_TOKEN` | — | token da empresa no Focus NFe |
 | `FISCAL_CNPJ_EMITENTE` / `FISCAL_UF_EMITENTE` | — | CNPJ (14 dígitos) e UF da loja |
 | `FISCAL_NCM_PADRAO` | — | NCM de 8 dígitos usado se a categoria não tiver o seu |
@@ -54,7 +67,13 @@ Consumidor final pessoa física, não contribuinte de ICMS, venda pela internet,
 ## Não incluído (próximos passos)
 
 Webhook do Focus (hoje há consulta periódica), carta de correção,
-inutilização de numeração, devolução/nota de entrada, e-mail do DANFE ao cliente.
+inutilização de numeração, devolução/nota de entrada.
+
+## E-mails ao cliente (2026-12-05)
+
+No e-mail de compra confirmada o cliente recebe a **DANFE simplificada** (emitente, destinatário, itens, totais). Quando a SEFAZ
+autoriza a nota, sai outro e-mail "Sua nota fiscal" com número, série, chave de acesso e o link da DANFE oficial (PDF do provedor).
+A versão do e-mail é só um resumo e não substitui a DANFE oficial. Sem integração fiscal ligada o bloco vira "Resumo da compra".
 
 ## Arquivos
 

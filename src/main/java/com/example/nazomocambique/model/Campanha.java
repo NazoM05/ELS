@@ -57,6 +57,29 @@ public record Campanha(String id, String slug, String nome, String titulo1, Stri
 		return "/campanha-img/" + imagem;
 	}
 
+	/**
+	 * Foto da faixa no topo da página da coleção. As coleções fixas têm uma foto própria, larga, com as peças à direita
+	 * e espaço para o texto à esquerda; se o admin trocou a imagem da campanha, vale a imagem dele.
+	 */
+	public String imagemFaixaUrl() {
+		if (fixa && imagem.startsWith(PREFIXO_ESTATICA) && FAIXAS_FIXAS.containsKey(slug)) {
+			return "/img/faixa-" + slug + ".jpg?v=1";
+		}
+		return imagemUrl();
+	}
+
+	public String altFaixa() {
+		if (fixa && imagem.startsWith(PREFIXO_ESTATICA) && FAIXAS_FIXAS.containsKey(slug)) {
+			return FAIXAS_FIXAS.get(slug);
+		}
+		return alt;
+	}
+
+	private static final java.util.Map<String, String> FAIXAS_FIXAS = java.util.Map.of(
+			"urban-culture", "Moletons e camisetas oversized da coleção dobrados sobre uma rampa de um skate park grafitado, com skate, gorro e tênis",
+			"vice-city", "Moletom roxo, corta-vento, camiseta com coqueiros e camisa florida na areia da praia ao pôr do sol, com coco e rádio antigo",
+			"tricolor", "Camisas listradas azul, preta e branca, regata azul, boné e bola sobre o gramado de um estádio iluminado à noite");
+
 	public String link() {
 		return "/colecao/" + slug;
 	}

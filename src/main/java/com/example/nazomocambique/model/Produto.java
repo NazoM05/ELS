@@ -128,6 +128,7 @@ public class Produto {
 	// Cores conhecidas (nome em minúsculas -> hexadecimal usado na amostra da tela de detalhes)
 	private static final Map<String, String> CORES_CSS = Map.ofEntries(
 			Map.entry("verde militar", "#6e7d47"),
+			Map.entry("verde floresta", "#1f4d3a"),
 			Map.entry("azul marinho", "#1f3a5f"),
 			Map.entry("branco", "#ffffff"),
 			Map.entry("rosa claro", "#f4d3dc"),
@@ -135,6 +136,9 @@ public class Produto {
 			Map.entry("grafite", "#3a3a47"),
 			Map.entry("cinza", "#8a9095"),
 			Map.entry("cinza chumbo", "#797b81"),
+			Map.entry("cinza mescla", "#a7a9ab"),
+			Map.entry("off-white", "#efe9dc"),
+			Map.entry("bordô", "#6b2230"),
 			Map.entry("rosa", "#e58ca5"),
 			Map.entry("rosa e branco", "#e0577c"),
 			Map.entry("azul jeans", "#6e8eb9"),
@@ -377,6 +381,37 @@ public class Produto {
 		public String getRotulo() { return rotulo; }
 		public String getRotuloCurto() { return rotuloCurto; }
 		public String getArquivo() { return arquivo; }
+	}
+
+	/** Dias em que um produto recém-cadastrado aparece como "Novo". */
+	public static final int DIAS_NOVO = 30;
+
+	/**
+	 * Selo acima do nome na página do produto, calculado dos dados reais: "Novo" nos primeiros 30 dias e a faixa de
+	 * vendas ("+10 vendidos", "+50 vendidos", "+100 vendidos"...). Vazio quando nenhum dos dois vale.
+	 */
+	@Transient
+	public String getSeloStatus() {
+		return seloStatus(LocalDateTime.now());
+	}
+
+	public String seloStatus(LocalDateTime agora) {
+		List<String> partes = new ArrayList<>();
+		if (criadoEm != null && criadoEm.isAfter(agora.minusDays(DIAS_NOVO))) {
+			partes.add("Novo");
+		}
+		int v = vendidas == null ? 0 : vendidas;
+		int faixa = 0;
+		for (int f : new int[] { 1000, 500, 100, 50, 10 }) {
+			if (v >= f) {
+				faixa = f;
+				break;
+			}
+		}
+		if (faixa > 0) {
+			partes.add("+" + faixa + " vendidos");
+		}
+		return String.join(" | ", partes);
 	}
 
 	/** Linha da tabela de estoque por tamanho. */

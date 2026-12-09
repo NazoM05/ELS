@@ -34,6 +34,18 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	List<Pedido> findAllByOrderByCriadoEmDescIdDesc();
 
+	/** Usos de um cupom (pedidos não cancelados). */
+	long countByCupomCodigoAndStatusNot(String cupomCodigo, StatusPedido status);
+
+	long countByCupomCodigoAndUsuarioIdAndStatusNot(String cupomCodigo, Long usuarioId, StatusPedido status);
+
+	List<Pedido> findAllByCupomCodigoIsNotNull();
+
+	List<Pedido> findAllByCupomCodigoOrderByCriadoEmDesc(String cupomCodigo);
+
+	/** Pedidos com estorno em andamento ou com problema (reprocessamento e painel). */
+	List<Pedido> findAllByEstornoStatusIn(java.util.Collection<String> status);
+
 	/** Pedidos Pix que já têm cobrança no Asaas e ainda esperam pagamento (tarefa de sincronização). */
 	List<Pedido> findAllByStatusAndFormaPagamentoAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(StatusPedido status,
 			FormaPagamento formaPagamento, LocalDateTime desde);

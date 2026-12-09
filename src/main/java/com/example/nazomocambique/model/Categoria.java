@@ -38,4 +38,22 @@ public enum Categoria {
 			return null;
 		}
 	}
+
+	/**
+	 * Várias categorias de uma vez: aceita "CALCA,CAMISETA" (o Spring junta com vírgula os valores repetidos de
+	 * ?categoria=CALCA&categoria=CAMISETA). Ignora vazios e desconhecidos; sem repetição, na ordem da lista de categorias.
+	 */
+	public static java.util.List<Categoria> listaDeTexto(String texto) {
+		if (texto == null || texto.isBlank()) {
+			return java.util.List.of();
+		}
+		java.util.EnumSet<Categoria> escolhidas = java.util.EnumSet.noneOf(Categoria.class);
+		for (String parte : texto.split(",")) {
+			Categoria c = deTexto(parte);
+			if (c != null) {
+				escolhidas.add(c);
+			}
+		}
+		return java.util.List.copyOf(escolhidas);
+	}
 }

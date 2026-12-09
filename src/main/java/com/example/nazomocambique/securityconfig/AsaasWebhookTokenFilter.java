@@ -28,6 +28,9 @@ public class AsaasWebhookTokenFilter extends OncePerRequestFilter {
 
 	private static final Logger log = LoggerFactory.getLogger(AsaasWebhookTokenFilter.class);
 
+	/** Tokens errados por IP: passou de 20 em 10 minutos, o IP leva 429 até a janela esvaziar. */
+	private final LimitadorTentativas falhas = new LimitadorTentativas(20, java.time.Duration.ofMinutes(10));
+
 	private final AsaasProperties props;
 
 	public AsaasWebhookTokenFilter(AsaasProperties props) {
@@ -43,8 +46,15 @@ public class AsaasWebhookTokenFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
+		String ip = request.getRemoteAddr();
+		if (falhas.bloqueado(ip)) {
+			log.warn("Webhook Asaas recusado: IP {} passou do limite de tokens inválidos.", ip);
+			response.setStatus(429);
+			return;
+		}
 		if (!props.tokenWebhookValido(request.getHeader(CABECALHO_TOKEN))) {
-			log.warn("Webhook Asaas recusado: token ausente ou inválido.");
+			falhas.registrar(ip);
+			log.warn("Webhook Asaas recusado: token ausente ou inválido (IP {}).", ip);
 			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 			return;
 		}

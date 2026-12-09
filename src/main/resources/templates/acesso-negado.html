@@ -21,7 +21,7 @@
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
     </div>
 
-    <main class="institucional institucional-unica">
+    <main class="institucional institucional-unica pagina-erro">
         <article class="institucional-texto acesso-negado">
             <div class="acesso-negado-texto">
                 <p class="institucional-kicker" th:text="${formularioExpirado} ? 'Envio recusado' : 'Erro 403'">Erro 403</p>
@@ -31,15 +31,16 @@
                     <p>Volte, recarregue a página e tente de novo.</p>
                 </th:block>
                 <th:block th:unless="${formularioExpirado}">
-                    <h1 class="adm-titulo">Acesso negado</h1>
-                    <p>O seu perfil não tem permissão para abrir esta página.</p>
-                    <p>Se você acha que deveria ter acesso, fale com o administrador da loja.</p>
+                    <h1 class="adm-titulo acesso-negado-titulo">Pare aí!</h1>
+                    <p class="acesso-negado-destaque">Você não tem o cheiro da matilha.</p>
+                    <p>Esta área é só para quem tem o crachá certo: o seu perfil não tem permissão para abrir esta página.</p>
+                    <p>Se você acha que deveria entrar, fale com o administrador da loja. O segurança libera na hora.</p>
                 </th:block>
                 <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/}">Voltar para a loja</a></p>
             </div>
             <figure class="acesso-negado-mascote">
-                <img th:src="@{/img/mascote-pare.png(v=3)}" alt="Mascote da Estilo London Store, um buldogue de boné e cachecol, sério, segurando uma placa de pare" width="640" height="811">
-                <figcaption>Pare por aqui!</figcaption>
+                <img th:src="@{/img/mascote-seguranca.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, com a mão levantada pedindo para parar" width="620" height="900">
+                <figcaption th:text="${formularioExpirado} ? 'Tente de novo!' : 'Acesso só da matilha'">Acesso só da matilha</figcaption>
             </figure>
         </article>
     </main>
@@ -48,6 +49,6 @@
 
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
 </body>
 </html>

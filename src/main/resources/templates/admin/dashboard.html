@@ -30,6 +30,7 @@
       <a th:href="@{/admin/usuarios}"><i>♙</i> Usuários e clientes</a>
       <span class="adm-nav-label">FINANCEIRO E CONTROLE</span>
       <a th:href="@{/admin/comercial}"><i>＄</i> Pix, Cashback e e-mails</a>
+      <a th:href="@{/admin/configuracoes(secao='cupons')}"><i>%</i> Cupons e parcerias</a>
       <a th:href="@{/carteira}"><i>▣</i> Minha carteira</a>
       <a th:href="@{/admin/historico}"><i>◷</i> Auditoria</a>
       <a th:href="@{/admin/configuracoes}"><i>⚙</i> Configurações</a>
@@ -61,6 +62,59 @@
       <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon">↗</span><small>Faturamento confirmado</small><strong class="adm-money" th:text="${#numbers.formatCurrency(faturamento)}">R$ 0,00</strong><em>Pedidos pagos, em separação, enviados ou entregues</em></a>
     </section>
 
+    <section class="adm-panel adm-orders adm-tabela-larga" id="cupons" th:if="${cuponsLigados}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">PARCERIAS</span><h2>Cupons</h2></div><a th:href="@{/admin/configuracoes(secao='cupons')}">Gerenciar cupons →</a></div>
+      <p class="adm-cupons-resumo"><b th:text="${cuponsUsos}">0</b> uso(s) · <b th:text="${#numbers.formatCurrency(cuponsVendas)}">R$ 0,00</b> em vendas pagas · <b th:text="${#numbers.formatCurrency(cuponsDesconto)}">R$ 0,00</b> em descontos</p>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th>Cupom</th><th>Parceiro</th><th>Desconto</th><th>Usos</th><th>Pagos</th><th>Clientes</th><th>Vendas</th><th>Comissão</th><th>Situação</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${metricasCupons}">
+            <td><a class="adm-order-link" th:href="@{/admin/configuracoes(secao='cupons',editar=${r.cupom().id})}" th:text="${r.cupom().codigo}">CUPOM</a></td>
+            <td th:text="${r.cupom().parceiro != null ? r.cupom().parceiro : '—'}">Parceiro</td>
+            <td th:text="${r.cupom().valorFormatado}">10%</td>
+            <td th:text="${r.usosTexto}">0</td>
+            <td th:text="${r.pagos()}">0</td>
+            <td th:text="${r.clientes()}">0</td>
+            <td th:text="${#numbers.formatCurrency(r.vendas())}">R$ 0,00</td>
+            <td th:text="${r.cupom().comissaoPercentual != null} ? ${#numbers.formatCurrency(r.comissao())} : '—'">—</td>
+            <td><span class="adm-status" th:classappend="${r.cupom().ativo and !r.cupom().vencido} ? ' status-pago' : ' status-cancelado'"
+                      th:text="${!r.cupom().ativo} ? 'Desativado' : (${r.cupom().vencido} ? 'Vencido' : 'Ativo')">Ativo</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(metricasCupons)}"><td colspan="9" class="adm-empty">Nenhum cupom criado. Crie em Configurações › Cupons e parcerias.</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="adm-panel adm-orders" th:if="${not #lists.isEmpty(estoqueBaixo)}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">ESTOQUE</span><h2>Estoque baixo</h2></div>
+        <a th:href="@{/admin/produto/listar}">Ver produtos →</a></div>
+      <p class="adm-estoque-resumo" th:text="${estoqueBaixoTotal} + ' tamanho(s) com ' + ${limiteEstoqueBaixo} + ' unidades ou menos' + (${estoqueBaixoTotal > 12} ? ' (mostrando os 12 mais críticos)' : '') + '.'">3 tamanhos</p>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th>Produto</th><th>Tamanho</th><th>Unidades</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${estoqueBaixo}">
+            <td th:text="${e.produto()}">Produto</td>
+            <td th:text="${e.tamanho()}">M</td>
+            <td><span class="adm-status" th:classappend="${e.esgotado()} ? ' status-cancelado' : ' status-em_separacao'" th:text="${e.esgotado()} ? 'Esgotado' : ${e.quantidade()}">0</span></td>
+            <td><a class="adm-order-link" th:href="@{/admin/produto/editar/{id}(id=${e.produtoId()})}">Repor</a></td>
+          </tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="adm-panel adm-orders" th:if="${not #lists.isEmpty(estornosPendentes)}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">CONCILIAÇÃO</span><h2>Estornos pendentes</h2></div></div>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Situação do estorno</th><th>Tentativas</th></tr></thead>
+        <tbody>
+          <tr th:each="pedido : ${estornosPendentes}">
+            <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
+            <td th:text="${pedido.nomeDestinatario}">Cliente</td>
+            <td th:text="${#numbers.formatCurrency(pedido.total)}">R$ 0,00</td>
+            <td th:text="${pedido.estornoRotulo}">Estorno</td>
+            <td th:text="${pedido.estornoTentativas ?: 0}">0</td>
+          </tr>
+        </tbody></table>
+      </div>
+    </section>
     <section class="adm-content-grid">
       <article class="adm-panel adm-orders">
         <div class="adm-panel-head"><div><span class="adm-eyebrow">ACOMPANHAMENTO</span><h2>Pedidos recentes</h2></div><a th:href="@{/admin/pedidos}">Ver todos →</a></div>
@@ -85,6 +139,8 @@
         <a th:href="@{/admin/comercial}"><span class="adm-short-icon">＄</span><span><b>Pix, Cashback e e-mails</b><small>Recebimento, benefícios e avisos de pedido</small></span><i>→</i></a>
         <a th:href="@{/admin/configuracoes}"><span class="adm-short-icon">⚙</span><span><b>Configurações</b><small>Personalize a loja</small></span><i>→</i></a>
         <a th:href="@{/admin/historico}"><span class="adm-short-icon">◷</span><span><b>Auditoria</b><small>Consulte alterações e atividades</small></span><i>→</i></a>
+        <a th:href="@{/admin/avaliacoes}"><span class="adm-short-icon">★</span><span><b>Avaliações</b><small th:text="${avaliacoesPendentes > 0} ? ${avaliacoesPendentes} + ' aguardando aprovação' : 'Moderar o que aparece na loja'">Moderar avaliações</small></span><i>→</i></a>
+        <a th:href="@{/admin/relatorios/pedidos.csv}"><span class="adm-short-icon">⇩</span><span><b>Exportar pedidos (CSV)</b><small>Abre no Excel ou no Planilhas</small></span><i>→</i></a>
       </article>
     </section>
 

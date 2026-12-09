@@ -52,6 +52,8 @@ public class PagamentoAsaasService {
 	private final PedidoRepository pedidoRepository;
 	private final TransactionTemplate tx;
 	private final Map<Long, Long> ultimaConsulta = new ConcurrentHashMap<>();
+	private final java.util.concurrent.atomic.AtomicLong ciclosSincronizacao = new java.util.concurrent.atomic.AtomicLong();
+	static final int CICLOS_JANELA_LONGA = 15;
     private final Environment environment;
 	@Autowired(required = false) private CarteiraService carteiraService;
 	@Autowired(required = false) private NotaFiscalService notaFiscalService;
@@ -324,14 +326,142 @@ public class PagamentoAsaasService {
 		pedidoRepository.save(pedido);
 	}
 
-	/** Solicita reembolso integral ao Asaas para um pedido já cancelado. */
+	/**
+	 * Solicita reembolso integral ao Asaas para um pedido já cancelado. Se o Asaas não responder, o pedido fica com
+	 * estorno SOLICITADO e a tarefa agendada tenta de novo (reprocessarEstornos), com espera crescente e limite.
+	 * A exceção continua subindo para quem chamou registrar no histórico.
+	 */
 	public void estornarPedido(Long pedidoId) {
 		String paymentId = tx.execute(status -> pedidoRepository.findById(pedidoId)
 				.filter(p -> p.getStatus() == StatusPedido.CANCELADO)
 				.map(Pedido::getAsaasPaymentId).orElse(null));
-		if (paymentId != null) {
-			Optional<Pagamento> pagamento = gateway.consultar(paymentId);
-			if (pagamento.isPresent() && (APROVADO.equals(pagamento.get().status()) || "CONFIRMED".equals(pagamento.get().status()))) gateway.estornar(paymentId);
+		if (paymentId == null) {
+			return;
+		}
+		Optional<Pagamento> pagamento;
+		try {
+			pagamento = gateway.consultar(paymentId);
+		} catch (RuntimeException e) {
+			tx.executeWithoutResult(status -> registrarFalhaEstorno(pedidoId));
+			throw e;
+		}
+		if (pagamento.isEmpty() || !pago(pagamento.get().status())) {
+			return; // nada foi cobrado: não há o que devolver
+		}
+		try {
+			gateway.estornar(paymentId);
+		} catch (RuntimeException e) {
+			tx.executeWithoutResult(status -> registrarFalhaEstorno(pedidoId));
+			throw e;
+		}
+		tx.executeWithoutResult(status -> pedidoRepository.findById(pedidoId).ifPresent(p -> {
+			marcarEstornoSolicitado(p);
+			pedidoRepository.save(p);
+		}));
+	}
+
+	static final String ESTORNO_SOLICITADO = "SOLICITADO";
+	static final String ESTORNO_EM_PROCESSAMENTO = "EM_PROCESSAMENTO";
+	static final String ESTORNO_CONFIRMADO = "CONFIRMADO";
+	static final String ESTORNO_FALHOU = "FALHOU";
+	/** Tentativas automáticas antes de desistir e pedir estorno manual. */
+	static final int MAX_TENTATIVAS_ESTORNO = 5;
+
+	private static boolean pago(String status) {
+		return APROVADO.equals(status) || "CONFIRMED".equals(status);
+	}
+
+	private void marcarEstornoSolicitado(Pedido p) {
+		p.setEstornoStatus(ESTORNO_EM_PROCESSAMENTO);
+		p.setEstornoTentativas((p.getEstornoTentativas() == null ? 0 : p.getEstornoTentativas()) + 1);
+		p.setEstornoProximaEm(LocalDateTime.now().plusMinutes(30)); // próxima conferência da confirmação
+		p.setAsaasStatus("refund_requested");
+	}
+
+	/** Conta a falha: agenda nova tentativa (2, 4, 8, 16 min) ou desiste depois do limite. */
+	void registrarFalhaEstorno(Long pedidoId) {
+		pedidoRepository.findById(pedidoId).ifPresent(p -> {
+			aplicarFalhaEstorno(p);
+			pedidoRepository.save(p);
+		});
+	}
+
+	private void aplicarFalhaEstorno(Pedido p) {
+		int tentativas = (p.getEstornoTentativas() == null ? 0 : p.getEstornoTentativas()) + 1;
+		p.setEstornoTentativas(tentativas);
+		if (tentativas >= MAX_TENTATIVAS_ESTORNO) {
+			p.setEstornoStatus(ESTORNO_FALHOU);
+			p.setEstornoProximaEm(null);
+			p.registrarAlteracao(p.getStatus(), p.getStatus(), false, null, null, RESPONSAVEL, null,
+					"Estorno não concluído após " + tentativas + " tentativas automáticas. Fazer o estorno manualmente no painel do Asaas.");
+			log.warn("Estorno do pedido {} falhou {} vezes; requer ação manual.", p.getCodigo(), tentativas);
+		} else {
+			p.setEstornoStatus(ESTORNO_SOLICITADO);
+			p.setEstornoProximaEm(LocalDateTime.now().plusMinutes(1L << tentativas));
+		}
+	}
+
+	/**
+	 * Tarefa agendada: tenta de novo os estornos SOLICITADOS cuja vez chegou e confere no Asaas os que estão
+	 * EM_PROCESSAMENTO (REFUNDED vira CONFIRMADO). Nunca lança exceção.
+	 *
+	 * @return quantos pedidos foram tratados
+	 */
+	public int reprocessarEstornos() {
+		if (!disponivel()) {
+			return 0;
+		}
+		LocalDateTime agora = LocalDateTime.now();
+		List<Long> ids = tx.execute(status -> pedidoRepository
+				.findAllByEstornoStatusIn(List.of(ESTORNO_SOLICITADO, ESTORNO_EM_PROCESSAMENTO)).stream()
+				.filter(p -> p.getEstornoProximaEm() == null || !p.getEstornoProximaEm().isAfter(agora))
+				.map(Pedido::getId).toList());
+		int tratados = 0;
+		for (Long id : ids == null ? List.<Long>of() : ids) {
+			try {
+				reprocessarEstorno(id);
+				tratados++;
+			} catch (RuntimeException e) {
+				log.warn("Reprocessamento do estorno do pedido {} não concluído: {}", id, e.getMessage());
+			}
+		}
+		return tratados;
+	}
+
+	void reprocessarEstorno(Long pedidoId) {
+		Pedido p = tx.execute(status -> pedidoRepository.findById(pedidoId).orElse(null));
+		if (p == null || p.getAsaasPaymentId() == null) {
+			return;
+		}
+		String paymentId = p.getAsaasPaymentId();
+		if (ESTORNO_SOLICITADO.equals(p.getEstornoStatus())) {
+			try {
+				gateway.estornar(paymentId);
+			} catch (RuntimeException e) {
+				tx.executeWithoutResult(status -> registrarFalhaEstorno(pedidoId));
+				return;
+			}
+			tx.executeWithoutResult(status -> pedidoRepository.findById(pedidoId).ifPresent(atual -> {
+				marcarEstornoSolicitado(atual);
+				atual.registrarAlteracao(atual.getStatus(), atual.getStatus(), false, null, null, RESPONSAVEL, null,
+						"Estorno integral solicitado ao Asaas (nova tentativa automática).");
+				pedidoRepository.save(atual);
+			}));
+		} else if (ESTORNO_EM_PROCESSAMENTO.equals(p.getEstornoStatus())) {
+			Optional<Pagamento> pg = gateway.consultar(paymentId);
+			boolean devolvido = pg.isPresent() && "REFUNDED".equals(pg.get().status());
+			tx.executeWithoutResult(status -> pedidoRepository.findById(pedidoId).ifPresent(atual -> {
+				if (devolvido) {
+					atual.setEstornoStatus(ESTORNO_CONFIRMADO);
+					atual.setEstornoProximaEm(null);
+					atual.setAsaasStatus("REFUNDED");
+					atual.registrarAlteracao(atual.getStatus(), atual.getStatus(), false, null, null, RESPONSAVEL, null,
+							"Estorno confirmado pelo Asaas (pagamento #" + paymentId + ").");
+				} else {
+					atual.setEstornoProximaEm(LocalDateTime.now().plusMinutes(30));
+				}
+				pedidoRepository.save(atual);
+			}));
 		}
 	}
 
@@ -359,7 +489,7 @@ public class PagamentoAsaasService {
 	}
 
 	/**
-	 * Sincroniza os pedidos com cobrança Asaas pendentes criados nas últimas 24 h (usado pela tarefa agendada). Para na primeira
+	 * Sincroniza os pedidos com cobrança Asaas pendentes criados nas últimas 24 h (5 dias a cada 15 ciclos) (usado pela tarefa agendada). Para na primeira
 	 * falha de comunicação, para não esperar o tempo limite de cada pedido quando o Asaas está fora do ar.
 	 *
 	 * @return quantos pedidos foram consultados
@@ -368,9 +498,12 @@ public class PagamentoAsaasService {
 		if (!disponivel()) {
 			return 0;
 		}
+		// Últimas 24 h a cada ciclo; até 5 dias (boleto e cartão vencem em 3) só a cada 15 ciclos, para não gastar a
+		// cota da API com pedidos abandonados.
+		boolean cicloLongo = ciclosSincronizacao.incrementAndGet() % CICLOS_JANELA_LONGA == 0;
+		LocalDateTime desde = LocalDateTime.now().minusHours(cicloLongo ? 24 * 5 : 24);
 		List<String> ids = tx.execute(status -> pedidoRepository
-				.findAllByStatusAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(
-						StatusPedido.AGUARDANDO_PAGAMENTO, LocalDateTime.now().minusHours(24))
+				.findAllByStatusAndAsaasPaymentIdIsNotNullAndCriadoEmAfter(StatusPedido.AGUARDANDO_PAGAMENTO, desde)
 				.stream().map(Pedido::getAsaasPaymentId).toList());
 		int consultados = 0;
 		for (String paymentId : ids == null ? List.<String>of() : ids) {
@@ -491,10 +624,11 @@ public class PagamentoAsaasService {
 			// Pedido cancelado não é reaberto; pagamento aprovado após cancelamento é reembolsado.
 			try {
 				gateway.estornar(pg.id());
-				pedido.setAsaasStatus("refunded");
+				marcarEstornoSolicitado(pedido);
 				pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null,
 						"Pagamento #" + pg.id() + " aprovado após cancelamento; estorno integral solicitado ao Asaas.");
 			} catch (RuntimeException e) {
+				aplicarFalhaEstorno(pedido);
 				pedido.setAsaasStatus("approved_refund_pending");
 				pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null,
 						"Pagamento #" + pg.id() + " aprovado após cancelamento; estorno automático falhou e requer nova tentativa.");

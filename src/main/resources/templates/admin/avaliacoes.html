@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Avaliações')}">Avaliações - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<body class="admin-ui pg-adminAvaliacoes">
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="listagem-container">
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo">Avaliações</h1>
+                <p class="adm-sub">Só quem recebeu o produto pode avaliar. Nada aparece na loja antes da sua aprovação.
+                    · <strong th:text="${#lists.size(pendentes)} + ' aguardando'">0 aguardando</strong></p>
+            </div>
+            <a class="adm-voltar" th:href="@{/admin/dashboard}">← Painel</a>
+        </header>
+
+        <div th:if="${sucesso}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${sucesso}"></div>
+        <div th:if="${erro}" class="cadastro-alerta" role="alert" th:text="${erro}"></div>
+
+        <section class="listagem-painel ativo" aria-label="Aguardando aprovação">
+            <table class="listagem-tabela">
+                <thead><tr><th>Quando</th><th>Produto</th><th>Cliente</th><th>Nota</th><th>Comentário</th><th>Ação</th></tr></thead>
+                <tbody>
+                    <tr th:each="a : ${pendentes}">
+                        <td data-rotulo="Quando" th:text="${a.data}">06/12/2026</td>
+                        <td data-rotulo="Produto"><a class="pedidos-codigo" th:href="@{/detalhes/{id}(id=${a.produtoId})}" target="_blank" rel="noopener"
+                               th:text="${nomesProdutos[a.produtoId] ?: ('#' + a.produtoId)}">Produto</a></td>
+                        <td data-rotulo="Cliente" th:text="${a.nomeExibicao}">Ana</td>
+                        <td data-rotulo="Nota"><span class="avaliacoes-estrelas" th:text="${a.estrelas}">★★★★★</span></td>
+                        <td data-rotulo="Comentário" class="aval-adm-texto" th:text="${a.comentario ?: '—'}">Comentário</td>
+                        <td data-rotulo="Ação">
+                            <div class="aval-adm-acoes">
+                                <form method="post" th:action="@{/admin/avaliacoes/{id}/aprovar(id=${a.id})}"><button type="submit" class="adm-btn">Aprovar</button></form>
+                                <form method="post" th:action="@{/admin/avaliacoes/{id}/recusar(id=${a.id})}"><button type="submit" class="adm-btn adm-btn-sec">Recusar</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pendentes)}" class="listagem-vazio"><td colspan="6">Nenhuma avaliação esperando aprovação.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <h2 class="aval-adm-subtitulo">Moderadas recentemente</h2>
+        <section class="listagem-painel ativo" aria-label="Moderadas recentemente">
+            <table class="listagem-tabela">
+                <thead><tr><th>Quando</th><th>Produto</th><th>Cliente</th><th>Nota</th><th>Situação</th><th>Mudar</th></tr></thead>
+                <tbody>
+                    <tr th:each="a : ${moderadas}">
+                        <td data-rotulo="Quando" th:text="${a.data}">06/12/2026</td>
+                        <td data-rotulo="Produto" th:text="${nomesProdutos[a.produtoId] ?: ('#' + a.produtoId)}">Produto</td>
+                        <td data-rotulo="Cliente" th:text="${a.nomeExibicao}">Ana</td>
+                        <td data-rotulo="Nota"><span class="avaliacoes-estrelas" th:text="${a.estrelas}">★★★★★</span></td>
+                        <td data-rotulo="Situação" th:text="${a.situacao.name() == 'APROVADA'} ? 'Publicada' : 'Recusada'">Publicada</td>
+                        <td data-rotulo="Mudar">
+                            <form method="post" th:action="@{/admin/avaliacoes/{id}/{acao}(id=${a.id},acao=${a.situacao.name() == 'APROVADA' ? 'recusar' : 'aprovar'})}">
+                                <button type="submit" class="adm-btn adm-btn-sec" th:text="${a.situacao.name() == 'APROVADA'} ? 'Tirar da loja' : 'Publicar'">Tirar da loja</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(moderadas)}" class="listagem-vazio"><td colspan="6">Nada moderado ainda.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=14)}"></script>
+</body>
+</html>

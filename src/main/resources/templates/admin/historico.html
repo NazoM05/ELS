@@ -33,6 +33,7 @@
                     · <strong th:text="${total == 1} ? '1 registro' : ${total} + ' registros'">0 registros</strong>
                 </p>
             </div>
+            <a class="adm-voltar" th:href="@{/admin/acoes}">Ações no painel (produtos, configurações) →</a>
         </header>
 
         <!-- Filtros (GET: o endereço pode ser salvo ou compartilhado) -->
@@ -131,6 +132,6 @@
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
 </body>
 </html>

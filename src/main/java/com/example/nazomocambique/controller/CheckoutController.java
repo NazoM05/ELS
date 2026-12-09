@@ -45,6 +45,10 @@ import com.example.nazomocambique.service.PedidoService;
 @Controller
 public class CheckoutController {
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.CarrinhoContaService carrinhoConta;
+
+
 	private static final Logger log = LoggerFactory.getLogger(CheckoutController.class);
 
 	private final PedidoService pedidoService;
@@ -54,6 +58,9 @@ public class CheckoutController {
 	private final com.example.nazomocambique.service.NotaFiscalService notaFiscalService;
 	private final CartaoSalvoService cartaoSalvoService;
 	private final EnderecoService enderecoService;
+
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.DevolucaoService devolucaoService;
 
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
 			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
@@ -90,8 +97,8 @@ public class CheckoutController {
 	}
 
 	@GetMapping("/checkout")
-	public String checkout(@RequestParam(name = "item", required = false) List<String> item, Principal principal,
-			Model model) {
+	public String checkout(@RequestParam(name = "item", required = false) List<String> item,
+			@RequestParam(name = "cupom", required = false) String cupom, Principal principal, Model model) {
 		Usuario usuario = usuarioLogado(principal);
 		DadosEntrega dados = new DadosEntrega();
 		dados.setNome(usuario.getNome() == null ? "" : usuario.getNome());
@@ -110,8 +117,10 @@ public class CheckoutController {
 		model.addAttribute("dados", dados);
 		model.addAttribute("erros", Map.of());
 		model.addAttribute("mensagens", List.of());
-		model.addAttribute("resumo", pedidoService.montarResumo(PedidoService.lerItens(item), dados));
+		var resumo = pedidoService.montarResumo(PedidoService.lerItens(item), dados);
+		model.addAttribute("resumo", resumo);
 		model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+		cupomNaTela(model, cupom, usuario.getId(), resumo);
 		// Só no GET a página pode se recarregar sozinha com o carrinho do navegador
 		model.addAttribute("sincronizarCarrinho", item == null || item.isEmpty());
 		freteNaTela(model);
@@ -127,6 +136,7 @@ public class CheckoutController {
 			@RequestParam(name = "cartaoValidade", required = false) String cartaoValidade,
 			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
 			@RequestParam(name = "cartaoSalvoId", required = false) String cartaoSalvoId,
+			@RequestParam(name = "cupom", required = false) String cupom,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
 		Usuario usuario = usuarioLogado(principal);
 		List<ItemCarrinho> itens = PedidoService.lerItens(item);
@@ -142,8 +152,10 @@ public class CheckoutController {
 				if (cartaoSalvo == null) {
 					model.addAttribute("erros", Map.of("cartaoSalvo", "Este cartão não está mais disponível ou está vencido. Escolha outro cartão."));
 					model.addAttribute("mensagens", List.of("Escolha outro cartão ou digite os dados de um novo."));
-					model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+					var resumoCartao = pedidoService.montarResumo(itens, dados);
+					model.addAttribute("resumo", resumoCartao);
 					model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+					cupomNaTela(model, cupom, usuario.getId(), resumoCartao);
 					model.addAttribute("sincronizarCarrinho", false);
 					freteNaTela(model);
 					cartoesNaTela(model, usuario, "novo");
@@ -155,8 +167,10 @@ public class CheckoutController {
 				if (!errosCartao.isEmpty()) {
 					model.addAttribute("erros", errosCartao);
 					model.addAttribute("mensagens", List.of("Confira os dados do cartão e digite-os novamente."));
-					model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+					var resumoCartao = pedidoService.montarResumo(itens, dados);
+					model.addAttribute("resumo", resumoCartao);
 					model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+					cupomNaTela(model, cupom, usuario.getId(), resumoCartao);
 					model.addAttribute("sincronizarCarrinho", false);
 					freteNaTela(model);
 					cartoesNaTela(model, usuario, "novo");
@@ -165,7 +179,10 @@ public class CheckoutController {
 			}
 		}
 		try {
-			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback);
+			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback, cupom);
+			if (carrinhoConta != null) {
+				carrinhoConta.limpar(usuario.getId()); // a compra saiu: o carrinho da conta zera (em todos os aparelhos)
+			}
 			// O pedido já está gravado. Se o Pix falhar, a tela do pedido oferece "Gerar Pix" de novo.
 			if (pagamentoService.disponivel()) {
 				try {
@@ -196,8 +213,10 @@ public class CheckoutController {
 		} catch (CheckoutException e) {
 			model.addAttribute("erros", e.getErrosCampos());
 			model.addAttribute("mensagens", e.getMensagens());
-			model.addAttribute("resumo", pedidoService.montarResumo(itens, dados));
+			var resumo = pedidoService.montarResumo(itens, dados);
+			model.addAttribute("resumo", resumo);
 			model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
+			cupomNaTela(model, cupom, usuario.getId(), resumo);
 			model.addAttribute("sincronizarCarrinho", false);
 			freteNaTela(model);
 			cartoesNaTela(model, usuario, cartaoSalvo != null ? String.valueOf(cartaoSalvo.getId()) : null);
@@ -229,6 +248,10 @@ public class CheckoutController {
 		model.addAttribute("pixQrImagem", qrImagem);
 		model.addAttribute("notaFiscalDisponivel", notaFiscalService.doCliente(id, usuario.getId())
 				.map(n -> n.getUrlDanfe() != null && !n.getUrlDanfe().isBlank()).orElse(false));
+		if (devolucaoService != null) {
+			model.addAttribute("devolucoes", devolucaoService.doPedido(id));
+			model.addAttribute("opcoesDevolucao", devolucaoService.opcoes(id, usuario.getId()));
+		}
 		// QR Code Pix estático com o total do pedido. Com o Asaas ligado vale o Pix do gateway (confirmação automática).
 		return "pedido";
 	}
@@ -291,6 +314,43 @@ public class CheckoutController {
 		}
 	}
 
+	/** Cliente pede troca, desistência ou defeito de um pedido entregue. */
+	@PostMapping("/pedido/{id}/devolucao")
+	public String solicitarDevolucao(@PathVariable Long id, @RequestParam(defaultValue = "") String tipo,
+			@RequestParam(defaultValue = "") String motivo, Principal principal, RedirectAttributes redirect) {
+		Usuario usuario = usuarioLogado(principal);
+		try {
+			devolucaoService.solicitar(id, usuario.getId(), tipo, motivo);
+			redirect.addFlashAttribute("devolucaoSucesso", "Solicitação enviada. A equipe responde por aqui e por e-mail.");
+		} catch (com.example.nazomocambique.service.DevolucaoService.DevolucaoException e) {
+			redirect.addFlashAttribute("devolucaoErro", e.getMessage());
+		}
+		return "redirect:/pedido/" + id + "#devolucao";
+	}
+
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.CupomService cupomService;
+
+	/** Prévia do cupom no resumo: código aceito e desconto, ou o motivo de não valer. O servidor confere de novo ao confirmar. */
+	private void cupomNaTela(Model model, String cupom, Long usuarioId, com.example.nazomocambique.model.ResumoCheckout resumo) {
+		java.math.BigDecimal desconto = java.math.BigDecimal.ZERO;
+		String codigo = com.example.nazomocambique.service.CupomService.normalizar(cupom);
+		if (!codigo.isEmpty() && cupomService != null) {
+			try {
+				var ap = cupomService.conferir(codigo, usuarioId, resumo.getSubtotal(), resumo.getSubtotalSemPromocao());
+				desconto = ap.desconto();
+				model.addAttribute("cupomDescricao", ap.descricao());
+			} catch (com.example.nazomocambique.service.CupomService.CupomException e) {
+				model.addAttribute("cupomErro", e.getMessage());
+				codigo = "";
+			}
+		}
+		model.addAttribute("cupomLigado", cupomService != null && cupomService.ligado());
+		model.addAttribute("cupomCodigo", codigo);
+		model.addAttribute("cupomDesconto", desconto);
+		model.addAttribute("cupomDigitado", cupom == null ? "" : cupom.trim());
+	}
+
 	/** IP do comprador, exigido pelo Asaas no pagamento com cartão (antifraude). Atrás de proxy usa X-Forwarded-For. */
 	static String ipDoCliente(HttpServletRequest request) {
 		String encaminhado = request.getHeader("X-Forwarded-For");
@@ -343,9 +403,9 @@ public class CheckoutController {
 
 	// Regras de frete para a tela recalcular frete e total ao trocar o estado (o servidor confere de novo ao confirmar)
 	private void freteNaTela(Model model) {
-		model.addAttribute("freteGratisSul", PedidoService.FRETE_GRATIS_SUL);
-		model.addAttribute("freteGratisDemais", PedidoService.FRETE_GRATIS_DEMAIS);
-		model.addAttribute("valorFrete", PedidoService.VALOR_FRETE);
+		model.addAttribute("freteGratisSul", PedidoService.regrasFrete().gratisSul());
+		model.addAttribute("freteGratisDemais", PedidoService.regrasFrete().gratisDemais());
+		model.addAttribute("valorFrete", PedidoService.regrasFrete().valorPadrao());
 		model.addAttribute("ufsSul", String.join(",", PedidoService.UFS_SUL));
 	}
 

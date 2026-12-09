@@ -155,6 +155,31 @@ class FreteMelhorEnvioTests {
 	}
 
 	@Test
+	void freteGratisEditavelValeNoCheckoutEVoltaAoPadrao() throws IOException {
+		Path arq = pasta.resolve("frete-gratis.properties");
+		FreteConfigService a = new FreteConfigService(arq);
+		try {
+			a.salvar(FreteConfig.padrao(), new com.example.nazomocambique.model.RegrasFrete(new BigDecimal("150"),
+					new BigDecimal("300"), new BigDecimal("25")));
+			assertEquals(new BigDecimal("150.00"), PedidoService.minimoFreteGratis("RS"));
+			assertEquals(new BigDecimal("25.00"), PedidoService.calcularFrete(new BigDecimal("149.99"), "SC"));
+			assertEquals(0, PedidoService.calcularFrete(new BigDecimal("300.00"), "BA").signum());
+
+			FreteConfigService b = new FreteConfigService(arq);
+			b.carregar(); // reinício do servidor: valores voltam do arquivo
+			assertEquals(new BigDecimal("300.00"), b.regras().gratisDemais());
+			assertEquals(new BigDecimal("300.00"), PedidoService.minimoFreteGratis("BA"));
+
+			assertThrows(IllegalArgumentException.class, () -> b.salvar(FreteConfig.padrao(),
+					new com.example.nazomocambique.model.RegrasFrete(new BigDecimal("99"), new BigDecimal("250"), new BigDecimal("900"))));
+			assertEquals(new BigDecimal("25.00"), b.regras().valorPadrao(), "valor recusado não fica valendo");
+		} finally {
+			a.restaurarPadrao();
+		}
+		assertEquals(new BigDecimal("99.00"), PedidoService.minimoFreteGratis("PR"));
+	}
+
+	@Test
 	void configuracaoRecusaValoresInvalidos() {
 		FreteConfigService s = new FreteConfigService(pasta.resolve("f.properties"));
 		assertThrows(IllegalArgumentException.class,

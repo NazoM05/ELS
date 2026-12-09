@@ -83,7 +83,9 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository, AsaasProperties asaasProps) {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, UsuarioRepository usuarioRepository, AsaasProperties asaasProps,
+			org.springframework.context.ApplicationContext contexto) {
+		LimiteLoginFilter limiteLogin = new LimiteLoginFilter();
 		http
 		// CSRF ligado para TODA operação que altera dados (POST, PUT, PATCH, DELETE), inclusive login e logout.
 		// Só ficam de fora: o webhook do Asaas (chamada de servidor para servidor, sem cookie de sessão; ele se
@@ -95,6 +97,10 @@ public class SecurityConfig {
 				PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**")))
 		// Webhook do Asaas: o token do cabeçalho é conferido antes de qualquer leitura do corpo da requisição
 		.addFilterBefore(new AsaasWebhookTokenFilter(asaasProps), CsrfFilter.class)
+		.addFilterBefore(new LimiteRecuperacaoSenhaFilter(), CsrfFilter.class)
+		.addFilterBefore(limiteLogin, CsrfFilter.class)
+		// Token CSRF (e sessão) criados antes de montar a página: ver CsrfAntecipadoFilter
+		.addFilterAfter(new CsrfAntecipadoFilter(), CsrfFilter.class)
 		// Conta desativada pelo admin perde a sessão aberta (antes da checagem de permissões)
 		.addFilterBefore(new ContaAtivaFilter(usuarioRepository), AuthorizationFilter.class)
 		.authorizeHttpRequests(auth -> auth 
@@ -107,6 +113,7 @@ public class SecurityConfig {
 				.requestMatchers("/css/**", "/js/**", "/jshome.js", "/mapa-frete.js", "/institucional.js", "/reveal-scroll.js", "/img/**", "/brand/**", "/logo-site/**", "/campanha-img/**", "/favicon.ico").permitAll()
 				// Webhook do Asaas: sem login; o token de autenticação é conferido no AsaasWebhookTokenFilter (e de novo no controller)
 				.requestMatchers(HttpMethod.POST, "/webhooks/asaas").permitAll()
+				.requestMatchers(HttpMethod.POST, "/produto/*/avise-me").permitAll()
 				// Console H2 (só existe nos perfis em que está ligado; PathRequest.toH2Console() exigia o bean e quebrava no Render)
 				.requestMatchers("/h2-console", "/h2-console/**").hasRole("ADMIN")
 				// Separação de pedidos: somente ADMIN e SEPARADOR (precisa vir antes da regra geral de /admin/**)
@@ -114,15 +121,18 @@ public class SecurityConfig {
 				.requestMatchers("/admin/**").hasRole("ADMIN")
 				// Carteira, meus pedidos, checkout e pedidos do cliente: o SEPARADOR (que só trabalha na separação) não entra
 				.requestMatchers("/carteira", "/carteira/**", "/meus-pedidos", "/meus-pedidos/**", "/checkout", "/checkout/**", "/pedido/**").hasAnyRole("ADMIN", "USUARIO")
+				.requestMatchers("/minha-conta/**").hasAnyRole("ADMIN", "USUARIO")
+				.requestMatchers(HttpMethod.POST, "/produto/*/avaliar").hasAnyRole("ADMIN", "USUARIO")
 				.anyRequest().authenticated()
 				
 		  )
-		 .exceptionHandling(ex -> ex.accessDeniedHandler(acessoNegado()))
+		 .exceptionHandling(ex -> ex.accessDeniedHandler(acessoNegado())
+				 .authenticationEntryPoint(new PaginaInexistenteEntryPoint(contexto)))
 		 .formLogin(form -> form
 	    			.loginPage("/login")
 	    			.loginProcessingUrl("/perform_login")
 	    			.successHandler(aposLogin())
-	                .failureUrl("/login?error=true")
+	                .failureHandler(limiteLogin.falhaDeLogin())
 	    			.permitAll()
 	    		)
 	            .logout(logout -> logout
@@ -134,6 +144,13 @@ public class SecurityConfig {
 	            )
 	            .headers(headers -> headers
 	                .frameOptions(frame -> frame.sameOrigin())
+	                // Não vaza o caminho completo (ex.: /pedido/123) para sites externos
+	                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+	                .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=()"))
+	                // CSP mínima que não depende de scripts: sem plugins, sem <base> trocado, formulários só para a loja,
+	                // e só a própria loja pode embutir as páginas.
+	                .contentSecurityPolicy(csp -> csp.policyDirectives(
+	                        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"))
 	            )
 	            .httpBasic(basic -> basic.disable());
 		

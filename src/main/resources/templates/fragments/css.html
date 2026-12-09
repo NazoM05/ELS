@@ -15,14 +15,33 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Montserrat:wght@400;500;600;700;800;900&amp;display=swap">
-        <link rel="stylesheet" th:href="@{/css/site.css(v=20261205-sidebar2)}">
+        <link rel="stylesheet" th:href="@{/css/site.css(v=20261209-sidebar-safari)}">
         <meta name="nazo-recursos" th:content="${recursos.json()}">
         <script th:src="@{/reveal-scroll.js(v=20261124-7)}" defer></script>
         <script th:src="@{/js/theme.js(v=6)}"></script>
-        <script th:src="@{/js/acessibilidade.js(v=1)}" defer></script>
+        <script th:src="@{/js/acessibilidade.js(v=2)}" defer></script>
+        <script th:src="@{/js/motion.js(v=2)}" defer></script>
         <style th:utext="${site.cssTema}"></style>
         <style th:utext="${personalizacaoCss}"></style>
         <style th:utext="${campanhasCss}"></style>
+        <!-- Prévia ao compartilhar o link (WhatsApp, Safari, Instagram, Facebook...): logo centralizada em fundo claro.
+             A página do produto (detalhes.html) tem as suas próprias tags com a foto do produto. -->
+        <th:block th:if="${produto == null}" th:with="lojaNome=${txt != null and txt['geral.nomeLoja'] != null ? txt['geral.nomeLoja'] : 'Estilo London Store'}, baseOg=${siteBaseUrl != null ? siteBaseUrl : ''}">
+            <meta name="description" th:content="${lojaNome + ' · Moda urbana com coleções exclusivas, Pix, cartão e boleto.'}">
+            <meta property="og:site_name" th:content="${lojaNome}">
+            <meta property="og:type" content="website">
+            <meta property="og:title" th:content="${lojaNome}">
+            <meta property="og:description" content="Moda urbana com coleções exclusivas. Compre com Pix, cartão ou boleto.">
+            <meta property="og:image" th:content="${baseOg + '/brand/og-image.png?v=1'}">
+            <meta property="og:image:type" content="image/png">
+            <meta property="og:image:width" content="1200">
+            <meta property="og:image:height" content="630">
+            <meta property="og:image:alt" th:content="${'Logo da ' + lojaNome}">
+            <meta property="og:locale" content="pt_BR">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:image" th:content="${baseOg + '/brand/og-image.png?v=1'}">
+        </th:block>
+        <link rel="apple-touch-icon" sizes="180x180" th:href="@{/brand/apple-touch-icon.png(v=2)}">
     </th:block>
 </head>
 </html>

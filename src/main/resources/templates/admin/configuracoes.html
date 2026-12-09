@@ -55,6 +55,13 @@
                     <span class="config-contador" th:if="${i.alterados() > 0}" th:text="${i.alterados()}"
                           th:title="${i.alterados()} + ' alterado(s)'">2</span>
                 </a>
+                <!-- O que se configura em outras telas do painel, para não precisar procurar -->
+                <p class="config-menu-titulo">Em outras telas</p>
+                <a class="config-menu-externo" th:href="@{/admin/pix}">Pix (chave e QR Code)</a>
+                <a class="config-menu-externo" th:href="@{/admin/cashback}">Cashback</a>
+                <a class="config-menu-externo" th:href="@{/admin/comercial} + '#emails'">E-mails de pedido</a>
+                <a class="config-menu-externo" th:href="@{/admin/previa-erro/404}">Páginas de erro (prévia)</a>
+                <a class="config-menu-externo" th:href="@{/admin/acoes}">Quem mudou o quê (histórico)</a>
             </nav>
 
             <div class="config-conteudo">
@@ -149,6 +156,7 @@
                 <th:block th:if="${secaoAtual.tipo() == 'recursos'}"><th:block th:replace="~{fragments/config-secoes :: recursos}"></th:block></th:block>
                 <th:block th:if="${secaoAtual.tipo() == 'campanhas'}"><th:block th:replace="~{fragments/config-secoes :: campanhas}"></th:block></th:block>
                 <th:block th:if="${secaoAtual.tipo() == 'frete'}"><th:block th:replace="~{fragments/config-secoes :: frete}"></th:block></th:block>
+                <th:block th:if="${secaoAtual.tipo() == 'cupons'}"><th:block th:replace="~{fragments/config-secoes :: cupons}"></th:block></th:block>
 
                 <!-- Índice das páginas, em grupos -->
                 <section class="cadastro-form-box" th:if="${secaoAtual.tipo() == 'indice'}">
@@ -178,7 +186,7 @@
                 </section>
 
                 <!-- Textos e cores (site todo ou uma página) -->
-                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'frete' or secaoAtual.tipo() == 'indice'}">
+                <section class="cadastro-form-box" th:unless="${secaoAtual.tipo() == 'aparencia' or secaoAtual.tipo() == 'recursos' or secaoAtual.tipo() == 'campanhas' or secaoAtual.tipo() == 'frete' or secaoAtual.tipo() == 'cupons' or secaoAtual.tipo() == 'indice'}">
                     <a class="config-voltar" th:if="${secaoAtual.tipo() == 'pagina'}" th:href="@{/admin/configuracoes(secao='paginas')}">
                         ← Todas as páginas <span th:text="'· ' + ${grupoDaPagina}">· Loja</span>
                     </a>
@@ -205,6 +213,9 @@
                         <!-- Textos -->
                         <fieldset class="config-bloco" th:if="${gruposTexto != null}">
                             <legend>Textos</legend>
+                            <p class="adm-ajuda config-marcadores">Marcadores que a loja troca pelo valor configurado:
+                                <code>{freteSul}</code>, <code>{freteDemais}</code> e <code>{freteFixo}</code> (Frete e entrega) e
+                                <code>{parcelas}</code> (Recursos e acessibilidade). Assim o texto acompanha a regra quando ela muda.</p>
                             <div class="config-grupo" th:each="g : ${gruposTexto}">
                                 <h3 th:text="${g.nome()}">Grupo</h3>
                                 <div class="config-campo" th:each="c : ${g.campos()}" th:classappend="${c.alterado()} ? 'alterado'">
@@ -288,7 +299,7 @@
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
     <script th:src="@{/js/configuracoes-ux.js(v=1)}" defer></script>
     <script>
         (function () {

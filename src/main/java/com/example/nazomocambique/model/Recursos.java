@@ -9,13 +9,32 @@ import java.util.Set;
  * e a escolha fica no aparelho dele (localStorage); aqui só se define o que existe.
  */
 public record Recursos(boolean noturno, boolean favoritos, boolean carrossel, boolean acessBotao,
-		Set<String> daltonismo, boolean audio, boolean contraste, boolean fonte, boolean animacoes) {
+		Set<String> daltonismo, boolean audio, boolean contraste, boolean fonte, boolean animacoes, int parcelas) {
+
+	/** Parcelamento sem juros anunciado na loja: de 1 (não mostra) a 12 vezes. */
+	public static final int PARCELAS_PADRAO = 3;
+	public static final int PARCELAS_MAX = 12;
+
+	public Recursos {
+		parcelas = Math.max(1, Math.min(PARCELAS_MAX, parcelas));
+	}
+
+	/** Sem o parcelamento (telas e testes antigos): usa o padrão. */
+	public Recursos(boolean noturno, boolean favoritos, boolean carrossel, boolean acessBotao, Set<String> daltonismo,
+			boolean audio, boolean contraste, boolean fonte, boolean animacoes) {
+		this(noturno, favoritos, carrossel, acessBotao, daltonismo, audio, contraste, fonte, animacoes, PARCELAS_PADRAO);
+	}
+
+	/** A loja mostra "Até Nx de R$ ..." nos cards e textos com {parcelas} só quando há mais de uma parcela. */
+	public boolean mostraParcelamento() {
+		return parcelas > 1;
+	}
 
 	/** Modos de daltonismo aceitos (valor usado no filtro e no armazenamento). */
 	public static final List<String> MODOS = List.of("protanopia", "deuteranopia", "tritanopia", "acromatopsia");
 
 	public static Recursos padrao() {
-		return new Recursos(true, true, true, true, Set.copyOf(MODOS), true, true, true, true);
+		return new Recursos(true, true, true, true, Set.copyOf(MODOS), true, true, true, true, PARCELAS_PADRAO);
 	}
 
 	public boolean temModo(String modo) {

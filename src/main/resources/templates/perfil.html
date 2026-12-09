@@ -34,6 +34,28 @@
             </div>
         </header>
 
+        <!-- Incentivo: perfil completo deixa o cliente elegível para promoções e campanhas -->
+        <section class="perfil-completude" th:if="${completude != null}"
+                 th:classappend="${completude.completo} ? 'perfil-completude-ok'" aria-labelledby="completudeTitulo">
+            <div class="perfil-completude-topo">
+                <div>
+                    <h2 id="completudeTitulo" th:text="${completude.completo} ? 'Perfil completo: você está elegível' : 'Complete seu perfil e não perca promoções'">Complete seu perfil e não perca promoções</h2>
+                    <p th:if="${!completude.completo}">Algumas promoções e campanhas da loja são só para clientes com o cadastro completo. Preencha o que falta para ficar elegível.</p>
+                    <p th:if="${completude.completo}">Seu cadastro está em dia. Você participa das promoções e campanhas exclusivas da loja.</p>
+                </div>
+                <strong class="perfil-completude-num" th:text="${completude.percentual} + '%'">60%</strong>
+            </div>
+            <div class="perfil-completude-barra" role="progressbar" aria-label="Perfil preenchido"
+                 aria-valuemin="0" aria-valuemax="100" th:attr="aria-valuenow=${completude.percentual},data-percentual=${completude.percentual}">
+                <span class="perfil-completude-preenchido"></span>
+            </div>
+            <ul class="perfil-completude-lista" th:unless="${completude.completo}">
+                <li th:each="p : ${completude.pendentes}">
+                    <a th:href="'#' + ${p.ancora}" th:attr="data-campo=${p.ancora}" th:text="${p.rotulo}">CPF</a>
+                </li>
+            </ul>
+        </section>
+
         <!-- Meus dados: visualizar e editar na mesma tela -->
         <section class="cadastro-form-box" id="dados-pessoais">
             <h2 th:text="${txt['pg.perfil.dadosPessoais']}">Meus dados</h2>
@@ -291,8 +313,30 @@
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
 
-    <script th:src="@{/jshome.js(v=11)}"></script>
+    <script th:src="@{/jshome.js(v=14)}"></script>
     <script>
+        (function () {
+            // Barra "perfil completo": a largura vem do percentual; os itens pendentes levam ao campo e o focam
+            var barra = document.querySelector(".perfil-completude-barra");
+            if (barra) {
+                requestAnimationFrame(function () { barra.style.setProperty("--pct", (barra.getAttribute("data-percentual") || "0") + "%"); });
+            }
+            document.querySelectorAll(".perfil-completude-lista a[data-campo]").forEach(function (a) {
+                a.addEventListener("click", function (e) {
+                    var id = a.getAttribute("data-campo");
+                    var alvo = document.getElementById(id);
+                    if (!alvo) return;
+                    e.preventDefault();
+                    if (id === "enderecos") {
+                        var caixa = document.getElementById("caixaEndereco");
+                        if (caixa) caixa.open = true;
+                    }
+                    alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+                    var foco = id === "enderecos" ? document.getElementById("cep") : alvo;
+                    if (foco && foco.focus) setTimeout(function () { foco.focus({ preventScroll: true }); }, 350);
+                });
+            });
+        })();
         (function () {
             // Máscaras enquanto digita (o servidor guarda só os números)
             function mascara(id, formatar) {

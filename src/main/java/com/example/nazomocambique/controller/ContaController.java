@@ -213,9 +213,13 @@ public class ContaController {
 	}
 
 	private void carregarPerfil(Principal principal, Model model) {
-		model.addAttribute("usuario", usuarioLogado(principal));
+		Usuario usuario = usuarioLogado(principal);
+		var enderecos = enderecoService.listar(usuario.getId());
+		model.addAttribute("usuario", usuario);
 		model.addAttribute("ufs", UFS);
-		model.addAttribute("enderecos", enderecoService.listar(usuarioLogado(principal).getId()));
+		model.addAttribute("enderecos", enderecos);
+		// Incentivo ao cadastro completo (elegibilidade a promoções e campanhas)
+		model.addAttribute("completude", com.example.nazomocambique.model.CompletudePerfil.de(usuario, enderecos.size()));
 		model.addAttribute("tagsEndereco", EnderecoUsuario.TAGS);
 		model.addAttribute("limiteEnderecos", EnderecoService.LIMITE);
 		if (!model.containsAttribute("errosEndereco")) {

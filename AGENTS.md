@@ -188,7 +188,7 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
 - [x] Recuperação de senha: limite de erros somado entre códigos (10/hora), máximo de 3 códigos por hora por conta,
       linha do código travada contra requisições simultâneas e conta desativada sem redefinição (item novo, solicitado
       em 2026-12-01; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`). Ver `docs/EMAIL-RECUPERACAO-SENHA.md`.
-- [ ] Recuperação de senha: limite por IP (exige ler o IP real atrás do proxy do Render; decisão pendente).
+- [x] Recuperação de senha: limite por IP (2026-12-05, `LimiteRecuperacaoSenhaFilter`; IP forjável via X-Forwarded-For, o limite por conta no banco segue sendo a barreira principal).
 - [x] Criar perfil PostgreSQL de produção com credenciais por ambiente e validação do schema.
 - [x] Executar testes de segurança e regressão em JDK 25; corrigir falhas encontradas. (2026-12-04: suíte inteira verde no CI, 434 testes.)
 - [ ] Revisar autorização por papel em todas as rotas administrativas e de cliente.
@@ -211,14 +211,14 @@ Não marcar a fase como concluída antes da execução dos testes.
 ### Fase 2 — Banco de dados, migrações e persistência de produção
 Status geral: `⬜ NÃO INICIADO` (revisão parcial em 2026-12-01: itens marcados abaixo; migração versionada continua pendente)
 
-- [ ] Adotar Flyway ou Liquibase (escolher uma ferramenta e documentar a decisão).
+- [x] Adotar Flyway ou Liquibase: Flyway, desligado por padrão, decisão em `docs/BANCO-DE-DADOS.md` (2026-12-05).
 - [ ] Criar migração inicial reproduzível para PostgreSQL, incluindo constraints e índices.
 - [ ] Converter/revisar dados iniciais atualmente específicos do H2 (`data.sql`) para estratégia
       compatível com desenvolvimento, testes e produção.
 - [ ] Definir estratégia segura para dados de demonstração versus dados reais.
 - [ ] Validar chaves estrangeiras, unicidade, precisão monetária e timestamps/timezone.
 - [ ] Testar instalação do banco do zero e atualização a partir de uma versão anterior.
-- [ ] Documentar backup, retenção, restauração e teste periódico de recuperação.
+- [x] Documentar backup, retenção, restauração e teste periódico de recuperação (`docs/BANCO-DE-DADOS.md`, 2026-12-05).
 - [x] Revisão de 2026-12-01: `SQL-PRODUCAO.sql` não trazia `asaas_invoice_url` e `asaas_bank_slip_url` (só estavam em
       `sql/asaas-cartao-boleto-postgresql.sql`); quem rodasse apenas o arquivo principal subia com `ddl-auto=validate` e o
       Hibernate recusava o schema. Colunas incluídas (idempotentes). `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (nenhum PostgreSQL
@@ -267,8 +267,8 @@ Status geral: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`
       criados com vencimento em 3 dias. Com o webhook perdido, um boleto pago no 2º ou 3º dia só é confirmado se o cliente
       abrir o pedido. Opções: janela de ~5 dias para boleto/cartão consultada com menos frequência (ex.: a cada 15 ciclos)
       para não gastar a cota da API com pedidos abandonados. Precisa de decisão do responsável.
-- [ ] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou.
-- [ ] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite.
+- [x] Criar estados explícitos para estorno solicitado, em processamento, confirmado e falhou (2026-12-05).
+- [x] Implementar fila/reprocessamento automático de estornos pendentes, com backoff e limite (2026-12-05).
 - [ ] Criar rotina de conciliação entre pedidos, pagamentos, reembolsos e lançamentos da carteira.
 - [ ] Cobrir pagamentos aprovados tardiamente, eventos repetidos/fora de ordem, reembolso parcial,
       cancelamento simultâneo e indisponibilidade do Asaas.
@@ -284,12 +284,12 @@ e auditáveis. Não afirmar que dinheiro foi devolvido apenas porque a solicita�
 Status geral: `⬜ NÃO INICIADO`
 
 - [ ] Formalizar máquina de estados de pedido e transições permitidas.
-- [ ] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente.
+- [x] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente (trava pessimista por produto, ordem por id; teste em 2026-12-05).
 - [ ] Registrar histórico imutável de mudanças de status e responsável.
 - [ ] Revisar separação, embalagem, despacho, código de rastreio e confirmação de entrega.
 - [ ] Tratar falhas e indisponibilidade dos Correios sem perder o pedido.
-- [ ] Implementar cancelamento/troca/devolução conforme política comercial.
-- [ ] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas.
+- [x] Implementar cancelamento/troca/devolução conforme política comercial (2026-12-05, `DevolucaoService`).
+- [x] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas (2026-12-05: `EstoqueConcorrenciaTests`, `GestaoPedidoServiceTests`).
 
 Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e transições protegidas.
 
@@ -297,7 +297,7 @@ Critério de aceite: estoque consistente, pedido rastreável ponta a ponta e tra
 Status geral: `⬜ NÃO INICIADO`
 
 - [ ] Consolidar painel do cliente com pedidos, status, endereços e dados de conta. (Endereços: feito em 2026-12-04, ver registro.)
-- [ ] Implementar favoritos/lista de desejos.
+- [x] Implementar favoritos/lista de desejos (já existia: coração nos cards e página /favoritos, salvo no navegador; conferido em 2026-12-05).
 - [ ] Melhorar busca, filtros, ordenação e paginação do catálogo.
 - [ ] Revisar página de produto: galeria, variações/tamanhos, disponibilidade e guia de medidas.
 - [ ] Simplificar checkout e apresentar resumo transparente de frete, descontos e cashback.
@@ -324,7 +324,7 @@ auditadas e protegidas por permissão.
 ### Fase 7 — Marketing, fidelização e retenção
 Status geral: `⬜ NÃO INICIADO`
 
-- [ ] Implementar cupons com validade, limite de uso, elegibilidade e combinação de descontos.
+- [x] Implementar cupons com validade, limite de uso, elegibilidade e combinação de descontos (2026-12-05: não soma com Outlet/promoção; soma com cashback).
 - [ ] Implementar campanhas promocionais agendadas.
 - [ ] Integrar regras de cupom, cashback e desconto sem acumulação indevida.
 - [ ] Implementar avaliações de produtos com moderação.
@@ -501,6 +501,263 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
 - 2026-12-02 — Correção de compilação: removida uma chave `}` a mais ao final de `gravarLogo` em
   `service/AparenciaService.java` (fechava a classe antes de `apagarLogo`). Evidência: balanço de chaves conferido;
   Maven NÃO executado (sem JDK/Maven). Status: 🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE.
+
+- 2026-12-05 — Frete, mapa de prazos e Outlet (itens novos, solicitados pelo responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) Configurações > Frete e entrega: cotação de várias transportadoras pelo Melhor Envio (Correios, Jadlog, Azul, Loggi,
+  LATAM, Buslog) ligáveis uma a uma, ambiente sandbox/produção, CEP de origem, acréscimo e dias extras, teste de conexão;
+  token só pela variável `MELHOR_ENVIO_TOKEN`; sem token/desligado/fora do ar o checkout usa Correios ou a entrega padrão.
+  Frete grátis: editável desde 2026-12-05 (ver entrada própria). Opção `ME-1`/`ME-2` mapeia para os
+  códigos 03298/03220 da etiqueta dos Correios. Falta validar com token real no sandbox e em produção.
+  Arquivos: `service/{FreteService,FreteConfigService,MelhorEnvioClient,CotacaoMelhorEnvio}.java`, `model/FreteConfig.java`,
+  `config/MelhorEnvioProperties.java`, `controller/ConfiguracaoController.java`, `fragments/config-secoes.html`, `config-frete.js`.
+  (2) Página Frete e Entrega: o mapa mostra a média real de dias úteis entre Enviado e Entregue por estado (mínimo 3 entregas;
+  senão, estimativa) — `service/PrazoRealService.java`. (3) Outlet: preço riscado passou a ser o preço cheio do produto
+  (`berzerk.html`, `detalhes.html`). Evidência: CI (build e subida com PostgreSQL) verde nos PRs #133 a #136; testes novos
+  `FreteMelhorEnvioTests`, `PrazoRealServiceTests`, `FreteEntregaMapaTests`. Teste com a API real do Melhor Envio não feito.
+
+- 2026-12-06 — Nazo Urban Culture: 4 produtos novos e link no rodapé (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Boné Aba Reta Urban Culture Preto (R$ 49,90), Moletom Streets Are Our Park Mescla (R$ 99,90), Camiseta Oversized Skate Create
+  Repeat Off-White (R$ 59,90) e Corta-Vento Anorak Urban Culture Preto (R$ 129,90), na coleção URBAN_CULTURE (`data.sql`, só insere
+  se não existir; estoque e guia de tamanhos pelo seed). Fotos frente/costas 640×640 com fundo removido em `static/img/`.
+  Cores "Cinza Mescla" e "Off-white" na amostra (`Produto.CORES_CSS`). Rodapé: link "Nazo · Urban Culture" (texto editável
+  `geral.rodapeUrbanCulture`). Preços escolhidos por analogia com a coleção; ajustar no painel se quiser.
+  Depois: Boné Dad Hat NZ Off-White (R$ 54,90) e Moletom A Rua É Nossa Bordô (R$ 109,90); cor "Bordô" na amostra.
+  Depois: mais 8 peças com frente/costas — Corta-Vento Anorak Nazo Tags Verde Militar (134,90), Calça Cargo A Rua É Nossa
+  Caqui (139,90), Boné Dad Hat Nazo Preto (54,90), Moletom Culture From The Streets Chumbo (104,90), Camiseta Oversized
+  No Signal Off-White (59,90), Corta-Vento Nazo Blueprint Verde Floresta (139,90), Calça Cargo Jeans Nazo Preta (149,90)
+  e Calça Jogger Cargo Tática Nazo Grafite (129,90); cor "Verde Floresta" na amostra.
+  Depois: fotos novas das Camisetas Oversized Urban Culture (Preta, Off-White, Chumbo, Azul Marinho), com nome `-v2` para
+  não ficar a foto antiga em cache; o seed troca a foto só de quem ainda usa a antiga. Nova: Camiseta Oversized Nature Cards
+  Verde Floresta (59,90).
+  Depois: recorte refeito nas 4 peças do zip (boné aba reta, moletom mescla, camiseta Skate Create Repeat, anorak preto):
+  o fundo cinza com sombra deixava restos brancos nas bordas. Fotos novas com sufixo `-v2`.
+
+- 2026-12-06 — Ações no painel e carrinho na conta (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) todo POST em `/admin/**` vira um registro (quem, quando, ação com nome amigável, detalhe só de campos não sensíveis
+  e se deu certo) por `RegistroAdminInterceptor`; tela `/admin/acoes` com busca e páginas (link no Histórico de pedidos e
+  em Configurações › Em outras telas). Tabela `registro_admin` (`V8`). (2) Carrinho na conta: logado, o carrinho do
+  navegador é juntado com o salvo no servidor ao abrir a página e salvo a cada mudança (`carrinho-conta.js`,
+  `/minha-conta/carrinho`); o servidor guarda só produto/tamanho/quantidade (até 40 itens, 50 de cada) e devolve nome,
+  preço, foto e estoque atuais; a compra zera o carrinho da conta. Tabela `carrinho_salvo` (`V9`).
+  Teste: `AcoesECarrinhoContaTests`.
+
+- 2026-12-06 — Avaliações reais com moderação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): só quem
+  tem pedido ENTREGUE com o produto avalia (1 a 5 estrelas + comentário opcional, uma por cliente e produto); a avaliação
+  fica pendente até o admin aprovar em `/admin/avaliacoes` (atalho no dashboard com o número de pendentes); a loja mostra
+  só as aprovadas, com o primeiro nome do cliente. A nota fixa "4.9 ★★★★★ (120)" (`pg.detalhes.avaliacao`) saiu: no lugar,
+  média e total reais (ou nada, se não há avaliação). Tabela `avaliacao` (`db/migration/V7`, `SQL-PRODUCAO.sql`).
+  Arquivos: `model/Avaliacao.java`, `repository/AvaliacaoRepository.java`, `service/AvaliacaoService.java`,
+  `controller/AvaliacaoController.java`, `PageController` (detalhes), `detalhes.html`, `admin/avaliacoes.html`,
+  `admin/dashboard.html`, `site.css` (`v=20261206-avaliacoes`). Teste: `AvaliacaoServiceTests`.
+
+- 2026-12-06 — Avise-me quando chegar (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): na página do
+  produto, se algum tamanho está esgotado, o cliente escolhe o tamanho e deixa o e-mail (visitante também; limite de 20
+  pedidos por IP por hora e 10 avisos pendentes por e-mail). Quando o admin salva o produto com aquele tamanho de volta
+  ao estoque, sai um e-mail por pessoa (depois do commit, pelo SMTP da loja) e o pedido de aviso é apagado. Sem SMTP o
+  aviso fica guardado. Tabela `aviso_estoque` (`db/migration/V6`, `SQL-PRODUCAO.sql`). Arquivos: `model/AvisoEstoque.java`,
+  `service/{AvisoEstoqueService,ReposicaoEstoqueEvent}.java`, `controller/AvisoEstoqueController.java`, `ProdutoService`
+  (dispara o evento), `detalhes.html`, `site.css` (`v=20261206-aviseme`). Teste: `AvisoEstoqueTests`.
+
+- 2026-12-06 — 404 para visitante (correção; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): como toda rota não listada exige
+  login, um visitante que abria um endereço inexistente caía na tela de login e nunca via a página 404. Agora o
+  `PaginaInexistenteEntryPoint` confere se o endereço tem controlador: não tem = 404 com o mascote; tem = login, como antes
+  (chamada de script continua 401). Teste: `Visitante404Tests`.
+- 2026-12-06 — Botões flutuantes no celular (pedido do responsável, Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
+  folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
+  `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-09 — "Adicionado ✓" na página do produto: o hover de `.pg-detalhes .btn-vermelho-borda` (com !important e seletor mais forte) ganhava do estado `.motion-feito` enquanto o mouse seguia no botão, e os dois textos apareciam sobrepostos. Seletores `:root .pg-detalhes …motion-feito(:hover:not(:disabled))` fixam texto transparente e fundo vermelho, nos dois temas.
+
+- 2026-12-09 — Incentivo ao perfil completo: `model/CompletudePerfil` (nome, telefone, CPF, nascimento, endereço → % e pendências com âncora). `/perfil` mostra no topo o card `.perfil-completude` (barra + itens que levam ao campo; verde quando 100%). A home (`berzerk.html`) mostra o fragmento `aviso-perfil` só para cliente logado (ROLE_USUARIO) com perfil incompleto; fecha por 7 dias (localStorage `els-aviso-perfil-fechado`). É só um convite: nenhuma promoção passou a exigir o perfil completo. Testes em `CompletudePerfilTests`.
+
+- 2026-12-09 — Hover dos cards sem vazio + botão "virar" no celular: a frente da peça não some mais no hover (as costas abrem em círculo por cima dela, .32s), então o card nunca fica vazio ao entrar/sair nem enquanto a foto das costas carrega. Em telas sem hover (celular), cards com foto das costas ganham o botão .btn-virar (canto inferior esquerdo) que alterna .mostrando-costas na .produto-media — no card-produto e nos recomendados de detalhes.html (agora dentro de .produto-media-box). JS em motion.js (v=2), funciona com "reduzir movimento".
+
+- 2026-12-09 — Motion e microinterações (pedido do responsável, 10 diretrizes de UI/UX; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `static/js/motion.js` (carregado em todas as páginas; só acrescenta efeitos, nada da loja depende dele) + seção "Motion e
+  microinterações" no fim do `site.css` (`v=20261209-motion`). (1) Pulso: botão de compra, ícone da sacola e contadores.
+  (2) Expansão: a foto do card vira a foto da página do produto (View Transitions entre páginas, Chrome/Edge/Safari novos;
+  outros navegadores abrem normal) e a foto principal cresce até o zoom. (3) Troca com desfoque: coração, botão de menu
+  (pontos viram X) e "Adicionado ✓". (4) Elástico na borda do carrossel de Novidades e das miniaturas. (5) Máscaras: costas da
+  peça abrem em círculo no hover; títulos entram por recorte. (6) Produto entra em etapas; sacola e zoom desfocam o fundo.
+  (7) Fitts: alvos de 44 px e, no celular, botões de compra presos embaixo. (8) Hick: "O que você precisa saber" virou
+  acordeão. (9) Doherty: resposta de pressão imediata, transições até ~400 ms. (10) Onda no toque, peça voando até a sacola,
+  itens da sacola entrando. Tudo desligado com "reduzir movimento". `carrinho:adicionado` disparado em `adicionarItem`.
+- 2026-12-06 — Camiseta Clark Portaluppi (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): 3 produtos novos
+  na coleção TRICOLOR, azul, branca e preta (R$ 69,90, PP a XG; preço por analogia, ajustável no painel): rostinho do
+  treinador no peito e, nas costas, silhueta com capa e o lettering "Clark Portaluppi". Fotos frente/costas recortadas
+  (o recorte preenche os "buracos" brancos da estampa dentro da peça) e WebP. Selo "Novo" pelo `criado_em`.
+- 2026-12-06 — Escudo nas peças Tricolor (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): fotos novas
+  (`-v2`) da Regata de Treino, das Calças Esportivas preta e azul e das três Bermudas Jogador, com o escudo bordado na
+  frente; costas novas também da Calça Esportiva Branca (a frente dela continua a antiga, falta a foto). O seed troca
+  só quem ainda usa a foto antiga. WebP geradas.
+- 2026-12-06 — Catálogo sem recarregar, várias categorias, paginação redonda e rodapé "rasgado" (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): (1) filtros, "Limpar filtros" e paginação trocam só o `<main>` por fetch
+  (`jshome.js` v=14), com a URL atualizada (voltar do navegador funciona) e a barra de filtros parada no mesmo lugar;
+  com filtro ativo o banner da home não aparece; qualquer falha carrega a página normal. (2) Categoria aceita várias
+  ao mesmo tempo (caixas de seleção; URL `?categoria=CALCA&categoria=CAMISETA` ou `CALCA,CAMISETA`;
+  `Categoria.listaDeTexto`, consultas com `in :categorias`). (3) Paginação com números redondos e setas em pílula.
+  (4) Topo do rodapé: a página branca "rasga" sobre o preto (SVG fractal com fibras e sombra, emenda a cada 1200px;
+  variante escura no tema noturno). `site.css` `v=20261206-rasgo`.
+  Teste: `MelhoriasCatalogoTests.filtroAceitaVariasCategoriasAoMesmoTempo`.
+- 2026-12-06 — Filtros do catálogo modernizados (pedido do responsável, opção B com ícones; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  barra compacta com dois menus (`<details>`) "Gênero ▾" e "Categoria ▾"; cada opção continua sendo um rádio do
+  formulário de busca (escolher recarrega a lista, filtros na URL como antes); categorias com ícone de traço
+  (`fragmentos :: icone-categoria(c)`); filtros ativos viram etiquetas pretas com × (o × marca o "Todos" do grupo);
+  total de produtos e "Limpar filtros" à direita. Só um menu aberto por vez, fecha ao clicar fora ou com Esc
+  (`jshome.js` v=13). No celular os dois menus dividem a linha. `site.css` `v=20261206-filtros`.
+- 2026-12-06 — Novidades na home e paginação (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) carrossel "Novidades" na primeira página da home (sem busca/filtro) com os 15 produtos ativos fora do Outlet
+  cadastrados mais recentemente (`criado_em` desc, depois id desc), de qualquer coleção; trilho com rolagem lateral e
+  encaixe, setas no computador (`jshome.js` v=12), 2/3/5 cards por tela. O card virou o fragmento
+  `fragmentos :: card-produto(produto)`, usado também na grade. (2) Paginação: 2 páginas antes e 2 depois da atual;
+  se a janela não alcança a primeira, aparece o botão "1" (com "…" se houver páginas no meio). A última página deixou
+  de ter botão fixo (vai-se com "Próxima"). Testes: `PaginacaoTests`,
+  `MelhoriasCatalogoTests.homeMostraCarrosselDeNovidadesSoNaPrimeiraPaginaSemFiltro`.
+  Junto: os botões flutuantes do celular (entrada abaixo), que não tinham entrado no PR #172.
+- 2026-12-06 — Página do produto cortada para visitante (correção do bug do Android; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  o formulário "Avise-me" (th:action) pede o token CSRF; para quem ainda não tem sessão, o Spring tentava criar a
+  sessão no meio da página, já com o começo do HTML enviado, e falhava ("Cannot create a session after the response has
+  been committed"). O visitante recebia a página cortada, sem o `jshome.js` do fim: miniaturas, zoom, tamanhos e
+  carrinho não respondiam. `CsrfAntecipadoFilter` gera o token antes de montar qualquer página HTML.
+  Teste: `Visitante404Tests.visitanteGanhaSessaoAntesDeMontarAPagina`.
+- 2026-12-06 — Primeira página sem estilo (correção; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): sem cookie de sessão
+  ainda, o Tomcat colocava `;jsessionid=...` em todos os links, inclusive no `site.css`, e o firewall do Spring Security
+  recusa URL com `;` — a primeira página de um visitante (ex.: 404) abria sem CSS e com o id da sessão no endereço.
+  `server.servlet.session.tracking-modes=cookie`. Teste: `Visitante404Tests.sessaoSoPorCookieSemIdNaUrl`.
+- 2026-12-06 — Restos claros nas bordas das fotos (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): em
+  peças escuras sobrava um contorno claro e pedaços do fundo branco/cinza (ex.: Camiseta Oversized Street Preta). Para
+  cada foto, a cor de referência de cada pixel da borda vem do tecido mais para dentro; o que é bem mais claro que essa
+  referência, sem cor e encostado no lado de fora é removido (3 passadas) e a borda é suavizada de novo. Listras e
+  estampas que cruzam a borda ficam (a referência delas é a própria listra). 140 fotos corrigidas; WebP regeneradas.
+
+- 2026-12-06 — Bordas das fotos e frente nova do Manto (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  conferidas as ~230 fotos de produto; as 105 com borda dura (menos de 80% da borda com transição suave) foram suavizadas:
+  a cor do tecido é espalhada para fora e só a faixa da borda do alfa recebe um desfoque leve (o miolo não muda), sem
+  franja escura ou clara. Frente nova do Manto Imortal Tricolor (`manto-imortal-tricolor-v2.png`, sem os pontinhos soltos
+  em volta; o seed troca a foto antiga). WebP regenerada das imagens alteradas.
+
+- 2026-12-06 — Imagens WebP (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): cada `.png`/`.jpg` de
+  `static/img` ganhou uma versão `.webp` ao lado (qualidade 85; 76 MB → 8 MB no total) e o `/img/**` entrega a WebP
+  quando o navegador aceita (`WebpResourceResolver`, mesma URL, `Vary: Accept` pelo `VaryAcceptFilter`). Imagem sem WebP
+  (ex.: enviada pelo admin) e navegador antigo recebem a original. **Ao trocar uma imagem de `static/img`, gere a `.webp`
+  de novo** (senão a antiga continua sendo entregue). Teste: `ImagensWebpTests`.
+- 2026-12-06 — Melhorias de catálogo e painel (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) selo do produto calculado ("Novo" nos primeiros 30 dias pelo `criado_em`, "+10/+50/+100 vendidos" pelo contador
+  real; `Produto.getSeloStatus`), no lugar do texto fixo `pg.detalhes.status` (retirado do painel); `data.sql` preenche a
+  data das peças lançadas hoje. (2) Busca da home procura em todos os produtos ativos (coleções e Outlet inclusive) e, sem
+  resultado, corrige a digitação (`BuscaTolerante`: sem acento, Levenshtein 1–2) e avisa "Mostrando resultados para".
+  (3) "Complete o look" na página do produto: peças da mesma coleção que combinam (`ProdutoService.completeOLook`).
+  (4) Dashboard: alerta de estoque baixo (tamanhos com até 2 unidades, esgotados primeiro, link para repor) e exportação
+  de pedidos em CSV (`/admin/relatorios/pedidos.csv`, `;` e vírgula decimal, BOM, sem CPF/endereço/telefone, proteção
+  contra fórmula). Testes: `BuscaToleranteTests`, `MelhoriasCatalogoTests`. `site.css` `v=20261206-melhorias1`.
+
+- 2026-12-06 — Auditoria de Configurações x loja (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  cruzamento entre o que se edita no painel e o que a loja mostra. Corrigido: (1) textos com valores fixos que contradiziam
+  a regra salva: aviso e página do produto falavam "R$ 99/R$ 250" mesmo com outro frete grátis, e os cards diziam "Até 12x"
+  enquanto o aviso e o produto diziam "3x sem juros"; agora há marcadores `{freteSul}`, `{freteDemais}`, `{freteFixo}` e
+  `{parcelas}` (`service/TextosDinamicos.java`, aplicados no `AparenciaAdvice`) e o parcelamento anunciado é um campo em
+  Recursos (`Recursos.parcelas`, 1 a 12, padrão 3; 1 esconde cards e textos com `{parcelas}`). O checkout ainda não divide
+  a cobrança no Asaas (sem `installmentCount`); o número é só o anunciado. (2) Menu lateral e rodapé listavam coleções fixas
+  no código: agora vêm das campanhas no ar (`colecoesMenu`); campanha nova aparece e rascunho some. (3) 15 campos de texto
+  editáveis que não apareciam em lugar nenhum foram retirados; títulos e links do menu lateral e a faixa de vantagens do
+  produto passaram a ser editáveis. (4) Links do rodapé: WhatsApp e redes sociais apontavam para "#"; agora há número do
+  WhatsApp (vira wa.me) e endereços das redes (só https; vazio esconde o ícone). (5) Menu de Configurações ganhou "Em outras
+  telas" (Pix, Cashback, E-mails de pedido, prévia das páginas de erro). Testes: `TextosDinamicosTests`,
+  `ConfiguracoesCruzadasTests`. `site.css` `v=20261206-config`.
+
+- 2026-12-06 — Página do erro 404 (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): `templates/error/404.html`
+  (o Spring Boot usa sozinho), no mesmo molde do acesso negado, com o mascote segurança confuso embaixo da placa
+  (`static/img/mascote-perdido.png`) e o título "Opa, parece que perdemos o rastro...". CSS `.perdido-titulo`
+  (`v=20261206-404`). Teste `PaginaNaoEncontradaTests`.
+  Depois: página do erro 500 (`templates/error/500.html`) no mesmo molde, com o mascote investigando com a lupa
+  (`static/img/mascote-investigando.png`), "Não sei o que tá acontecendo aqui... ...mas eu vou descobrir." Não mostra
+  detalhes técnicos do erro. Teste `ErroServidorTests`.
+  Prévia só para admin: `/admin/previa-erro/403`, `/404` e `/500` (`PreviaErroController`, mesmo código de status),
+  para abrir as páginas de erro a qualquer hora. Teste `PreviaErroTests`.
+  Páginas de erro compactas (`<main class="... pagina-erro">`): mascote com altura pela janela e textos menores,
+  para caber sem rolar (conferido em 1366×768, 1440×900 e 390×844). `site.css` `v=20261206-erros`.
+  Depois: página do erro 400 (`templates/error/400.html`), mascote entalado na casinha (`static/img/mascote-entalado.png`),
+  "Eita, esse pedido entalou na porta!"; prévia em `/admin/previa-erro/400`.
+  Depois: páginas 401 (portaria, "Crachá, por favor!", botão Fazer login), 405 (porta errada, "Por essa porta, não!")
+  e 413 (caixa que não passa, "Isso não passa nessa porta!", limite de 10 MB). Imagens `mascote-portaria.png`,
+  `mascote-porta-errada.png` e `mascote-caixa.png`; prévias em `/admin/previa-erro/401`, `/405` e `/413`.
+  Recorte dos mascotes refeito sem o halo branco na borda: na faixa junto ao transparente a opacidade vem do quanto o
+  pixel se afasta do branco e a cor é desmisturada do fundo (vale para os 7 mascotes das páginas de erro).
+  Sombras cinza do chão (pés do mascote) removidas nas imagens da portaria, da porta errada e da caixa.
+
+- 2026-12-05 — Faixa nas páginas de coleção (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): Vice City, Tricolor,
+  Urban Culture e as coleções de campanhas novas abrem com uma faixa compacta (foto, nome com traço na cor da campanha e frase),
+  no lugar do título fixo no código; tudo vem de Configurações › Campanhas e coleções (Editar). Frase da Urban Culture trocada
+  para falar de camisetas e moletons oversized (a antiga, de grafite e skate park, é substituída ao carregar se ninguém a editou).
+  Fragmento `fragmentos :: faixa-colecao`, `PageController`, `CampanhaService.fixaPorSlug`, `site.css` (`v=20261206-faixa2`).
+  Fotos próprias das faixas fixas (2026-12-06): `static/img/faixa-{urban-culture,vice-city,tricolor}.jpg` (`Campanha.imagemFaixaUrl`;
+  se o admin trocar a imagem da campanha, vale a dele).
+  Testes: `FaixaColecaoTests`, `CampanhaServiceTests.fraseAntigaDaUrbanCultureETrocadaMasTextoEditadoFica`.
+
+- 2026-12-05 — Página de acesso negado com o mascote segurança (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  imagem `static/img/mascote-seguranca.png` (fundo removido), título "Pare aí!" e destaque "Você não tem o cheiro da matilha.";
+  a mensagem de formulário expirado continua igual. `site.css` (`v=20261205-matilha2`).
+
+- 2026-12-05 — Cupons e parcerias (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  chave geral liga/desliga (Configurações › Cupons e parcerias, `uploads/config/cupons.properties`, desligada por padrão);
+  cada cupom tem código, parceiro, % ou R$, mínimo, validade, limite total e por cliente, comissão do parceiro e pode ser
+  ativado/desativado. O desconto vale só para produtos SEM desconto (Outlet/promoção ficam de fora) e nunca para o frete;
+  uso = pedido não cancelado (cancelar devolve o uso); a linha do cupom é travada na compra (limite não estoura).
+  Relatório por cupom (usos, pagos, cancelados, clientes, vendas pagas, desconto dado, comissão, ticket médio) com filtro de
+  período e lista de pedidos; com a chave ligada, o dashboard mostra as métricas de cada cupom. NF-e leva o desconto
+  (`valor_desconto`, rateado nos itens). DDL: `SQL-PRODUCAO.sql` e `db/migration/V5`. Arquivos: `model/Cupom.java`,
+  `service/{CupomService,CupomConfigService}.java`, `repository/CupomRepository.java`, `PedidoService`, `CheckoutController`,
+  `ConfiguracaoController`, `AdminDashboardController`, `checkout.html`, `fragments/config-secoes.html` (`cupons`),
+  `admin/dashboard.html`, `site.css` (`v=20261205-cupom2`). Testes: `CupomServiceTests`, `NfePayloadBuilderTests`.
+
+- 2026-12-05 — Trocas e devoluções pelo site e regras de etapa (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  cliente pede troca (30 dias), desistência (7) ou defeito (90) na tela do pedido ENTREGUE, prazo contado da data em que o
+  pedido foi marcado como entregue, uma solicitação em andamento por vez; a equipe aprova, recusa (com explicação) ou
+  conclui na tela do pedido do admin; o reembolso continua sendo feito cancelando o pedido. Tabela `solicitacao_devolucao`
+  (`SQL-PRODUCAO.sql`, `db/migration/V4`). Arquivos: `model/SolicitacaoDevolucao.java`, `service/DevolucaoService.java`,
+  `repository/SolicitacaoDevolucaoRepository.java`, `CheckoutController`, `AdminPedidoController`, `pedido.html`,
+  `admin/pedido/detalhes.html`, `site.css` (`v=20261205-devol1`). Teste: `DevolucaoServiceTests`.
+
+- 2026-12-05 — Frete grátis e frete fixo editáveis (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  Configurações > Frete e entrega ganhou o bloco "Frete grátis e frete fixo" (mínimo no Sul, nos demais estados e frete fixo),
+  gravado em `uploads/config/frete.properties` (`RegrasFrete`, `FreteConfigService.salvar(config, regras)`); checkout, página
+  Frete e Entrega e cotação usam os valores salvos (`PedidoService.regrasFrete()`); padrão continua R$ 99 / R$ 250 / R$ 19,90.
+  Teste: `FreteMelhorEnvioTests.freteGratisEditavelValeNoCheckoutEVoltaAoPadrao`.
+
+- 2026-12-05 — Estornos com estados e reprocessamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `pedido.estorno_status` (SOLICITADO, EM_PROCESSAMENTO, CONFIRMADO, FALHOU), `estorno_tentativas`, `estorno_proxima_em`;
+  falha agenda nova tentativa (2, 4, 8, 16 min) e desiste na 5ª pedindo estorno manual; EM_PROCESSAMENTO só vira CONFIRMADO
+  quando o Asaas informa REFUNDED (não se afirma devolução só pelo envio). `SincronizacaoPagamentosJob` chama
+  `reprocessarEstornos()`; janela da sincronização: 24 h a cada ciclo e 5 dias a cada 15 ciclos (boleto/cartão).
+  Painel: card "Estornos pendentes" no dashboard (conciliação). DDL: `SQL-PRODUCAO.sql` e `db/migration/V3`.
+  Testes: `PagamentoAsaasServiceTests.estornoQueFalhaEhReprocessadoEConfirmadoPeloAsaas` e `estornoDesisteDepoisDoLimiteEPedeAcaoManual`.
+
+- 2026-12-05 — Auditoria de segurança e prévia de compartilhamento (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  (1) limite por IP na recuperação de senha (10 pedidos/h, 20 redefinições/h) e no webhook (20 tokens errados em 10 min → 429),
+  `LimitadorTentativas`; (2) login: 10 senhas erradas por conta em 15 min bloqueiam a conta temporariamente (chave = e-mail, não
+  depende do IP) + 50/IP; (3) cabeçalhos: CSP mínima (`object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`),
+  Referrer-Policy e Permissions-Policy; cookie de sessão `Secure`/`HttpOnly`/`SameSite=Lax` em `render` e `prod`; (4) pedido pago
+  não volta para "Aguardando pagamento" e a tela de separação recusa pedido não pago; (5) teste de concorrência de estoque;
+  (6) Flyway desligado por padrão com baseline, índice de `asaas_payment_id`, `docs/BANCO-DE-DADOS.md`; (7) og:image com a logo
+  centralizada (`static/brand/og-image.png`, 1200×630) e `siteBaseUrl` global. Limitação conhecida: o IP vem de
+  `getRemoteAddr()` com `forward-headers-strategy=framework`, que usa o primeiro X-Forwarded-For (forjável); por isso os limites
+  que importam são por conta (login, recuperação no banco). Testes: `LimiteTentativasIpTests`, `LimitadorTentativasTests`,
+  `EstoqueConcorrenciaTests`, `PreviaCompartilhamentoTests`, `GestaoPedidoServiceTests.pagamentoConfirmadoNaoVoltaParaAguardando`.
+
+- 2026-12-05 — NF-e simulada para projeto de curso (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `FISCAL_AMBIENTE=simulado` + `FISCAL_ENABLED=true` gera nota fictícia (série SIM, chave começando em `00`) sem CNPJ, token nem
+  provedor; `FocusNfeClient` delega a `EmissorSimulado`. DANFE própria em `/pedido/{id}/nota-fiscal/simulada` e
+  `/admin/pedidos/{codigo}/nota-fiscal/simulada` (`templates/nota-simulada.html`, faixa e marca d'água "SEM VALOR FISCAL", CPF mascarado);
+  e-mail "Sua nota fiscal" avisa que é simulada. Nunca usar em venda real. Testes: `NfeSimuladaTests`, `NfeSimuladaFluxoTests`.
+
+- 2026-12-05 — E-mails de pedido pela loja (não pelo Asaas) e DANFE simplificada (pedido do responsável;
+  `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): e-mails de pedido ligados por padrão, usando o mesmo SMTP da recuperação de senha;
+  aviso do Asaas desligado por padrão (`ASAAS_DESATIVAR_NOTIFICACOES=true`); e-mail "Compra confirmada" agradece e lista os itens,
+  com bloco "DANFE simplificada" (ou "Resumo da compra" se a NF-e não está ligada); novo e-mail "Sua nota fiscal" quando a NF-e é
+  autorizada (número, chave de acesso em grupos de 4 e link da DANFE oficial). A DANFE do e-mail NÃO é documento fiscal: o oficial
+  é o PDF do provedor. Evidência: testes `NotificacaoPedidoTests` (6 novos); envio real por SMTP ainda não testado.
+  Arquivos: `service/{EmailPedidoTemplate,NotificacaoPedidoService,NotaFiscalAutorizadaEvent,NotaFiscalService}.java`,
+  `model/ConfiguracaoEmail.java`, `application.properties`.
 
 ## 5. Ritual obrigatório para todo agente em cada tarefa
 
@@ -707,11 +964,11 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI; envio real s
 
 - [x] E-mails HTML (com texto junto) de: pedido recebido, pagamento confirmado, enviado (com rastreio), entregue e cancelado.
       Etapas internas (em separação, separado) não geram e-mail.
-- [x] **Desligados por padrão.** Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
+- [x] **Ligados por padrão desde 2026-12-05** (só saem com SMTP configurado; antes eram desligados). Chave geral + uma chave por tipo em Admin > Pix, Cashback e e-mails (`/admin/comercial#emails`);
       tabela `configuracao_email` (DDL em `SQL-PRODUCAO.sql`). Sem SMTP configurado nada é enviado (o card avisa).
 - [x] Disparo por evento (`PedidoStatusEvent`) DEPOIS do commit e em outra thread (`@Async`): SMTP lento ou fora do ar não
       trava nem desfaz compra, pagamento ou atualização; falha só vai para o log (sem dados do cliente).
-- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão false): cria/atualiza os clientes do Asaas com
+- [x] `asaas.desativar-notificacoes` (env `ASAAS_DESATIVAR_NOTIFICACOES`, padrão **true** desde 2026-12-05): cria/atualiza os clientes do Asaas com
       `notificationDisabled=true` para o Asaas não mandar e-mail/SMS de cobrança e pagamento; a loja avisa pelos e-mails acima.
       Ligar junto com a chave dos e-mails de pedido, senão o cliente fica sem nenhum aviso.
 - [ ] Ligar a chave em produção e conferir a chegada de cada tipo; confirmar no Asaas que o cliente deixou de receber os e-mails dele.

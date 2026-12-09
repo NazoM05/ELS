@@ -34,11 +34,11 @@ class AdminEmailsPedidoTests {
 	ConfiguracaoEmailRepository repo;
 
 	@Test
-	void telaMostraOCartaoDesligadoPorPadrao() throws Exception {
+	void telaMostraOCartaoLigadoPorPadrao() throws Exception {
 		mvc.perform(get("/admin/comercial").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("E-mails de pedido")))
-				.andExpect(content().string(containsString("E-mails desligados")));
+				.andExpect(content().string(containsString("E-mails ligados")));
 	}
 
 	@Test

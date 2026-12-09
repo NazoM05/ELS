@@ -23,7 +23,7 @@ ALTER TABLE produto ADD COLUMN IF NOT EXISTS desconto_outlet INTEGER;
 -- =====================================================================
 INSERT INTO produto (nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero)
 SELECT v.* FROM (VALUES
-    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor.png', 'manto-imortal-tricolor-costas.png', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
+    ('Manto Imortal Tricolor', 'P,M,G,GG', 79.90, 'Poliéster', 'manto-imortal-tricolor-v2.png', 'manto-imortal-tricolor-costas.png', TRUE, '#0d80bf', 'CAMISETA', 'UNISSEX'),
     ('Camisa Militar', 'PP,P,M,G,GG,XG', 24.90, 'Algodão', 'camisa-militar.png', 'camisa-militar-costas.png', TRUE, 'Verde Militar', 'CAMISA', 'MASCULINO'),
     ('Camisa Polo Listrada', 'PP,P,M,G,GG,XG', 39.90, 'Algodão', 'camisa-polo-listrada.png', 'camisa-polo-listrada-costas.png', FALSE, 'Azul Marinho', 'CAMISA', 'MASCULINO'),
     ('Camiseta Básica Branca', 'PP,P,M,G,GG,XG', 19.90, 'Algodão', 'camiseta-basica-branca.png', 'camiseta-basica-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX'),
@@ -90,12 +90,32 @@ SELECT v.* FROM (VALUES
     ('Corta-Vento Tricolor Preto', 'PP,P,M,G,GG,XG', 119.90, 'Poliéster', 'corta-vento-tricolor-preto.png', 'corta-vento-tricolor-preto-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
     ('Corta-Vento Tricolor Azul', 'PP,P,M,G,GG,XG', 124.90, 'Poliéster', 'corta-vento-tricolor-azul.png', 'corta-vento-tricolor-azul-costas.png', TRUE, 'Azul', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
     ('Corta-Vento Tricolor Branco com Capuz', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-tricolor-branco.png', 'corta-vento-tricolor-branco-costas.png', TRUE, 'Branco', 'JAQUETA', 'UNISSEX', 'TRICOLOR'),
-    ('Camiseta Oversized Urban Culture Preta', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-preta.png', 'camiseta-oversized-urban-culture-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Camiseta Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-off-white.png', 'camiseta-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Camiseta Oversized Urban Culture Chumbo', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-chumbo.png', 'camiseta-oversized-urban-culture-chumbo-costas.png', TRUE, 'Cinza Chumbo', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Camiseta Oversized Urban Culture Azul Marinho', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-azul-marinho.png', 'camiseta-oversized-urban-culture-azul-marinho-costas.png', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Urban Culture Preta', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-preta-v2.png', 'camiseta-oversized-urban-culture-preta-v2-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-off-white-v2.png', 'camiseta-oversized-urban-culture-off-white-v2-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Urban Culture Chumbo', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-chumbo-v2.png', 'camiseta-oversized-urban-culture-chumbo-v2-costas.png', TRUE, 'Cinza Chumbo', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Urban Culture Azul Marinho', 'PP,P,M,G,GG,XG', 54.90, 'Algodão', 'camiseta-oversized-urban-culture-azul-marinho-v2.png', 'camiseta-oversized-urban-culture-azul-marinho-v2-costas.png', TRUE, 'Azul Marinho', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
     ('Moletom Oversized Urban Culture Preto', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-preto.png', 'moletom-oversized-urban-culture-preto-costas.png', TRUE, 'Preto', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
-    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.png', 'moletom-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE')
+    ('Moletom Oversized Urban Culture Off-White', 'PP,P,M,G,GG,XG', 94.90, 'Moletom', 'moletom-oversized-urban-culture-off-white.png', 'moletom-oversized-urban-culture-off-white-costas.png', TRUE, 'Off-white', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    -- Nazo Urban Culture: boné, moletom, camiseta e corta-vento (2026-12-06)
+    ('Boné Aba Reta Urban Culture Preto', 'Único', 49.90, 'Sarja', 'bone-aba-reta-urban-culture-preto-v2.png', 'bone-aba-reta-urban-culture-preto-v2-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom Streets Are Our Park Mescla', 'PP,P,M,G,GG,XG', 99.90, 'Moletom', 'moletom-streets-are-our-park-mescla-v2.png', 'moletom-streets-are-our-park-mescla-v2-costas.png', TRUE, 'Cinza Mescla', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Skate Create Repeat Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-skate-create-repeat-off-white-v2.png', 'camiseta-oversized-skate-create-repeat-off-white-v2-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Corta-Vento Anorak Urban Culture Preto', 'PP,P,M,G,GG,XG', 129.90, 'Poliéster', 'corta-vento-anorak-urban-culture-preto-v2.png', 'corta-vento-anorak-urban-culture-preto-v2-costas.png', TRUE, 'Preto', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Boné Dad Hat NZ Off-White', 'Único', 54.90, 'Sarja', 'bone-dad-hat-nz-off-white.png', 'bone-dad-hat-nz-off-white-costas.png', TRUE, 'Off-white', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom A Rua É Nossa Bordô', 'PP,P,M,G,GG,XG', 109.90, 'Moletom', 'moletom-a-rua-e-nossa-bordo.png', 'moletom-a-rua-e-nossa-bordo-costas.png', TRUE, 'Bordô', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    -- Nazo Urban Culture: anoraks, calças cargo, boné, moletom e camiseta (2026-12-06)
+    ('Corta-Vento Anorak Nazo Tags Verde Militar', 'PP,P,M,G,GG,XG', 134.90, 'Poliéster', 'corta-vento-anorak-nazo-tags-verde-militar.png', 'corta-vento-anorak-nazo-tags-verde-militar-costas.png', TRUE, 'Verde Militar', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Cargo A Rua É Nossa Caqui', '36,38,40,42,44,46', 139.90, 'Sarja', 'calca-cargo-a-rua-e-nossa-caqui.png', 'calca-cargo-a-rua-e-nossa-caqui-costas.png', TRUE, 'Caqui', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Boné Dad Hat Nazo Preto', 'Único', 54.90, 'Sarja', 'bone-dad-hat-nazo-preto.png', 'bone-dad-hat-nazo-preto-costas.png', TRUE, 'Preto', 'ACESSORIOS', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Moletom Culture From The Streets Chumbo', 'PP,P,M,G,GG,XG', 104.90, 'Moletom', 'moletom-culture-from-the-streets-chumbo.png', 'moletom-culture-from-the-streets-chumbo-costas.png', TRUE, 'Cinza Chumbo', 'MOLETOM', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized No Signal Off-White', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-no-signal-off-white.png', 'camiseta-oversized-no-signal-off-white-costas.png', TRUE, 'Off-white', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Corta-Vento Nazo Blueprint Verde Floresta', 'PP,P,M,G,GG,XG', 139.90, 'Poliéster', 'corta-vento-nazo-blueprint-verde-floresta.png', 'corta-vento-nazo-blueprint-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'JAQUETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Cargo Jeans Nazo Preta', '36,38,40,42,44,46', 149.90, 'Jeans', 'calca-cargo-jeans-nazo-preta.png', 'calca-cargo-jeans-nazo-preta-costas.png', TRUE, 'Preto', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Calça Jogger Cargo Tática Nazo Grafite', 'PP,P,M,G,GG,XG', 129.90, 'Ripstop', 'calca-jogger-cargo-tatica-nazo-grafite.png', 'calca-jogger-cargo-tatica-nazo-grafite-costas.png', TRUE, 'Grafite', 'CALCA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Oversized Nature Cards Verde Floresta', 'PP,P,M,G,GG,XG', 59.90, 'Algodão', 'camiseta-oversized-nature-cards-verde-floresta.png', 'camiseta-oversized-nature-cards-verde-floresta-costas.png', TRUE, 'Verde Floresta', 'CAMISETA', 'UNISSEX', 'URBAN_CULTURE'),
+    ('Camiseta Clark Portaluppi Azul', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-azul.png', 'camiseta-clark-portaluppi-azul-costas.png', TRUE, 'Azul', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Branca', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-branca.png', 'camiseta-clark-portaluppi-branca-costas.png', TRUE, 'Branco', 'CAMISETA', 'UNISSEX', 'TRICOLOR'),
+    ('Camiseta Clark Portaluppi Preta', 'PP,P,M,G,GG,XG', 69.90, 'Algodão', 'camiseta-clark-portaluppi-preta.png', 'camiseta-clark-portaluppi-preta-costas.png', TRUE, 'Preto', 'CAMISETA', 'UNISSEX', 'TRICOLOR')
 ) AS v(nome, tamanho, preco, tipo, imagem_frente, imagem_costas, status, cor, categoria, genero, colecao)
 WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
@@ -127,6 +147,27 @@ WHERE NOT EXISTS (SELECT 1 FROM produto p WHERE p.nome = v.nome);
 
 -- O primeiro manto (azul, preto e branco) passa a fazer parte da coleção Tricolor.
 UPDATE produto SET colecao = 'TRICOLOR' WHERE nome = 'Manto Imortal Tricolor' AND colecao IS NULL;
+
+-- Peças lançadas em 2026-12-06: data de cadastro para o selo "Novo" (só preenche se estiver vazia).
+UPDATE produto SET criado_em = TIMESTAMP '2026-12-06 00:00:00' WHERE criado_em IS NULL AND nome IN (
+    'Boné Aba Reta Urban Culture Preto',
+    'Moletom Streets Are Our Park Mescla',
+    'Camiseta Oversized Skate Create Repeat Off-White',
+    'Corta-Vento Anorak Urban Culture Preto',
+    'Boné Dad Hat NZ Off-White',
+    'Moletom A Rua É Nossa Bordô',
+    'Corta-Vento Anorak Nazo Tags Verde Militar',
+    'Calça Cargo A Rua É Nossa Caqui',
+    'Boné Dad Hat Nazo Preto',
+    'Moletom Culture From The Streets Chumbo',
+    'Camiseta Oversized No Signal Off-White',
+    'Corta-Vento Nazo Blueprint Verde Floresta',
+    'Calça Cargo Jeans Nazo Preta',
+    'Calça Jogger Cargo Tática Nazo Grafite',
+    'Camiseta Oversized Nature Cards Verde Floresta',
+    'Camiseta Clark Portaluppi Azul',
+    'Camiseta Clark Portaluppi Branca',
+    'Camiseta Clark Portaluppi Preta');
 
 -- ACESSORIOS fica sem guia (a galeria simplesmente não mostra a 4ª miniatura).
     
@@ -278,7 +319,7 @@ UPDATE produto SET imagem_frente = 'camiseta-estampa-floral.png', imagem_costas 
 UPDATE produto SET imagem_frente = 'camiseta-oversized-preta.png', imagem_costas = 'camiseta-oversized-preta-costas.png' WHERE imagem_frente = 'camiseta-oversized-preta.svg';
 UPDATE produto SET imagem_frente = 'jaqueta-corta-vento.png', imagem_costas = 'jaqueta-corta-vento-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento.svg';
 UPDATE produto SET imagem_frente = 'jaqueta-jeans.png', imagem_costas = 'jaqueta-jeans-costas.png' WHERE imagem_frente = 'jaqueta-jeans.svg';
-UPDATE produto SET imagem_frente = 'manto-imortal-tricolor.png', imagem_costas = 'manto-imortal-tricolor-costas.png' WHERE imagem_frente = 'manto-imortal-tricolor.svg';
+UPDATE produto SET imagem_frente = 'manto-imortal-tricolor-v2.png', imagem_costas = 'manto-imortal-tricolor-costas.png' WHERE imagem_frente IN ('manto-imortal-tricolor.svg', 'manto-imortal-tricolor.png');
 UPDATE produto SET imagem_frente = 'moletom-com-capuz-rosa.png', imagem_costas = 'moletom-com-capuz-rosa-costas.png' WHERE imagem_frente = 'moletom-com-capuz-rosa.svg';
 UPDATE produto SET imagem_frente = 'regata-fitness.png', imagem_costas = 'regata-fitness-costas.png' WHERE imagem_frente = 'regata-fitness.svg';
 UPDATE produto SET imagem_frente = 'saia-midi-floral.png', imagem_costas = 'saia-midi-floral-costas.png' WHERE imagem_frente = 'saia-midi-floral.svg';
@@ -319,10 +360,15 @@ UPDATE produto SET imagem_frente = 'bone-trucker-tricolor-branco.png', imagem_co
 UPDATE produto SET imagem_frente = 'corta-vento-tricolor-preto.png', imagem_costas = 'corta-vento-tricolor-preto-costas.png' WHERE imagem_frente = 'corta-vento-tricolor-preto.svg';
 UPDATE produto SET imagem_frente = 'corta-vento-tricolor-azul.png', imagem_costas = 'corta-vento-tricolor-azul-costas.png' WHERE imagem_frente = 'corta-vento-tricolor-azul.svg';
 UPDATE produto SET imagem_frente = 'corta-vento-tricolor-branco.png', imagem_costas = 'corta-vento-tricolor-branco-costas.png' WHERE imagem_frente = 'corta-vento-tricolor-branco.svg';
-UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-preta.png', imagem_costas = 'camiseta-oversized-urban-culture-preta-costas.png' WHERE imagem_frente = 'camiseta-oversized-urban-culture-preta.svg';
-UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-off-white.png', imagem_costas = 'camiseta-oversized-urban-culture-off-white-costas.png' WHERE imagem_frente = 'camiseta-oversized-urban-culture-off-white.svg';
-UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-chumbo.png', imagem_costas = 'camiseta-oversized-urban-culture-chumbo-costas.png' WHERE imagem_frente = 'camiseta-oversized-urban-culture-chumbo.svg';
-UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-azul-marinho.png', imagem_costas = 'camiseta-oversized-urban-culture-azul-marinho-costas.png' WHERE imagem_frente = 'camiseta-oversized-urban-culture-azul-marinho.svg';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-preta-v2.png', imagem_costas = 'camiseta-oversized-urban-culture-preta-v2-costas.png' WHERE imagem_frente IN ('camiseta-oversized-urban-culture-preta.svg', 'camiseta-oversized-urban-culture-preta.png');
+UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-off-white-v2.png', imagem_costas = 'camiseta-oversized-urban-culture-off-white-v2-costas.png' WHERE imagem_frente IN ('camiseta-oversized-urban-culture-off-white.svg', 'camiseta-oversized-urban-culture-off-white.png');
+UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-chumbo-v2.png', imagem_costas = 'camiseta-oversized-urban-culture-chumbo-v2-costas.png' WHERE imagem_frente IN ('camiseta-oversized-urban-culture-chumbo.svg', 'camiseta-oversized-urban-culture-chumbo.png');
+UPDATE produto SET imagem_frente = 'camiseta-oversized-urban-culture-azul-marinho-v2.png', imagem_costas = 'camiseta-oversized-urban-culture-azul-marinho-v2-costas.png' WHERE imagem_frente IN ('camiseta-oversized-urban-culture-azul-marinho.svg', 'camiseta-oversized-urban-culture-azul-marinho.png');
+-- Recorte refeito (sem restos do fundo cinza) nas 4 peças do zip da Nazo Urban Culture.
+UPDATE produto SET imagem_frente = 'bone-aba-reta-urban-culture-preto-v2.png', imagem_costas = 'bone-aba-reta-urban-culture-preto-v2-costas.png' WHERE imagem_frente = 'bone-aba-reta-urban-culture-preto.png';
+UPDATE produto SET imagem_frente = 'moletom-streets-are-our-park-mescla-v2.png', imagem_costas = 'moletom-streets-are-our-park-mescla-v2-costas.png' WHERE imagem_frente = 'moletom-streets-are-our-park-mescla.png';
+UPDATE produto SET imagem_frente = 'camiseta-oversized-skate-create-repeat-off-white-v2.png', imagem_costas = 'camiseta-oversized-skate-create-repeat-off-white-v2-costas.png' WHERE imagem_frente = 'camiseta-oversized-skate-create-repeat-off-white.png';
+UPDATE produto SET imagem_frente = 'corta-vento-anorak-urban-culture-preto-v2.png', imagem_costas = 'corta-vento-anorak-urban-culture-preto-v2-costas.png' WHERE imagem_frente = 'corta-vento-anorak-urban-culture-preto.png';
 UPDATE produto SET imagem_frente = 'jaqueta-corta-vento-vermelha.png', imagem_costas = 'jaqueta-corta-vento-vermelha-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento-vermelha.svg';
 UPDATE produto SET imagem_frente = 'jaqueta-corta-vento-azul-royal.png', imagem_costas = 'jaqueta-corta-vento-azul-royal-costas.png' WHERE imagem_frente = 'jaqueta-corta-vento-azul-royal.svg';
 UPDATE produto SET imagem_frente = 'moletom-com-capuz-lilas.png', imagem_costas = 'moletom-com-capuz-lilas-costas.png' WHERE imagem_frente = 'moletom-com-capuz-lilas.svg';
@@ -356,3 +402,12 @@ UPDATE produto SET imagem_frente = 'saia-midi-hibisco-noite.png', imagem_costas 
 UPDATE produto SET imagem_frente = 'vestido-curto-sunset-stripes.png', imagem_costas = 'vestido-curto-sunset-stripes-costas.png' WHERE imagem_frente = 'vestido-curto-sunset-stripes.svg';
 UPDATE produto SET imagem_frente = 'camiseta-palmeiras-miami.png', imagem_costas = 'camiseta-palmeiras-miami-costas.png' WHERE imagem_frente = 'camiseta-palmeiras-miami.svg';
 UPDATE produto SET imagem_frente = 'regata-ocean-drive.png', imagem_costas = 'regata-ocean-drive-costas.png' WHERE imagem_frente = 'regata-ocean-drive.svg';
+
+-- Tricolor: regata, calças e bermudas com o escudo bordado (fotos novas com sufixo -v2; troca só quem ainda usa a foto antiga)
+UPDATE produto SET imagem_frente = 'regata-treino-tricolor-v2.png', imagem_costas = 'regata-treino-tricolor-v2-costas.png' WHERE imagem_frente = 'regata-treino-tricolor.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-preta-v2.png', imagem_costas = 'calca-esportiva-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'calca-esportiva-tricolor-azul-v2.png', imagem_costas = 'calca-esportiva-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'calca-esportiva-tricolor-azul.png';
+UPDATE produto SET imagem_costas = 'calca-esportiva-tricolor-branca-v2-costas.png' WHERE imagem_costas = 'calca-esportiva-tricolor-branca-costas.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-branca-v2.png', imagem_costas = 'bermuda-jogador-tricolor-branca-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-branca.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-preta-v2.png', imagem_costas = 'bermuda-jogador-tricolor-preta-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-preta.png';
+UPDATE produto SET imagem_frente = 'bermuda-jogador-tricolor-azul-v2.png', imagem_costas = 'bermuda-jogador-tricolor-azul-v2-costas.png' WHERE imagem_frente = 'bermuda-jogador-tricolor-azul.png';

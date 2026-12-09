@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Login necessário')}">Login necessário - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<!-- Página do erro 401: o Spring Boot usa templates/error/401.html quando falta login. Hoje a loja costuma
+     mandar direto para /login, então esta página é a reserva para os casos em que isso não acontece. -->
+<body class="institucional-pagina pg-loginNecessario">
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="institucional institucional-unica pagina-erro">
+        <article class="institucional-texto acesso-negado">
+            <div class="acesso-negado-texto">
+                <p class="institucional-kicker">Erro 401</p>
+                <h1 class="adm-titulo acesso-negado-titulo perdido-titulo">Crachá, por favor!</h1>
+                <p class="acesso-negado-destaque">Sem identificação, a catraca não gira.</p>
+                <p>Para entrar aqui você precisa estar logado. O segurança é gente boa, mas regra é regra: sem crachá, ninguém passa.</p>
+                <p>Faça login com a sua conta e a catraca libera na hora. Ainda não tem conta? É rapidinho criar uma.</p>
+                <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/login}">Fazer login</a></p>
+            </div>
+            <figure class="acesso-negado-mascote">
+                <img th:src="@{/img/mascote-portaria.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, Mascote da Estilo London Store, um buldogue de camiseta preta escrita Security, sentado na portaria pedindo o crachá de quem quer passar pela catraca" width="839" height="900">
+                <figcaption>Identifique-se!</figcaption>
+            </figure>
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=14)}"></script>
+</body>
+</html>

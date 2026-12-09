@@ -109,6 +109,9 @@ public class AdminPedidoController {
 				});
 	}
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.DevolucaoService devolucaoService;
+
 	@GetMapping("/admin/pedidos/{codigo}")
 	public String detalhes(@PathVariable String codigo, Model model) {
 		Pedido pedido = gestaoPedidoService.buscarPorCodigo(codigo)
@@ -117,7 +120,24 @@ public class AdminPedidoController {
 		model.addAttribute("pedido", pedido);
 		model.addAttribute("whatsappUrl", montarWhatsappUrl(pedido));
 		model.addAttribute("fiscal", notaFiscalService.situacao(pedido.getCodigo()));
+		if (devolucaoService != null) {
+			model.addAttribute("devolucoes", devolucaoService.doPedido(pedido.getId()));
+		}
 		return "admin/pedido/detalhes";
+	}
+
+	/** Equipe aprova, recusa ou conclui uma troca/devolução. */
+	@PostMapping("/admin/pedidos/{codigo}/devolucao/{id}")
+	public String responderDevolucao(@PathVariable String codigo, @PathVariable Long id,
+			@RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "") String resposta,
+			Principal principal, RedirectAttributes redirect) {
+		try {
+			devolucaoService.responder(codigo, id, status, resposta, responsavel(principal));
+			redirect.addFlashAttribute("sucesso", "Solicitação atualizada.");
+		} catch (com.example.nazomocambique.service.DevolucaoService.DevolucaoException e) {
+			redirect.addFlashAttribute("erro", e.getMessage());
+		}
+		return "redirect:/admin/pedidos/" + org.springframework.web.util.UriUtils.encodePathSegment(CodigoPedido.normalizar(codigo), "UTF-8") + "#devolucao";
 	}
 
 	@PostMapping("/admin/pedidos/{codigo}/atualizar")
@@ -185,6 +205,9 @@ public class AdminPedidoController {
 			Pedido atual = gestaoPedidoService.buscarPorCodigo(codigo).orElse(null);
 			if (atual == null) {
 				return ResponseEntity.status(404).body(Map.of("erro", "Pedido não encontrado."));
+			}
+			if (atual.getStatus() == StatusPedido.AGUARDANDO_PAGAMENTO) {
+				return ResponseEntity.badRequest().body(Map.of("erro", "Pedido ainda não foi pago: não pode ir para a separação."));
 			}
 			String rastreio = atual.getCodigoRastreio();
 			if (novo == StatusPedido.ENVIADO && (rastreio == null || rastreio.isBlank()) && atual.isEtiquetaGerada()) {
