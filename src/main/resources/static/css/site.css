@@ -6964,6 +6964,15 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
     animation: mo-entra-blur .24s var(--mo-ease) both;
 }
 .btn-vermelho-borda.js-add-carrinho.motion-feito { background: var(--primary-color); border-color: var(--primary-color); }
+/* Na página do produto o hover do botão usa !important com seletor mais forte; o "Adicionado ✓" precisa ganhar dele
+   (o mouse ainda está em cima do botão logo depois do clique), em qualquer tema */
+:root .pg-detalhes .js-add-carrinho.motion-feito,
+:root .pg-detalhes .js-add-carrinho.motion-feito:hover:not(:disabled) { color: transparent !important; }
+:root .pg-detalhes .btn-vermelho-borda.js-add-carrinho.motion-feito,
+:root .pg-detalhes .btn-vermelho-borda.js-add-carrinho.motion-feito:hover:not(:disabled) {
+    background: var(--vermelho-acao) !important; border-color: var(--vermelho-acao) !important;
+}
+:root .pg-detalhes .js-add-carrinho.motion-feito::after { color: #fff; }
 @keyframes mo-entra-blur { from { opacity: 0; filter: blur(8px); transform: scale(.85); } to { opacity: 1; filter: none; transform: none; } }
 
 /* 10. A peça voa até a sacola */
