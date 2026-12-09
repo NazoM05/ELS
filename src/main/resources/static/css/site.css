@@ -7071,6 +7071,8 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
         flex-direction: row;
     }
     .pg-detalhes .detalhes-botoes .btn-comprar { flex: 1 1 0; min-width: 0; font-size: 13px !important; padding-left: 8px; padding-right: 8px; }
+    /* transform/filter que o reveal deixa no bloco prendem a barra fixa a ele; no fim do reveal ficam "none" */
+    .pg-detalhes .detalhes-box.reveal-scroll.reveal-visivel { transform: none; filter: none; }
     body:has(.detalhes-botoes) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
     body:has(.detalhes-botoes) .acess-fab,
     body:has(.detalhes-botoes) .theme-toggle,
