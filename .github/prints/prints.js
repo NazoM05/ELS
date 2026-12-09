@@ -38,7 +38,7 @@ async function enviar(page, seletorForm) {
     const C = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'pt-BR' });
     const p = await C.newPage(); p.on('pageerror', e => erros.push('desk ' + e.message));
     try {
-      await p.goto(BASE + '/catalogo', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+      await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
       const card = p.locator('.produto-media.tem-costas').first();
       log('HOVER cards com costas', await p.locator('.produto-media.tem-costas').count(), 'botao virar visivel desk', await p.locator('.btn-virar').first().isVisible().catch(() => 'n/a'));
       await card.scrollIntoViewIfNeeded(); await card.hover();
@@ -55,7 +55,7 @@ async function enviar(page, seletorForm) {
     const M = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
     const m = await M.newPage(); m.on('pageerror', e => erros.push('cel ' + e.message));
     try {
-      await m.goto(BASE + '/catalogo', { waitUntil: 'networkidle' }); await m.waitForTimeout(1200);
+      await m.goto(BASE + '/', { waitUntil: 'networkidle' }); await m.waitForTimeout(1200);
       const b = m.locator('.btn-virar').first();
       await b.scrollIntoViewIfNeeded();
       log('HOVER cel botoes', await m.locator('.btn-virar').count(), 'visivel', await b.isVisible());
