@@ -23,6 +23,18 @@
         el.classList.add(classe);
     }
 
+    // ---------- Botão "virar" do card (celular): frente <-> costas. Funciona mesmo com "reduzir movimento". ----------
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.js-btn-virar');
+        if (!b) return;
+        e.preventDefault();
+        var media = b.parentElement && b.parentElement.querySelector('.produto-media');
+        if (!media) return;
+        var costas = media.classList.toggle('mostrando-costas');
+        b.setAttribute('aria-pressed', costas ? 'true' : 'false');
+        b.setAttribute('aria-label', costas ? 'Ver a frente da peça' : 'Ver as costas da peça');
+    });
+
     // ---------- Onda no ponto do toque (resposta imediata em botões principais) ----------
     var SELETOR_ONDA = '.btn-comprar, .js-add-carrinho, .el-cart-checkout-btn, .paginacao-item, .novidades-seta, .filtro-drop > summary';
     document.addEventListener('pointerdown', function (e) {
