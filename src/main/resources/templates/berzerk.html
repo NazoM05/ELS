@@ -33,6 +33,7 @@
     <!-- Banner promocional: somente na primeira página da Home (nunca no Outlet nem na coleção Vice City). -->
     <th:block th:if="${paginacao != null and paginacao.paginaAtual == 1 and !filtrosAtivos and (paginaOutlet == null or !paginaOutlet) and (paginaColecao == null or !paginaColecao) and recursos.carrossel() and !#lists.isEmpty(campanhasHome)}">
         <section th:replace="~{fragments/fragmentos :: banner-novidades}"></section>
+        <ul th:replace="~{fragments/fragmentos :: faixa-confianca}"></ul>
     </th:block>
 	
     <!-- Banner da coleção criada em Configurações > Campanhas -->

@@ -252,12 +252,13 @@
                 </div>
                 <a id="btnFinalizarCompra" class="btn-comprar el-cart-checkout-btn" th:href="@{/checkout}"
                    th:attr="data-base=@{/checkout}" th:text="${txt['geral.carrinhoFinalizar']}" hidden>Finalizar compra</a>
+                <p class="el-cart-aviso-conta" sec:authorize="isAnonymous()">Você entra ou cria sua conta no próximo passo; o carrinho continua salvo.</p>
                 <button type="button" id="btnLimparCarrinho" class="el-cart-clear-btn" th:text="${txt['geral.carrinhoLimpar']}">Limpar carrinho</button>
             </div>
         </aside>
 
 
-        <!-- Só existe para quem não está logado: o carrinho pede login na hora de adicionar um produto -->
+        <!-- Só existe para quem não está logado: "Comprar agora" segue ao checkout, que pede o login (o carrinho fica no navegador) -->
         <span id="carrinhoExigeLogin" hidden sec:authorize="isAnonymous()" th:attr="data-url=@{/login}"></span>
         <!-- Logado: o carrinho também fica salvo na conta (carrinho-conta.js) -->
         <span id="carrinhoConta" hidden sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"
@@ -381,14 +382,6 @@
 
                 // Visitante sem login pode navegar por tudo (inclusive coleções). O produto escolhido é guardado
                 // no carrinho (localStorage) e, em seguida, ele é levado ao login: o item continua lá depois de entrar.
-                function exigirLogin() {
-                    const marcador = document.getElementById("carrinhoExigeLogin");
-                    if (!marcador) return false;
-                    mostrarToast("Produto salvo no carrinho. Entre na sua conta para finalizar a compra");
-                    setTimeout(() => { window.location.href = marcador.dataset.url || "/login"; }, 1400);
-                    return true;
-                }
-
                 function adicionarItem({ id, nome, preco, tamanho, imagem, quantidade = 1, estoque = null, irCheckout = false }) {
                     const precoNum = Number(String(preco).replace(",", "."));
                     const qtdAdd = Math.max(1, parseInt(quantidade, 10) || 1);
@@ -440,9 +433,8 @@
                     renderizarCarrinho();
                     // motion.js usa o evento para o pulso do botão, o "Adicionado ✓" e a peça voando até a sacola.
                     window.dispatchEvent(new CustomEvent("carrinho:adicionado", { detail: { id: String(id), imagem: imagem || "" } }));
-                    // Visitante: o item já está salvo. Em "Comprar agora" o próprio fluxo segue para o checkout
-                    // (o Spring Security pede o login e volta ao checkout com os itens); nos demais casos vai ao login.
-                    if (!irCheckout && exigirLogin()) return true;
+                    // Visitante monta o carrinho sem conta (fica no navegador). O login só é pedido ao finalizar:
+                    // em "Comprar agora" e no botão do carrinho o Spring Security leva ao login e volta ao checkout com os itens.
                     if (irCheckout && document.getElementById("carrinhoExigeLogin")) return true;
                     // Só avisa e atualiza o número sobre a sacola; o carrinho abre apenas quando o cliente clica nele.
                     mostrarToast("Produto adicionado");
@@ -765,6 +757,26 @@
     </th:block>
 
     <!-- Card de produto da vitrine (grade do catálogo e carrossel Novidades) -->
+    <!-- Faixa de confiança logo abaixo do banner da home: responde "é seguro? dá pra parcelar? e se não servir?" -->
+    <ul th:fragment="faixa-confianca" class="faixa-confianca" aria-label="Vantagens da loja">
+        <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+            <span><strong>Pix</strong> com aprovação na hora</span>
+        </li>
+        <li th:if="${recursos.parcelas() > 1}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>
+            <span>Até <strong th:text="${recursos.parcelas() + 'x sem juros'}">3x sem juros</strong> no cartão</span>
+        </li>
+        <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span><strong>Troca</strong> em até 30 dias</span>
+        </li>
+        <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span><strong>Compra segura</strong> pelo Asaas</span>
+        </li>
+    </ul>
+
     <!-- Convite para completar o perfil (home, cliente logado com cadastro incompleto). Fecha por 7 dias. -->
     <aside th:fragment="aviso-perfil(c)" class="aviso-perfil" id="avisoPerfil" hidden aria-label="Complete seu perfil">
         <div class="aviso-perfil-anel" th:attr="data-percentual=${c.percentual}" aria-hidden="true">

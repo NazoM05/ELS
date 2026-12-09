@@ -7256,3 +7256,43 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 .icone-leque { width: 1.5em; height: 1.25em; vertical-align: -0.2em; margin-right: .1em; overflow: visible; }
 .icone-leque rect, .icone-leque line { fill: var(--bg); stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 .icone-leque .icone-leque-chip { fill: currentColor; stroke: none; }
+
+/* Produto: "Avise-me" fechado, depois dos botões de compra (Hick/proximidade: nada entre o tamanho e o comprar) */
+.avise-me-caixa { margin: 14px 0 6px; }
+.avise-me-caixa > summary {
+    display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 0;
+    list-style: none; cursor: pointer; font: 500 14px/1.4 var(--font-body); color: var(--muted);
+}
+.avise-me-caixa > summary::-webkit-details-marker { display: none; }
+.avise-me-caixa > summary strong { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.avise-me-caixa > summary::after { content: "+"; margin-left: auto; font-weight: 700; color: var(--ink); }
+.avise-me-caixa[open] > summary::after { content: "–"; }
+.avise-me-caixa .avise-me { margin-top: 6px; }
+
+/* Banner da home: botão principal maior e mais fácil de tocar (Fitts) */
+.promo-miami-cta { min-height: 52px; padding: 16px 26px; font-size: 13px; }
+@media (max-width: 760px) {
+    .promo-miami-cta { min-height: 44px; padding: 12px 18px; font-size: 11px; gap: 10px; }
+}
+
+/* Faixa de confiança abaixo do banner da home (posição serial: o que tranquiliza vem logo no começo) */
+.faixa-confianca {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    max-width: 1280px; margin: 18px auto 4px; padding: 0 24px; list-style: none;
+}
+.faixa-confianca li {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+    font: 500 13px/1.3 var(--font-body); color: var(--muted);
+}
+.faixa-confianca strong { color: var(--ink); font-weight: 700; }
+.faixa-confianca svg {
+    flex: 0 0 auto; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+@media (max-width: 900px) {
+    .faixa-confianca { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 14px; margin-top: 12px; }
+    .faixa-confianca li { padding: 10px; font-size: 12px; gap: 8px; }
+    .faixa-confianca svg { width: 18px; height: 18px; }
+}
+.el-cart-aviso-conta { margin: 8px 0 0; font: 500 12px/1.4 var(--font-body); color: var(--muted); text-align: center; }
