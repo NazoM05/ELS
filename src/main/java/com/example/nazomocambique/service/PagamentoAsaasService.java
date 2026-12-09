@@ -59,6 +59,7 @@ public class PagamentoAsaasService {
 	@Autowired(required = false) private NotaFiscalService notaFiscalService;
 	@Autowired(required = false) private org.springframework.context.ApplicationEventPublisher eventos;
 	@Autowired(required = false) private com.example.nazomocambique.repository.CartaoSalvoRepository cartaoSalvoRepository;
+	@Autowired(required = false) private RecursosService recursosService;
 
 	public PagamentoAsaasService(AsaasProperties props, @Qualifier("asaasClient") GatewayPagamento gateway,
 			PedidoRepository pedidoRepository, PlatformTransactionManager transactionManager, Environment environment) {
@@ -111,8 +112,16 @@ public class PagamentoAsaasService {
 	 * @throws PagamentoIndisponivelException se o Asaas não respondeu ou os dados do pedido não permitem cobrar
 	 */
 	public boolean pagarComCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip) {
+		return pagarComCartao(pedidoId, usuarioId, cartao, ip, 1);
+	}
+
+	/**
+	 * Mesmo que {@link #pagarComCartao(Long, Long, DadosCartao, String)}, em {@code parcelas} vezes. As opções (e os
+	 * juros acima das parcelas sem juros) saem de {@link Recursos#opcoesParcelamento}; vezes fora da lista são recusadas.
+	 */
+	public boolean pagarComCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip, int parcelas) {
 		if (!disponivel()) throw new PagamentoIndisponivelException("O pagamento online não está disponível no momento.");
-		SolicitacaoCartao solicitacao = tx.execute(status -> prepararCartao(pedidoId, usuarioId, cartao, ip));
+		SolicitacaoCartao solicitacao = tx.execute(status -> prepararCartao(pedidoId, usuarioId, cartao, ip, parcelas));
 		if (solicitacao == null) return true; // já estava pago
 		Pagamento pagamento = gateway.pagarComCartao(solicitacao);
 		tx.executeWithoutResult(status -> gravarCartao(pedidoId, pagamento));
@@ -123,7 +132,7 @@ public class PagamentoAsaasService {
 				.map(p -> p.getStatus() == StatusPedido.PAGO).orElse(false)));
 	}
 
-	private SolicitacaoCartao prepararCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip) {
+	private SolicitacaoCartao prepararCartao(Long pedidoId, Long usuarioId, DadosCartao cartao, String ip, int parcelas) {
 		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(pedidoId, usuarioId)
 			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
 		if (pedido.getFormaPagamento() != FormaPagamento.CARTAO)
@@ -134,8 +143,9 @@ public class PagamentoAsaasService {
 		if (cartao == null || !cartao.validar().isEmpty())
 			throw new PagamentoIndisponivelException("Confira os dados do cartão e tente novamente.");
 		Pagador pagador = pagadorDoPedido(pedido);
+		GatewayPagamento.Parcelamento parcelamento = planoDoPedido(pedido, parcelas);
 		return new SolicitacaoCartao(pagador.cobranca(), cartao, pagador.email(), pagador.cpf(), pedido.getCep(), pedido.getNumero(),
-			pedido.getComplemento(), pedido.getTelefone(), ip == null || ip.isBlank() ? "127.0.0.1" : ip);
+			pedido.getComplemento(), pedido.getTelefone(), ip == null || ip.isBlank() ? "127.0.0.1" : ip, parcelamento);
 	}
 
 	/** Dados do comprador e da cobrança de cartão do pedido (compartilhado entre cartão digitado e cartão salvo). */
@@ -170,8 +180,13 @@ public class PagamentoAsaasService {
 	 * @throws PagamentoIndisponivelException se o Asaas não respondeu ou o cartão/pedido não permitem cobrar
 	 */
 	public boolean pagarComCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip) {
+		return pagarComCartaoSalvo(pedidoId, usuarioId, cartaoId, ip, 1);
+	}
+
+	/** Cartão da carteira em {@code parcelas} vezes (mesmas regras do cartão digitado). */
+	public boolean pagarComCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip, int parcelas) {
 		if (!disponivel()) throw new PagamentoIndisponivelException("O pagamento online não está disponível no momento.");
-		GatewayPagamento.SolicitacaoCartaoSalvo solicitacao = tx.execute(status -> prepararCartaoSalvo(pedidoId, usuarioId, cartaoId, ip));
+		GatewayPagamento.SolicitacaoCartaoSalvo solicitacao = tx.execute(status -> prepararCartaoSalvo(pedidoId, usuarioId, cartaoId, ip, parcelas));
 		if (solicitacao == null) return true; // já estava pago
 		Pagamento pagamento = gateway.pagarComCartaoSalvo(solicitacao);
 		tx.executeWithoutResult(status -> gravarCartao(pedidoId, pagamento));
@@ -180,7 +195,7 @@ public class PagamentoAsaasService {
 				.map(p -> p.getStatus() == StatusPedido.PAGO).orElse(false)));
 	}
 
-	private GatewayPagamento.SolicitacaoCartaoSalvo prepararCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip) {
+	private GatewayPagamento.SolicitacaoCartaoSalvo prepararCartaoSalvo(Long pedidoId, Long usuarioId, Long cartaoId, String ip, int parcelas) {
 		Pedido pedido = pedidoRepository.findByIdAndUsuarioId(pedidoId, usuarioId)
 			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
 		if (pedido.getFormaPagamento() != FormaPagamento.CARTAO)
@@ -196,8 +211,49 @@ public class PagamentoAsaasService {
 		if (cartao.isVencido())
 			throw new PagamentoIndisponivelException("O cartão final " + cartao.getFinalCartao() + " está vencido. Escolha outro cartão.");
 		Pagador pagador = pagadorDoPedido(pedido);
+		GatewayPagamento.Parcelamento parcelamento = planoDoPedido(pedido, parcelas);
 		return new GatewayPagamento.SolicitacaoCartaoSalvo(pagador.cobranca(), usuarioId, cartao.getAsaasToken(),
-			ip == null || ip.isBlank() ? "127.0.0.1" : ip);
+			ip == null || ip.isBlank() ? "127.0.0.1" : ip, parcelamento);
+	}
+
+	/** Configuração atual da loja (parcelas sem juros e juros ao mês). */
+	private com.example.nazomocambique.model.Recursos recursos() {
+		return recursosService == null ? com.example.nazomocambique.model.Recursos.padrao() : recursosService.obter();
+	}
+
+	/**
+	 * Confere as vezes pedidas contra as opções da loja para o total do pedido e grava no pedido, ANTES de cobrar,
+	 * quantas vezes e quanto vai no cartão: o webhook pode chegar antes da resposta do Asaas e usa isso para conferir
+	 * o valor de cada parcela. Devolve null para à vista.
+	 */
+	private GatewayPagamento.Parcelamento planoDoPedido(Pedido pedido, int parcelas) {
+		int vezes = Math.max(1, parcelas);
+		if (vezes == 1) {
+			pedido.setParcelasCartao(1);
+			pedido.setTotalCartao(pedido.getTotal());
+			pedidoRepository.save(pedido);
+			return null;
+		}
+		var opcao = recursos().opcoesParcelamento(pedido.getTotal()).stream().filter(o -> o.vezes() == vezes).findFirst()
+			.orElseThrow(() -> new PagamentoIndisponivelException("Escolha uma quantidade de parcelas disponível para este valor."));
+		pedido.setParcelasCartao(opcao.vezes());
+		pedido.setTotalCartao(opcao.total());
+		pedidoRepository.save(pedido);
+		return opcao.vezes() > 1 ? new GatewayPagamento.Parcelamento(opcao.vezes(), opcao.total()) : null;
+	}
+
+	/**
+	 * O valor aprovado bate com o pedido? À vista: igual ao total. Parcela de cartão parcelado: igual ao total no
+	 * cartão dividido pelas vezes (tolerância de 2 centavos, porque o Asaas acerta o arredondamento numa parcela).
+	 */
+	static boolean valorConfere(Pagamento pg, Pedido pedido) {
+		if (pg.valor() == null || pedido.getTotal() == null) return false;
+		if (!pg.parcelado()) return pg.valor().compareTo(pedido.getTotal()) == 0;
+		Integer vezes = pedido.getParcelasCartao();
+		java.math.BigDecimal total = pedido.getTotalCartao();
+		if (vezes == null || vezes < 2 || total == null || total.compareTo(pedido.getTotal()) < 0) return false;
+		java.math.BigDecimal esperado = total.divide(java.math.BigDecimal.valueOf(vezes), 2, java.math.RoundingMode.HALF_UP);
+		return pg.valor().subtract(esperado).abs().compareTo(new java.math.BigDecimal("0.02")) <= 0;
 	}
 
 	private void gravarCartao(Long pedidoId, Pagamento pagamento) {
@@ -205,11 +261,13 @@ public class PagamentoAsaasService {
 			.orElseThrow(() -> new PagamentoIndisponivelException("Pedido não encontrado."));
 		boolean aprovado = APROVADO.equals(pagamento.status()) || "CONFIRMED".equals(pagamento.status());
 		pedido.setAsaasPaymentId(pagamento.id());
+		pedido.setAsaasParcelamentoId(pagamento.parcelado() ? pagamento.parcelamentoId() : null);
 		// Aprovado fica "PENDING" até a confirmação (processarNotificacao) virar o pedido para PAGO: a regra de
 		// "aviso repetido" ignora pagamentos cujo status já está aprovado no pedido.
 		pedido.setAsaasStatus(aprovado ? "PENDING" : pagamento.status());
 		pedido.registrarAlteracao(pedido.getStatus(), pedido.getStatus(), false, null, null, RESPONSAVEL, null,
-			"Pagamento com cartão enviado ao Asaas (" + pagamento.id() + ").");
+			"Pagamento com cartão enviado ao Asaas (" + pagamento.id() + ")"
+				+ (pedido.isParcelado() ? " em " + pedido.getParcelasCartao() + "x, total no cartão " + moeda(pedido.getTotalCartao()) : "") + ".");
 		pedidoRepository.save(pedido);
 	}
 
@@ -596,6 +654,13 @@ public class PagamentoAsaasService {
 			return; // aviso repetido: já tratado
 		}
 		StatusPedido atual = pedido.getStatus();
+		// Cartão parcelado: o Asaas avisa uma vez por parcela. As outras parcelas da mesma compra não são pagamento
+		// em duplicidade; depois da primeira, nada a fazer (no cancelado, só até o estorno do parcelamento ser pedido).
+		boolean parcelaDestaCompra = pg.parcelado() && pg.parcelamentoId().equals(pedido.getAsaasParcelamentoId());
+		if (parcelaDestaCompra && atual != StatusPedido.AGUARDANDO_PAGAMENTO
+				&& (atual != StatusPedido.CANCELADO || pedido.getEstornoStatus() != null)) {
+			return;
+		}
 		// Outra cobrança aprovada para um pedido que já foi pago (ou já está em andamento): pagamento em duplicidade.
 		// Mantém a cobrança de referência do pedido (é a que o estorno usa) e deixa um aviso único para a equipe conferir.
 		if (pedido.getAsaasPaymentId() != null && !pedido.getAsaasPaymentId().equals(pg.id())
@@ -608,10 +673,11 @@ public class PagamentoAsaasService {
 			}
 			return;
 		}
-		pedido.setAsaasPaymentId(pg.id());
+		if (!parcelaDestaCompra) pedido.setAsaasPaymentId(pg.id());
+		if (pg.parcelado()) pedido.setAsaasParcelamentoId(pg.parcelamentoId());
 		pedido.setAsaasStatus(pg.status());
 
-		if (pg.valor() == null || pg.valor().compareTo(pedido.getTotal()) != 0) {
+		if (!valorConfere(pg, pedido)) {
 			log.warn("Pagamento {} aprovado com valor {} diferente do pedido {} ({}).", pg.id(), pg.valor(),
 					pedido.getCodigo(), pedido.getTotal());
 			pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null,

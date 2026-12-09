@@ -429,7 +429,8 @@ public class ConfiguracaoController {
 			@RequestParam(required = false) String acessBotao, @RequestParam(required = false) List<String> daltonismo,
 			@RequestParam(required = false) String audio, @RequestParam(required = false) String contraste,
 			@RequestParam(required = false) String fonte, @RequestParam(required = false) String animacoes,
-			@RequestParam(defaultValue = "3") String parcelas, RedirectAttributes redirect) {
+			@RequestParam(defaultValue = "3") String parcelas, @RequestParam(defaultValue = "1.99") String jurosMensal,
+			RedirectAttributes redirect) {
 		try {
 			Set<String> modos = new HashSet<>(daltonismo == null ? List.<String>of() : daltonismo);
 			int vezes;
@@ -441,8 +442,17 @@ public class ConfiguracaoController {
 			if (vezes < 1 || vezes > Recursos.PARCELAS_MAX) {
 				throw new IllegalArgumentException("Parcelamento: use um número de 1 a " + Recursos.PARCELAS_MAX + ".");
 			}
+			java.math.BigDecimal juros;
+			try {
+				juros = new java.math.BigDecimal(jurosMensal.trim().replace(',', '.'));
+			} catch (NumberFormatException e) {
+				juros = null;
+			}
+			if (juros == null || juros.signum() < 0 || juros.compareTo(Recursos.JUROS_MAX) > 0) {
+				throw new IllegalArgumentException("Juros do parcelamento: use um valor de 0 a " + Recursos.JUROS_MAX.toPlainString().replace('.', ',') + "% ao mês.");
+			}
 			recursosService.salvar(new Recursos(noturno != null, favoritos != null, carrossel != null, acessBotao != null,
-					modos, audio != null, contraste != null, fonte != null, animacoes != null, vezes));
+					modos, audio != null, contraste != null, fonte != null, animacoes != null, vezes, juros));
 			redirect.addFlashAttribute("sucesso", "Recursos salvos. As mudanças já valem para a loja.");
 		} catch (IllegalArgumentException e) {
 			redirect.addFlashAttribute("erro", e.getMessage());

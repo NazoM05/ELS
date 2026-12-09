@@ -77,7 +77,7 @@
                         </p>
                         <p class="mp-meta">
                             <span th:text="${p.quantidadeTotal} + (${p.quantidadeTotal} == 1 ? ' peça' : ' peças')">1 peça</span>
-                            <span th:if="${p.formaPagamento != null}" th:text="'Pagamento: ' + ${p.formaPagamento.rotulo}">Pagamento: Pix</span>
+                            <span th:if="${p.formaPagamento != null}" th:text="'Pagamento: ' + ${p.formaPagamento.rotulo} + ${p.parcelado and p.status.name() != 'AGUARDANDO_PAGAMENTO' and p.status.name() != 'CANCELADO' ? ' em ' + p.parcelasCartao + 'x' : ''}">Pagamento: Pix</span>
                         </p>
                         <p class="mp-rastreio" th:if="${p.codigoRastreio != null and !#strings.isEmpty(p.codigoRastreio)}">
                             Rastreio: <strong th:text="${p.codigoRastreio}">AA123456789BR</strong>

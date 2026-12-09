@@ -38,7 +38,7 @@
             <p th:text="${txt['pg.pedido.codigoAviso']}">Guarde este código: é com ele que nossa equipe acompanha o seu pedido.</p>
             <p>
                 Feito em <span th:text="${pedido.criadoEmFormatado}">01/01/2026</span>.
-                Pagamento por <strong th:text="${pedido.formaPagamento.rotulo}">Pix</strong>.
+                Pagamento por <strong th:text="${pedido.formaPagamento.rotulo}">Pix</strong><th:block th:if="${pedido.parcelado and pedido.status.name() != 'AGUARDANDO_PAGAMENTO' and pedido.status.name() != 'CANCELADO'}" th:text="${' em ' + pedido.parcelasCartao + 'x de R$ ' + #numbers.formatDecimal(pedido.totalCartao / pedido.parcelasCartao, 1, 'POINT', 2, 'COMMA') + (pedido.jurosCartao.signum() > 0 ? ' (total no cartão R$ ' + #numbers.formatDecimal(pedido.totalCartao, 1, 'POINT', 2, 'COMMA') + ', com juros)' : ' sem juros')}"></th:block>.
                 Situação: <span class="status-pedido" th:classappend="'status-pedido-' + ${pedido.status.classe}" th:text="${pedido.status.rotulo}">Aguardando pagamento</span>
             </p>
             <p th:if="${pedido.codigoRastreio != null}">
@@ -84,11 +84,12 @@
             <!-- cartaoMensagem: motivo da recusa, enviado pelo servidor (flash) depois de uma tentativa com cartão -->
             <p class="campo-erro" th:if="${cartaoMensagem != null}" th:text="${cartaoMensagem}" role="alert">Cartão não aprovado.</p>
             <p class="campo-erro" th:if="${pagamentoErro and cartaoMensagem == null}" role="alert" th:text="${pagamentoMensagem != null} ? ${pagamentoMensagem} : 'Não foi possível processar o pagamento. Você pode tentar novamente abaixo.'">Não foi possível processar o pagamento.</p>
-            <p>Seu pedido está reservado. Informe os dados do cartão para pagar <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong> à vista. O pagamento é processado pelo Asaas e os dados do cartão não ficam guardados nesta loja.</p>
+            <p>Seu pedido está reservado. Informe os dados do cartão para pagar <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong> à vista ou parcelado. O pagamento é processado pelo Asaas e os dados do cartão não ficam guardados nesta loja.</p>
             <p class="campo-erro" th:if="${!asaasDisponivel}" role="status">O pagamento online não está configurado neste ambiente. A equipe precisa habilitar o Asaas para liberar esta cobrança.</p>
             <form class="cartao-pedido-form" th:if="${asaasDisponivel}" id="formCartaoPedido"
                   th:action="@{'/pedido/' + ${pedido.id} + '/cartao'}" method="post" novalidate>
                 <th:block th:replace="~{fragments/cartao :: campos(null)}"></th:block>
+                <th:block th:replace="~{fragments/cartao :: parcelas(${recursos.opcoesParcelamento(pedido.total)}, '')}"></th:block>
                 <button class="btn-comprar" type="submit">Pagar com cartão</button>
             </form>
             <!-- Pedidos antigos, criados quando o cartão ainda usava a página hospedada do Asaas, mantêm esse link -->

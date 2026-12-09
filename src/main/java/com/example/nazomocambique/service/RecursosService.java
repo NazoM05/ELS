@@ -56,7 +56,8 @@ public class RecursosService {
 				bool(p, "carrossel", padrao.carrossel()), bool(p, "acessBotao", padrao.acessBotao()),
 				modos(p.getProperty("daltonismo")), bool(p, "audio", padrao.audio()),
 				bool(p, "contraste", padrao.contraste()), bool(p, "fonte", padrao.fonte()),
-				bool(p, "animacoes", padrao.animacoes()), inteiro(p, "parcelas", padrao.parcelas()));
+				bool(p, "animacoes", padrao.animacoes()), inteiro(p, "parcelas", padrao.parcelas()),
+				decimal(p, "jurosMensal", padrao.jurosMensal()));
 	}
 
 	public Recursos obter() {
@@ -67,7 +68,7 @@ public class RecursosService {
 	public synchronized void salvar(Recursos novos) throws IOException {
 		Recursos limpo = new Recursos(novos.noturno(), novos.favoritos(), novos.carrossel(), novos.acessBotao(),
 				filtrarModos(novos.daltonismo()), novos.audio(), novos.contraste(), novos.fonte(), novos.animacoes(),
-				novos.parcelas());
+				novos.parcelas(), novos.jurosMensal());
 		Properties p = new Properties();
 		p.setProperty("noturno", String.valueOf(limpo.noturno()));
 		p.setProperty("favoritos", String.valueOf(limpo.favoritos()));
@@ -79,6 +80,7 @@ public class RecursosService {
 		p.setProperty("fonte", String.valueOf(limpo.fonte()));
 		p.setProperty("animacoes", String.valueOf(limpo.animacoes()));
 		p.setProperty("parcelas", String.valueOf(limpo.parcelas()));
+		p.setProperty("jurosMensal", limpo.jurosMensal().toPlainString());
 		Files.createDirectories(arquivo.getParent());
 		try (Writer escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
 			p.store(escritor, "Recursos e acessibilidade (gerado pela tela Configuracoes)");
@@ -89,6 +91,16 @@ public class RecursosService {
 	public synchronized void restaurarPadrao() throws IOException {
 		Files.deleteIfExists(arquivo);
 		atual = Recursos.padrao();
+	}
+
+	private static java.math.BigDecimal decimal(Properties p, String chave, java.math.BigDecimal padrao) {
+		String v = p.getProperty(chave);
+		if (v == null || v.isBlank()) return padrao;
+		try {
+			return new java.math.BigDecimal(v.trim().replace(',', '.'));
+		} catch (NumberFormatException e) {
+			return padrao;
+		}
 	}
 
 	private static boolean bool(Properties p, String chave, boolean padrao) {

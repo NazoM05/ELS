@@ -1,6 +1,7 @@
 package com.example.nazomocambique.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -82,6 +83,7 @@ class PagamentoAsaasServiceTests {
 		String ultimoToken;
 		Long ultimoUsuarioDoToken;
 		boolean recusarCartao;
+		Parcelamento ultimoParcelamento;
 		boolean falhar;
 		Pagamento pagamento;
 		/** Por padrão o falso não estorna (como antes); os testes de estorno ligam. */
@@ -116,6 +118,13 @@ class PagamentoAsaasServiceTests {
 			cartoesCobrados++;
 			if (recusarCartao) {
 				throw new CartaoRecusadoException("Transação não autorizada (teste).");
+			}
+			ultimoParcelamento = s.parcelamento();
+			if (s.parcelamento() != null) {
+				// Parcelado: o Asaas devolve a 1ª parcela, ligada ao parcelamento
+				java.math.BigDecimal parcela = s.parcelamento().total().divide(java.math.BigDecimal.valueOf(s.parcelamento().vezes()), 2, java.math.RoundingMode.HALF_UP);
+				pagamento = new Pagamento("pay_parc_1", "CONFIRMED", s.cobranca().referencia(), parcela, "ins_1");
+				return pagamento;
 			}
 			pagamento = new Pagamento("pay_card_1", "CONFIRMED", s.cobranca().referencia(), s.cobranca().valor());
 			return pagamento;
@@ -272,6 +281,66 @@ class PagamentoAsaasServiceTests {
 		assertEquals(StatusPedido.PAGO, lido.getStatus());
 		assertEquals("pay_card_1", lido.getAsaasPaymentId());
 		assertEquals(1, gateway.cartoesCobrados);
+	}
+
+	@Test
+	void cartaoParceladoSemJurosConfirmaEAsOutrasParcelasNaoViramDuplicidade() {
+		Pedido p = venderComCartao();
+
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10", 2));
+
+		assertEquals(2, gateway.ultimoParcelamento.vezes());
+		assertEquals(0, p.getTotal().compareTo(gateway.ultimoParcelamento.total())); // 2x é sem juros
+		Pedido lido = ler(p);
+		assertEquals(StatusPedido.PAGO, lido.getStatus());
+		assertEquals(2, lido.getParcelasCartao());
+		assertEquals("ins_1", lido.getAsaasParcelamentoId());
+		int linhas = lido.getHistorico().size();
+
+		// O Asaas avisa a 2ª parcela da mesma compra: não é pagamento em duplicidade
+		gateway.pagamento = new GatewayPagamento.Pagamento("pay_parc_2", "CONFIRMED", p.getCodigo(), gateway.pagamento.valor(), "ins_1");
+		servico.processarNotificacao("pay_parc_2");
+		Pedido depois = ler(p);
+		assertEquals(StatusPedido.PAGO, depois.getStatus());
+		assertEquals("pay_parc_1", depois.getAsaasPaymentId());
+		assertEquals(linhas, depois.getHistorico().size());
+	}
+
+	@Test
+	void cartaoParceladoComJurosCobraOTotalComJuros() {
+		Pedido p = venderComCartao();
+		var opcoes = com.example.nazomocambique.model.Recursos.padrao().opcoesParcelamento(p.getTotal());
+		var ultima = opcoes.get(opcoes.size() - 1);
+		org.junit.jupiter.api.Assumptions.assumeTrue(ultima.comJuros(), "pedido pequeno demais para parcelar com juros");
+
+		assertTrue(servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10", ultima.vezes()));
+
+		assertEquals(0, ultima.total().compareTo(gateway.ultimoParcelamento.total()));
+		assertTrue(ultima.total().compareTo(p.getTotal()) > 0);
+		Pedido lido = ler(p);
+		assertEquals(StatusPedido.PAGO, lido.getStatus());
+		assertEquals(0, ultima.total().compareTo(lido.getTotalCartao()));
+	}
+
+	@Test
+	void parcelasForaDasOpcoesNaoChegamAoGateway() {
+		Pedido p = venderComCartao();
+		assertThrows(PagamentoIndisponivelException.class,
+				() -> servico.pagarComCartao(p.getId(), usuarioId, CARTAO_OK, "200.10.10.10", 13));
+		assertEquals(0, gateway.cartoesCobrados);
+	}
+
+	@Test
+	void parcelaComValorErradoNaoConfirmaOPedido() {
+		Pedido p = venderComCartao();
+		Pedido lido = ler(p);
+		lido.setParcelasCartao(3);
+		lido.setTotalCartao(lido.getTotal());
+		assertFalse(PagamentoAsaasService.valorConfere(
+				new GatewayPagamento.Pagamento("x", "CONFIRMED", p.getCodigo(), new java.math.BigDecimal("1.00"), "ins_9"), lido));
+		assertTrue(PagamentoAsaasService.valorConfere(
+				new GatewayPagamento.Pagamento("x", "CONFIRMED", p.getCodigo(),
+						lido.getTotal().divide(java.math.BigDecimal.valueOf(3), 2, java.math.RoundingMode.HALF_UP), "ins_9"), lido));
 	}
 
 	@Test
