@@ -975,3 +975,18 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (aguarda o CI; envio real s
 Arquivos: `service/{NotificacaoPedidoService,EnvioEmail,EmailPedidoTemplate,PedidoStatusEvent,MensagemEmail}.java`,
 `model/ConfiguracaoEmail.java`, `controller/AdminComercialController.java`, `templates/admin/comercial.html`,
 `service/AsaasClient.java`, `NazomocambiqueApplication.java` (`@EnableAsync`). Testes: `NotificacaoPedidoTests`, `AdminEmailsPedidoTests`.
+
+## Sidebar no celular x barra do Safari e e-mail de suporte (2026-12-05)
+Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (sem build/testes e sem teste em iPhone real)
+
+- [x] Menu lateral de todas as páginas (`fragmentos :: sidebar`) e menu do Dashboard: no celular (até 900px / 700px) o fundo
+      vai até o fim da tela (`100lvh`), mas os itens ficam numa camada com rolagem (`.sidebar-rolagem`,
+      `.adm-sidebar-rolagem`) que termina acima da barra flutuante do Safari (`--barra-safari`). No computador a camada usa
+      `display: contents` e o layout não muda.
+- [x] Carrinho lateral: "Finalizar compra" acima da barra do Safari. Botões flutuantes (tema e "Painel admin") somem com o menu aberto.
+- [x] `viewport-fit=cover` na meta viewport de todas as páginas.
+- [x] E-mail de contato: `suporteelsonline@gmail.com` como padrão de `geral.rodapeEmail`; as páginas institucionais passaram a
+      ler esse mesmo campo (antes tinham `contato@seudominio.com.br` fixo).
+- [ ] Rodar `./mvnw test` (CI) e conferir no iPhone (Safari) a altura da faixa de baixo.
+Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboard.html`, `templates/institucional/*.html`,
+`static/css/site.css` (`v=20261205-sidebar2`), `model/CatalogoPersonalizacao.java`, metas viewport dos templates.

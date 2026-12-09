@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <th:block th:replace="~{fragments/css :: css}"></th:block>
 <title>Painel administrativo | Estilo London Store</title>
 </head>
@@ -15,6 +15,8 @@
 <div class="adm-overlay" id="admOverlay" hidden></div>
 <div class="adm-shell">
   <aside class="adm-sidebar" id="admSidebar">
+    <!-- Camada com rolagem: no celular termina acima da barra do Safari; o fundo preto do aside vai até o fim da tela -->
+    <div class="adm-sidebar-rolagem">
     <a class="adm-brand" th:href="@{/admin/dashboard}">
       <img class="adm-brand-logo" th:src="@{/brand/logo-el-branca.png}" alt="Estilo London Store"><span><b>ESTILO <span>LONDON STORE</span></b><small>Painel administrativo</small></span>
     </a>
@@ -39,6 +41,7 @@
     </nav>
     <form class="adm-logout" th:action="@{/logout}" method="post"><button type="submit"><i>⇥</i> Sair da conta</button></form>
     <div class="adm-sidebar-foot">ESTILO LONDON STORE <span>•</span> ADMIN</div>
+    </div>
   </aside>
 
   <main class="adm-main">
