@@ -25,6 +25,8 @@ import com.example.nazomocambique.service.GatewayPagamento.SolicitacaoTokenizaca
 @Service
 public class CartaoSalvoService {
 
+	private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CartaoSalvoService.class);
+
 	/** Máximo de cartões por conta (evita uso da tela para testar cartões em massa). */
 	public static final int LIMITE = 5;
 
@@ -115,6 +117,16 @@ public class CartaoSalvoService {
 		if (cartoes.existsByUsuarioIdAndBandeiraAndFinalCartaoAndMesValidadeAndAnoValidade(usuarioId, t.bandeira(),
 				t.finalCartao(), cartao.mesValidade(), cartao.anoValidade())) {
 			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
+		}
+		// O Asaas devolve o mesmo token quando o mesmo cartão é tokenizado de novo (o token é único na tabela):
+		// sem esta conferência, o INSERT estourava a restrição e a tela mostrava erro 500.
+		var mesmoToken = cartoes.findByAsaasToken(t.token());
+		if (mesmoToken.isPresent()) {
+			if (mesmoToken.get().getUsuario() != null && usuarioId.equals(mesmoToken.get().getUsuario().getId())) {
+				throw new CartaoSalvoException("Este cartão já está na sua carteira.");
+			}
+			log.warn("Token de cartão do Asaas já usado por outra conta (conta {} tentou salvar).", usuarioId);
+			throw new CartaoSalvoException("Não foi possível salvar este cartão nesta conta. Use outro cartão.");
 		}
 		boolean primeiro = cartoes.countByUsuarioId(usuarioId) == 0;
 		boolean padrao = primeiro || definirPadrao;

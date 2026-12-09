@@ -133,6 +133,25 @@ public class EnderecoService {
 		return erros;
 	}
 
+	/**
+	 * "Salvar este endereço" no checkout, depois do pedido gravado. Não duplica: se a conta já tem um endereço com o
+	 * mesmo CEP, número e complemento, não faz nada. Respeita o limite de endereços. Erros de validação são ignorados
+	 * (o pedido já foi aceito com esses dados; salvar no perfil é só uma comodidade).
+	 *
+	 * @return true se um endereço novo foi salvo
+	 */
+	public boolean salvarDoCheckout(Long usuarioId, com.example.nazomocambique.model.DadosEntrega d) {
+		if (usuarioId == null || d == null) return false;
+		String cep = digitos(d.getCep());
+		String numero = limpar(d.getNumero());
+		String complemento = limpar(d.getComplemento());
+		boolean jaExiste = listar(usuarioId).stream().anyMatch(e -> cep.equals(digitos(e.getCep()))
+				&& numero.equalsIgnoreCase(limpar(e.getNumero())) && complemento.equalsIgnoreCase(limpar(e.getComplemento())));
+		if (jaExiste) return false;
+		return salvar(usuarioId, null, new DadosEndereco(null, d.getCep(), d.getEndereco(), d.getNumero(), d.getComplemento(),
+				d.getBairro(), d.getCidade(), d.getUf()), false).isEmpty();
+	}
+
 	/** Botão "Definir como padrão". @return false se o endereço não é desta conta */
 	@Transactional
 	public boolean definirPadrao(Long usuarioId, Long id) {

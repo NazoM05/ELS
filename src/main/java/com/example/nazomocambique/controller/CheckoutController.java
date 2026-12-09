@@ -138,6 +138,7 @@ public class CheckoutController {
 			@RequestParam(name = "cartaoSalvoId", required = false) String cartaoSalvoId,
 			@RequestParam(name = "cupom", required = false) String cupom,
 			@RequestParam(name = "parcelas", required = false) String parcelas,
+			@RequestParam(name = "salvarEndereco", defaultValue = "false") boolean salvarEndereco,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
 		int vezes = lerParcelas(parcelas);
 		Usuario usuario = usuarioLogado(principal);
@@ -182,6 +183,16 @@ public class CheckoutController {
 		}
 		try {
 			Pedido pedido = pedidoService.finalizar(usuario.getId(), dados, itens, usarCashback, cupom);
+			// "Salvar este endereço": só depois do pedido aceito, qualquer forma de pagamento. Falha aqui nunca derruba a compra.
+			if (salvarEndereco) {
+				try {
+					if (enderecoService.salvarDoCheckout(usuario.getId(), dados)) {
+						redirect.addFlashAttribute("enderecoSalvoAviso", "Endereço salvo em Meu perfil para as próximas compras.");
+					}
+				} catch (RuntimeException e) {
+					log.warn("Pedido {} gravado, mas o endereço não foi salvo no perfil: {}", pedido.getCodigo(), e.getMessage());
+				}
+			}
 			if (carrinhoConta != null) {
 				carrinhoConta.limpar(usuario.getId()); // a compra saiu: o carrinho da conta zera (em todos os aparelhos)
 			}

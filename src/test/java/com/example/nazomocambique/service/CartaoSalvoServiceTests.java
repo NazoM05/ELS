@@ -41,6 +41,8 @@ class CartaoSalvoServiceTests {
 		int tokenizacoes;
 		boolean recusar;
 		Long ultimoUsuario;
+		/** Simula o Asaas devolvendo um token que já existe (mesmo cartão tokenizado de novo). */
+		String tokenFixo;
 
 		@Override
 		public Pix criarPix(SolicitacaoPix solicitacao) {
@@ -60,7 +62,7 @@ class CartaoSalvoServiceTests {
 				throw new CartaoRecusadoException("Cartão não aprovado (teste).");
 			}
 			String numero = s.cartao().numero();
-			return new CartaoTokenizado("tok_" + System.nanoTime() + "_" + tokenizacoes, s.cartao().bandeira(),
+			return new CartaoTokenizado(tokenFixo != null ? tokenFixo : "tok_" + System.nanoTime() + "_" + tokenizacoes, s.cartao().bandeira(),
 					numero.substring(numero.length() - 4));
 		}
 	}
@@ -130,6 +132,23 @@ class CartaoSalvoServiceTests {
 		// Nem a lista nem o toString podem expor número completo ou token
 		assertFalse(c.toString().contains("4111111111111111"));
 		assertFalse(c.toString().contains(c.getAsaasToken()));
+	}
+
+	@Test
+	void tokenRepetidoDoAsaasViraMensagemENaoErro500() {
+		CartaoSalvo primeiro = servico.adicionar(usuarioId, visa(), false, "200.10.10.10");
+		gateway.tokenFixo = primeiro.getAsaasToken();
+
+		CartaoSalvoException mesmaConta = assertThrows(CartaoSalvoException.class,
+				() -> servico.adicionar(usuarioId, master(), false, "200.10.10.10"));
+		assertTrue(mesmaConta.getMessage().contains("já está na sua carteira"));
+
+		Long outraConta = novoUsuario(true);
+		CartaoSalvoException outra = assertThrows(CartaoSalvoException.class,
+				() -> servico.adicionar(outraConta, master(), false, "200.10.10.10"));
+		assertTrue(outra.getMessage().contains("Não foi possível salvar"));
+		assertEquals(1, servico.listar(usuarioId).size());
+		assertTrue(servico.listar(outraConta).isEmpty());
 	}
 
 	@Test
