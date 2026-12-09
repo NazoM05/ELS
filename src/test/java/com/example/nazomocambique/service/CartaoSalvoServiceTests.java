@@ -135,7 +135,7 @@ class CartaoSalvoServiceTests {
 	}
 
 	@Test
-	void tokenRepetidoDoAsaasViraMensagemENaoErro500() {
+	void tokenRepetidoNaMesmaContaViraMensagemEEmOutraContaFunciona() {
 		CartaoSalvo primeiro = servico.adicionar(usuarioId, visa(), false, "200.10.10.10");
 		gateway.tokenFixo = primeiro.getAsaasToken();
 
@@ -143,12 +143,23 @@ class CartaoSalvoServiceTests {
 				() -> servico.adicionar(usuarioId, master(), false, "200.10.10.10"));
 		assertTrue(mesmaConta.getMessage().contains("já está na sua carteira"));
 
+		// Sandbox do Asaas: o mesmo cartão devolve o mesmo token em outra conta. Isso não pode impedir a outra conta.
 		Long outraConta = novoUsuario(true);
-		CartaoSalvoException outra = assertThrows(CartaoSalvoException.class,
-				() -> servico.adicionar(outraConta, master(), false, "200.10.10.10"));
-		assertTrue(outra.getMessage().contains("Não foi possível salvar"));
+		servico.adicionar(outraConta, master(), false, "200.10.10.10");
 		assertEquals(1, servico.listar(usuarioId).size());
-		assertTrue(servico.listar(outraConta).isEmpty());
+		assertEquals(1, servico.listar(outraConta).size());
+	}
+
+	@Test
+	void dadosDoCheckoutCompletamOPerfilParaSalvarOCartao() {
+		Long semPerfil = novoUsuario(false);
+		com.example.nazomocambique.model.DadosEntrega d = new com.example.nazomocambique.model.DadosEntrega();
+		d.setCpf("529.982.247-25"); d.setTelefone("(51) 99999-9999"); d.setCep("90010-000"); d.setEndereco("Rua dos Andradas");
+		d.setNumero("100"); d.setBairro("Centro"); d.setCidade("Porto Alegre"); d.setUf("RS");
+
+		assertThrows(CartaoSalvoException.class, () -> servico.adicionar(semPerfil, visa(), false, "200.10.10.10"));
+		CartaoSalvo c = servico.adicionar(semPerfil, visa(), false, "200.10.10.10", d);
+		assertTrue(c.isPadrao());
 	}
 
 	@Test

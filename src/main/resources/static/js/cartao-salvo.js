@@ -19,6 +19,12 @@
             campos.hidden = !usarNovo;
             campos.querySelectorAll('input').forEach((i) => { i.disabled = !cartaoEscolhido || !usarNovo; });
         }
+        // "Salvar este cartão" só vale para um cartão digitado agora
+        const salvar = detalhe?.querySelector('[data-cartao-salvar]');
+        if (salvar) {
+            salvar.hidden = !usarNovo;
+            salvar.querySelectorAll('input').forEach((i) => { i.disabled = !cartaoEscolhido || !usarNovo; });
+        }
     };
 
     radios.forEach((r) => r.addEventListener('change', aplicar));

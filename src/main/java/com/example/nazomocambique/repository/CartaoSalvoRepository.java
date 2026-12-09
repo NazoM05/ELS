@@ -15,8 +15,8 @@ public interface CartaoSalvoRepository extends JpaRepository<CartaoSalvo, Long> 
 	/** Sempre buscar pelo dono: ninguém acessa o cartão de outra conta trocando o id na tela. */
 	Optional<CartaoSalvo> findByIdAndUsuarioId(Long id, Long usuarioId);
 
-	/** O token do Asaas é único na tabela: o mesmo cartão tokenizado de novo devolve o mesmo token. */
-	Optional<CartaoSalvo> findByAsaasToken(String asaasToken);
+	/** O mesmo cartão tokenizado de novo devolve o mesmo token: único por conta. */
+	boolean existsByUsuarioIdAndAsaasToken(Long usuarioId, String asaasToken);
 
 	long countByUsuarioId(Long usuarioId);
 

@@ -16,6 +16,11 @@ ALTER TABLE produto ADD COLUMN IF NOT EXISTS genero VARCHAR(20);
 ALTER TABLE produto ADD COLUMN IF NOT EXISTS outlet BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE produto ADD COLUMN IF NOT EXISTS desconto_outlet INTEGER;
 
+-- Cartões salvos: o token do Asaas era único na tabela inteira, mas no sandbox o mesmo cartão gera o mesmo token em
+-- contas diferentes (e a 2ª conta não conseguia salvar). Agora é único por conta (uk_cartao_salvo_usuario_token, na entidade).
+ALTER TABLE cartao_salvo DROP CONSTRAINT IF EXISTS ukf2hbpqiprlysaghfqvyv1f401;
+ALTER TABLE cartao_salvo DROP CONSTRAINT IF EXISTS cartao_salvo_asaas_token_key;
+
 -- =====================================================================
 -- Carga inicial. INSERT ... WHERE NOT EXISTS: só cria o produto que ainda não existe (o nome é único).
 -- Produto que já está no banco NÃO é alterado: preço, status, cor etc. editados pelo admin sobrevivem a

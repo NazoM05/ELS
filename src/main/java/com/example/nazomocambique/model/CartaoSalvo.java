@@ -20,7 +20,8 @@ import jakarta.persistence.Table;
  * quando o cartão vence). O token só funciona para cobranças do cliente Asaas da própria conta.
  */
 @Entity
-@Table(name = "cartao_salvo", indexes = @Index(name = "idx_cartao_salvo_usuario", columnList = "usuario_id"))
+@Table(name = "cartao_salvo", indexes = @Index(name = "idx_cartao_salvo_usuario", columnList = "usuario_id"),
+		uniqueConstraints = @jakarta.persistence.UniqueConstraint(name = "uk_cartao_salvo_usuario_token", columnNames = { "usuario_id", "asaas_token" }))
 public class CartaoSalvo {
 
 	@Id
@@ -30,7 +31,7 @@ public class CartaoSalvo {
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
 	private Usuario usuario;
 
-	@Column(name = "asaas_token", nullable = false, unique = true, length = 100)
+	@Column(name = "asaas_token", nullable = false, length = 100)
 	private String asaasToken;
 
 	@Column(nullable = false, length = 30)

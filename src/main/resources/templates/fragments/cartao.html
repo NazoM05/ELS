@@ -59,5 +59,15 @@
                 : ${'Parcelamento com juros de ' + #numbers.formatDecimal(recursos.jurosMensal(), 1, 'POINT', 2, 'COMMA') + '% ao mês. Parcela mínima de R$ 5,00.'}">Até 3x sem juros.</p>
     </div>
 </th:block>
+<!--
+    "Salvar este cartão na minha carteira" (checkout, cartão digitado). Some quando um cartão salvo é escolhido
+    (/js/cartao-salvo.js). O servidor só guarda o token do Asaas e os 4 últimos dígitos, depois do pedido gravado.
+-->
+<th:block th:fragment="salvar">
+    <label class="cartao-salvar" data-cartao-salvar>
+        <input type="checkbox" name="salvarCartao" value="true" id="salvarCartao" th:checked="${param.salvarCartao != null}">
+        <span>Salvar este cartão na <strong>minha carteira</strong> para as próximas compras</span>
+    </label>
+</th:block>
 </body>
 </html>
