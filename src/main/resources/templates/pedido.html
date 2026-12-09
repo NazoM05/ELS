@@ -36,6 +36,7 @@
                 <span class="pedido-codigo" th:text="${pedido.codigo}">EL-000000-AAAA</span>
             </div>
             <p class="cadastro-alerta cadastro-alerta-ok" th:if="${enderecoSalvoAviso != null}" role="status" th:text="${enderecoSalvoAviso}">Endereço salvo.</p>
+            <p class="cadastro-alerta" th:if="${cartaoSalvoAviso != null}" th:classappend="${#strings.startsWith(cartaoSalvoAviso, 'Cartão salvo')} ? 'cadastro-alerta-ok'" role="status" th:text="${cartaoSalvoAviso}">Cartão salvo.</p>
             <p th:text="${txt['pg.pedido.codigoAviso']}">Guarde este código: é com ele que nossa equipe acompanha o seu pedido.</p>
             <p>
                 Feito em <span th:text="${pedido.criadoEmFormatado}">01/01/2026</span>.

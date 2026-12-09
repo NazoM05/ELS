@@ -139,6 +139,7 @@ public class CheckoutController {
 			@RequestParam(name = "cupom", required = false) String cupom,
 			@RequestParam(name = "parcelas", required = false) String parcelas,
 			@RequestParam(name = "salvarEndereco", defaultValue = "false") boolean salvarEndereco,
+			@RequestParam(name = "salvarCartao", defaultValue = "false") boolean salvarCartao,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
 		int vezes = lerParcelas(parcelas);
 		Usuario usuario = usuarioLogado(principal);
@@ -207,6 +208,10 @@ public class CheckoutController {
 							pagamentoService.pagarComCartaoSalvo(pedido.getId(), usuario.getId(), cartaoSalvo.getId(), ipDoCliente(request), vezes);
 						} else {
 							pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request), vezes);
+							// "Salvar este cartão": só depois do pagamento aceito pelo Asaas. Falha aqui não mexe no pedido.
+							if (salvarCartao) {
+								salvarCartaoNaCarteira(usuario.getId(), cartao, dados, ipDoCliente(request), redirect);
+							}
 						}
 					} else if (pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
 						pagamentoService.gerarCobrancaHospedada(pedido.getId(), usuario.getId());
@@ -300,6 +305,20 @@ public class CheckoutController {
 
 	@org.springframework.beans.factory.annotation.Autowired(required = false)
 	private com.example.nazomocambique.service.RecursosService recursosService;
+
+	/** Guarda na carteira o cartão usado no checkout; o resultado vira um aviso na tela do pedido. */
+	private void salvarCartaoNaCarteira(Long usuarioId, DadosCartao cartao, DadosEntrega dados, String ip, RedirectAttributes redirect) {
+		try {
+			cartaoSalvoService.adicionar(usuarioId, cartao, false, ip, dados);
+			redirect.addFlashAttribute("cartaoSalvoAviso", "Cartão salvo na sua carteira para as próximas compras.");
+		} catch (com.example.nazomocambique.service.CartaoSalvoException | CartaoRecusadoException
+				| com.example.nazomocambique.service.PagamentoIndisponivelException e) {
+			redirect.addFlashAttribute("cartaoSalvoAviso", "O pagamento foi feito, mas o cartão não foi salvo: " + e.getMessage());
+		} catch (RuntimeException e) {
+			log.warn("Cartão do checkout não foi salvo na carteira da conta {}: {}", usuarioId, e.getMessage());
+			redirect.addFlashAttribute("cartaoSalvoAviso", "O pagamento foi feito, mas o cartão não foi salvo. Tente pela sua carteira.");
+		}
+	}
 
 	/** Vezes no cartão vindas da tela (1 quando ausente ou inválido; o serviço confere contra as opções da loja). */
 	static int lerParcelas(String parcelas) {

@@ -73,6 +73,15 @@ public class CartaoSalvoService {
 	 * @throws PagamentoIndisponivelException se o Asaas não respondeu ou não está configurado
 	 */
 	public CartaoSalvo adicionar(Long usuarioId, DadosCartao cartao, boolean definirPadrao, String ip) {
+		return adicionar(usuarioId, cartao, definirPadrao, ip, null);
+	}
+
+	/**
+	 * Mesmo que {@link #adicionar(Long, DadosCartao, boolean, String)}, completando o titular com os dados digitados no
+	 * checkout (CPF, telefone e endereço) quando o perfil ainda não os tem. {@code contato} pode ser null.
+	 */
+	public CartaoSalvo adicionar(Long usuarioId, DadosCartao cartao, boolean definirPadrao, String ip,
+			com.example.nazomocambique.model.DadosEntrega contato) {
 		if (!disponivel()) {
 			throw new PagamentoIndisponivelException("Salvar cartão não está disponível no momento.");
 		}
@@ -90,11 +99,19 @@ public class CartaoSalvoService {
 		if (email == null || !email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) {
 			throw new CartaoSalvoException("Cadastre um e-mail válido na sua conta para salvar um cartão.");
 		}
-		String cpf = usuario.getCpf() == null ? "" : usuario.getCpf().replaceAll("\\D", "");
+		String cpf = primeiro(usuario.getCpf(), contato == null ? null : contato.getCpf()).replaceAll("\\D", "");
+		String telefone = primeiro(usuario.getTelefone(), contato == null ? null : contato.getTelefone());
+		// Endereço do titular: o do perfil; se o perfil não tem, o digitado no checkout (sempre o conjunto inteiro)
+		boolean enderecoDoPerfil = !vazio(usuario.getCep()) && !vazio(usuario.getNumero());
+		String cep = enderecoDoPerfil || contato == null ? usuario.getCep() : contato.getCep();
+		String endereco = enderecoDoPerfil || contato == null ? usuario.getEndereco() : contato.getEndereco();
+		String numeroEnd = enderecoDoPerfil || contato == null ? usuario.getNumero() : contato.getNumero();
+		String complemento = enderecoDoPerfil || contato == null ? usuario.getComplemento() : contato.getComplemento();
+		String bairro = enderecoDoPerfil || contato == null ? usuario.getBairro() : contato.getBairro();
 		if (cpf.length() != 11 && cpf.length() != 14) {
 			throw new CartaoSalvoException("Informe um CPF válido no seu perfil para salvar um cartão.");
 		}
-		if (vazio(usuario.getCep()) || vazio(usuario.getNumero()) || vazio(usuario.getTelefone())) {
+		if (vazio(cep) || vazio(numeroEnd) || vazio(telefone)) {
 			throw new CartaoSalvoException("Complete seu perfil (telefone, CEP e número do endereço) para salvar um cartão.");
 		}
 		// Cartão repetido é barrado antes de ir ao Asaas (evita gerar token à toa); a gravação confere de novo
@@ -106,8 +123,8 @@ public class CartaoSalvoService {
 		String nome = vazio(usuario.getNome()) ? cartao.nome() : usuario.getNome();
 
 		CartaoTokenizado tokenizado = gateway.tokenizarCartao(new SolicitacaoTokenizacao(usuarioId, cartao, nome,
-				email.trim(), cpf, usuario.getTelefone(), usuario.getCep(), usuario.getEndereco(), usuario.getNumero(),
-				usuario.getComplemento(), usuario.getBairro(), ip == null || ip.isBlank() ? "127.0.0.1" : ip));
+				email.trim(), cpf, telefone, cep, endereco, numeroEnd, complemento, bairro,
+				ip == null || ip.isBlank() ? "127.0.0.1" : ip));
 
 		// Gravação numa transação própria (a chamada ao Asaas acima ficou fora dela)
 		return tx.execute(status -> gravar(usuarioId, usuario, cartao, tokenizado, definirPadrao));
@@ -118,15 +135,10 @@ public class CartaoSalvoService {
 				t.finalCartao(), cartao.mesValidade(), cartao.anoValidade())) {
 			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
 		}
-		// O Asaas devolve o mesmo token quando o mesmo cartão é tokenizado de novo (o token é único na tabela):
-		// sem esta conferência, o INSERT estourava a restrição e a tela mostrava erro 500.
-		var mesmoToken = cartoes.findByAsaasToken(t.token());
-		if (mesmoToken.isPresent()) {
-			if (mesmoToken.get().getUsuario() != null && usuarioId.equals(mesmoToken.get().getUsuario().getId())) {
-				throw new CartaoSalvoException("Este cartão já está na sua carteira.");
-			}
-			log.warn("Token de cartão do Asaas já usado por outra conta (conta {} tentou salvar).", usuarioId);
-			throw new CartaoSalvoException("Não foi possível salvar este cartão nesta conta. Use outro cartão.");
+		// O Asaas devolve o mesmo token quando o mesmo cartão é tokenizado de novo: sem esta conferência o INSERT
+		// estourava a restrição única (usuario_id, asaas_token) e a tela mostrava erro 500.
+		if (cartoes.existsByUsuarioIdAndAsaasToken(usuarioId, t.token())) {
+			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
 		}
 		boolean primeiro = cartoes.countByUsuarioId(usuarioId) == 0;
 		boolean padrao = primeiro || definirPadrao;
@@ -174,5 +186,9 @@ public class CartaoSalvoService {
 
 	private static boolean vazio(String s) {
 		return s == null || s.isBlank();
+	}
+
+	private static String primeiro(String a, String b) {
+		return a != null && !a.isBlank() ? a : (b == null ? "" : b);
 	}
 }

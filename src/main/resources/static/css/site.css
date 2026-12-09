@@ -7248,3 +7248,11 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 .checkout-salvar-endereco { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font: 500 14px/1.45 var(--font-body); color: var(--ink); cursor: pointer; }
 .checkout-salvar-endereco[hidden] { display: none; }
 .checkout-salvar-endereco input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--ink); flex: 0 0 auto; }
+.cartao-salvar { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font: 500 14px/1.45 var(--font-body); color: var(--ink); cursor: pointer; }
+.cartao-salvar[hidden] { display: none; }
+.cartao-salvar input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--ink); flex: 0 0 auto; }
+
+/* Carteira: ícone de cartões em leque no título "Meus cartões" (segue a cor do texto, nos dois temas) */
+.icone-leque { width: 1.5em; height: 1.25em; vertical-align: -0.2em; margin-right: .1em; overflow: visible; }
+.icone-leque rect, .icone-leque line { fill: var(--bg); stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.icone-leque .icone-leque-chip { fill: currentColor; stroke: none; }
