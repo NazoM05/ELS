@@ -12,21 +12,16 @@
         <p class="anuncio" th:each="a, st : ${anuncios}" th:classappend="${st.first} ? 'ativo'" th:text="${a}">Aviso</p>
     </div>
 
-    <!-- Banner promocional (carrossel): um slide por campanha no ar, criadas em Admin > Configurações > Campanhas e coleções
-         (imagem, textos, link e cor de destaque vêm do cadastro; a cor entra pela classe promo-camp-*, gerada em css.html). -->
     <!-- Banner fixo no topo da página de uma coleção criada em Configurações > Campanhas (mesmo visual do carrossel, um slide só). -->
-    <section th:fragment="banner-colecao(c)" class="promo-miami" aria-label="Campanha da coleção">
-        <div class="promo-miami-trilho">
-            <article class="promo-miami-slide promo-miami-foco-centro ativo" th:classappend="${c.classeAcento()}">
-                <img class="promo-miami-imagem" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}" fetchpriority="high">
-                <div class="promo-miami-sombra" aria-hidden="true"></div>
-                <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
-                    <h2><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span th:text="${c.titulo2()}">DESTAQUE.</span></h2>
-                    <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
-                </div>
-            </article>
-        </div>
+    <section th:fragment="banner-colecao(c)" class="hero hero--fixo" aria-label="Campanha da coleção">
+        <article class="hero__slide is-active" th:classappend="${c.classeAcento()}">
+            <img class="hero__img" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}" fetchpriority="high">
+            <div class="hero__content">
+                <span class="hero__eyebrow" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
+                <h2 class="hero__title"><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span class="hero__accent" th:text="${c.titulo2()}">DESTAQUE.</span></h2>
+                <p class="hero__text" th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
+            </div>
+        </article>
     </section>
 
     <!-- Faixa compacta no topo da página de uma coleção: foto, nome (com traço na cor da campanha) e frase -->
@@ -39,119 +34,29 @@
         </div>
     </section>
 
-    <section th:fragment="banner-novidades" class="promo-miami" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-promo-carrossel>
-        <div class="promo-miami-trilho">
+    <!-- Banner promocional (carrossel): um slide por campanha no ar, criadas em Admin > Configurações > Campanhas e coleções
+         (imagem, textos, link e cor de destaque vêm do cadastro; a cor entra pela classe promo-camp-*). Comportamento em js/hero.js. -->
+    <section th:fragment="banner-novidades" class="hero" aria-roledescription="carrossel" aria-label="Campanhas da loja" data-hero>
+        <article th:each="c, st : ${campanhasHome}" class="hero__slide"
+                 th:classappend="${c.classeAcento()} + (${st.first} ? ' is-active' : '')"
+                 aria-roledescription="slide" th:attr="aria-label=${st.count} + ' de ' + ${st.size},aria-hidden=${st.first} ? 'false' : 'true'">
+            <img class="hero__img" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}"
+                 th:attr="fetchpriority=${st.first} ? 'high', loading=${st.first} ? 'eager' : 'lazy'">
+            <div class="hero__content">
+                <span class="hero__eyebrow" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
+                <h2 class="hero__title"><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span class="hero__accent" th:text="${c.titulo2()}">DESTAQUE.</span></h2>
+                <p class="hero__text" th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
+                <a class="hero__cta" th:href="@{${c.link()}}" th:attr="tabindex=${st.first} ? null : '-1'"><th:block th:text="${c.botao()}">VER COLEÇÃO</th:block> <span class="hero__arrow" aria-hidden="true">→</span></a>
+            </div>
+        </article>
 
-            <article th:each="c, st : ${campanhasHome}" class="promo-miami-slide promo-miami-foco-centro"
-                     th:classappend="${c.classeAcento()} + (${st.first} ? ' ativo' : '')"
-                     aria-roledescription="slide" th:attr="aria-label=${st.count} + ' de ' + ${st.size}">
-                <img class="promo-miami-imagem" th:src="@{${c.imagemUrl()}}" th:alt="${c.alt()}"
-                     th:attr="fetchpriority=${st.first} ? 'high', loading=${st.first} ? 'eager' : 'lazy'">
-                <div class="promo-miami-sombra" aria-hidden="true"></div>
-                <div class="promo-miami-conteudo">
-                    <span class="promo-miami-selo" th:if="${!#strings.isEmpty(c.selo())}" th:text="${c.selo()}">NOVA COLEÇÃO</span>
-                    <h2><th:block th:if="${!#strings.isEmpty(c.titulo1())}"><th:block th:text="${c.titulo1()}">TÍTULO</th:block><br></th:block><span th:text="${c.titulo2()}">DESTAQUE.</span></h2>
-                    <p th:if="${!#strings.isEmpty(c.texto())}" th:text="${c.texto()}">Frase da campanha.</p>
-                    <a class="promo-miami-cta" th:href="@{${c.link()}}"><th:block th:text="${c.botao()}">VER COLEÇÃO</th:block> <span aria-hidden="true">↗</span></a>
-                </div>
-            </article>
-
-        </div>
-
-        <button type="button" class="promo-miami-seta promo-miami-seta-anterior" aria-label="Anúncio anterior" th:if="${#lists.size(campanhasHome) > 1}">‹</button>
-        <button type="button" class="promo-miami-seta promo-miami-seta-proxima" aria-label="Próximo anúncio" th:if="${#lists.size(campanhasHome) > 1}">›</button>
-        <div class="promo-miami-pontos" role="group" aria-label="Escolher anúncio"></div>
-        <span class="promo-miami-assinatura" aria-hidden="true">NAZO · URBAN CULTURE</span>
-
-        <script>
-            (function () {
-                var raiz = document.currentScript && document.currentScript.closest('[data-promo-carrossel]');
-                if (!raiz) return;
-                var slides = Array.prototype.slice.call(raiz.querySelectorAll('.promo-miami-slide'));
-                var pontos = raiz.querySelector('.promo-miami-pontos');
-                if (slides.length < 2) return;
-
-                var atual = 0, timer = null, INTERVALO = 6500;
-                var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                // "Reduzir animações" do menu de acessibilidade (acessibilidade.js) também para o carrossel
-                function animacoesReduzidas() { return semMovimento || document.documentElement.hasAttribute('data-acess-animacoes'); }
-                document.addEventListener('nazo-acess', function () { if (animacoesReduzidas()) { clearInterval(timer); } else { reiniciar(); } });
-                var botoes = slides.map(function (s, i) {
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'promo-miami-ponto';
-                    b.setAttribute('aria-label', 'Ver anúncio ' + (i + 1) + ' de ' + slides.length);
-                    b.addEventListener('click', function () { mostrar(i); reiniciar(); });
-                    pontos.appendChild(b);
-                    return b;
-                });
-
-                function mostrar(indice) {
-                    atual = (indice + slides.length) % slides.length;
-                    slides.forEach(function (slide, i) {
-                        slide.classList.toggle('ativo', i === atual);
-                        slide.setAttribute('aria-hidden', i === atual ? 'false' : 'true');
-                    });
-                    botoes.forEach(function (botao, i) {
-                        botao.classList.toggle('ativo', i === atual);
-                        botao.setAttribute('aria-current', i === atual ? 'true' : 'false');
-                    });
-                }
-
-                function iniciar() {
-                    if (animacoesReduzidas()) return;
-                    clearInterval(timer);
-                    timer = setInterval(function () { mostrar(atual + 1); }, INTERVALO);
-                }
-
-                function pausar() { clearInterval(timer); }
-
-                function reiniciar() {
-                    pausar();
-                    iniciar();
-                }
-
-                raiz.querySelector('.promo-miami-seta-anterior').addEventListener('click', function () { mostrar(atual - 1); reiniciar(); });
-                raiz.querySelector('.promo-miami-seta-proxima').addEventListener('click', function () { mostrar(atual + 1); reiniciar(); });
-                raiz.addEventListener('mouseenter', pausar);
-                raiz.addEventListener('mouseleave', iniciar);
-                raiz.addEventListener('focusin', pausar);
-                raiz.addEventListener('focusout', function (e) { if (!raiz.contains(e.relatedTarget)) iniciar(); });
-
-                raiz.querySelectorAll('[data-promo-link]').forEach(function (slide) {
-                    var destino = slide.getAttribute('data-promo-link');
-                    if (!destino) return;
-                    slide.addEventListener('click', function (e) {
-                        if (e.target.closest('a, button')) return;
-                        window.location.href = destino;
-                    });
-                    slide.addEventListener('keydown', function (e) {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            window.location.href = destino;
-                        }
-                    });
-                });
-
-                raiz.addEventListener('keydown', function (e) {
-                    if (e.key === 'ArrowLeft') { mostrar(atual - 1); reiniciar(); }
-                    if (e.key === 'ArrowRight') { mostrar(atual + 1); reiniciar(); }
-                });
-
-                var inicioX = null;
-                raiz.addEventListener('touchstart', function (e) { inicioX = e.touches[0].clientX; }, { passive: true });
-                raiz.addEventListener('touchend', function (e) {
-                    if (inicioX === null) return;
-                    var dx = e.changedTouches[0].clientX - inicioX;
-                    if (Math.abs(dx) > 40) { mostrar(atual + (dx < 0 ? 1 : -1)); reiniciar(); }
-                    inicioX = null;
-                });
-
-                raiz.classList.add('js-pronto');
-                mostrar(0);
-                iniciar();
-            })();
-        </script>
+        <th:block th:if="${#lists.size(campanhasHome) > 1}">
+            <button type="button" class="hero__nav hero__nav--prev" aria-label="Anúncio anterior">‹</button>
+            <button type="button" class="hero__nav hero__nav--next" aria-label="Próximo anúncio">›</button>
+            <div class="hero__dots" role="group" aria-label="Escolher anúncio"></div>
+        </th:block>
+        <span class="hero__brand" aria-hidden="true">Nazo · Urban Culture</span>
+        <script th:src="@{/js/hero.js(v=1)}" defer></script>
     </section>
 
     <!-- Menu lateral + atalho flutuante do admin. As páginas usam <div th:replace="...:: sidebar">, que é
