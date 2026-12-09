@@ -7265,6 +7265,8 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 }
 .avise-me-caixa > summary::-webkit-details-marker { display: none; }
 .avise-me-caixa > summary strong { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.avise-me-caixa > summary { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+.avise-me-caixa > summary strong { white-space: nowrap; }
 .avise-me-caixa > summary::after { content: "+"; margin-left: auto; font-weight: 700; color: var(--ink); }
 .avise-me-caixa[open] > summary::after { content: "–"; }
 .avise-me-caixa .avise-me { margin-top: 6px; }
