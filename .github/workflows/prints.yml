@@ -61,4 +61,4 @@ jobs:
           cp -r /tmp/saida/prints . 2>/dev/null || true
           git add prints && git commit -qm "Prints das telas" && git push -f origin prints-saida
       - if: always()
-        run: tail -50 app.log
+        run: grep -nE "Exception|Caused by|ERROR|TemplateInputException|line [0-9]+" app.log | grep -v "^\s*at " | head -60
