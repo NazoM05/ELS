@@ -116,7 +116,14 @@ public class AparenciaAdvice {
 	/** Banners do carrossel da home: campanhas no ar. */
 	@ModelAttribute("campanhasHome")
 	public List<Campanha> campanhasHome() {
-		return campanhaService.noCarrossel();
+		// {parcelas}, {freteSul}... no texto e no botão do banner acompanham as Configurações
+		var regras = PedidoService.regrasFrete();
+		int parcelas = recursosService.obter().parcelas();
+		return campanhaService.noCarrossel().stream()
+				.map(c -> new Campanha(c.id(), c.slug(), c.nome(), c.titulo1(), c.titulo2(), c.selo(),
+						TextosDinamicos.aplicar(c.texto(), regras, parcelas), TextosDinamicos.aplicar(c.botao(), regras, parcelas),
+						c.acento(), c.imagem(), c.alt(), c.produtos(), c.inicio(), c.fim(), c.ativa(), c.noCarrossel(), c.fixa()))
+				.toList();
 	}
 
 	/** Cor de destaque de cada campanha (CSS gerado só com valores validados). */

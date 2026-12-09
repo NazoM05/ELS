@@ -150,7 +150,16 @@ public class Produto {
 			Map.entry("pêssego", "#fbe3d6"),
 			Map.entry("bege", "#e9d3b4"),
 			Map.entry("caramelo", "#b4916d"),
-			Map.entry("vermelho", "#b3202a"));
+			Map.entry("vermelho", "#b3202a"),
+			Map.entry("azul celeste", "#0d80bf"),
+			Map.entry("azul royal", "#1f4fbf"),
+			Map.entry("azul claro", "#8fc3e8"),
+			Map.entry("verde", "#2e8b57"),
+			Map.entry("amarelo", "#f2c230"),
+			Map.entry("laranja", "#e8772e"),
+			Map.entry("roxo", "#5b2d8e"),
+			Map.entry("marrom", "#6b4a2f"),
+			Map.entry("vinho", "#5a1a2b"));
 
 	public Produto() {
 	}
@@ -182,6 +191,45 @@ public class Produto {
 			return chave;
 		}
 		return CORES_CSS.get(chave);
+	}
+
+	/**
+	 * Nome da cor para o cliente. Cor cadastrada por nome: o próprio nome, com a primeira letra maiúscula. Cor
+	 * cadastrada como código (#0d80bf): o nome mais próximo da paleta da loja ("Azul celeste"), para a tela nunca
+	 * mostrar código hexadecimal. null quando não há cor.
+	 */
+	@Transient
+	public String getCorNome() {
+		if (cor == null || cor.isBlank()) {
+			return null;
+		}
+		String c = cor.trim();
+		String hex = c.toLowerCase(Locale.ROOT);
+		if (!hex.matches("#([0-9a-f]{3}|[0-9a-f]{6})")) {
+			return Character.toUpperCase(c.charAt(0)) + c.substring(1);
+		}
+		if (hex.length() == 4) {
+			hex = "#" + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2) + hex.charAt(3) + hex.charAt(3);
+		}
+		int[] alvo = rgb(hex);
+		String melhor = null;
+		long menor = Long.MAX_VALUE;
+		for (Map.Entry<String, String> e : CORES_CSS.entrySet()) {
+			if (e.getKey().contains(" e ")) continue; // "rosa e branco" é estampa, não cor única
+			int[] r = rgb(e.getValue());
+			long d = (long) (alvo[0] - r[0]) * (alvo[0] - r[0]) + (long) (alvo[1] - r[1]) * (alvo[1] - r[1])
+					+ (long) (alvo[2] - r[2]) * (alvo[2] - r[2]);
+			if (d < menor || (d == menor && e.getKey().compareTo(melhor) < 0)) {
+				menor = d;
+				melhor = e.getKey();
+			}
+		}
+		return melhor == null ? null : Character.toUpperCase(melhor.charAt(0)) + melhor.substring(1);
+	}
+
+	private static int[] rgb(String hex) {
+		return new int[] { Integer.parseInt(hex.substring(1, 3), 16), Integer.parseInt(hex.substring(3, 5), 16),
+				Integer.parseInt(hex.substring(5, 7), 16) };
 	}
 
 	/**

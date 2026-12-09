@@ -73,11 +73,21 @@ public class CampanhaService {
 	/** Frase antiga (falava de grafite e skate park, que a coleção não tem); trocada ao carregar se ninguém a editou. */
 	static final String TEXTO_URBAN_CULTURE_ANTIGO = "Moletons e peças com grafite, pixação e atitude de skate park.";
 
+	/**
+	 * Banner do Tricolor: responde preço/parcelas e frete antes do clique, e o botão diz o que a pessoa ganha.
+	 * {parcelas} e {freteSul} são trocados pelos valores das Configurações ao mostrar o carrossel.
+	 */
+	static final String TEXTO_TRICOLOR = "Camisa oficial em até {parcelas}x sem juros. Frete grátis no Sul acima de {freteSul}.";
+	static final String BOTAO_TRICOLOR = "QUERO O MEU MANTO";
+	/** Textos antigos do banner do Tricolor; trocados ao carregar se ninguém os editou. */
+	static final String TEXTO_TRICOLOR_ANTIGO = "Vista as cores da nossa história com a nova camisa oficial.";
+	static final String BOTAO_ANTIGO = "VER COLEÇÃO";
+
 	/** As três campanhas que já estavam no carrossel. */
 	static List<Campanha> originais() {
 		return List.of(
 				new Campanha("a0000001", "tricolor", "Imortal Tricolor", "NOVO MANTO", "DO TRICOLOR.",
-						"CHEGOU · NOVA TEMPORADA", "Vista as cores da nossa história com a nova camisa oficial.", "VER COLEÇÃO",
+						"CHEGOU · NOVA TEMPORADA", TEXTO_TRICOLOR, BOTAO_TRICOLOR,
 						"#7CC4F2", "static:banner-tricolor-manto.jpg?v=2",
 						"Torcedores comemorando com camisas listradas azul, preta e branca do manto tricolor", "",
 						null, null, true, true, true),
@@ -110,6 +120,11 @@ public class CampanhaService {
 		for (String id : ids.split(",")) {
 			Campanha c = ler(p, id.trim());
 			if (c != null) {
+				if (c.fixa() && "tricolor".equals(c.slug()) && TEXTO_TRICOLOR_ANTIGO.equals(c.texto())) {
+					c = new Campanha(c.id(), c.slug(), c.nome(), c.titulo1(), c.titulo2(), c.selo(), TEXTO_TRICOLOR,
+							BOTAO_ANTIGO.equals(c.botao()) ? BOTAO_TRICOLOR : c.botao(), c.acento(), c.imagem(), c.alt(),
+							c.produtos(), c.inicio(), c.fim(), c.ativa(), c.noCarrossel(), c.fixa());
+				}
 				if (c.fixa() && TEXTO_URBAN_CULTURE_ANTIGO.equals(c.texto())) {
 					c = new Campanha(c.id(), c.slug(), c.nome(), c.titulo1(), c.titulo2(), c.selo(), TEXTO_URBAN_CULTURE,
 							c.botao(), c.acento(), c.imagem(), c.alt(), c.produtos(), c.inicio(), c.fim(), c.ativa(),

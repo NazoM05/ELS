@@ -93,7 +93,7 @@
                         <span th:text="${produto.categoria.rotulo}">Categoria</span>
                         <th:block th:if="${produto.cor != null and !#strings.isEmpty(#strings.trim(produto.cor))}">
                             <span>•</span>
-                            <span th:text="${produto.cor}">Cor</span>
+                            <span th:text="${produto.corNome}">Cor</span>
                         </th:block>
                     </div>
 
@@ -140,7 +140,7 @@
                 <p class="detalhes-opcao detalhes-cor">
                     <th:block th:text="${txt['pg.detalhes.rotuloCor']}">Cor:</th:block>
                     <span class="detalhes-cor-amostra" aria-hidden="true"></span>
-                    <strong th:text="${produto.cor != null and !#strings.isEmpty(#strings.trim(produto.cor))} ? ${produto.cor} : 'Não informada'">Rosa</strong>
+                    <strong th:text="${produto.corNome != null} ? ${produto.corNome} : 'Não informada'">Rosa</strong>
                 </p>
 
                 <p class="detalhes-opcao" th:text="${txt['pg.detalhes.rotuloTamanho']}">Selecione o Tamanho:</p>
@@ -156,25 +156,6 @@
                 </div>
                 <p class="detalhes-sem-tamanho" th:if="${produto.tamanhoInicial == null}">Nenhum tamanho disponível no momento.</p>
 
-                <!-- Avise-me quando chegar: só aparece se algum tamanho está esgotado -->
-                <th:block th:with="esgotados=${produto.estoquePorTamanho.?[quantidade == null or quantidade le 0]}">
-                <form class="avise-me" id="avise-me" method="post" th:action="@{/produto/{id}/avise-me(id=${produto.id})}"
-                      th:if="${!#lists.isEmpty(esgotados)}">
-                    <p class="avise-me-titulo"><strong>Seu tamanho esgotou?</strong> Avisamos por e-mail quando ele chegar.</p>
-                    <p class="avise-me-ok" th:if="${avisoOk}" th:text="${avisoOk}" role="status"></p>
-                    <p class="avise-me-erro" th:if="${avisoErro}" th:text="${avisoErro}" role="alert"></p>
-                    <div class="avise-me-linha">
-                        <label class="sr-only" for="aviseTamanho">Tamanho</label>
-                        <select id="aviseTamanho" name="tamanho" required>
-                            <option th:each="l : ${esgotados}" th:value="${l.tamanho}" th:text="${l.tamanho}">P</option>
-                        </select>
-                        <label class="sr-only" for="aviseEmail">Seu e-mail</label>
-                        <input type="email" id="aviseEmail" name="email" maxlength="150" required placeholder="seu@email.com" autocomplete="email"
-                               th:value="${avisoEmail != null ? avisoEmail : (#authorization.expression('isAuthenticated()') ? #authentication.name : '')}">
-                        <button type="submit" class="btn-comprar btn-vermelho-borda">Avise-me</button>
-                    </div>
-                </form>
-                </th:block>
 
                 <!-- Bloco de Quantidade e Botões de Ação Vermelhos -->
                 <div class="detalhes-acoes-compra">
@@ -198,6 +179,31 @@
 
                     <p class="detalhes-vendedor"><th:block th:text="${txt['pg.detalhes.vendidoPor']}">Vendido por</th:block> <strong th:text="${txt['geral.nomeLoja']}">Estilo London Store</strong></p>
                 </div>
+
+                <!-- Avise-me quando chegar: só se algum tamanho está esgotado. Fica DEPOIS dos botões de compra e fechado
+                     (o caminho tamanho -> comprar não é interrompido); abre sozinho depois de um envio, para mostrar o resultado. -->
+                <th:block th:with="esgotados=${produto.estoquePorTamanho.?[quantidade == null or quantidade le 0]}">
+                <details class="avise-me-caixa" th:if="${!#lists.isEmpty(esgotados)}"
+                         th:attr="open=${avisoOk != null or avisoErro != null} ? 'open' : null">
+                <summary>Seu tamanho esgotou? <strong>Avise-me quando chegar</strong></summary>
+                <form class="avise-me" id="avise-me" method="post" th:action="@{/produto/{id}/avise-me(id=${produto.id})}"
+                      >
+                    <p class="avise-me-titulo">Avisamos por e-mail quando o tamanho chegar.</p>
+                    <p class="avise-me-ok" th:if="${avisoOk}" th:text="${avisoOk}" role="status"></p>
+                    <p class="avise-me-erro" th:if="${avisoErro}" th:text="${avisoErro}" role="alert"></p>
+                    <div class="avise-me-linha">
+                        <label class="sr-only" for="aviseTamanho">Tamanho</label>
+                        <select id="aviseTamanho" name="tamanho" required>
+                            <option th:each="l : ${esgotados}" th:value="${l.tamanho}" th:text="${l.tamanho}">P</option>
+                        </select>
+                        <label class="sr-only" for="aviseEmail">Seu e-mail</label>
+                        <input type="email" id="aviseEmail" name="email" maxlength="150" required placeholder="seu@email.com" autocomplete="email"
+                               th:value="${avisoEmail != null ? avisoEmail : (#authorization.expression('isAuthenticated()') ? #authentication.name : '')}">
+                        <button type="submit" class="btn-comprar btn-vermelho-borda">Avise-me</button>
+                    </div>
+                </form>
+                </details>
+                </th:block>
 
                 <!-- Faixa de Vantagens (estilo da referência) -->
                 <div class="detalhes-vantagens">
