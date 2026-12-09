@@ -7199,6 +7199,7 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
     .produto-media.tem-costas .img-costas, .btn-virar svg, .perfil-completude-preenchido { transition: none; }
     .aviso-perfil { animation: none; }
     @view-transition { navigation: none; }
+}
 
 /* =====================================================================
    Gavetas no celular x barra flutuante do Safari (iPhone)
