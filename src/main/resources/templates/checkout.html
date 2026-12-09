@@ -176,8 +176,8 @@
                         <div class="checkout-pagamento-icone" aria-hidden="true">▣</div>
                         <div class="cartao-corpo">
                             <strong>Cartão de crédito selecionado</strong>
-                            <p th:if="${!cartoesDisponivel or #lists.isEmpty(cartoesSalvos)}">Preencha os dados do cartão abaixo. O pagamento é feito à vista, no valor total do pedido, e processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
-                            <p th:if="${cartoesDisponivel and !#lists.isEmpty(cartoesSalvos)}">Escolha um cartão da sua carteira ou use outro. O pagamento é feito à vista, no valor total do pedido, e processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
+                            <p th:if="${!cartoesDisponivel or #lists.isEmpty(cartoesSalvos)}">Preencha os dados do cartão abaixo e escolha em quantas vezes pagar. O pagamento é processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
+                            <p th:if="${cartoesDisponivel and !#lists.isEmpty(cartoesSalvos)}">Escolha um cartão da sua carteira ou use outro e em quantas vezes pagar. O pagamento é processado pelo Asaas ao clicar em “Confirmar pedido”.</p>
                             <!-- Cartões da carteira (/carteira). O id escolhido vai em cartaoSalvoId; "novo" = digitar outro cartão (campos abaixo) -->
                             <div class="cartoes-salvos" data-cartoes-salvos role="radiogroup" aria-label="Cartões salvos na carteira"
                                  th:if="${cartoesDisponivel and !#lists.isEmpty(cartoesSalvos)}">
@@ -202,6 +202,7 @@
                             </div>
                             <!-- Campos do cartão (fragments/cartao.html). Ficam desabilitados, e não são enviados, quando outra forma de pagamento ou um cartão salvo está escolhido -->
                             <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>
+                            <th:block th:replace="~{fragments/cartao :: parcelas(${recursos.opcoesParcelamento(cupomDesconto != null ? resumo.total.subtract(cupomDesconto) : resumo.total)}, 'totalValor')}"></th:block>
                             <small class="cartao-seguranca" th:if="${cartoesDisponivel and #lists.isEmpty(cartoesSalvos)}">Quer pagar mais rápido da próxima vez? Salve seu cartão na <a th:href="@{/carteira}">sua carteira</a>.</small>
                             <small class="cartao-seguranca">Os dados digitados aqui são enviados com segurança, usados só para esta cobrança e não ficam guardados nesta loja. Os cartões da carteira guardam apenas um código seguro do Asaas e os 4 últimos dígitos (nunca o número completo nem o CVV).</small>
                         </div>
@@ -347,6 +348,7 @@
     <script th:src="@{/jshome.js(v=14)}"></script>
     <script th:src="@{/js/cartao.js(v=1)}"></script>
     <script th:src="@{/js/cartao-salvo.js(v=1)}"></script>
+    <script th:src="@{/js/parcelas.js(v=1)}"></script>
     <script>
         (() => {
             const pagina = document.getElementById('checkoutPagina');
@@ -359,7 +361,7 @@
                     if (detalheCartao) detalheCartao.hidden = selecionado !== 'CARTAO';
                     if (detalheBoleto) detalheBoleto.hidden = selecionado !== 'BOLETO';
                     // Campos do cartão só são enviados quando o cartão é a forma escolhida
-                    pagina.querySelectorAll('#detalheCartao input').forEach((campo) => { campo.disabled = selecionado !== 'CARTAO'; });
+                    pagina.querySelectorAll('#detalheCartao input, #detalheCartao select').forEach((campo) => { campo.disabled = selecionado !== 'CARTAO'; });
                     // Com cartão salvo escolhido, os campos de cartão novo ficam escondidos e não são enviados (js/cartao-salvo.js)
                     window.aplicarCartaoSalvo?.();
                 };

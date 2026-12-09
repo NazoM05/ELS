@@ -121,7 +121,7 @@
                         </div>
                         <div>
                             <dt>Pagamento</dt>
-                            <dd th:text="${pedido.formaPagamento.rotulo}">Pix</dd>
+                            <dd th:text="${pedido.formaPagamento.rotulo + (pedido.parcelado ? ' em ' + pedido.parcelasCartao + 'x · total no cartão R$ ' + #numbers.formatDecimal(pedido.totalCartao, 1, 'POINT', 2, 'COMMA') + (pedido.jurosCartao.signum() > 0 ? ' (juros R$ ' + #numbers.formatDecimal(pedido.jurosCartao, 1, 'POINT', 2, 'COMMA') + ')' : ' sem juros') : '')}">Pix</dd>
                         </div>
                         <div class="pedido-endereco">
                             <dt>Endereço</dt>
