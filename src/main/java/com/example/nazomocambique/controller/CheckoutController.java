@@ -311,8 +311,8 @@ public class CheckoutController {
 		try {
 			cartaoSalvoService.adicionar(usuarioId, cartao, false, ip, dados);
 			redirect.addFlashAttribute("cartaoSalvoAviso", "Cartão salvo na sua carteira para as próximas compras.");
-		} catch (com.example.nazomocambique.service.CartaoSalvoException | CartaoRecusadoException
-				| com.example.nazomocambique.service.PagamentoIndisponivelException e) {
+		} catch (com.example.nazomocambique.service.CartaoSalvoException
+				| com.example.nazomocambique.service.PagamentoIndisponivelException e) { // inclui CartaoRecusadoException
 			redirect.addFlashAttribute("cartaoSalvoAviso", "O pagamento foi feito, mas o cartão não foi salvo: " + e.getMessage());
 		} catch (RuntimeException e) {
 			log.warn("Cartão do checkout não foi salvo na carteira da conta {}: {}", usuarioId, e.getMessage());
