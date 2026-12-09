@@ -435,6 +435,8 @@
 
                     salvarCarrinho(itens);
                     renderizarCarrinho();
+                    // motion.js usa o evento para o pulso do botão, o "Adicionado ✓" e a peça voando até a sacola.
+                    window.dispatchEvent(new CustomEvent("carrinho:adicionado", { detail: { id: String(id), imagem: imagem || "" } }));
                     // Visitante: o item já está salvo. Em "Comprar agora" o próprio fluxo segue para o checkout
                     // (o Spring Security pede o login e volta ao checkout com os itens); nos demais casos vai ao login.
                     if (!irCheckout && exigirLogin()) return true;

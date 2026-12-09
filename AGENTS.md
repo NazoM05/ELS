@@ -566,6 +566,16 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-09 — Motion e microinterações (pedido do responsável, 10 diretrizes de UI/UX; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
+  `static/js/motion.js` (carregado em todas as páginas; só acrescenta efeitos, nada da loja depende dele) + seção "Motion e
+  microinterações" no fim do `site.css` (`v=20261209-motion`). (1) Pulso: botão de compra, ícone da sacola e contadores.
+  (2) Expansão: a foto do card vira a foto da página do produto (View Transitions entre páginas, Chrome/Edge/Safari novos;
+  outros navegadores abrem normal) e a foto principal cresce até o zoom. (3) Troca com desfoque: coração, botão de menu
+  (pontos viram X) e "Adicionado ✓". (4) Elástico na borda do carrossel de Novidades e das miniaturas. (5) Máscaras: costas da
+  peça abrem em círculo no hover; títulos entram por recorte. (6) Produto entra em etapas; sacola e zoom desfocam o fundo.
+  (7) Fitts: alvos de 44 px e, no celular, botões de compra presos embaixo. (8) Hick: "O que você precisa saber" virou
+  acordeão. (9) Doherty: resposta de pressão imediata, transições até ~400 ms. (10) Onda no toque, peça voando até a sacola,
+  itens da sacola entrando. Tudo desligado com "reduzir movimento". `carrinho:adicionado` disparado em `adicionarItem`.
 - 2026-12-06 — Camiseta Clark Portaluppi (pedido do responsável; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`): 3 produtos novos
   na coleção TRICOLOR, azul, branca e preta (R$ 69,90, PP a XG; preço por analogia, ajustável no painel): rostinho do
   treinador no peito e, nas costas, silhueta com capa e o lettering "Clark Portaluppi". Fotos frente/costas recortadas

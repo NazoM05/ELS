@@ -6925,3 +6925,168 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 /* Catálogo trocado sem recarregar (jshome.js): a lista antiga esmaece enquanto a nova chega */
 .catalogo-carregando { opacity: .45; pointer-events: none; transition: opacity .15s ease; }
 .filtro-aplicar { margin: 6px; min-height: 40px; border: 0; border-radius: 999px; background: var(--primary-color); color: var(--primary-contrast); font: 700 13px var(--font-body); cursor: pointer; }
+
+/* =====================================================================
+   Motion e microinterações (motion.js) — 10 diretrizes de UI/UX
+   Tempos curtos (até ~400 ms), uma curva de saída suave e uma "mola".
+   Com "reduzir movimento" ligado, nada aqui anima (bloco no fim).
+   ===================================================================== */
+:root { --mo-ease: cubic-bezier(.2, .9, .25, 1); --mo-mola: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* 9. Doherty: todo toque responde na hora (pressão visível em até 120 ms) */
+.btn-comprar, .js-add-carrinho, .el-cart-trigger, .el-cart-close, .menu-btn, .novidades-seta,
+.paginacao-item, .filtro-drop > summary, .detalhes-tamanhos button, .detalhes-mini, .zoom-nav, .zoom-fechar {
+    transition: transform .12s var(--mo-ease), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.btn-comprar:active, .js-add-carrinho:active, .el-cart-trigger:active, .el-cart-close:active, .menu-btn:active,
+.novidades-seta:active:not(:disabled), .detalhes-tamanhos button:active:not(:disabled), .detalhes-mini:active,
+.zoom-nav:active, .zoom-fechar:active { transform: scale(.94); }
+
+/* 10. Onda no ponto do toque */
+.motion-onda-pai { position: relative; overflow: hidden; }
+.motion-onda {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: currentColor; opacity: .18; transform: scale(0);
+    animation: mo-onda .55s var(--mo-ease) forwards;
+}
+@keyframes mo-onda { to { transform: scale(1); opacity: 0; } }
+
+/* 1. Pulso para confirmar (botão de compra, ícone da sacola) e salto dos contadores */
+.motion-pulso { animation: mo-pulso .42s var(--mo-mola); }
+@keyframes mo-pulso { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.el-cart-badge.motion-salto { animation: mo-salto .45s var(--mo-mola); }
+@keyframes mo-salto { 0% { transform: scale(1); } 35% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+/* 3. "Adicionado ✓": o texto do botão some com desfoque e a confirmação entra no lugar */
+.js-add-carrinho.motion-feito { position: relative; color: transparent !important; }
+.js-add-carrinho.motion-feito::after {
+    content: "Adicionado \2713";
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--primary-contrast, #fff);
+    animation: mo-entra-blur .24s var(--mo-ease) both;
+}
+.btn-vermelho-borda.js-add-carrinho.motion-feito { background: var(--primary-color); border-color: var(--primary-color); }
+@keyframes mo-entra-blur { from { opacity: 0; filter: blur(8px); transform: scale(.85); } to { opacity: 1; filter: none; transform: none; } }
+
+/* 10. A peça voa até a sacola */
+.motion-voa {
+    position: fixed; z-index: 2000; object-fit: contain; pointer-events: none;
+    border-radius: 14px; background: var(--soft); box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+
+/* 3. Favorito: troca do coração com desfoque + pulso; 1. faíscas confirmam o "favoritado" */
+.btn-favorito.motion-troca svg { animation: mo-troca .32s var(--mo-mola); }
+@keyframes mo-troca {
+    0% { filter: blur(5px); transform: scale(.55); opacity: .4; }
+    60% { filter: blur(0); transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); }
+}
+.btn-favorito { overflow: visible; }
+.motion-faisca {
+    position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: #dc2626; pointer-events: none;
+    animation: mo-faisca .6s var(--mo-ease) forwards;
+}
+@keyframes mo-faisca { to { transform: translate(var(--fx), var(--fy)) scale(0); opacity: 0; } }
+
+/* 3. Menu: os três pontos se desfazem e um X entra com desfoque */
+.menu-btn { position: relative; }
+.menu-btn span { transition: opacity .2s var(--mo-ease), filter .2s var(--mo-ease), transform .2s var(--mo-ease); }
+.menu-btn::before, .menu-btn::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 2px; margin: -1px 0 0 -10px;
+    border-radius: 2px; background: currentColor; opacity: 0; filter: blur(4px);
+    transition: opacity .2s var(--mo-ease), filter .2s var(--mo-ease), transform .24s var(--mo-mola);
+}
+.menu-btn::before { transform: rotate(0deg) scale(.6); }
+.menu-btn::after { transform: rotate(0deg) scale(.6); }
+.menu-btn.motion-aberto span { opacity: 0; filter: blur(4px); transform: scale(.4); }
+.menu-btn.motion-aberto::before { opacity: 1; filter: none; transform: rotate(45deg); }
+.menu-btn.motion-aberto::after { opacity: 1; filter: none; transform: rotate(-45deg); }
+
+/* 4. Elástico: o trilho volta da borda com amortecimento */
+.motion-volta { transition: transform .5s var(--mo-mola) !important; }
+
+/* 5. Revelar com máscara: as costas da peça abrem em círculo; títulos entram por recorte */
+@media (hover: hover) {
+    .produto-media.tem-costas .img-costas { opacity: 1; clip-path: circle(0% at 50% 50%); transition: clip-path .45s var(--mo-ease); }
+    .produto-card:hover .produto-media.tem-costas .img-costas,
+    .produto-card:focus-within .produto-media.tem-costas .img-costas { clip-path: circle(75% at 50% 50%); }
+    .produto-media.tem-costas .img-frente { transition: transform .45s var(--mo-ease), opacity .3s ease .15s; }
+    .produto-card:hover .produto-media.tem-costas .img-frente { transform: scale(.97); }
+}
+.secao-titulo.reveal-scroll, .novidades-cab .secao-titulo { filter: none; transform: none; }
+.secao-titulo.reveal-scroll { opacity: 1; clip-path: inset(0 100% 0 0); transition: clip-path .7s var(--mo-ease) var(--reveal-delay, 0ms); }
+.secao-titulo.reveal-scroll.reveal-visivel { clip-path: inset(0 0 0 0); }
+.motion-pronto .novidades-cab .secao-titulo,
+.motion-pronto .faixa-colecao h1,
+.motion-pronto .detalhes-titulo { animation: mo-mascara .7s var(--mo-ease) both; }
+@keyframes mo-mascara { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* 2. Card → página do produto: a foto do card vira a foto da página (View Transitions entre páginas) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+.pg-detalhes #imagemPrincipal { view-transition-name: produto-foto; }
+::view-transition-group(produto-foto) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+
+/* 6. Foco em etapas na página do produto: foto, título, preço e ações entram nessa ordem */
+.pg-detalhes .detalhes-info > * { animation: mo-sobe .36s var(--mo-ease) backwards; }
+.pg-detalhes .detalhes-info > :nth-child(2) { animation-delay: .04s; }
+.pg-detalhes .detalhes-info > :nth-child(3) { animation-delay: .08s; }
+.pg-detalhes .detalhes-info > :nth-child(4) { animation-delay: .12s; }
+.pg-detalhes .detalhes-info > :nth-child(5) { animation-delay: .16s; }
+.pg-detalhes .detalhes-info > :nth-child(6) { animation-delay: .2s; }
+.pg-detalhes .detalhes-info > :nth-child(n+7) { animation-delay: .24s; }
+@keyframes mo-sobe { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* 6. O fundo recua (escurece e desfoca) quando a sacola ou o zoom abrem */
+.el-cart-backdrop.is-open { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.zoom-modal:not([hidden]) { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: mo-aparece .2s ease both; }
+@keyframes mo-aparece { from { opacity: 0; } to { opacity: 1; } }
+
+/* 10. Itens da sacola entram deslizando; aviso "Produto adicionado" com mola */
+.el-cart-item { animation: mo-item .3s var(--mo-ease) both; }
+@keyframes mo-item { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
+/* 8. Hick: informações extras recolhidas num acordeão */
+.detalhes-mais { margin-top: 18px; border-top: 1px solid var(--line); }
+.detalhes-mais > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; margin: 0; cursor: pointer; list-style: none;
+}
+.detalhes-mais > summary::-webkit-details-marker { display: none; }
+.detalhes-mais > summary::after { content: "+"; font-size: 22px; font-weight: 400; transition: transform .2s var(--mo-ease); }
+.detalhes-mais[open] > summary::after { transform: rotate(45deg); }
+.detalhes-mais[open] .detalhes-lista { animation: mo-sobe .24s var(--mo-ease) backwards; }
+
+/* 7. Fitts: alvos de 44 px e, no celular, botões de compra presos embaixo, no alcance do polegar */
+.detalhes-tamanhos button { min-width: 44px; min-height: 44px; }
+.btn-comprar { min-height: 48px; }
+@media (max-width: 600px) {
+    .pg-detalhes .detalhes-botoes {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: color-mix(in srgb, var(--bg, #fff) 94%, transparent);
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        border-top: 1px solid var(--line);
+        flex-direction: row;
+    }
+    .pg-detalhes .detalhes-botoes .btn-comprar { flex: 1 1 0; min-width: 0; font-size: 13px !important; padding-left: 8px; padding-right: 8px; }
+    /* transform/filter que o reveal deixa no bloco prendem a barra fixa a ele; no fim do reveal ficam "none" */
+    .pg-detalhes .detalhes-box.reveal-scroll.reveal-visivel { transform: none; filter: none; }
+    body:has(.detalhes-botoes) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+    body:has(.detalhes-botoes) .acess-fab,
+    body:has(.detalhes-botoes) .theme-toggle,
+    body:has(.detalhes-botoes) .adm-atalho-painel { bottom: 88px; }
+}
+
+/* Reduzir movimento: tudo acima vira estado final, sem animação */
+@media (prefers-reduced-motion: reduce) {
+    .motion-onda, .motion-faisca, .motion-voa { display: none !important; }
+    .motion-pulso, .el-cart-badge.motion-salto, .btn-favorito.motion-troca svg, .el-cart-item,
+    .pg-detalhes .detalhes-info > *, .motion-pronto .novidades-cab .secao-titulo, .motion-pronto .faixa-colecao h1,
+    .motion-pronto .detalhes-titulo, .detalhes-mais[open] .detalhes-lista, .zoom-modal:not([hidden]),
+    .js-add-carrinho.motion-feito::after { animation: none !important; }
+    .secao-titulo.reveal-scroll { clip-path: none; transition: none; }
+    .produto-media.tem-costas .img-costas { transition: none; }
+    @view-transition { navigation: none; }
+}
