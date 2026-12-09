@@ -204,6 +204,7 @@ public class CheckoutController {
 						pagamentoService.gerarPix(pedido.getId(), usuario.getId());
 					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO) {
 						// Cartão recusado: o pedido já existe e segue aguardando; a tela do pedido mostra o motivo e o formulário.
+						contarTentativaCartao(usuario.getId(), request);
 						if (cartaoSalvo != null) {
 							pagamentoService.pagarComCartaoSalvo(pedido.getId(), usuario.getId(), cartaoSalvo.getId(), ipDoCliente(request), vezes);
 						} else {
@@ -305,10 +306,18 @@ public class CheckoutController {
 
 	@org.springframework.beans.factory.annotation.Autowired(required = false)
 	private com.example.nazomocambique.service.RecursosService recursosService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.securityconfig.LimiteCartao limiteCartao;
+
+	/** Conta a tentativa com cartão (freio contra teste de cartões roubados). */
+	private void contarTentativaCartao(Long usuarioId, HttpServletRequest request) {
+		if (limiteCartao != null) limiteCartao.registrar(usuarioId, request.getRemoteAddr());
+	}
 
 	/** Guarda na carteira o cartão usado no checkout; o resultado vira um aviso na tela do pedido. */
 	private void salvarCartaoNaCarteira(Long usuarioId, DadosCartao cartao, DadosEntrega dados, String ip, RedirectAttributes redirect) {
 		try {
+			if (limiteCartao != null) limiteCartao.registrar(usuarioId, ip);
 			cartaoSalvoService.adicionar(usuarioId, cartao, false, ip, dados);
 			redirect.addFlashAttribute("cartaoSalvoAviso", "Cartão salvo na sua carteira para as próximas compras.");
 		} catch (com.example.nazomocambique.service.CartaoSalvoException
@@ -367,6 +376,7 @@ public class CheckoutController {
 			return "redirect:/pedido/" + id + "?pagamento=recusado";
 		}
 		try {
+			contarTentativaCartao(usuario.getId(), request);
 			pagamentoService.pagarComCartao(id, usuario.getId(), cartao, ipDoCliente(request), lerParcelas(parcelas));
 			return "redirect:/pedido/" + id;
 		} catch (CartaoRecusadoException e) {
