@@ -123,7 +123,7 @@ public final class CatalogoPersonalizacao {
 						t("geral.rodapeAtendimento", "Título do atendimento", "Atendimento"),
 						opc("geral.rodapeWhatsapp", "Texto do WhatsApp", "WhatsApp (SAC)"),
 						opc("geral.whatsappNumero", "Número do WhatsApp com DDD (só números; vazio = texto sem link)", ""),
-						opc("geral.rodapeEmail", "E-mail de contato", "contato@seudominio.com.br"),
+						opc("geral.rodapeEmail", "E-mail de contato", "suporteelsonline@gmail.com"),
 						t("geral.rodapeColecoes", "Título da coluna de coleções (os nomes vêm de Campanhas e coleções)", "Coleções"),
 						t("geral.rodapeOutlet", "Link: outlet", "Outlet"),
 						opc("geral.rodapeCopyright", "Linha de direitos / CNPJ", "© 2026 Estilo London Store. CNPJ: 00.000.000/0001-00."),

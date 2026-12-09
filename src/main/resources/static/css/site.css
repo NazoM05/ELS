@@ -5529,20 +5529,36 @@ input, select, textarea { min-width: 0; }
    ===================================================================== */
 body.admin-dashboard-page .adm-barra-mobile,
 body.admin-dashboard-page .adm-overlay { display: none; }
+/* Computador/tablet: a camada de rolagem não altera o layout (os itens continuam filhos diretos do menu) */
+body.admin-dashboard-page .adm-sidebar-rolagem { display: contents; }
 
 @media (max-width: 700px) {
     body.admin-dashboard-page { font-family: var(--font-body) !important; }
     body.admin-dashboard-page .adm-barra-mobile { display: flex; }
 
     /* Menu administrativo: gaveta à esquerda, coluna única */
+    /* Fundo preto: ocupa a tela inteira, inclusive atrás da barra flutuante do Safari (iPhone) */
     body.admin-dashboard-page .adm-sidebar {
         position: fixed; top: 0; left: 0; bottom: 0; z-index: 1500;
-        width: min(300px, 86vw); height: 100dvh; min-height: 0;
-        padding: 18px 14px calc(14px + env(safe-area-inset-bottom));
-        overflow-y: auto; overscroll-behavior: contain;
+        width: min(300px, 86vw); height: 100vh; height: 100lvh; min-height: 0;
+        display: block; padding: 0; overflow: hidden;
         transform: translateX(-100%); visibility: hidden;
         transition: transform .25s ease, visibility 0s linear .25s;
     }
+    /* Itens do menu: rolam só até acima da barra do Safari, nenhum ícone fica atrás dela.
+       A altura reservada vem de --barra-safari (seção "Gavetas no celular", no fim do arquivo). */
+    body.admin-dashboard-page .adm-sidebar-rolagem {
+        display: flex; flex-direction: column;
+        height: calc(100vh - var(--barra-safari));
+        height: calc(100dvh - var(--barra-safari));
+        padding: calc(18px + env(safe-area-inset-top, 0px)) 14px 36px;
+        overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+        /* esmaece os itens no limite de baixo em vez de cortar seco */
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+    }
+    /* Com o menu aberto, o botão claro/escuro não fica por cima da gaveta */
+    body.admin-dashboard-page.adm-menu-aberto .theme-toggle { display: none; }
     body.admin-dashboard-page.adm-menu-aberto .adm-sidebar {
         transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0, 0, 0, .45);
         transition: transform .25s ease;
@@ -7186,4 +7202,54 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
     .produto-media.tem-costas .img-costas, .btn-virar svg, .perfil-completude-preenchido { transition: none; }
     .aviso-perfil { animation: none; }
     @view-transition { navigation: none; }
+}
+
+/* =====================================================================
+   Gavetas no celular x barra flutuante do Safari (iPhone)
+   O fundo da gaveta vai até o fim da tela (inclusive atrás da barra do Safari), mas o conteúdo
+   termina acima dela: nenhum item ou botão fica escondido atrás da barra.
+   - 100lvh = altura máxima da tela; 100dvh = altura visível agora. A diferença + --barra-safari
+     vira espaço vazio (só fundo) no fim da gaveta.
+   - Se a faixa de baixo ficar grande/pequena demais, ajuste --barra-safari.
+   ===================================================================== */
+:root { --barra-safari: 0px; }
+.sidebar-rolagem { display: contents; } /* computador: o layout do menu continua igual */
+
+@media (max-width: 900px) {
+    :root { --barra-safari: calc(env(safe-area-inset-bottom, 0px) + 72px); }
+
+    /* Menu lateral de todas as páginas (fragments/fragmentos :: sidebar) */
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100lvh;
+        overflow: hidden;
+        padding-bottom: calc(100lvh - 100dvh + var(--barra-safari));
+    }
+    .sidebar-rolagem {
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-bottom: 32px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary-faint) transparent;
+        /* esmaece os itens no limite de baixo em vez de cortar seco */
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    }
+
+    /* Carrinho lateral: o botão "Finalizar compra" sobe para acima da barra */
+    .el-cart-drawer {
+        height: 100vh;
+        height: 100lvh;
+        padding-bottom: calc(100lvh - 100dvh + var(--barra-safari));
+    }
+
+    /* Com um menu aberto, os botões flutuantes (tema e atalho do painel) não ficam por cima */
+    body:has(.sidebar.active) .theme-toggle,
+    body:has(.sidebar.active) .adm-atalho-painel { display: none; }
 }
