@@ -7046,18 +7046,24 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 /* Celular/tablet (sem hover): botão "virar" no canto da foto alterna frente e costas */
 .btn-virar { display: none; }
 @media (hover: none) {
+    /* Só o símbolo, sem fundo: preto no modo claro e branco no escuro. A área de toque continua com 44 px e uma
+       sombra fina em volta do traço mantém o ícone legível sobre peças claras ou escuras. */
     .btn-virar {
-        position: absolute; left: 10px; bottom: 10px; z-index: 3;
-        width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+        position: absolute; left: 6px; bottom: 6px; z-index: 3;
+        width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
         display: inline-flex; align-items: center; justify-content: center;
-        background: rgba(255, 255, 255, .92); color: #111;
-        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
+        background: transparent; color: #111;
         cursor: pointer; -webkit-tap-highlight-color: transparent;
         transition: transform .2s ease;
     }
-    .btn-virar:active { transform: scale(.92); }
-    .btn-virar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .32s var(--mo-ease); }
+    :root[data-theme="dark"] .btn-virar { color: #fff; }
+    .btn-virar:active { transform: scale(.88); }
+    .btn-virar svg {
+        width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+        filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .85));
+        transition: transform .32s var(--mo-ease);
+    }
+    :root[data-theme="dark"] .btn-virar svg { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .9)); }
     .btn-virar[aria-pressed="true"] svg { transform: rotate(180deg); }
 }
 .secao-titulo.reveal-scroll, .novidades-cab .secao-titulo { filter: none; transform: none; }
