@@ -32,6 +32,45 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
+  // ---------------- Hover dos cards e botão virar
+  {
+    const erros = [];
+    const C = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'pt-BR' });
+    const p = await C.newPage(); p.on('pageerror', e => erros.push('desk ' + e.message));
+    try {
+      await p.goto(BASE + '/catalogo', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+      const card = p.locator('.produto-media.tem-costas').first();
+      log('HOVER cards com costas', await p.locator('.produto-media.tem-costas').count(), 'botao virar visivel desk', await p.locator('.btn-virar').first().isVisible().catch(() => 'n/a'));
+      await card.scrollIntoViewIfNeeded(); await card.hover();
+      const amostras = [];
+      for (let t = 0; t < 6; t++) { amostras.push(await card.evaluate(m => getComputedStyle(m.querySelector('.img-frente')).opacity + '/' + getComputedStyle(m.querySelector('.img-costas')).clipPath)); await p.waitForTimeout(70); }
+      log('HOVER entrando (frente opacidade/costas clip)', amostras.join(' ; '));
+      await card.screenshot({ path: `${OUT}/hv-01-hover.png` });
+      await p.mouse.move(5, 5);
+      const saida = [];
+      for (let t = 0; t < 5; t++) { saida.push(await card.evaluate(m => getComputedStyle(m.querySelector('.img-frente')).opacity)); await p.waitForTimeout(70); }
+      log('HOVER saindo (frente opacidade)', saida.join(' ; '));
+    } catch (e) { log('FALHOU hover desk', e.message); }
+    await C.close();
+    const M = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
+    const m = await M.newPage(); m.on('pageerror', e => erros.push('cel ' + e.message));
+    try {
+      await m.goto(BASE + '/catalogo', { waitUntil: 'networkidle' }); await m.waitForTimeout(1200);
+      const b = m.locator('.btn-virar').first();
+      await b.scrollIntoViewIfNeeded();
+      log('HOVER cel botoes', await m.locator('.btn-virar').count(), 'visivel', await b.isVisible());
+      await b.tap(); await m.waitForTimeout(450);
+      log('HOVER cel depois do toque', m.url(), await b.getAttribute('aria-pressed'), await b.evaluate(x => x.parentElement.querySelector('.produto-media').className));
+      await b.evaluate(x => x.closest('.produto-card').scrollIntoView({ block: 'center' }));
+      await m.screenshot({ path: `${OUT}/hv-02-cel-costas.png` });
+      await b.tap(); await m.waitForTimeout(450);
+      log('HOVER cel segundo toque', await b.getAttribute('aria-pressed'));
+    } catch (e) { log('FALHOU hover cel', e.message); }
+    await M.close();
+    log('HOVER erros', JSON.stringify(erros));
+  }
+  process.exit(0);
+
   // ---------------- Motion: verifica as animações e que nada quebrou
   {
     const erros = [];
