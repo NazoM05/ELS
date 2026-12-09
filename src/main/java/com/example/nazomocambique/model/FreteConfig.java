@@ -11,7 +11,7 @@ import java.util.Set;
  *
  * @param melhorEnvio     true: cota as transportadoras pelo Melhor Envio
  * @param ambiente        "sandbox" (testes, não cobra nada) ou "producao"
- * @param cepOrigem       CEP de onde a loja despacha (8 dígitos); vazio usa o de correios.cep-origem
+ * @param cepOrigem       CEP de onde a loja despacha (8 dígitos); obrigatório para cotar no Melhor Envio
  * @param transportadoras ids das transportadoras ligadas (ver {@link #TRANSPORTADORAS})
  * @param acrescimo       valor em R$ somado a cada opção (embalagem, taxa de manuseio)
  * @param diasExtras      dias somados ao prazo de cada opção (tempo para separar e embalar)

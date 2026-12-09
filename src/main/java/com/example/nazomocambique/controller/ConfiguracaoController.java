@@ -26,7 +26,6 @@ import com.example.nazomocambique.model.CatalogoPersonalizacao.GrupoCores;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.ItemCor;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Pagina;
 import com.example.nazomocambique.model.CatalogoPersonalizacao.Secao;
-import com.example.nazomocambique.config.CorreiosProperties;
 import com.example.nazomocambique.model.Campanha;
 import com.example.nazomocambique.model.FreteConfig;
 import com.example.nazomocambique.model.Pacote;
@@ -97,15 +96,12 @@ public class ConfiguracaoController {
 	private final ProdutoService produtoService;
 	private final FreteConfigService freteConfigService;
 	private final CotacaoMelhorEnvio cotacaoMelhorEnvio;
-	private final CorreiosProperties correiosProperties;
 
 	public ConfiguracaoController(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService,
 			RecursosService recursosService, CampanhaService campanhaService, ProdutoService produtoService,
-			FreteConfigService freteConfigService, CotacaoMelhorEnvio cotacaoMelhorEnvio,
-			CorreiosProperties correiosProperties) {
+			FreteConfigService freteConfigService, CotacaoMelhorEnvio cotacaoMelhorEnvio) {
 		this.freteConfigService = freteConfigService;
 		this.cotacaoMelhorEnvio = cotacaoMelhorEnvio;
-		this.correiosProperties = correiosProperties;
 		this.aparenciaService = aparenciaService;
 		this.personalizacaoService = personalizacaoService;
 		this.recursosService = recursosService;
@@ -179,7 +175,6 @@ public class ConfiguracaoController {
 				model.addAttribute("regrasFrete", freteConfigService.regras());
 				model.addAttribute("transportadoras", FreteConfig.TRANSPORTADORAS);
 				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
-				model.addAttribute("cepReserva", correiosProperties.cepOrigem());
 			}
 			case "cupons" -> carregarCupons(model, editar, de, ate);
 			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());
@@ -397,7 +392,7 @@ public class ConfiguracaoController {
 	@PostMapping("/frete/testar")
 	public String testarFrete(RedirectAttributes redirect) {
 		FreteConfig cfg = freteConfigService.obter();
-		String origem = cfg.cepOrigem().isEmpty() ? correiosProperties.cepOrigem() : cfg.cepOrigem();
+		String origem = cfg.cepOrigem();
 		if (!cotacaoMelhorEnvio.configurado()) {
 			redirect.addFlashAttribute("erro", "O token ainda não está configurado: defina MELHOR_ENVIO_TOKEN no servidor (Render).");
 		} else if (origem.length() != 8) {

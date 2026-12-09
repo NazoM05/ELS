@@ -124,7 +124,7 @@
                     <label class="frete-campo">CEP de origem
                         <input type="text" name="cepOrigem" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="00000-000"
                                th:value="${frete.cepOrigem()}">
-                        <small th:text="${#strings.isEmpty(cepReserva)} ? 'De onde a loja despacha os pedidos.' : 'Vazio usa o CEP dos Correios já configurado.'">De onde a loja despacha</small>
+                        <small>De onde a loja despacha os pedidos (8 números). Sem ele, o Melhor Envio não cota.</small>
                     </label>
                     <label class="frete-campo">Acréscimo por envio (R$)
                         <input type="text" name="acrescimo" inputmode="decimal" th:value="${#numbers.formatDecimal(frete.acrescimo(), 1, 'POINT', 2, 'COMMA')}">

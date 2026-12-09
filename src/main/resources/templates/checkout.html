@@ -279,7 +279,7 @@
                     </li>
                 </ul>
 
-                <!-- Formas de entrega: preenchidas pela tela com a cotação do servidor (Correios ou frete padrão) quando CEP e UF estão preenchidos -->
+                <!-- Formas de entrega: preenchidas pela tela com a cotação do servidor (Melhor Envio ou frete padrão) quando CEP e UF estão preenchidos -->
                 <input type="hidden" name="servicoFrete" id="servicoFrete" th:value="${dados.servicoFrete}">
                 <div class="checkout-frete-opcoes" id="opcoesFrete" hidden aria-live="polite"></div>
 
@@ -422,7 +422,7 @@
                 const mostrarProgresso = (subtotal, falta, gratis) => {
                     const ganhou = gratis || !falta;
                     const pct = ganhou ? 100 : Math.min(99, Math.floor((subtotal / (subtotal + falta)) * 100));
-                    // sem falta e sem frete grátis (ex.: cotação paga dos Correios): nada a mostrar
+                    // sem falta e sem frete grátis (ex.: cotação paga do Melhor Envio): nada a mostrar
                     const semMeta = !falta && !gratis;
                     dicaFrete.textContent = falta ? `Faltam ${brl(falta)} para ganhar frete grátis.` : (gratis ? 'Você ganhou frete grátis!' : '');
                     dicaFrete.hidden = !dicaFrete.textContent;
@@ -447,7 +447,7 @@
                     mostrarProgresso(subtotal, gratis ? 0 : minimo - subtotal, gratis);
                 };
 
-                // Opções de entrega: o servidor cota (Correios ou regra da loja), a tela só mostra e soma
+                // Opções de entrega: o servidor cota (Melhor Envio ou regra da loja), a tela só mostra e soma
                 const urlFrete = totais.dataset.urlFrete;
                 const caixa = document.getElementById('opcoesFrete');
                 const campoServico = document.getElementById('servicoFrete');
