@@ -32,6 +32,64 @@ async function enviar(page, seletorForm) {
   const browser = await chromium.launch();
   const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'pt-BR' };
 
+  // ---------------- Motion: verifica as animações e que nada quebrou
+  {
+    const erros = [];
+    const C = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'pt-BR' });
+    const p = await C.newPage();
+    p.on('pageerror', e => erros.push('desk ' + e.message));
+    try {
+      await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(1500);
+      await p.locator('.novidades .btn-favorito').first().click(); await p.waitForTimeout(120);
+      await p.screenshot({ path: `${OUT}/mo-01-favorito.png`, clip: { x: 0, y: 0, width: 1440, height: 900 } });
+      log('MOTION favorito ativo', await p.locator('.novidades .btn-favorito').first().evaluate(b => b.classList.contains('ativo')), 'contador', await p.locator('#wishlistQtdTotal').textContent());
+      await p.locator('#menuBtn').click(); await p.waitForTimeout(300);
+      log('MOTION menu', await p.locator('#menuBtn').getAttribute('class'), await p.locator('#menuBtn').getAttribute('aria-expanded'));
+      await p.screenshot({ path: `${OUT}/mo-02-menu.png` });
+      await p.locator('#overlay').click({ force: true }); await p.waitForTimeout(300);
+      await p.locator('.novidades .produto-card a.produto-media').first().click();
+      await p.waitForLoadState('networkidle'); await p.waitForTimeout(1200);
+      log('MOTION detalhe url', p.url(), 'vt', await p.evaluate(() => getComputedStyle(document.getElementById('imagemPrincipal')).viewTransitionName));
+      const tam = p.locator('.detalhes-tamanhos button:not([disabled])').first();
+      if (await tam.count()) await tam.click();
+      const add = p.locator('.detalhes-compra .js-add-carrinho:not([data-ir-checkout])').first();
+      await add.click(); await p.waitForTimeout(200);
+      log('MOTION botao', await add.getAttribute('class'), 'sacola', await p.locator('#carrinhoQtdTotal').textContent());
+      await p.screenshot({ path: `${OUT}/mo-03-adicionado.png` });
+      await p.waitForTimeout(1500);
+      await p.locator('#btnAbrirCarrinho').click(); await p.waitForTimeout(500);
+      log('MOTION carrinho itens', await p.locator('.el-cart-item').count());
+      await p.screenshot({ path: `${OUT}/mo-04-carrinho.png` });
+      await p.locator('#btnFecharCarrinho').click(); await p.waitForTimeout(400);
+      await p.locator('#btnAmpliar').click(); await p.waitForTimeout(150);
+      await p.screenshot({ path: `${OUT}/mo-05-zoom-abrindo.png` });
+      await p.waitForTimeout(400);
+      log('MOTION zoom aberto', await p.locator('#zoomModal').evaluate(m => !m.hidden));
+      await p.keyboard.press('Escape');
+      await p.locator('.detalhes-mais > summary').click(); await p.waitForTimeout(300);
+      log('MOTION acordeao', await p.locator('.detalhes-mais').evaluate(d => d.open));
+    } catch (e) { log('FALHOU motion desk', e.message); }
+    await C.close();
+    const M = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
+    const m = await M.newPage();
+    m.on('pageerror', e => erros.push('cel ' + e.message));
+    try {
+      await m.goto(BASE + '/', { waitUntil: 'networkidle' }); await m.waitForTimeout(1500);
+      const det = await m.locator('a[href*="/detalhes/"]').first().getAttribute('href');
+      await m.goto(BASE + det, { waitUntil: 'networkidle' }); await m.waitForTimeout(1200);
+      await m.evaluate(() => window.scrollTo(0, 500)); await m.waitForTimeout(500);
+      await m.screenshot({ path: `${OUT}/mo-06-celular-barra.png` });
+      const r = await m.locator('.detalhes-botoes').boundingBox();
+      log('MOTION barra celular', JSON.stringify(r), 'janela', m.viewportSize().height);
+      await m.locator('.detalhes-tamanhos button:not([disabled])').first().tap();
+      await m.locator('.detalhes-compra .js-add-carrinho:not([data-ir-checkout])').first().tap(); await m.waitForTimeout(300);
+      log('MOTION celular sacola', await m.locator('#carrinhoQtdTotal').textContent());
+    } catch (e) { log('FALHOU motion celular', e.message); }
+    await M.close();
+    log('MOTION erros', JSON.stringify(erros));
+  }
+  process.exit(0);
+
   // ---------------- LinkedIn: telas em alta resolução
   {
     const L = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'pt-BR' });
