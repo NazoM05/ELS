@@ -54,6 +54,15 @@ public class FreteService {
 		return opcaoPadrao(subtotal, uf).map(List::of).orElse(List.of());
 	}
 
+	/** true quando o checkout cota pelas transportadoras: Melhor Envio ligado, com token, CEP de origem e alguma transportadora. */
+	public boolean cotaPorTransportadora() {
+		if (!melhorEnvio.configurado()) {
+			return false;
+		}
+		FreteConfig cfg = config.obter();
+		return cfg.melhorEnvio() && cfg.cepOrigem().length() == 8 && !cfg.transportadoras().isEmpty();
+	}
+
 	/** A opção escolhida pelo código; sem código (ou código desconhecido) vale a mais barata. */
 	public static Optional<OpcaoFrete> escolher(List<OpcaoFrete> opcoes, String codigo) {
 		if (opcoes == null || opcoes.isEmpty()) {

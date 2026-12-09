@@ -1014,3 +1014,8 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   `admin/pedido/etiqueta.html`, `CodigoBarras`, CSS `.pg-etiqueta`) e as propriedades `correios.*`.
 - O CEP de origem do Melhor Envio agora é obrigatório na tela (não há mais `CORREIOS_CEP_ORIGEM` de reserva).
 - Os campos antigos de etiqueta no `Pedido` (`correiosCodigoObjeto`, `etiquetaGeradaEm`) ficaram só para não mexer no banco.
+
+## Página Frete e Entrega acompanha o Melhor Envio (2026-12-09)
+- `FreteService.cotaPorTransportadora()` (Melhor Envio ligado + token + CEP de origem + alguma transportadora) vira
+  `freteTransportadora` em `/frete-e-entrega`. Ligado: "abaixo do mínimo" diz que o frete é calculado no checkout por CEP,
+  pacote e transportadora (o valor fixo só vale se a cotação falhar). Desligado: continua o valor fixo.
