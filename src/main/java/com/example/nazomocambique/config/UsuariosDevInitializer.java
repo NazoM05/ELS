@@ -9,12 +9,12 @@ import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.UsuarioRepository;
 
 /**
- * Cria as contas de teste "admin", "separador" e "user" (senha 1234) nos perfis dev e render, sem sobrescrever
- * contas já existentes. No render o H2 é em memória e recomeça vazio a cada início, então elas são recriadas sempre.
- * O perfil prod (PostgreSQL) NÃO cria estas contas.
+ * Cria as contas de teste "admin", "separador" e "user" (senha 1234) só nos perfis dev (máquina local) e ci (GitHub
+ * Actions, que roda com SPRING_PROFILES_ACTIVE=render,ci), sem sobrescrever contas já existentes.
+ * NUNCA no Render: lá o perfil é só "render" e o primeiro admin vem de ADMIN_INICIAL_EMAIL / ADMIN_INICIAL_SENHA.
  */
 @Component
-@Profile({"dev", "render"})
+@Profile({"dev", "ci"}) // nunca em produção: o Render usa só "render"
 public class UsuariosDevInitializer implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;

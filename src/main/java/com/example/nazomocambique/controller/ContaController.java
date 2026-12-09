@@ -48,12 +48,22 @@ public class ContaController {
 		return "criar-conta";
 	}
 
+	/** Cadastros por IP: 5 por hora (freia contas em massa para testar cartões ou descobrir e-mails cadastrados). */
+	private final com.example.nazomocambique.securityconfig.LimitadorTentativas cadastrosPorIp =
+			new com.example.nazomocambique.securityconfig.LimitadorTentativas(5, java.time.Duration.ofHours(1));
+
 	@PostMapping("/criar-conta")
 	public String criarConta(@RequestParam(defaultValue = "") String nome,
 			@RequestParam(defaultValue = "") String email,
 			@RequestParam(defaultValue = "") String senha,
 			@RequestParam(defaultValue = "") String confirmarSenha, HttpServletRequest request,
 			HttpServletResponse response, Model model) {
+		if (!cadastrosPorIp.registrar(request.getRemoteAddr())) {
+			model.addAttribute("erros", Map.of("email", "Muitos cadastros seguidos a partir desta rede. Tente de novo mais tarde."));
+			model.addAttribute("nome", nome.trim());
+			model.addAttribute("email", email.trim());
+			return "criar-conta";
+		}
 
 		Map<String, String> erros = contaService.cadastrar(nome, email, senha, confirmarSenha);
 		if (!erros.isEmpty()) {

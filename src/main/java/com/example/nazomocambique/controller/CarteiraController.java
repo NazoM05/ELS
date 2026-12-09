@@ -70,6 +70,9 @@ public class CarteiraController {
 		return "carteira";
 	}
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.securityconfig.LimiteCartao limiteCartao;
+
 	@PostMapping("/carteira/cartoes")
 	public String adicionarCartao(@RequestParam(name = "cartaoNome", required = false) String cartaoNome,
 			@RequestParam(name = "cartaoNumero", required = false) String cartaoNumero,
@@ -86,6 +89,8 @@ public class CarteiraController {
 			return "redirect:/carteira#cartoes";
 		}
 		try {
+			// Freio contra teste de cartões roubados: cada tentativa de guardar conta (recusadas também)
+			if (limiteCartao != null) limiteCartao.registrar(usuario.getId(), request.getRemoteAddr());
 			cartaoService.adicionar(usuario.getId(), cartao, definirPadrao, CheckoutController.ipDoCliente(request));
 			redirect.addFlashAttribute("cartaoSucesso", "Cartão adicionado à sua carteira.");
 		} catch (CartaoSalvoException | CartaoRecusadoException e) {

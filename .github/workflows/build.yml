@@ -39,7 +39,7 @@ jobs:
 
       - name: Subir com PostgreSQL (duas vezes, para conferir que os dados ficam)
         env:
-          SPRING_PROFILES_ACTIVE: render
+          SPRING_PROFILES_ACTIVE: render,ci
           DB_URL: jdbc:postgresql://localhost:5432/els
           DB_USERNAME: els
           DB_PASSWORD: els
@@ -141,7 +141,7 @@ jobs:
 
       - name: Subir sem banco configurado (H2 em memória)
         env:
-          SPRING_PROFILES_ACTIVE: render
+          SPRING_PROFILES_ACTIVE: render,ci
         run: |
           JAR=$(ls target/*.jar | grep -v plain | head -1)
           java -jar "$JAR" > app-h2.log 2>&1 &

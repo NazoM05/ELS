@@ -29,7 +29,7 @@ jobs:
           ./mvnw -B -q -DskipTests package
       - name: Subir a loja
         env:
-          SPRING_PROFILES_ACTIVE: render
+          SPRING_PROFILES_ACTIVE: render,ci
           FISCAL_ENABLED: "true"
           FISCAL_AMBIENTE: simulado
         run: |
