@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.example.nazomocambique.service.FreteService;
 import com.example.nazomocambique.service.PedidoService;
 import com.example.nazomocambique.model.PrazoEntrega;
 import com.example.nazomocambique.service.PrazoEntregaService;
@@ -22,6 +23,7 @@ public class InstitucionalController {
 	private final PrazoEntregaService prazoEntregaService;
 
 	private final PrazoRealService prazoRealService;
+	private final FreteService freteService;
 
 	/** Linha da tabela/mapa: a estimativa do estado e, quando há entregas suficientes, a média real da loja. */
 	public record PrazoEstado(PrazoEntrega base, PrazoReal real) {
@@ -37,7 +39,9 @@ public class InstitucionalController {
 		public int entregas() { return real == null ? 0 : real.entregas(); }
 	}
 
-	public InstitucionalController(PrazoEntregaService prazoEntregaService, PrazoRealService prazoRealService) {
+	public InstitucionalController(PrazoEntregaService prazoEntregaService, PrazoRealService prazoRealService,
+			FreteService freteService) {
+		this.freteService = freteService;
 		this.prazoEntregaService = prazoEntregaService;
 		this.prazoRealService = prazoRealService;
 	}
@@ -72,6 +76,7 @@ public class InstitucionalController {
 		model.addAttribute("prazos", prazos);
 		model.addAttribute("minimoEntregas", PrazoRealService.MINIMO_ENTREGAS);
 		model.addAttribute("ufsSul", String.join(",", PedidoService.UFS_SUL));
+		model.addAttribute("freteTransportadora", freteService.cotaPorTransportadora());
 		return "institucional/frete-e-entrega";
 	}
 

@@ -126,6 +126,15 @@ class FreteMelhorEnvioTests {
 	}
 
 	@Test
+	void textoDaPaginaSabeQuandoOFreteEPorTransportadora() throws IOException {
+		assertTrue(servico(config(ligado(Set.of("correios"), "0", 0)), api(true, RESPOSTA)).cotaPorTransportadora());
+		assertFalse(servico(config(ligado(Set.of("correios"), "0", 0)), api(false, RESPOSTA)).cotaPorTransportadora());
+		assertFalse(servico(config(FreteConfig.padrao()), api(true, RESPOSTA)).cotaPorTransportadora());
+		assertFalse(servico(config(new FreteConfig(true, "sandbox", "", Set.of("correios"), BigDecimal.ZERO, 0)),
+				api(true, RESPOSTA)).cotaPorTransportadora());
+	}
+
+	@Test
 	void escolherPegaOCodigoOuAMaisBarata() throws IOException {
 		List<OpcaoFrete> o = servico(config(ligado(Set.of("correios", "jadlog"), "0", 0)), api(true, RESPOSTA))
 				.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE);
