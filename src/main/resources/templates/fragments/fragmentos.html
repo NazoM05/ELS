@@ -762,6 +762,38 @@
     </th:block>
 
     <!-- Card de produto da vitrine (grade do catálogo e carrossel Novidades) -->
+    <!-- Convite para completar o perfil (home, cliente logado com cadastro incompleto). Fecha por 7 dias. -->
+    <aside th:fragment="aviso-perfil(c)" class="aviso-perfil" id="avisoPerfil" hidden aria-label="Complete seu perfil">
+        <div class="aviso-perfil-anel" th:attr="data-percentual=${c.percentual}" aria-hidden="true">
+            <span th:text="${c.percentual} + '%'">60%</span>
+        </div>
+        <div class="aviso-perfil-texto">
+            <strong>Complete seu perfil e fique elegível</strong>
+            <span>Algumas promoções e campanhas são só para clientes com cadastro completo.
+                Falta<th:block th:text="${#lists.size(c.pendentes) > 1} ? 'm ' + ${#lists.size(c.pendentes)} + ' itens' : ' 1 item'"> 2 itens</th:block>.</span>
+        </div>
+        <a class="aviso-perfil-btn" th:href="@{/perfil}">Completar perfil</a>
+        <button type="button" class="aviso-perfil-fechar" aria-label="Fechar aviso" title="Fechar">&times;</button>
+        <script>
+            (function () {
+                var aviso = document.getElementById("avisoPerfil");
+                if (!aviso) return;
+                var CHAVE = "els-aviso-perfil-fechado";
+                var fechadoEm = 0;
+                try { fechadoEm = Number(localStorage.getItem(CHAVE)) || 0; } catch (e) {}
+                if (Date.now() - fechadoEm < 7 * 24 * 60 * 60 * 1000) return;
+                aviso.hidden = false;
+                var anel = aviso.querySelector(".aviso-perfil-anel");
+                if (anel) anel.style.setProperty("--pct", anel.getAttribute("data-percentual") || "0");
+                aviso.querySelector(".aviso-perfil-fechar").addEventListener("click", function () {
+                    try { localStorage.setItem(CHAVE, String(Date.now())); } catch (e) {}
+                    aviso.classList.add("aviso-perfil-saindo");
+                    setTimeout(function () { aviso.hidden = true; }, 260);
+                });
+            })();
+        </script>
+    </aside>
+
     <div th:fragment="card-produto(produto)" class="produto-card"
          th:with="temCostas=${produto.imagemCostas != null and !#strings.isEmpty(produto.imagemCostas)},
                   imgCard=${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : @{/img/sem-foto.svg}"

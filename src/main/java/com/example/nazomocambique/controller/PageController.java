@@ -43,8 +43,9 @@ public class PageController {
 			@RequestParam(required = false) String categoria,
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
-			@RequestParam(required = false) String pagina, Model model) {
+			@RequestParam(required = false) String pagina, Model model, java.security.Principal principal) {
 		carregarCatalogo(model, "/home", busca, categoria, genero, ordem, pagina);
+		carregarAvisoPerfil(model, principal);
 		// Carrossel "Novidades": só na primeira página da home, sem busca nem filtro
 		boolean semFiltro = (busca == null || busca.isBlank()) && (categoria == null || categoria.isBlank())
 				&& (genero == null || genero.isBlank()) && (ordem == null || ordem.isBlank());
@@ -233,6 +234,22 @@ public class PageController {
 	private com.example.nazomocambique.service.AvaliacaoService avaliacaoService;
 	@org.springframework.beans.factory.annotation.Autowired(required = false)
 	private com.example.nazomocambique.service.ContaService contaService;
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.EnderecoService enderecoService;
+
+	/** Cliente logado com perfil incompleto: a home mostra o convite para completar (promoções e campanhas). */
+	private void carregarAvisoPerfil(Model model, java.security.Principal principal) {
+		if (principal == null || contaService == null || enderecoService == null) return;
+		try {
+			contaService.buscarPorUsername(principal.getName())
+					.filter(u -> u.getRole() == null || "ROLE_USUARIO".equals(u.getRole()))
+					.map(u -> com.example.nazomocambique.model.CompletudePerfil.de(u, enderecoService.listar(u.getId()).size()))
+					.filter(c -> !c.isCompleto())
+					.ifPresent(c -> model.addAttribute("avisoPerfil", c));
+		} catch (RuntimeException e) {
+			// o aviso é só um convite: se falhar, a home abre normalmente
+		}
+	}
 
 	@GetMapping("/detalhes/{id}")
 	public String detalhes(@PathVariable Long id, Model model, java.security.Principal principal) {
