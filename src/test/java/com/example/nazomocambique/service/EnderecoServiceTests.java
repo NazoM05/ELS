@@ -72,6 +72,30 @@ class EnderecoServiceTests {
 	// ---------------------------------------------------------------- caminho feliz
 
 	@Test
+	void salvarDoCheckoutGuardaUmaVezSo() {
+		com.example.nazomocambique.model.DadosEntrega d = new com.example.nazomocambique.model.DadosEntrega();
+		d.setCep("90010-000"); d.setEndereco("Rua dos Andradas"); d.setNumero("100"); d.setComplemento("Apto 302");
+		d.setBairro("Centro"); d.setCidade("Porto Alegre"); d.setUf("RS");
+
+		assertTrue(enderecos.salvarDoCheckout(usuarioId, d));
+		assertFalse(enderecos.salvarDoCheckout(usuarioId, d)); // mesmo CEP, número e complemento: não duplica
+		assertEquals(1, enderecos.listar(usuarioId).size());
+		assertTrue(enderecos.listar(usuarioId).get(0).isPadrao()); // primeiro endereço vira o padrão
+
+		d.setNumero("200");
+		assertTrue(enderecos.salvarDoCheckout(usuarioId, d));
+		assertEquals(2, enderecos.listar(usuarioId).size());
+	}
+
+	@Test
+	void salvarDoCheckoutComDadosInvalidosNaoFalha() {
+		com.example.nazomocambique.model.DadosEntrega d = new com.example.nazomocambique.model.DadosEntrega();
+		d.setCep("123");
+		assertFalse(enderecos.salvarDoCheckout(usuarioId, d));
+		assertTrue(enderecos.listar(usuarioId).isEmpty());
+	}
+
+	@Test
 	void primeiroEnderecoJaNascePadrao_eVaiParaOUsuario() {
 		Map<String, String> erros = enderecos.salvar(usuarioId, null, poa("CASA"), false);
 

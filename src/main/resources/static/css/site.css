@@ -7243,3 +7243,8 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
     body:has(.sidebar.active) .theme-toggle,
     body:has(.sidebar.active) .adm-atalho-painel { display: none; }
 }
+
+/* Checkout: "Salvar este endereço" */
+.checkout-salvar-endereco { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font: 500 14px/1.45 var(--font-body); color: var(--ink); cursor: pointer; }
+.checkout-salvar-endereco[hidden] { display: none; }
+.checkout-salvar-endereco input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--ink); flex: 0 0 auto; }

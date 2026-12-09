@@ -94,6 +94,10 @@ public class CarteiraController {
 			// Sem número, validade nem CVV no log: só a mensagem segura
 			log.warn("Não foi possível salvar cartão da conta {}: {}", usuario.getId(), e.getMessage());
 			redirect.addFlashAttribute("cartaoErro", e.getMessage());
+		} catch (org.springframework.dao.DataIntegrityViolationException e) {
+			// Rede de segurança: gravação recusada pelo banco (cartão repetido) vira mensagem, nunca erro 500
+			log.warn("Cartão da conta {} recusado pelo banco: {}", usuario.getId(), e.getMostSpecificCause().getMessage());
+			redirect.addFlashAttribute("cartaoErro", "Este cartão já está salvo. Se ele não aparece na sua carteira, use outro cartão.");
 		}
 		return "redirect:/carteira#cartoes";
 	}

@@ -153,6 +153,12 @@
                             <p class="campo-erro" th:if="${erros.containsKey('uf')}" th:text="${erros['uf']}" role="alert"></p>
                         </div>
                     </div>
+                    <!-- Salvar no perfil: aparece quando o endereço digitado não é um dos salvos (vale para qualquer forma de pagamento) -->
+                    <label class="checkout-salvar-endereco" id="caixaSalvarEndereco">
+                        <input type="checkbox" name="salvarEndereco" value="true" id="salvarEndereco"
+                               th:checked="${param.salvarEndereco != null or enderecosSalvos == null or #lists.isEmpty(enderecosSalvos)}">
+                        <span>Salvar este endereço em <strong>Meu perfil</strong> para as próximas compras</span>
+                    </label>
                 </section>
 
                 <!-- Pagamento -->
@@ -166,7 +172,7 @@
                                 <strong th:text="${f.rotulo}">Pix</strong>
                                 <small th:switch="${f.name()}">
                                     <th:block th:case="'PIX'">Aprovação imediata</th:block>
-                                    <th:block th:case="'CARTAO'">Crédito à vista, processado pelo Asaas</th:block>
+                                    <th:block th:case="'CARTAO'" th:text="${recursos.parcelas() > 1} ? ${'Crédito em até 12x, até ' + recursos.parcelas() + 'x sem juros'} : 'Crédito em até 12x, processado pelo Asaas'">Crédito em até 12x</th:block>
                                     <th:block th:case="*">Vencimento em 3 dias corridos</th:block>
                                 </small>
                             </span>
@@ -638,9 +644,20 @@
                 });
                 // Mexeu no endereço à mão: a lista passa a mostrar "Outro endereço"
                 camposEndereco.forEach((c) => {
-                    document.getElementById(c)?.addEventListener('input', () => { seletorEndereco.value = ''; });
+                    document.getElementById(c)?.addEventListener('input', () => { seletorEndereco.value = ''; mostrarSalvar(); });
                 });
             }
+            // "Salvar este endereço" só faz sentido para um endereço que ainda não está salvo
+            function mostrarSalvar() {
+                const caixa = document.getElementById('caixaSalvarEndereco');
+                if (!caixa) return;
+                const jaSalvo = !!(seletorEndereco && seletorEndereco.value);
+                caixa.hidden = jaSalvo;
+                const marca = document.getElementById('salvarEndereco');
+                if (marca) marca.disabled = jaSalvo;
+            }
+            seletorEndereco?.addEventListener('change', mostrarSalvar);
+            mostrarSalvar();
             // CEP que já veio da conta (perfil) sem rua: busca o endereço ao abrir a página, sem sobrescrever o que já está preenchido
             if (cepCampo && cepCampo.value && !document.getElementById('endereco')?.value) {
                 consultarCep();
