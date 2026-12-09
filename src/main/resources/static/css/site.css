@@ -7063,14 +7063,15 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 .btn-comprar { min-height: 48px; }
 @media (max-width: 600px) {
     .pg-detalhes .detalhes-botoes {
-        position: sticky; bottom: 0; z-index: 30;
-        margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         background: color-mix(in srgb, var(--bg, #fff) 94%, transparent);
         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         border-top: 1px solid var(--line);
         flex-direction: row;
     }
     .pg-detalhes .detalhes-botoes .btn-comprar { flex: 1 1 0; min-width: 0; font-size: 13px !important; padding-left: 8px; padding-right: 8px; }
+    body:has(.detalhes-botoes) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
     body:has(.detalhes-botoes) .acess-fab,
     body:has(.detalhes-botoes) .theme-toggle,
     body:has(.detalhes-botoes) .adm-atalho-painel { bottom: 88px; }
