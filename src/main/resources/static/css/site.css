@@ -7110,23 +7110,7 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 /* 7. Fitts: alvos de 44 px e, no celular, botões de compra presos embaixo, no alcance do polegar */
 .detalhes-tamanhos button { min-width: 44px; min-height: 44px; }
 .btn-comprar { min-height: 48px; }
-@media (max-width: 600px) {
-    .pg-detalhes .detalhes-botoes {
-        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-        margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-        background: color-mix(in srgb, var(--bg, #fff) 94%, transparent);
-        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-        border-top: 1px solid var(--line);
-        flex-direction: row;
-    }
-    .pg-detalhes .detalhes-botoes .btn-comprar { flex: 1 1 0; min-width: 0; font-size: 13px !important; padding-left: 8px; padding-right: 8px; }
-    /* transform/filter que o reveal deixa no bloco prendem a barra fixa a ele; no fim do reveal ficam "none" */
-    .pg-detalhes .detalhes-box.reveal-scroll.reveal-visivel { transform: none; filter: none; }
-    body:has(.detalhes-botoes) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-    body:has(.detalhes-botoes) .acess-fab,
-    body:has(.detalhes-botoes) .theme-toggle,
-    body:has(.detalhes-botoes) .adm-atalho-painel { bottom: 88px; }
-}
+/* Página do produto: os botões de compra ficam no fluxo da página (sem barra flutuante no celular) */
 
 /* ============ Incentivo ao perfil completo (elegibilidade a promoções e campanhas) ============ */
 .perfil-completude {

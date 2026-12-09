@@ -566,6 +566,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-09 — Página do produto no celular: "Comprar agora" e "Adicionar ao carrinho" voltam a ficar no fluxo da página (pedido do responsável: a barra fixa no rodapé da tela foi removida, junto com o espaço reservado no fim da página e o deslocamento dos botões flutuantes).
+
 - 2026-12-09 — Botão "virar" do card (celular) sem fundo: só o símbolo, preto no modo claro e branco no escuro (`:root[data-theme="dark"] .btn-virar`), com uma sombra fina no traço para ler sobre qualquer peça; área de toque de 44 px.
 
 - 2026-12-09 — "Adicionado ✓" na página do produto: o hover de `.pg-detalhes .btn-vermelho-borda` (com !important e seletor mais forte) ganhava do estado `.motion-feito` enquanto o mouse seguia no botão, e os dois textos apareciam sobrepostos. Seletores `:root .pg-detalhes …motion-feito(:hover:not(:disabled))` fixam texto transparente e fundo vermelho, nos dois temas.
