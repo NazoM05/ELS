@@ -57,6 +57,8 @@ async function enviar(page, seletorForm) {
       log('MOTION botao', await add.getAttribute('class'), 'sacola', await p.locator('#carrinhoQtdTotal').textContent());
       await p.screenshot({ path: `${OUT}/mo-03-adicionado.png` });
       await p.waitForTimeout(1500);
+      log('MOTION url depois', p.url(), await p.title());
+      if (!p.url().includes('/detalhes/')) await p.goBack({ waitUntil: 'networkidle' });
       log('MOTION gaveta ja aberta?', await p.evaluate(() => document.querySelector('.el-cart-backdrop')?.className), 'no topo:', await p.evaluate(() => { const b = document.getElementById('btnAbrirCarrinho').getBoundingClientRect(); const e = document.elementFromPoint(b.x + b.width/2, b.y + b.height/2); return e ? e.tagName + '.' + e.className + '#' + e.id : 'nada'; }));
       await p.locator('#btnAbrirCarrinho').click({ timeout: 5000 }).catch(e => log('MOTION abrir falhou', e.message.split('\n').slice(0,6).join(' | ')));
       await p.waitForTimeout(500);
