@@ -7029,7 +7029,7 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 ::view-transition-group(produto-foto) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
 
 /* 6. Foco em etapas na página do produto: foto, título, preço e ações entram nessa ordem */
-.pg-detalhes .detalhes-info > * { animation: mo-sobe .36s var(--mo-ease) both; }
+.pg-detalhes .detalhes-info > * { animation: mo-sobe .36s var(--mo-ease) backwards; }
 .pg-detalhes .detalhes-info > :nth-child(2) { animation-delay: .04s; }
 .pg-detalhes .detalhes-info > :nth-child(3) { animation-delay: .08s; }
 .pg-detalhes .detalhes-info > :nth-child(4) { animation-delay: .12s; }
@@ -7056,7 +7056,7 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 .detalhes-mais > summary::-webkit-details-marker { display: none; }
 .detalhes-mais > summary::after { content: "+"; font-size: 22px; font-weight: 400; transition: transform .2s var(--mo-ease); }
 .detalhes-mais[open] > summary::after { transform: rotate(45deg); }
-.detalhes-mais[open] .detalhes-lista { animation: mo-sobe .24s var(--mo-ease) both; }
+.detalhes-mais[open] .detalhes-lista { animation: mo-sobe .24s var(--mo-ease) backwards; }
 
 /* 7. Fitts: alvos de 44 px e, no celular, botões de compra presos embaixo, no alcance do polegar */
 .detalhes-tamanhos button { min-width: 44px; min-height: 44px; }
