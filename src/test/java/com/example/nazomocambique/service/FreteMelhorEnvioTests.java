@@ -16,8 +16,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.example.nazomocambique.config.CorreiosProperties;
-import com.example.nazomocambique.model.Cotacao;
 import com.example.nazomocambique.model.FreteConfig;
 import com.example.nazomocambique.model.OpcaoFrete;
 import com.example.nazomocambique.model.Pacote;
@@ -29,11 +27,6 @@ class FreteMelhorEnvioTests {
 
 	@TempDir
 	Path pasta;
-
-	private final CorreiosProperties semCorreios = new CorreiosProperties(false, "", "", "", "", "90010000", null, null);
-	private final CotacaoCorreios correiosFora = (c, cep, p) -> {
-		throw new CorreiosIndisponivelException("fora");
-	};
 
 	/** Falsa API: devolve a lista pronta (ou falha). */
 	private static CotacaoMelhorEnvio api(boolean token, List<ServicoEnvio> servicos) {
@@ -61,7 +54,7 @@ class FreteMelhorEnvioTests {
 	}
 
 	private FreteService servico(FreteConfigService cfg, CotacaoMelhorEnvio api) {
-		return new FreteService(semCorreios, correiosFora, new PrazoEntregaService(), cfg, api);
+		return new FreteService(new PrazoEntregaService(), cfg, api);
 	}
 
 	private static FreteConfig ligado(Set<String> transp, String acrescimo, int dias) {
@@ -118,19 +111,26 @@ class FreteMelhorEnvioTests {
 
 	@Test
 	void semCepDeOrigemNaoCota() throws IOException {
-		CorreiosProperties semOrigem = new CorreiosProperties(false, "", "", "", "", "", null, null);
 		FreteConfigService cfg = config(new FreteConfig(true, "sandbox", "", Set.of("correios"), BigDecimal.ZERO, 0));
-		FreteService fs = new FreteService(semOrigem, correiosFora, new PrazoEntregaService(), cfg, api(true, RESPOSTA));
-		assertEquals("PADRAO", fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE).get(0).codigo());
+		assertEquals("PADRAO", servico(cfg, api(true, RESPOSTA)).cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE)
+				.get(0).codigo());
 	}
 
 	@Test
-	void codigosDoMelhorEnvioViramCodigosDosCorreiosParaAEtiqueta() {
-		assertEquals("03298", FreteService.codigoDosCorreios("ME-1"));
-		assertEquals("03220", FreteService.codigoDosCorreios("ME-2"));
-		assertEquals("ME-3", FreteService.codigoDosCorreios("ME-3"));
-		assertEquals("03298", FreteService.codigoDosCorreios("03298"));
-		assertEquals("", FreteService.codigoDosCorreios(null));
+	void entregaPadraoTemFreteGratisNoSulAcimaDoMinimo() throws IOException {
+		FreteService fs = servico(config(FreteConfig.padrao()), api(false, RESPOSTA));
+		OpcaoFrete o = fs.cotar("90010000", "RS", new BigDecimal("120.00"), PACOTE).get(0);
+		assertEquals("Entrega padrão", o.nome());
+		assertTrue(o.gratis());
+		assertTrue(fs.cotar("", "", new BigDecimal("120.00"), PACOTE).isEmpty()); // sem estado ainda: sem opção
+	}
+
+	@Test
+	void escolherPegaOCodigoOuAMaisBarata() throws IOException {
+		List<OpcaoFrete> o = servico(config(ligado(Set.of("correios", "jadlog"), "0", 0)), api(true, RESPOSTA))
+				.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE);
+		assertEquals("ME-2", FreteService.escolher(o, "ME-2").orElseThrow().codigo());
+		assertEquals("ME-3", FreteService.escolher(o, "inexistente").orElseThrow().codigo());
 	}
 
 	// ---------------------------------------------------------------- configuração

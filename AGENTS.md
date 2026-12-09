@@ -1005,3 +1005,12 @@ Status: `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE` (sem build/testes e sem tes
 - [ ] Rodar `./mvnw test` (CI) e conferir no iPhone (Safari) a altura da faixa de baixo.
 Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboard.html`, `templates/institucional/*.html`,
 `static/css/site.css` (`v=20261205-sidebar2`), `model/CatalogoPersonalizacao.java`, metas viewport dos templates.
+
+## Integração com os Correios removida (2026-12-09)
+- Nunca foi usada (exigia contrato com CNPJ). O frete agora é só **Melhor Envio** (Admin > Configurações > Frete e entrega,
+  token em `MELHOR_ENVIO_TOKEN`) ou a **Entrega padrão** da loja (frete fixo + prazo por estado + frete grátis).
+- Removidos: `CorreiosClient`, `CotacaoCorreios`, `PostagemCorreios`, `CorreiosProperties`, `CorreiosConfig`,
+  `CorreiosIndisponivelException`, `model/Cotacao`, a etiqueta de pré-postagem (`EtiquetaEnvioService`/`Controller`,
+  `admin/pedido/etiqueta.html`, `CodigoBarras`, CSS `.pg-etiqueta`) e as propriedades `correios.*`.
+- O CEP de origem do Melhor Envio agora é obrigatório na tela (não há mais `CORREIOS_CEP_ORIGEM` de reserva).
+- Os campos antigos de etiqueta no `Pedido` (`correiosCodigoObjeto`, `etiquetaGeradaEm`) ficaram só para não mexer no banco.

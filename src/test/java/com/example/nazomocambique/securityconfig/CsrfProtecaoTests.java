@@ -60,7 +60,7 @@ class CsrfProtecaoTests {
 				"/admin/configuracoes/personalizacao/restaurar", "/admin/comercial/pix", "/admin/comercial/cashback",
 				"/admin/pix", "/admin/cashback", "/admin/pedidos/EL-1/atualizar", "/admin/pedidos/EL-1/nota-fiscal",
 				"/admin/pedidos/EL-1/nota-fiscal/atualizar", "/admin/pedidos/EL-1/nota-fiscal/cancelar",
-				"/admin/usuarios/1/status", "/admin/separacao/EL-1/status", "/admin/separacao/pedido/EL-1/etiqueta");
+				"/admin/usuarios/1/status", "/admin/separacao/EL-1/status");
 		for (String caminho : caminhos) {
 			assertEquals(403, statusDoPostSemToken(caminho), "POST sem token deveria ser recusado em " + caminho);
 		}

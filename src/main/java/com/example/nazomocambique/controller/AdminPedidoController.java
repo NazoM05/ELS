@@ -35,7 +35,6 @@ import com.example.nazomocambique.model.StatusPedido;
 import com.example.nazomocambique.repository.HistoricoPedidoRepository;
 import com.example.nazomocambique.service.CodigoPedido;
 import com.example.nazomocambique.service.ContaService;
-import com.example.nazomocambique.service.EtiquetaEnvioService;
 import com.example.nazomocambique.service.FreteService;
 import com.example.nazomocambique.service.GestaoPedidoService;
 import com.example.nazomocambique.service.GestaoPedidoService.AtualizacaoPedidoException;
@@ -69,16 +68,14 @@ public class AdminPedidoController {
 	private final GestaoPedidoService gestaoPedidoService;
 	private final ContaService contaService;
 	private final HistoricoPedidoRepository historicoRepository;
-	private final EtiquetaEnvioService etiquetaService;
 	private final NotaFiscalService notaFiscalService;
 
 	public AdminPedidoController(GestaoPedidoService gestaoPedidoService, ContaService contaService,
-			HistoricoPedidoRepository historicoRepository, EtiquetaEnvioService etiquetaService,
+			HistoricoPedidoRepository historicoRepository,
 			NotaFiscalService notaFiscalService) {
 		this.gestaoPedidoService = gestaoPedidoService;
 		this.contaService = contaService;
 		this.historicoRepository = historicoRepository;
-		this.etiquetaService = etiquetaService;
 		this.notaFiscalService = notaFiscalService;
 	}
 
@@ -176,9 +173,6 @@ public class AdminPedidoController {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado."));
 		model.addAttribute("pedido", pedido);
 		model.addAttribute("whatsappUrl", montarWhatsappUrl(pedido));
-		model.addAttribute("etiquetaBloqueio", etiquetaService.motivoBloqueio(pedido));
-		String servico = EtiquetaEnvioService.codigoServico(pedido);
-		model.addAttribute("servicoCorreios", servico.isEmpty() ? pedido.getServicoFrete() : FreteService.nomeServico(servico));
 		return "admin/pedido/separacao-detalhes";
 	}
 
@@ -210,9 +204,6 @@ public class AdminPedidoController {
 				return ResponseEntity.badRequest().body(Map.of("erro", "Pedido ainda não foi pago: não pode ir para a separação."));
 			}
 			String rastreio = atual.getCodigoRastreio();
-			if (novo == StatusPedido.ENVIADO && (rastreio == null || rastreio.isBlank()) && atual.isEtiquetaGerada()) {
-				rastreio = atual.getCorreiosCodigoObjeto(); // o cliente só vê o rastreio quando o pedido sai
-			}
 			gestaoPedidoService.atualizar(codigo, novo, rastreio, "Alterado na tela de separação.",
 					responsavel(principal), principal.getName());
 			return ResponseEntity.ok(Map.of("status", novo.name()));
