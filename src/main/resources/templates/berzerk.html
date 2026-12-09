@@ -38,6 +38,7 @@
     <!-- Banner da coleção criada em Configurações > Campanhas -->
 
     <main class="container-produtos">
+        <th:block th:if="${avisoPerfil != null}"><aside th:replace="~{fragments/fragmentos :: aviso-perfil(${avisoPerfil})}"></aside></th:block>
 
         <th:block th:if="${faixaColecao != null}"><section th:replace="~{fragments/fragmentos :: faixa-colecao(${faixaColecao})}"></section></th:block>
 
