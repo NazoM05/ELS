@@ -57,16 +57,18 @@ async function enviar(page, seletorForm) {
       log('MOTION botao', await add.getAttribute('class'), 'sacola', await p.locator('#carrinhoQtdTotal').textContent());
       await p.screenshot({ path: `${OUT}/mo-03-adicionado.png` });
       await p.waitForTimeout(1500);
-      await p.locator('#btnAbrirCarrinho').click(); await p.waitForTimeout(500);
+      log('MOTION gaveta ja aberta?', await p.evaluate(() => document.querySelector('.el-cart-backdrop')?.className), 'no topo:', await p.evaluate(() => { const b = document.getElementById('btnAbrirCarrinho').getBoundingClientRect(); const e = document.elementFromPoint(b.x + b.width/2, b.y + b.height/2); return e ? e.tagName + '.' + e.className + '#' + e.id : 'nada'; }));
+      await p.locator('#btnAbrirCarrinho').click({ timeout: 5000 }).catch(e => log('MOTION abrir falhou', e.message.split('\n').slice(0,6).join(' | ')));
+      await p.waitForTimeout(500);
       log('MOTION carrinho itens', await p.locator('.el-cart-item').count());
       await p.screenshot({ path: `${OUT}/mo-04-carrinho.png` });
-      await p.locator('#btnFecharCarrinho').click(); await p.waitForTimeout(400);
-      await p.locator('#btnAmpliar').click(); await p.waitForTimeout(150);
+      await p.locator('#btnFecharCarrinho').click({ timeout: 5000 }).catch(e => log('MOTION fechar falhou', e.message.split('\n').slice(0,6).join(' | '))); await p.waitForTimeout(400);
+      await p.locator('#btnAmpliar').click({ timeout: 5000 }).catch(e => log('MOTION ampliar falhou', e.message.split('\n').slice(0,6).join(' | '))); await p.waitForTimeout(150);
       await p.screenshot({ path: `${OUT}/mo-05-zoom-abrindo.png` });
       await p.waitForTimeout(400);
       log('MOTION zoom aberto', await p.locator('#zoomModal').evaluate(m => !m.hidden));
       await p.keyboard.press('Escape');
-      await p.locator('.detalhes-mais > summary').click(); await p.waitForTimeout(300);
+      await p.locator('.detalhes-mais > summary').click({ timeout: 5000 }).catch(e => log('MOTION acordeao falhou', e.message.split('\n').slice(0,6).join(' | '))); await p.waitForTimeout(300);
       log('MOTION acordeao', await p.locator('.detalhes-mais').evaluate(d => d.open));
     } catch (e) { log('FALHOU motion desk', e.message); }
     await C.close();
