@@ -1019,3 +1019,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - `FreteService.cotaPorTransportadora()` (Melhor Envio ligado + token + CEP de origem + alguma transportadora) vira
   `freteTransportadora` em `/frete-e-entrega`. Ligado: "abaixo do mínimo" diz que o frete é calculado no checkout por CEP,
   pacote e transportadora (o valor fixo só vale se a cotação falhar). Desligado: continua o valor fixo.
+
+## Banner de campanhas com o visual "hero" (2026-12-09)
+- `banner-novidades` e `banner-colecao` (fragmentos.html) usam as classes `.hero*` (CSS no site.css, seção 4) e o
+  comportamento saiu do `<script>` inline para `static/js/hero.js` (`[data-hero]`, 6,5 s por slide = `--hero-delay`).
+- Continua tudo vindo de Admin > Configurações > Campanhas; a cor de destaque (`--pm-acento`, classe `promo-camp-*`)
+  gera o degradê do título, a pincelada, a sombra da foto e o contorno de foco.
+- Pausa com mouse, foco no teclado, aba escondida e "Reduzir animações" (`data-acess-animacoes`); slides escondidos ficam
+  com `aria-hidden` e o link fora do Tab. As regras antigas `.promo-miami*` foram removidas.
