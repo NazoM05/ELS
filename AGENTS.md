@@ -566,6 +566,8 @@ e resultado. Arquivos principais: caminhos. Responsável/agente: identificador, 
   acessibilidade, tema e "Painel admin" cobriam preço e botões. Até 760px eles ficam menores, a página ganha 68px de
   folga no fim e os três se recolhem ao rolar para baixo (voltam ao subir, no fim da página ou após 1,5 s parado;
   `acessibilidade.js`). `site.css` `v=20261206-fab1`.
+- 2026-12-09 — Hover dos cards sem vazio + botão "virar" no celular: a frente da peça não some mais no hover (as costas abrem em círculo por cima dela, .32s), então o card nunca fica vazio ao entrar/sair nem enquanto a foto das costas carrega. Em telas sem hover (celular), cards com foto das costas ganham o botão .btn-virar (canto inferior esquerdo) que alterna .mostrando-costas na .produto-media — no card-produto e nos recomendados de detalhes.html (agora dentro de .produto-media-box). JS em motion.js (v=2), funciona com "reduzir movimento".
+
 - 2026-12-09 — Motion e microinterações (pedido do responsável, 10 diretrizes de UI/UX; `🟡 IMPLEMENTADO — VALIDAÇÃO PENDENTE`):
   `static/js/motion.js` (carregado em todas as páginas; só acrescenta efeitos, nada da loja depende dele) + seção "Motion e
   microinterações" no fim do `site.css` (`v=20261209-motion`). (1) Pulso: botão de compra, ícone da sacola e contadores.
