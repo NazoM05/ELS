@@ -224,11 +224,14 @@
                     </div>
                 </div>
 
-                <h2 class="detalhes-subtitulo" th:text="${txt['pg.detalhes.subtitulo']}">O que você precisa saber sobre este produto</h2>
-                <ul class="detalhes-lista">
-                    <li th:each="n : ${ {1, 2, 3} }" th:unless="${#strings.isEmpty(txt['pg.detalhes.item' + n])}"
-                        th:text="${txt['pg.detalhes.item' + n]}">Tecido macio e confortável.</li>
-                </ul>
+                <!-- Informações extras ficam recolhidas (menos escolhas ao mesmo tempo); um toque abre -->
+                <details class="detalhes-mais">
+                    <summary class="detalhes-subtitulo" th:text="${txt['pg.detalhes.subtitulo']}">O que você precisa saber sobre este produto</summary>
+                    <ul class="detalhes-lista">
+                        <li th:each="n : ${ {1, 2, 3} }" th:unless="${#strings.isEmpty(txt['pg.detalhes.item' + n])}"
+                            th:text="${txt['pg.detalhes.item' + n]}">Tecido macio e confortável.</li>
+                    </ul>
+                </details>
             </div>
 
         </section>
