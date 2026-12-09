@@ -243,6 +243,12 @@ public class AsaasClient implements GatewayPagamento {
      * Número, validade e CVV nunca vão para o log.
      */
     @Override public Pagamento pagarComCartao(SolicitacaoCartao s) {
+        if (s.parcelamento() != null && s.parcelamento().vezes() > 1) {
+            Map<String,Object> dados = new LinkedHashMap<>();
+            dados.put("creditCard", dadosDoCartao(s));
+            dados.put("creditCardHolderInfo", titularDoCartao(s));
+            return pagarParcelado(s.cobranca(), "NAZO-" + s.cobranca().referencia(), dados, s.parcelamento(), s.ip());
+        }
         Cobranca cobranca = criarCobrancaHospedada(s.cobranca());
         String situacao = cobranca.status();
         if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
@@ -250,25 +256,9 @@ public class AsaasClient implements GatewayPagamento {
             return new Pagamento(cobranca.paymentId(), situacao, s.cobranca().referencia(), s.cobranca().valor().setScale(2, RoundingMode.HALF_UP));
         }
         try {
-            Map<String,Object> card = new LinkedHashMap<>();
-            card.put("holderName", s.cartao().nome());
-            card.put("number", s.cartao().numero());
-            card.put("expiryMonth", s.cartao().mesValidade());
-            card.put("expiryYear", s.cartao().anoValidade());
-            card.put("ccv", s.cartao().cvv());
-
-            Map<String,Object> holder = new LinkedHashMap<>();
-            holder.put("name", s.cobranca().nome() == null || s.cobranca().nome().isBlank() ? s.cartao().nome() : s.cobranca().nome().trim());
-            holder.put("email", s.titularEmail());
-            holder.put("cpfCnpj", somenteDigitos(s.titularCpf()));
-            holder.put("postalCode", somenteDigitos(s.titularCep()));
-            holder.put("addressNumber", s.titularNumero());
-            if (s.titularComplemento() != null && !s.titularComplemento().isBlank()) holder.put("addressComplement", s.titularComplemento().trim());
-            holder.put("mobilePhone", somenteDigitos(s.titularTelefone()));
-
             Map<String,Object> body = new LinkedHashMap<>();
-            body.put("creditCard", card);
-            body.put("creditCardHolderInfo", holder);
+            body.put("creditCard", dadosDoCartao(s));
+            body.put("creditCardHolderInfo", titularDoCartao(s));
             body.put("remoteIp", s.ip());
             return pagarCobrancaComCartao(cobranca.paymentId(), body, s.cobranca().referencia());
         } catch (RestClientResponseException e) {
@@ -285,6 +275,10 @@ public class AsaasClient implements GatewayPagamento {
      */
     @Override public Pagamento pagarComCartaoSalvo(SolicitacaoCartaoSalvo s) {
         String referencia = s.cobranca().referencia();
+        if (s.parcelamento() != null && s.parcelamento().vezes() > 1) {
+            return pagarParcelado(s.cobranca(), clienteDaConta(s.usuarioId()), Map.of("creditCardToken", s.token()),
+                s.parcelamento(), s.ip());
+        }
         Cobranca cobranca = criarCobranca(s.cobranca(), clienteDaConta(s.usuarioId()));
         String situacao = cobranca.status();
         if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
@@ -300,6 +294,83 @@ public class AsaasClient implements GatewayPagamento {
         } catch (RestClientException e) {
             log.warn("Falha de comunicação com Asaas ao pagar com cartão salvo o pedido {}: {}", referencia, e.getMessage());
             throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    private static Map<String,Object> dadosDoCartao(SolicitacaoCartao s) {
+        Map<String,Object> card = new LinkedHashMap<>();
+        card.put("holderName", s.cartao().nome());
+        card.put("number", s.cartao().numero());
+        card.put("expiryMonth", s.cartao().mesValidade());
+        card.put("expiryYear", s.cartao().anoValidade());
+        card.put("ccv", s.cartao().cvv());
+        return card;
+    }
+
+    private static Map<String,Object> titularDoCartao(SolicitacaoCartao s) {
+        Map<String,Object> holder = new LinkedHashMap<>();
+        holder.put("name", s.cobranca().nome() == null || s.cobranca().nome().isBlank() ? s.cartao().nome() : s.cobranca().nome().trim());
+        holder.put("email", s.titularEmail());
+        holder.put("cpfCnpj", somenteDigitos(s.titularCpf()));
+        holder.put("postalCode", somenteDigitos(s.titularCep()));
+        holder.put("addressNumber", s.titularNumero());
+        if (s.titularComplemento() != null && !s.titularComplemento().isBlank()) holder.put("addressComplement", s.titularComplemento().trim());
+        holder.put("mobilePhone", somenteDigitos(s.titularTelefone()));
+        return holder;
+    }
+
+    /**
+     * Cartão parcelado: o Asaas cria o parcelamento e cobra o cartão na mesma chamada (POST /payments com
+     * installmentCount e totalValue). Recusado, nada fica gravado no Asaas e o cliente pode tentar de novo.
+     * Se o pedido já tem cobrança paga, não cobra de novo; uma cobrança à vista pendente de uma tentativa anterior é
+     * removida para não ficar uma fatura solta em aberto.
+     */
+    private Pagamento pagarParcelado(SolicitacaoCobranca c, String customerReference, Map<String,Object> dadosCartao,
+            Parcelamento parcelamento, String ip) {
+        String referencia = c.referencia();
+        try {
+            Map<String,Object> existente = localizarCobranca(referencia);
+            if (existente != null) {
+                String situacao = text(existente.get("status"));
+                if ("CONFIRMED".equals(situacao) || "RECEIVED".equals(situacao)) {
+                    BigDecimal valor = existente.get("value") instanceof Number n ? new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_UP) : null;
+                    return new Pagamento(text(existente.get("id")), situacao, referencia, valor, text(existente.get("installment")));
+                }
+                if ("PENDING".equals(situacao) && text(existente.get("installment")).isBlank()) {
+                    excluirCobrancaSemFalhar(text(existente.get("id")), referencia);
+                }
+            }
+            String customerId = garantirCliente(customerReference, c);
+            Map<String,Object> body = new LinkedHashMap<>();
+            body.put("customer", customerId);
+            body.put("billingType", "CREDIT_CARD");
+            body.put("installmentCount", parcelamento.vezes());
+            body.put("totalValue", parcelamento.total().setScale(2, RoundingMode.HALF_UP));
+            body.put("dueDate", c.vencimento().toString());
+            body.put("description", c.descricao());
+            body.put("externalReference", referencia);
+            body.putAll(dadosCartao);
+            body.put("remoteIp", ip);
+            Map<String,Object> r = http.post().uri("/payments").headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(MAP);
+            if (r == null || text(r.get("id")).isBlank()) throw new PagamentoIndisponivelException("O Asaas não retornou o resultado do pagamento.");
+            BigDecimal valor = r.get("value") instanceof Number n ? new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_UP) : null;
+            return new Pagamento(text(r.get("id")), text(r.get("status")), text(r.get("externalReference")), valor, text(r.get("installment")));
+        } catch (RestClientResponseException e) {
+            throw erroDeCartao(e, referencia);
+        } catch (RestClientException e) {
+            log.warn("Falha de comunicação com Asaas ao pagar parcelado o pedido {}: {}", referencia, e.getMessage());
+            throw new PagamentoIndisponivelException("Não foi possível comunicar com o Asaas agora.", e);
+        }
+    }
+
+    private void excluirCobrancaSemFalhar(String paymentId, String referencia) {
+        if (paymentId == null || paymentId.isBlank()) return;
+        try {
+            http.delete().uri("/payments/{id}", paymentId).headers(h -> h.set("access_token", props.apiKey()))
+                .retrieve().toBodilessEntity();
+        } catch (RestClientException e) {
+            log.info("Não foi possível remover a cobrança pendente {} do pedido {}: {}", paymentId, referencia, e.getMessage());
         }
     }
 
@@ -442,13 +513,21 @@ public class AsaasClient implements GatewayPagamento {
                 .headers(h -> h.set("access_token", props.apiKey())).retrieve().body(MAP);
             if (r == null || text(r.get("id")).isBlank()) return Optional.empty();
             BigDecimal value = r.get("value") instanceof Number n ? new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_UP) : null;
-            return Optional.of(new Pagamento(text(r.get("id")), text(r.get("status")), text(r.get("externalReference")), value));
+            return Optional.of(new Pagamento(text(r.get("id")), text(r.get("status")), text(r.get("externalReference")), value,
+                text(r.get("installment"))));
         } catch (HttpClientErrorException.NotFound e) { return Optional.empty(); }
         catch (RestClientException e) { throw new PagamentoIndisponivelException("Falha ao consultar a cobrança no Asaas.", e); }
     }
 
     @Override public void estornar(String paymentId) {
         try {
+            // Parcela de um parcelamento no cartão: estorna o parcelamento inteiro (todas as parcelas), não só esta.
+            String parcelamento = consultar(paymentId).map(Pagamento::parcelamentoId).orElse("");
+            if (parcelamento != null && !parcelamento.isBlank()) {
+                http.post().uri("/installments/{id}/refund", parcelamento).headers(h -> h.set("access_token", props.apiKey()))
+                    .contentType(MediaType.APPLICATION_JSON).retrieve().toBodilessEntity();
+                return;
+            }
             http.post().uri("/payments/{id}/refund", paymentId).headers(h -> h.set("access_token", props.apiKey()))
                 .contentType(MediaType.APPLICATION_JSON).retrieve().toBodilessEntity();
         } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível solicitar o estorno no Asaas.", e); }

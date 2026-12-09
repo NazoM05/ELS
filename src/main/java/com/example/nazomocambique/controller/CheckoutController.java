@@ -137,7 +137,9 @@ public class CheckoutController {
 			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
 			@RequestParam(name = "cartaoSalvoId", required = false) String cartaoSalvoId,
 			@RequestParam(name = "cupom", required = false) String cupom,
+			@RequestParam(name = "parcelas", required = false) String parcelas,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
+		int vezes = lerParcelas(parcelas);
 		Usuario usuario = usuarioLogado(principal);
 		List<ItemCarrinho> itens = PedidoService.lerItens(item);
 		// Cartão: confere os campos ANTES de gravar o pedido (cartão com erro de digitação não reserva estoque à toa).
@@ -191,9 +193,9 @@ public class CheckoutController {
 					} else if (pedido.getFormaPagamento() == FormaPagamento.CARTAO) {
 						// Cartão recusado: o pedido já existe e segue aguardando; a tela do pedido mostra o motivo e o formulário.
 						if (cartaoSalvo != null) {
-							pagamentoService.pagarComCartaoSalvo(pedido.getId(), usuario.getId(), cartaoSalvo.getId(), ipDoCliente(request));
+							pagamentoService.pagarComCartaoSalvo(pedido.getId(), usuario.getId(), cartaoSalvo.getId(), ipDoCliente(request), vezes);
 						} else {
-							pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request));
+							pagamentoService.pagarComCartao(pedido.getId(), usuario.getId(), cartao, ipDoCliente(request), vezes);
 						}
 					} else if (pedido.getFormaPagamento() == FormaPagamento.BOLETO) {
 						pagamentoService.gerarCobrancaHospedada(pedido.getId(), usuario.getId());
@@ -285,6 +287,39 @@ public class CheckoutController {
 		}
 	}
 
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	private com.example.nazomocambique.service.RecursosService recursosService;
+
+	/** Vezes no cartão vindas da tela (1 quando ausente ou inválido; o serviço confere contra as opções da loja). */
+	static int lerParcelas(String parcelas) {
+		if (parcelas == null || parcelas.isBlank()) return 1;
+		try {
+			return Math.max(1, Math.min(com.example.nazomocambique.model.Recursos.PARCELAS_MAX, Integer.parseInt(parcelas.trim())));
+		} catch (NumberFormatException e) {
+			return 1;
+		}
+	}
+
+	/**
+	 * Opções de parcelas para o total que está na tela do checkout (o total muda com frete, cupom e cashback).
+	 * Só calcula a partir do valor: não lê nem grava nada do cliente.
+	 */
+	@GetMapping(value = "/checkout/parcelas", produces = "application/json")
+	@org.springframework.web.bind.annotation.ResponseBody
+	public List<Map<String, Object>> opcoesParcelas(@RequestParam(defaultValue = "0") String valor) {
+		java.math.BigDecimal v;
+		try {
+			v = new java.math.BigDecimal(valor.trim());
+		} catch (NumberFormatException e) {
+			return List.of();
+		}
+		if (v.signum() <= 0 || v.compareTo(new java.math.BigDecimal("1000000")) > 0) return List.of();
+		var recursos = recursosService == null ? com.example.nazomocambique.model.Recursos.padrao() : recursosService.obter();
+		return recursos.opcoesParcelamento(v).stream()
+				.<Map<String, Object>>map(o -> Map.of("vezes", o.vezes(), "rotulo", o.rotulo(), "comJuros", o.comJuros()))
+				.toList();
+	}
+
 	/** Paga com cartão um pedido ainda pendente (cartão recusado antes, outro cartão, ou Asaas fora do ar na confirmação). */
 	@PostMapping("/pedido/{id}/cartao")
 	public String pagarComCartao(@PathVariable Long id,
@@ -292,6 +327,7 @@ public class CheckoutController {
 			@RequestParam(name = "cartaoNumero", required = false) String cartaoNumero,
 			@RequestParam(name = "cartaoValidade", required = false) String cartaoValidade,
 			@RequestParam(name = "cartaoCvv", required = false) String cartaoCvv,
+			@RequestParam(name = "parcelas", required = false) String parcelas,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal) {
 		Usuario usuario = usuarioLogado(principal);
 		DadosCartao cartao = DadosCartao.deFormulario(cartaoNome, cartaoNumero, cartaoValidade, cartaoCvv);
@@ -301,7 +337,7 @@ public class CheckoutController {
 			return "redirect:/pedido/" + id + "?pagamento=recusado";
 		}
 		try {
-			pagamentoService.pagarComCartao(id, usuario.getId(), cartao, ipDoCliente(request));
+			pagamentoService.pagarComCartao(id, usuario.getId(), cartao, ipDoCliente(request), lerParcelas(parcelas));
 			return "redirect:/pedido/" + id;
 		} catch (CartaoRecusadoException e) {
 			redirect.addFlashAttribute("cartaoMensagem", e.getMessage());

@@ -39,5 +39,25 @@
         </div>
     </div>
 </th:block>
+<!--
+    Seletor de parcelas do cartão. Uso:
+        <th:block th:replace="~{fragments/cartao :: parcelas(${opcoes}, 'totalValor')}"></th:block>
+    opcoes = recursos.opcoesParcelamento(total). totalDe = id do elemento com o total que muda na tela (checkout);
+    vazio = total fixo (tela do pedido). Com totalDe, /js/parcelas.js pede as opções de novo ao servidor quando o
+    total muda. O servidor confere as vezes escolhidas contra a mesma regra.
+-->
+<th:block th:fragment="parcelas(opcoes, totalDe)">
+    <div class="cadastro-campo cartao-parcelas">
+        <label for="parcelas">Parcelas</label>
+        <select id="parcelas" name="parcelas" data-parcelas aria-describedby="parcelasAjuda"
+                th:attr="data-url=@{/checkout/parcelas},data-total-de=${totalDe}">
+            <option th:each="o : ${opcoes}" th:value="${o.vezes}" th:text="${o.rotulo}">1x de R$ 100,00 (à vista)</option>
+        </select>
+        <p class="campo-ajuda" id="parcelasAjuda"
+           th:text="${recursos.parcelas() > 1}
+                ? ${'Até ' + recursos.parcelas() + 'x sem juros' + (recursos.jurosMensal().signum() > 0 and recursos.parcelas() < 12 ? '; de ' + (recursos.parcelas() + 1) + 'x a 12x, juros de ' + #numbers.formatDecimal(recursos.jurosMensal(), 1, 'POINT', 2, 'COMMA') + '% ao mês' : '') + '. Parcela mínima de R$ 5,00.'}
+                : ${'Parcelamento com juros de ' + #numbers.formatDecimal(recursos.jurosMensal(), 1, 'POINT', 2, 'COMMA') + '% ao mês. Parcela mínima de R$ 5,00.'}">Até 3x sem juros.</p>
+    </div>
+</th:block>
 </body>
 </html>

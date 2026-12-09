@@ -167,6 +167,18 @@ public class Pedido {
 	@Column(length = 500)
 	private String asaasBankSlipUrl;
 
+	/**
+	 * Cartão parcelado: vezes escolhidas, total cobrado no cartão (o total do pedido mais os juros, quando houver) e
+	 * o id do parcelamento no Asaas (todas as parcelas apontam para ele). null = cartão à vista ou outra forma.
+	 */
+	private Integer parcelasCartao;
+
+	@Column(precision = 12, scale = 2)
+	private java.math.BigDecimal totalCartao;
+
+	@Column(length = 80)
+	private String asaasParcelamentoId;
+
 	/** Código "copia e cola" do Pix. */
 	@Column(length = 1024)
 	private String pixCopiaECola;
@@ -360,5 +372,22 @@ public class Pedido {
 	/** Desconto do cupom (zero quando não houve cupom). */
 	public BigDecimal getDescontoCupomOuZero() {
 		return descontoCupom == null ? BigDecimal.ZERO : descontoCupom;
+	}
+
+	public Integer getParcelasCartao() { return parcelasCartao; }
+	public void setParcelasCartao(Integer parcelasCartao) { this.parcelasCartao = parcelasCartao; }
+	public java.math.BigDecimal getTotalCartao() { return totalCartao; }
+	public void setTotalCartao(java.math.BigDecimal totalCartao) { this.totalCartao = totalCartao; }
+	public String getAsaasParcelamentoId() { return asaasParcelamentoId; }
+	public void setAsaasParcelamentoId(String asaasParcelamentoId) { this.asaasParcelamentoId = asaasParcelamentoId; }
+
+	/** Pago no cartão em mais de uma vez. */
+	public boolean isParcelado() { return parcelasCartao != null && parcelasCartao > 1; }
+
+	/** Juros cobrados no cartão (total no cartão menos o total do pedido); zero quando não houve juros. */
+	public java.math.BigDecimal getJurosCartao() {
+		if (totalCartao == null || getTotal() == null) return java.math.BigDecimal.ZERO;
+		java.math.BigDecimal j = totalCartao.subtract(getTotal());
+		return j.signum() > 0 ? j : java.math.BigDecimal.ZERO;
 	}
 }

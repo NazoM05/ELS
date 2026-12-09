@@ -32,6 +32,10 @@
                 <div class="cfg-texto"><label for="rtParcelas"><strong>Parcelamento sem juros anunciado</strong></label><span>Número de vezes mostrado nos cards ("Até 3x de R$ ...") e nos textos com <code>{parcelas}</code>. Use 1 para não anunciar parcelamento.</span></div>
                 <input type="number" id="rtParcelas" name="parcelas" class="cfg-numero" min="1" max="12" step="1" required th:value="${recursos.parcelas()}">
             </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><label for="rtJuros"><strong>Juros do parcelamento no cartão (% ao mês)</strong></label><span>Vale da parcela seguinte às sem juros até 12x (juros compostos, tabela Price). Use 0 para parcelar tudo sem juros. A parcela mínima é R$ 5,00.</span></div>
+                <input type="number" id="rtJuros" name="jurosMensal" class="cfg-numero" min="0" max="15" step="0.01" required th:value="${recursos.jurosMensal()}">
+            </div>
         </fieldset>
 
         <fieldset class="cfg-bloco">

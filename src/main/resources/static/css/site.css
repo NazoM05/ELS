@@ -4063,6 +4063,9 @@ input, select, textarea { min-width: 0; }
 .cartao-c-validade, .cartao-c-cvv { grid-column: span 1; }
 .cartao-bandeira { margin-left: 6px; color: var(--muted); font-weight: 700; text-transform: none; letter-spacing: 0; }
 .cartao-seguranca { display: block; margin-top: 12px; }
+.cartao-parcelas { margin-top: 14px; max-width: 460px; }
+.cartao-parcelas select { width: 100%; min-height: 44px; }
+.cartao-parcelas .campo-ajuda { margin-top: 6px; }
 .cartao-pedido-form { margin-top: 14px; }
 .cartao-pedido-form .btn-comprar { margin-top: 16px; }
 .cartao-campos[hidden] { display: none; }

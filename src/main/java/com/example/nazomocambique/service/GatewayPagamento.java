@@ -25,7 +25,22 @@ public interface GatewayPagamento {
 	}
 
 	/** Pagamento como o gateway informa (sempre consultado direto na API, nunca confiado do webhook). */
-	record Pagamento(String id, String status, String referencia, BigDecimal valor) {
+	record Pagamento(String id, String status, String referencia, BigDecimal valor, String parcelamentoId) {
+		/** À vista (sem parcelamento no gateway). */
+		public Pagamento(String id, String status, String referencia, BigDecimal valor) {
+			this(id, status, referencia, valor, null);
+		}
+
+		public boolean parcelado() {
+			return parcelamentoId != null && !parcelamentoId.isBlank();
+		}
+	}
+
+	/**
+	 * Cartão em mais de uma vez: quantas parcelas e o total cobrado no cartão (com juros, quando houver).
+	 * null nas solicitações = à vista, no valor da cobrança.
+	 */
+	record Parcelamento(int vezes, BigDecimal total) {
 	}
 
 	/**
@@ -35,7 +50,12 @@ public interface GatewayPagamento {
 	 */
 	record SolicitacaoCartao(SolicitacaoCobranca cobranca, com.example.nazomocambique.model.DadosCartao cartao,
 			String titularEmail, String titularCpf, String titularCep, String titularNumero,
-			String titularComplemento, String titularTelefone, String ip) {
+			String titularComplemento, String titularTelefone, String ip, Parcelamento parcelamento) {
+		public SolicitacaoCartao(SolicitacaoCobranca cobranca, com.example.nazomocambique.model.DadosCartao cartao,
+				String titularEmail, String titularCpf, String titularCep, String titularNumero,
+				String titularComplemento, String titularTelefone, String ip) {
+			this(cobranca, cartao, titularEmail, titularCpf, titularCep, titularNumero, titularComplemento, titularTelefone, ip, null);
+		}
 	}
 
 	/**
@@ -53,7 +73,11 @@ public interface GatewayPagamento {
 	}
 
 	/** Cobrança paga com um cartão já guardado na carteira (só o token, sem número nem CVV). */
-	record SolicitacaoCartaoSalvo(SolicitacaoCobranca cobranca, Long usuarioId, String token, String ip) {
+	record SolicitacaoCartaoSalvo(SolicitacaoCobranca cobranca, Long usuarioId, String token, String ip,
+			Parcelamento parcelamento) {
+		public SolicitacaoCartaoSalvo(SolicitacaoCobranca cobranca, Long usuarioId, String token, String ip) {
+			this(cobranca, usuarioId, token, ip, null);
+		}
 	}
 
 	/** @throws PagamentoIndisponivelException se o gateway recusou ou não respondeu */
@@ -94,6 +118,9 @@ public interface GatewayPagamento {
 	/** Vazio se o gateway não conhece esse pagamento. @throws PagamentoIndisponivelException se não respondeu */
 	Optional<Pagamento> consultar(String paymentId);
 
-	/** Solicita estorno integral de pagamento aprovado. Implementações sem suporte devem falhar explicitamente. */
+	/**
+	 * Solicita estorno integral de pagamento aprovado. Se o pagamento for uma parcela de um parcelamento no cartão,
+	 * estorna o parcelamento inteiro. Implementações sem suporte devem falhar explicitamente.
+	 */
 	default void estornar(String paymentId) { throw new PagamentoIndisponivelException("Estorno automático não disponível neste gateway."); }
 }
