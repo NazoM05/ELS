@@ -1741,7 +1741,9 @@ body.zoom-aberto { overflow: hidden; }
 .checkout-totais { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 .checkout-totais > div { display: flex; justify-content: space-between; gap: 12px; }
 .checkout-totais dt { font: 500 14px var(--font-body); }
-.checkout-totais dd { margin: 0; font: 700 14px var(--font-body); }
+.checkout-totais dd { margin: 0; font: 700 14px var(--font-body); white-space: nowrap; text-align: right; }
+/* O valor nunca quebra ("R$ 30,60" em duas linhas, issue #212): quem quebra é o rótulo */
+.checkout-totais dt { min-width: 0; }
 .checkout-total { padding-top: 12px; border-top: 1px solid var(--line); }
 .checkout-total dt { font: 400 22px var(--font-display); text-transform: uppercase; }
 .checkout-total dd { font: 800 22px var(--font-body); }
