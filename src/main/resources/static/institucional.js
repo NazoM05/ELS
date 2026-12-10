@@ -6,6 +6,12 @@
     if (!page || !texto) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Celular: as abas rolam para o lado; a página atual já aparece na tela
+    const abaAtual = menu && menu.querySelector('a.atual');
+    if (abaAtual && window.matchMedia('(max-width: 620px)').matches) {
+        const a = abaAtual.getBoundingClientRect(), m = menu.getBoundingClientRect();
+        menu.scrollLeft += a.left - m.left - (m.width - a.width) / 2;
+    }
     const progress = document.createElement('div');
     progress.className = 'inst-progress';
     progress.setAttribute('aria-hidden', 'true');

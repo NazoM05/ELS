@@ -1956,18 +1956,25 @@ body.zoom-aberto { overflow: hidden; }
 .login-titulo { white-space: pre-line; }
 
 .config-container { max-width: 1560px; margin: 0 auto; padding: 28px 20px 72px; }
-.config-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(320px, 440px); gap: 24px; align-items: start; }
-.config-layout.sem-previa { grid-template-columns: 230px minmax(0, 1fr); }
+.config-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(320px, 440px); gap: 24px; align-items: start; }
+.config-layout.sem-previa { grid-template-columns: 260px minmax(0, 1fr); }
+/* O menu de seções termina acima do botão "Painel admin" (fixo no canto de baixo, à esquerda), mesmo antes de rolar a página */
+@media (min-width: 761px) { body.pg-adminConfig .config-menu { max-height: calc(100vh - 270px); } }
 
-.config-menu { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 110px); overflow-y: auto; padding: 14px 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.config-menu { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 170px); overflow-y: auto; padding: 14px 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .config-menu-titulo { margin: 12px 10px 6px; color: var(--muted); font: 800 10px var(--font-body); letter-spacing: .2em; text-transform: uppercase; }
 .config-menu-titulo:first-child { margin-top: 0; }
-.config-menu a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; color: var(--ink); border-radius: 4px; font: 600 13px var(--font-body); text-decoration: none; transition: background .15s; }
+.config-menu a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--ink); border-radius: 8px; font: 600 13px var(--font-body); text-decoration: none; transition: background .15s; }
 .config-menu a:hover { background: var(--soft); }
 .config-menu a.atual { background: var(--primary-color); color: var(--primary-contrast); }
 .config-menu-titulo { margin: 12px 10px 4px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font: 800 10px var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .config-menu a.config-menu-externo { color: var(--muted); font-weight: 500; }
-.config-menu a.config-menu-externo::after { content: "↗"; font-size: 11px; }
+.config-menu a.config-menu-externo::after { content: "↗"; margin-left: auto; font-size: 11px; }
+.config-menu .adm-ico { width: 17px; height: 17px; color: var(--muted); }
+.config-menu a:hover .adm-ico { color: var(--ink); }
+.config-menu a.atual .adm-ico { color: currentColor; }
+.config-menu-nome { min-width: 0; }
+.config-menu .config-contador { margin-left: auto; }
 .config-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; font: 800 10px var(--font-body); }
 .config-menu a.atual .config-contador { background: var(--primary-contrast); color: var(--primary-color); border-color: transparent; }
 
@@ -2017,7 +2024,7 @@ body.zoom-aberto { overflow: hidden; }
 .config-previa-moldura iframe { position: absolute; top: 0; left: 0; width: 1280px; border: 0; transform-origin: 0 0; background: #fff; }
 
 @media (max-width: 1240px) {
-    .config-layout { grid-template-columns: 220px minmax(0, 1fr); }
+    .config-layout { grid-template-columns: 250px minmax(0, 1fr); }
     .config-previa { grid-column: 1 / -1; position: static; }
 }
 @media (max-width: 760px) {
@@ -2251,8 +2258,6 @@ body.zoom-aberto { overflow: hidden; }
 .config-busca:focus { outline: none; border-color: var(--ink); background: #fff; }
 .config-menu .config-busca { margin-bottom: 8px; }
 .config-menu-vazio { margin: 6px 10px; color: var(--muted); font: 500 12px var(--font-body); }
-.config-menu-mobile { display: none; }
-.config-menu-mobile select { width: 100%; min-height: 44px; margin-top: 6px; padding: 8px 10px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: 600 14px var(--font-body); }
 .config-filtro { display: flex; flex-direction: column; gap: 6px; }
 .config-contagem { align-self: flex-end; color: var(--muted); font: 600 11px var(--font-body); font-variant-numeric: tabular-nums; }
 .config-contagem.perto { color: #b42318; }
@@ -2265,9 +2270,15 @@ body.zoom-aberto { overflow: hidden; }
 .config-acoes button[disabled] { opacity: .6; cursor: wait; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) {
-    .config-menu { padding: 12px; }
-    .config-menu-mobile { display: block; }
-    .config-menu > a, .config-menu > .config-menu-titulo, .config-menu > .config-busca, .config-menu-vazio { display: none !important; }
+    /* Menu vira fileira de botões com ícone que rola para o lado (como os filtros de Meus pedidos) */
+    .config-menu { flex-direction: row; gap: 8px; margin: 0 -16px; padding: 2px 16px 6px; overflow-x: auto; background: none; border: 0; border-radius: 0; scroll-snap-type: x proximity; scrollbar-width: none; }
+    .config-menu::-webkit-scrollbar { display: none; }
+    .config-menu > a { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; scroll-snap-align: center; }
+    .config-menu > .config-menu-externo, .config-menu > .config-menu-titulo, .config-menu > .config-busca, .config-menu-vazio { display: none !important; }
+    /* A prévia em miniatura não cabe no celular: fica só o link para abrir a página em outra aba */
+    .config-previa-moldura, .config-previa > p { display: none; }
+    /* O botão "Painel admin" sobe para não cobrir a barra de salvar */
+    body:has(.config-acoes) .adm-atalho-painel { bottom: 104px; }
     .config-status { width: 100%; order: -1; }
     .config-acoes .adm-btn { flex: 1 1 100%; }
 }
@@ -4654,9 +4665,6 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .config-busca:focus {
   background: #191919;
 }
-:root[data-theme="dark"] .config-menu-mobile select {
-  background: #191919;
-}
 :root[data-theme="dark"] .config-contagem.perto {
   color: #eb8b84;
 }
@@ -6451,7 +6459,9 @@ body.admin-dashboard-page .adm-shell { display: block; }
     a.login-voltar,
     .checkout-link { display: inline-flex; align-items: center; min-height: 40px; }
     .filtro-limpar { display: inline-flex; align-items: center; min-height: 40px; }
-    .rodape a:not([aria-label]) { display: inline-flex; align-items: center; min-height: 40px; }
+    /* flex (não inline-flex): cada link do rodapé fica na sua linha; inline-flex juntava "Sobre nós" e "Frete e Entrega" */
+    .rodape a:not([aria-label]) { display: flex; align-items: center; min-height: 40px; }
+    .rodape-col .rodape-texto { display: flex; align-items: center; min-height: 40px; padding: 0; font-size: 13px; }
     /* Títulos de grupo da barra lateral eram 9px */
     .sidebar-conta-titulo, .sidebar-admin-titulo { font-size: 10.5px; }
 }
@@ -7254,3 +7264,17 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .admin-dashboard-page .adm-logout .adm-ico { margin-right: 8px; vertical-align: -4px; color: #858585; }
 .admin-dashboard-page .adm-logout button { display: flex; align-items: center; }
 .admin-dashboard-page .adm-stat-icon .adm-ico, .admin-dashboard-page .adm-short-icon .adm-ico { width: 16px; height: 16px; }
+
+/* Páginas institucionais no celular: as 5 abas em grade de 2 colunas quebravam em alturas desiguais
+   ("Política de Privacidade" em duas linhas, "Termos" sozinho). Agora são uma fileira que rola para o lado. */
+@media (max-width: 620px) {
+    .institucional-pagina .institucional-menu {
+        display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 -14px; padding: 2px 14px 6px;
+        overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    }
+    .institucional-pagina .institucional-menu::-webkit-scrollbar { display: none; }
+    .institucional-pagina .institucional-menu::before { display: none; }
+    .institucional-pagina .institucional-menu a {
+        flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; white-space: nowrap; scroll-snap-align: center;
+    }
+}
