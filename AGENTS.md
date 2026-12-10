@@ -1096,3 +1096,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - `FiltrosPainelTelaTests` ganhou Histórico e Ações; conferido no Chromium (filtros, etiquetas, período, endereço limpo,
   anel em 20%, carteira no claro, escuro e celular).
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Banner da home mais curto no celular (2026-12-10)
+
+- Até 760px o `.hero` tem altura fixa `clamp(210px, 32svh, 280px)` (antes 4:5 até 78vh), com o texto por cima da foto.
+- No celular somem o selo (`.hero__eyebrow`) e a frase (`.hero__text`); título e botão menores; foto sem zoom
+  (o recorte de foto larga ampliado deixava a imagem borrada).
+- CSS `v=20261210-banner-compacto`. Conferido no Chromium (Pixel 7, claro e escuro): banner de 268px, selos e
+  "Novidades" visíveis sem rolar.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.

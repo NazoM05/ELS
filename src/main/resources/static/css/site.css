@@ -2814,23 +2814,32 @@ input, select, textarea { min-width: 0; }
   .hero__nav { opacity: 1; transform: translateY(-50%) scale(1); }
 }
 @media (max-width: 760px) {
+  /* celular: banner curto (cabe junto com o início da vitrine) */
   .hero {
     width: calc(100% - 24px);
-    margin: 14px auto 26px;
-    aspect-ratio: 4 / 5;
+    margin: 12px auto 20px;
+    aspect-ratio: auto;
+    height: clamp(210px, 32svh, 280px);
     min-height: 0;
-    max-height: 78vh;
-    border-radius: 22px;
+    max-height: none;
+    border-radius: 20px;
   }
+  /* sem zoom: foto larga já é recortada, ampliar mais a deixa borrada */
+  .hero__slide .hero__img,
+  .hero__slide.is-active .hero__img { transform: none; transition: none; object-position: center 30%; }
   .hero__slide::before {
     background: linear-gradient(0deg, color-mix(in srgb, var(--hero-sombra) 92%, transparent) 0%, color-mix(in srgb, var(--hero-sombra) 60%, transparent) 38%, transparent 68%);
   }
   .hero__content {
     justify-content: flex-end;
-    padding: 28px 24px 64px;
-    gap: 14px;
+    padding: 18px 18px 34px;
+    gap: 10px;
   }
-  .hero__cta { min-height: 44px; }
+  .hero__eyebrow,
+  .hero__text { display: none; }
+  .hero__title { font-size: clamp(1.55rem, 7.5vw, 2.1rem); }
+  .hero__cta { min-height: 44px; margin-top: 0; padding: 10px 18px; font-size: .78rem; }
+  .hero__dots { bottom: 14px; }
   .hero__nav,
   .hero__brand { display: none; }
 }
