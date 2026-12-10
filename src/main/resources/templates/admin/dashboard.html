@@ -7,7 +7,7 @@
 <title>Painel administrativo | Estilo London Store</title>
 </head>
 <body class="admin-dashboard-page">
-<!-- Celular: mesma barra superior das demais páginas (menu + logo); o menu administrativo abre como gaveta -->
+<!-- Mesma barra superior das demais páginas (menu + logo); o menu administrativo abre como gaveta, em qualquer tela -->
 <header class="barrabranca adm-barra-mobile">
   <button class="menu-btn" type="button" id="admMenuBtn" aria-label="Abrir menu" aria-controls="admSidebar" aria-expanded="false"><span></span><span></span><span></span></button>
   <a th:replace="~{fragments/fragmentos :: logo}"></a>
@@ -22,24 +22,24 @@
     </a>
     <nav class="adm-nav" aria-label="Navegação administrativa">
       <span class="adm-nav-label">PAINEL</span>
-      <a class="active" th:href="@{/admin/dashboard}"><i>▦</i> Dashboard</a>
+      <a class="active" th:href="@{/admin/dashboard}"><svg th:replace="~{fragments/icones :: icone('painel')}"></svg> Dashboard</a>
       <span class="adm-nav-label">GESTÃO DA LOJA</span>
-      <a th:href="@{/admin/pedidos}"><i>▤</i> Pedidos <span class="adm-nav-count" th:text="${pedidosAbertos}">0</span></a>
-      <a th:href="@{/admin/separacao}"><i>▣</i> Separação de pedidos</a>
-      <a th:href="@{/admin/produto/listar}"><i>◇</i> Produtos</a>
-      <a th:href="@{/admin/usuarios}"><i>♙</i> Usuários e clientes</a>
+      <a th:href="@{/admin/pedidos}"><svg th:replace="~{fragments/icones :: icone('pedidos')}"></svg> Pedidos <span class="adm-nav-count" th:text="${pedidosAbertos}">0</span></a>
+      <a th:href="@{/admin/separacao}"><svg th:replace="~{fragments/icones :: icone('separacao')}"></svg> Separação de pedidos</a>
+      <a th:href="@{/admin/produto/listar}"><svg th:replace="~{fragments/icones :: icone('produtos')}"></svg> Produtos</a>
+      <a th:href="@{/admin/usuarios}"><svg th:replace="~{fragments/icones :: icone('usuarios')}"></svg> Usuários e clientes</a>
       <span class="adm-nav-label">FINANCEIRO E CONTROLE</span>
-      <a th:href="@{/admin/comercial}"><i>＄</i> Pix, Cashback e e-mails</a>
-      <a th:href="@{/admin/configuracoes(secao='cupons')}"><i>%</i> Cupons e parcerias</a>
-      <a th:href="@{/carteira}"><i>▣</i> Minha carteira</a>
-      <a th:href="@{/admin/historico}"><i>◷</i> Auditoria</a>
-      <a th:href="@{/admin/configuracoes}"><i>⚙</i> Configurações</a>
+      <a th:href="@{/admin/comercial}"><svg th:replace="~{fragments/icones :: icone('financeiro')}"></svg> Pix, Cashback e e-mails</a>
+      <a th:href="@{/admin/configuracoes(secao='cupons')}"><svg th:replace="~{fragments/icones :: icone('cupons')}"></svg> Cupons e parcerias</a>
+      <a th:href="@{/carteira}"><svg th:replace="~{fragments/icones :: icone('carteira')}"></svg> Minha carteira</a>
+      <a th:href="@{/admin/historico}"><svg th:replace="~{fragments/icones :: icone('auditoria')}"></svg> Auditoria</a>
+      <a th:href="@{/admin/configuracoes}"><svg th:replace="~{fragments/icones :: icone('configuracoes')}"></svg> Configurações</a>
       <span class="adm-nav-label">CONTA E LOJA</span>
-      <a th:href="@{/meus-pedidos}"><i>☷</i> Meus pedidos</a>
-      <a th:href="@{/perfil}"><i>♙</i> Meu perfil</a>
-      <a th:href="@{/home}"><i>⌂</i> Visualizar loja</a>
+      <a th:href="@{/meus-pedidos}"><svg th:replace="~{fragments/icones :: icone('meus-pedidos')}"></svg> Meus pedidos</a>
+      <a th:href="@{/perfil}"><svg th:replace="~{fragments/icones :: icone('perfil')}"></svg> Meu perfil</a>
+      <a th:href="@{/home}"><svg th:replace="~{fragments/icones :: icone('loja')}"></svg> Visualizar loja</a>
     </nav>
-    <form class="adm-logout" th:action="@{/logout}" method="post"><button type="submit"><i>⇥</i> Sair da conta</button></form>
+    <form class="adm-logout" th:action="@{/logout}" method="post"><button type="submit"><svg th:replace="~{fragments/icones :: icone('sair')}"></svg> Sair da conta</button></form>
     <div class="adm-sidebar-foot">ESTILO LONDON STORE <span>•</span> ADMIN</div>
     </div>
   </aside>
@@ -56,10 +56,10 @@
     </section>
 
     <section class="adm-stats">
-      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon">▤</span><small>Total de pedidos</small><strong th:text="${totalPedidos}">0</strong><em>Pedidos registrados</em></a>
-      <a class="adm-stat" th:href="@{/admin/usuarios}"><span class="adm-stat-icon">♙</span><small>Clientes e usuários</small><strong th:text="${totalClientes}">0</strong><em>Contas cadastradas</em></a>
-      <a class="adm-stat" th:href="@{/admin/produto/listar}"><span class="adm-stat-icon">◇</span><small>Produtos ativos</small><strong th:text="${produtosAtivos}">0</strong><em><span th:text="${totalProdutos}">0</span> produtos cadastrados</em></a>
-      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon">↗</span><small>Faturamento confirmado</small><strong class="adm-money" th:text="${#numbers.formatCurrency(faturamento)}">R$ 0,00</strong><em>Pedidos pagos, em separação, enviados ou entregues</em></a>
+      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('pedidos')}"></svg></span><small>Total de pedidos</small><strong th:text="${totalPedidos}">0</strong><em>Pedidos registrados</em></a>
+      <a class="adm-stat" th:href="@{/admin/usuarios}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('usuarios')}"></svg></span><small>Clientes e usuários</small><strong th:text="${totalClientes}">0</strong><em>Contas cadastradas</em></a>
+      <a class="adm-stat" th:href="@{/admin/produto/listar}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('produtos')}"></svg></span><small>Produtos ativos</small><strong th:text="${produtosAtivos}">0</strong><em><span th:text="${totalProdutos}">0</span> produtos cadastrados</em></a>
+      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('faturamento')}"></svg></span><small>Faturamento confirmado</small><strong class="adm-money" th:text="${#numbers.formatCurrency(faturamento)}">R$ 0,00</strong><em>Pedidos pagos, em separação, enviados ou entregues</em></a>
     </section>
 
     <section class="adm-panel adm-orders adm-tabela-larga" id="cupons" th:if="${cuponsLigados}">
@@ -133,12 +133,12 @@
 
       <article class="adm-panel adm-shortcuts">
         <div class="adm-panel-head"><div><span class="adm-eyebrow">ACESSO RÁPIDO</span><h2>Atalhos administrativos</h2></div></div>
-        <a th:href="@{/admin/separacao}"><span class="adm-short-icon">▣</span><span><b>Separação de pedidos</b><small>Organize os pedidos para envio</small></span><i>→</i></a>
-        <a th:href="@{/admin/comercial}"><span class="adm-short-icon">＄</span><span><b>Pix, Cashback e e-mails</b><small>Recebimento, benefícios e avisos de pedido</small></span><i>→</i></a>
-        <a th:href="@{/admin/configuracoes}"><span class="adm-short-icon">⚙</span><span><b>Configurações</b><small>Personalize a loja</small></span><i>→</i></a>
-        <a th:href="@{/admin/historico}"><span class="adm-short-icon">◷</span><span><b>Auditoria</b><small>Consulte alterações e atividades</small></span><i>→</i></a>
-        <a th:href="@{/admin/avaliacoes}"><span class="adm-short-icon">★</span><span><b>Avaliações</b><small th:text="${avaliacoesPendentes > 0} ? ${avaliacoesPendentes} + ' aguardando aprovação' : 'Moderar o que aparece na loja'">Moderar avaliações</small></span><i>→</i></a>
-        <a th:href="@{/admin/relatorios/pedidos.csv}"><span class="adm-short-icon">⇩</span><span><b>Exportar pedidos (CSV)</b><small>Abre no Excel ou no Planilhas</small></span><i>→</i></a>
+        <a th:href="@{/admin/separacao}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('separacao')}"></svg></span><span><b>Separação de pedidos</b><small>Organize os pedidos para envio</small></span><i>→</i></a>
+        <a th:href="@{/admin/comercial}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('financeiro')}"></svg></span><span><b>Pix, Cashback e e-mails</b><small>Recebimento, benefícios e avisos de pedido</small></span><i>→</i></a>
+        <a th:href="@{/admin/configuracoes}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('configuracoes')}"></svg></span><span><b>Configurações</b><small>Personalize a loja</small></span><i>→</i></a>
+        <a th:href="@{/admin/historico}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('auditoria')}"></svg></span><span><b>Auditoria</b><small>Consulte alterações e atividades</small></span><i>→</i></a>
+        <a th:href="@{/admin/avaliacoes}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('avaliacoes')}"></svg></span><span><b>Avaliações</b><small th:text="${avaliacoesPendentes > 0} ? ${avaliacoesPendentes} + ' aguardando aprovação' : 'Moderar o que aparece na loja'">Moderar avaliações</small></span><i>→</i></a>
+        <a th:href="@{/admin/relatorios/pedidos.csv}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('exportar')}"></svg></span><span><b>Exportar pedidos (CSV)</b><small>Abre no Excel ou no Planilhas</small></span><i>→</i></a>
       </article>
     </section>
 
@@ -150,7 +150,7 @@
   </main>
 </div>
 <script>
-  // Gaveta do menu administrativo no celular (abre pelo botão, fecha no fundo escuro, no Esc ou ao escolher um item)
+  // Gaveta do menu administrativo (abre pelo botão, fecha no fundo escuro, no Esc ou ao escolher um item)
   (function () {
     var btn = document.getElementById('admMenuBtn');
     var fundo = document.getElementById('admOverlay');
@@ -165,7 +165,6 @@
     fundo.addEventListener('click', function () { alternar(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { alternar(false); } });
     menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { alternar(false); }); });
-    window.matchMedia('(min-width: 701px)').addEventListener('change', function (m) { if (m.matches) { alternar(false); } });
   })();
 </script>
 </body>
