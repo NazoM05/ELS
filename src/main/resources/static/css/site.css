@@ -6441,7 +6441,7 @@ body.admin-dashboard-page .adm-shell { display: block; }
    Auditoria modo escuro + mobile
    ========================================================== */
 /* "Voltar para a loja" (acesso negado) herdava texto escuro da página institucional e sumia no botão escuro do tema claro */
-.institucional-pagina .acesso-negado-acoes .btn-comprar { color: var(--primary-contrast) !important; }
+.institucional-pagina .acesso-negado-acoes .btn-comprar:not(.btn-secundario):not(:hover):not(:focus-visible) { color: var(--primary-contrast) !important; }
 
 @media (max-width: 640px) {
     /* Alvos de toque maiores nos links pequenos (mínimo ~40px de altura) */
@@ -6803,11 +6803,28 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     object-fit: contain;
 }
 .institucional-pagina .pagina-erro .acesso-negado-mascote figcaption { font-size: clamp(18px, 2.4vh, 26px); }
+/* Ações: principal + secundária lado a lado, busca (404) e link do atendimento */
+.institucional-pagina .pagina-erro .acesso-negado-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.institucional-pagina .pagina-erro .acesso-negado-acoes .btn-comprar { width: auto; margin: 0; padding: 14px 24px; }
+.pagina-erro .erro-busca { display: flex; align-items: stretch; gap: 8px; max-width: 440px; margin: 14px 0 0; }
+.pagina-erro .erro-busca input {
+    flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px;
+    background: var(--bg); color: var(--ink); font: 400 14px var(--font-body);
+}
+.pagina-erro .erro-busca input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.pagina-erro .erro-busca .btn-comprar { width: auto; margin: 0; padding: 0 18px; }
+.pagina-erro .erro-busca input { margin: 0; height: auto; }
+.institucional-pagina .pagina-erro .erro-ajuda { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.pagina-erro .erro-ajuda a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
     .institucional-pagina .pagina-erro .acesso-negado { gap: 10px; }
     .institucional-pagina .pagina-erro .acesso-negado-mascote img { height: clamp(150px, 26svh, 220px); }
     .institucional-pagina .pagina-erro .acesso-negado-mascote figcaption { display: none; }
     .institucional-pagina .pagina-erro .acesso-negado-texto p:not([class]) { font-size: 14px; }
+    .institucional-pagina .pagina-erro .acesso-negado-destaque { font-size: 19px; border-left-width: 4px; padding-left: 10px; }
+    .institucional-pagina .pagina-erro .acesso-negado-acoes .btn-comprar { flex: 1 1 100%; }
+    .pagina-erro .erro-busca { max-width: none; }
+    .institucional-pagina .pagina-erro .erro-ajuda { text-align: center; }
 }
 
 /* Faixa compacta no topo das páginas de coleção (foto da campanha + nome + frase). A cor do traço vem da campanha (--pm-acento). */

@@ -46,6 +46,14 @@
     }, true);
     document.querySelectorAll('.img-frente').forEach(function (f) { if (f.complete) carregarCostas(f); });
 
+    // ---------- "Voltar" das páginas de erro: volta no histórico se veio da própria loja; senão o href (a loja) vale ----------
+    document.addEventListener('click', function (e) {
+        var v = e.target.closest && e.target.closest('.js-voltar');
+        if (!v || history.length < 2 || document.referrer.indexOf(location.origin + '/') !== 0) return;
+        e.preventDefault();
+        history.back();
+    });
+
     // ---------- Onda no ponto do toque (resposta imediata em botões principais) ----------
     var SELETOR_ONDA = '.btn-comprar, .js-add-carrinho, .el-cart-checkout-btn, .paginacao-item, .novidades-seta, .filtro-drop > summary';
     document.addEventListener('pointerdown', function (e) {
