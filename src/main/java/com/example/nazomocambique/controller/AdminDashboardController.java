@@ -1,7 +1,6 @@
 package com.example.nazomocambique.controller;
 
 import java.math.BigDecimal;
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -9,24 +8,30 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import com.example.nazomocambique.model.Pedido;
-import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.model.StatusPedido;
+import com.example.nazomocambique.repository.PedidoRepository;
+import com.example.nazomocambique.repository.ProdutoRepository;
 import com.example.nazomocambique.repository.UsuarioRepository;
-import com.example.nazomocambique.service.GestaoPedidoService;
 import com.example.nazomocambique.service.ProdutoService;
 
 @Controller
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminDashboardController {
 
-    private final GestaoPedidoService pedidosService;
+    // Pedidos que ainda não contam como venda
+    private static final List<StatusPedido> NAO_PAGOS = List.of(StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.CANCELADO);
+    private static final List<StatusPedido> EM_ABERTO = java.util.Arrays.stream(StatusPedido.values())
+            .filter(StatusPedido::isEmAberto).toList();
+
+    private final PedidoRepository pedidoRepository;
+    private final ProdutoRepository produtoRepository;
     private final ProdutoService produtoService;
     private final UsuarioRepository usuarioRepository;
 
-    public AdminDashboardController(GestaoPedidoService pedidosService, ProdutoService produtoService,
-            UsuarioRepository usuarioRepository) {
-        this.pedidosService = pedidosService;
+    public AdminDashboardController(PedidoRepository pedidoRepository, ProdutoRepository produtoRepository,
+            ProdutoService produtoService, UsuarioRepository usuarioRepository) {
+        this.pedidoRepository = pedidoRepository;
+        this.produtoRepository = produtoRepository;
         this.produtoService = produtoService;
         this.usuarioRepository = usuarioRepository;
     }
@@ -60,33 +65,15 @@ public class AdminDashboardController {
 
     @GetMapping("/admin/dashboard")
     public String dashboard(Model model) {
-        List<Pedido> pedidos = pedidosService.listarTodos();
-        var produtos = produtoService.listarTodos();
-
-        long pedidosAbertos = pedidos.stream().filter(p -> p.getStatus() != null && p.getStatus().isEmAberto()).count();
-        long pedidosPagos = pedidos.stream().filter(p -> p.getStatus() != null
-                && p.getStatus() != StatusPedido.AGUARDANDO_PAGAMENTO
-                && p.getStatus() != StatusPedido.CANCELADO).count();
-        long produtosAtivos = produtos.stream().filter(Produto::isStatus).count();
-        BigDecimal faturamento = pedidos.stream()
-                .filter(p -> p.getStatus() != null && p.getStatus() != StatusPedido.AGUARDANDO_PAGAMENTO
-                        && p.getStatus() != StatusPedido.CANCELADO)
-                .map(Pedido::getTotal).filter(v -> v != null)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        List<Pedido> recentes = pedidos.stream()
-                .sorted(Comparator.comparing(Pedido::getCriadoEm,
-                        Comparator.nullsLast(Comparator.reverseOrder())))
-                .limit(6).toList();
-
-        model.addAttribute("totalPedidos", pedidos.size());
-        model.addAttribute("pedidosAbertos", pedidosAbertos);
-        model.addAttribute("pedidosPagos", pedidosPagos);
+        // Tudo contado no banco: a tela não carrega mais o histórico inteiro de pedidos
+        model.addAttribute("totalPedidos", pedidoRepository.count());
+        model.addAttribute("pedidosAbertos", pedidoRepository.countByStatusIn(EM_ABERTO));
+        model.addAttribute("pedidosPagos", pedidoRepository.countByStatusNotIn(NAO_PAGOS));
         model.addAttribute("totalClientes", usuarioRepository.count());
-        model.addAttribute("totalProdutos", produtos.size());
-        model.addAttribute("produtosAtivos", produtosAtivos);
-        model.addAttribute("faturamento", faturamento);
-        model.addAttribute("pedidosRecentes", recentes);
+        model.addAttribute("totalProdutos", produtoRepository.count());
+        model.addAttribute("produtosAtivos", produtoRepository.countByStatusTrue());
+        model.addAttribute("faturamento", pedidoRepository.somarTotalExceto(NAO_PAGOS));
+        model.addAttribute("pedidosRecentes", pedidoRepository.findTop6ByOrderByCriadoEmDescIdDesc());
         // Cupons e parcerias: só com a chave geral ligada em Configurações
         boolean cuponsLigados = cupomService != null && cupomService.ligado();
         model.addAttribute("cuponsLigados", cuponsLigados);
@@ -98,8 +85,8 @@ public class AdminDashboardController {
             model.addAttribute("cuponsDesconto", relatorio.stream().map(r -> r.descontoConcedido()).reduce(BigDecimal.ZERO, BigDecimal::add));
         }
         // Conciliação: estornos que ainda não foram confirmados pelo Asaas (ou que falharam e exigem ação manual)
-        model.addAttribute("estornosPendentes", pedidos.stream()
-                .filter(p -> p.getEstornoStatus() != null && !"CONFIRMADO".equals(p.getEstornoStatus())).toList());
+        model.addAttribute("estornosPendentes",
+                pedidoRepository.findAllByEstornoStatusIsNotNullAndEstornoStatusNotOrderByCriadoEmDescIdDesc("CONFIRMADO"));
         model.addAttribute("avaliacoesPendentes", avaliacaoService == null ? 0L : avaliacaoService.totalPendentes());
         // Alerta de estoque: tamanhos esgotados ou quase (produtos ativos)
         var baixo = produtoService.estoqueBaixo(LIMITE_ESTOQUE_BAIXO);

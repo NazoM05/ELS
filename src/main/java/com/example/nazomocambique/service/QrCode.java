@@ -30,16 +30,6 @@ public final class QrCode {
 			throw new IllegalArgumentException("Não foi possível gerar o QR Code.", e);
 		}
 	}
-	public int getTamanho() { return matriz.getWidth(); }
-	public int getVersao() { return Math.max(1, (getTamanho() - 17) / 4); }
-	public boolean modulo(int x, int y) { return x >= 0 && y >= 0 && x < matriz.getWidth() && y < matriz.getHeight() && matriz.get(x, y); }
-	public String paraSvg(int borda) {
-		int w = matriz.getWidth(), h = matriz.getHeight();
-		int totalW = w + borda * 2, totalH = h + borda * 2;
-		StringBuilder sb = new StringBuilder("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ").append(totalW).append(' ').append(totalH).append("\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path fill=\"black\" d=\"");
-		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (matriz.get(x,y)) sb.append('M').append(x+borda).append(',').append(y+borda).append("h1v1h-1z");
-		return sb.append("\"/></svg>").toString();
-	}
 	public String paraDataUri(int borda) {
 		try {
 			int w = matriz.getWidth(), h = matriz.getHeight();

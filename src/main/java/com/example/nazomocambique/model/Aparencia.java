@@ -59,11 +59,6 @@ public class Aparencia {
 		return fundoEscuro ? "none" : "invert(1)";
 	}
 
-	/** Só faz sentido para logos em áreas coloridas (menu lateral, painel do login). */
-	public boolean isFundoPrimarioEscuro() {
-		return COR_TEXTO_CLARO.equals(getCorContraste());
-	}
-
 	/**
 	 * Bloco de CSS que sobrescreve as variáveis do tema. Só entram valores validados (hex #RRGGBB e
 	 * filtros fixos), por isso pode ser impresso sem escape no <style>.

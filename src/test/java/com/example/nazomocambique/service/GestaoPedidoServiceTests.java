@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,7 @@ import com.example.nazomocambique.model.Pedido;
 import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.model.StatusPedido;
 import com.example.nazomocambique.model.Usuario;
+import com.example.nazomocambique.repository.PedidoRepository;
 import com.example.nazomocambique.repository.ProdutoRepository;
 import com.example.nazomocambique.repository.UsuarioRepository;
 import com.example.nazomocambique.service.GestaoPedidoService.AtualizacaoPedidoException;
@@ -42,6 +44,9 @@ class GestaoPedidoServiceTests {
 
 	@Autowired
 	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private PedidoRepository pedidoRepository;
 
 	private Long produtoId;
 	private Long usuarioId;
@@ -200,5 +205,54 @@ class GestaoPedidoServiceTests {
 		assertEquals(null, criacao.getStatusAnterior());
 		assertEquals(StatusPedido.AGUARDANDO_PAGAMENTO, criacao.getStatus());
 		assertEquals(usuarioRepository.findById(usuarioId).orElseThrow().getUsername(), criacao.getUsuarioLogin());
+	}
+
+	private Pedido comStatus(Pedido p, StatusPedido status) {
+		Pedido lido = pedidoRepository.findById(p.getId()).orElseThrow();
+		lido.setStatus(status);
+		return pedidoRepository.save(lido);
+	}
+
+	@Test
+	void quadroDeSeparacaoDeixaDeForaEntreguesECancelados() {
+		Pedido aberto = vender(1);
+		Pedido entregue = comStatus(vender(1), StatusPedido.ENTREGUE);
+		Pedido cancelado = comStatus(vender(1), StatusPedido.CANCELADO);
+
+		List<String> quadro = gestao.listarParaSeparacao().stream().map(Pedido::getCodigo).toList();
+		List<String> esperado = gestao.listarTodos().stream()
+				.filter(p -> p.getStatus() != StatusPedido.ENTREGUE && p.getStatus() != StatusPedido.CANCELADO)
+				.map(Pedido::getCodigo).toList();
+
+		assertEquals(esperado, quadro, "mesma lista e mesma ordem de antes");
+		assertTrue(quadro.contains(aberto.getCodigo()));
+		assertFalse(quadro.contains(entregue.getCodigo()));
+		assertFalse(quadro.contains(cancelado.getCodigo()));
+	}
+
+	@Test
+	void numerosDoDashboardContadosNoBancoBatemComAContaEmMemoria() {
+		vender(1);
+		comStatus(vender(1), StatusPedido.PAGO);
+		comStatus(vender(2), StatusPedido.ENTREGUE);
+		comStatus(vender(1), StatusPedido.CANCELADO);
+		List<StatusPedido> naoPagos = List.of(StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.CANCELADO);
+		List<StatusPedido> emAberto = java.util.Arrays.stream(StatusPedido.values()).filter(StatusPedido::isEmAberto).toList();
+		List<Pedido> todos = gestao.listarTodos();
+
+		assertEquals(todos.size(), pedidoRepository.count());
+		assertEquals(todos.stream().filter(p -> p.getStatus().isEmAberto()).count(), pedidoRepository.countByStatusIn(emAberto));
+		assertEquals(todos.stream().filter(p -> !naoPagos.contains(p.getStatus())).count(), pedidoRepository.countByStatusNotIn(naoPagos));
+		BigDecimal faturamento = todos.stream().filter(p -> !naoPagos.contains(p.getStatus()))
+				.map(Pedido::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+		assertEquals(0, faturamento.compareTo(pedidoRepository.somarTotalExceto(naoPagos)));
+		assertEquals(todos.stream().limit(6).map(Pedido::getCodigo).toList(),
+				pedidoRepository.findTop6ByOrderByCriadoEmDescIdDesc().stream().map(Pedido::getCodigo).toList());
+	}
+
+	@Test
+	void entregaEscolhidaFicaComoPreferidaParaAProximaCompra() {
+		Pedido p = vender(1);
+		assertEquals(p.getServicoFreteCodigo(), usuarioRepository.findById(usuarioId).orElseThrow().getServicoFretePreferido());
 	}
 }

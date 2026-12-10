@@ -228,6 +228,7 @@ public class PedidoService {
 			pedido.setServicoFrete(resumo.getFreteEscolhido().nome());
 			pedido.setServicoFreteCodigo(resumo.getFreteEscolhido().codigo());
 			pedido.setPrazoFreteDias(resumo.getFreteEscolhido().prazoDias());
+			usuario.setServicoFretePreferido(resumo.getFreteEscolhido().codigo()); // vem marcada na próxima compra
 		}
 		BigDecimal totalComCupom = resumo.getTotal();
 		if (cupom != null && !cupom.isBlank()) {

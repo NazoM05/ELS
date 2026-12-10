@@ -55,11 +55,6 @@ final class EmailPedidoTemplate {
 		});
 	}
 
-	static boolean geraEmail(StatusPedido s) {
-		return s == StatusPedido.AGUARDANDO_PAGAMENTO || s == StatusPedido.PAGO || s == StatusPedido.ENVIADO
-				|| s == StatusPedido.ENTREGUE || s == StatusPedido.CANCELADO;
-	}
-
 	static Optional<MensagemEmail> montar(Pedido p, StatusPedido status, String destino, String urlBase) {
 		return montar(p, status, destino, urlBase, null);
 	}

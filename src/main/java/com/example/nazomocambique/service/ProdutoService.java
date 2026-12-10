@@ -51,13 +51,6 @@ public class ProdutoService {
 
 
 
-	public List<Produto> pesquisarPorNome(String termoPesquisa) {
-		if(termoPesquisa.isBlank()) {
-			return listarTodos();
-		} else {
-			return produtoRepository.findAllByNomeContainingIgnoreCase(termoPesquisa.trim());
-		}
-	}
 
 	/**
 	 * Catálogo da loja: termo (parte do nome), categoria e gênero, todos opcionais e combináveis.
