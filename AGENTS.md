@@ -1145,3 +1145,10 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - CSS `v=20261210-menu-admin`. Conferido no Chromium 1366×768 claro/escuro e Pixel 7: gaveta fechada ao carregar,
   abre no botão, Esc fecha, 13 ícones no menu, sem erros JS.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Gaveta Preferências sem emenda (2026-12-10)
+
+- Aba e painel formavam duas caixas (painel com borda e cantos à esquerda, sombra em cada uma), o que deixava um vão
+  visível entre elas. Agora o painel não tem borda nem canto à esquerda e a sombra é uma só (`filter: drop-shadow`
+  na `.pref-gaveta`). CSS `v=20261210-gaveta-emenda`. Conferido no Chromium claro/escuro: vão 0px, mesma altura.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
