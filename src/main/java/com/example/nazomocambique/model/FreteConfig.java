@@ -39,7 +39,7 @@ public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem
 		diasExtras = Math.max(0, diasExtras);
 	}
 
-	/** Tudo desligado: a loja segue com Correios (se houver contrato) ou com a entrega padrão, como sempre foi. */
+	/** Tudo desligado: a loja usa a entrega padrão (frete fixo por região). */
 	public static FreteConfig padrao() {
 		return new FreteConfig(false, SANDBOX, "", Set.copyOf(TRANSPORTADORAS.stream().map(Transportadora::id).toList()),
 				BigDecimal.ZERO.setScale(2), 0);
