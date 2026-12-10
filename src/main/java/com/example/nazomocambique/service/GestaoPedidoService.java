@@ -46,6 +46,13 @@ public class GestaoPedidoService {
 		return pedidos;
 	}
 
+	/** Pedidos do quadro de separação: tudo menos entregues e cancelados, mais recentes primeiro. */
+	@Transactional(readOnly = true)
+	public List<Pedido> listarParaSeparacao() {
+		return pedidoRepository.findAllByStatusNotInOrderByCriadoEmDescIdDesc(
+				List.of(StatusPedido.ENTREGUE, StatusPedido.CANCELADO));
+	}
+
 	public static Map<StatusPedido, Long> contarPorStatus(List<Pedido> pedidos) {
 		Map<StatusPedido, Long> contagem = new EnumMap<>(StatusPedido.class);
 		for (StatusPedido s : StatusPedido.values()) {

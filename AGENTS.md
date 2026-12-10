@@ -1041,6 +1041,20 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   `usuario.termos_aceitos_em` (V12, `SQL-PRODUCAO.sql`; contas antigas ficam null). O checkout mostra que confirmar o pedido aceita os termos.
 - Teste: `TermosEPrivacidadeTests`. CSS `.login-aceite-rotulo`, `.checkout-termos` (`v=20261209-termos`).
 
+## Desempenho e código morto (2026-12-10)
+- Quadro de separação (`/admin/separacao/pedidos`, consultado a cada 3 s): `GestaoPedidoService.listarParaSeparacao()` busca
+  só os pedidos fora de ENTREGUE/CANCELADO no banco, em vez de carregar o histórico inteiro e filtrar na memória.
+- `spring.jpa.properties.hibernate.default_batch_fetch_size=50`: itens, estoque por tamanho e cliente de vários registros
+  vêm numa consulta só (antes, uma consulta por pedido ou produto).
+- Dashboard: totais, abertos, pagos, faturamento, produtos ativos, 6 recentes e estornos pendentes contados no banco
+  (`PedidoRepository`, `ProdutoRepository.countByStatusTrue`). A lista `/admin/pedidos` continua carregando tudo (filtro na tela).
+- Entrega preferida: `PedidoService.finalizar` grava o código da entrega escolhida em `usuario.servicoFretePreferido`;
+  o checkout seguinte já vem com ela marcada (antes o campo nunca era gravado).
+- Removidos sem uso: `ProdutoService.pesquisarPorNome`, `Aparencia.isFundoPrimarioEscuro`, `DevolucaoService.diasDesdeEntrega`,
+  `EmailPedidoTemplate.geraEmail`, `CatalogoPersonalizacao.itemCor`, `QrCode.getTamanho/getVersao/modulo/paraSvg`,
+  `static/img.zip`, `static/img-novos.zip`, `brand/logo-el-hd.png`, `img/mascote-pare.png/.webp`, `img/tabela-tamanho-svg.svg`.
+- Testes novos em `GestaoPedidoServiceTests` (quadro, números do dashboard iguais à conta antiga, entrega preferida).
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 573 testes, 0 falhas.
 ## Limpeza das sobras da integração com os Correios (2026-12-10)
 - Complemento da entrada de 2026-12-09: saíram `model/PrePostagem`, `model/SolicitacaoPostagem`, `docs/CORREIOS.md`,
   as variáveis `CORREIOS_*` do `.env.example` e, do `Pedido`, `correiosIdPrePostagem`, `correiosCodigoObjeto`,

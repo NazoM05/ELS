@@ -34,6 +34,21 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	List<Pedido> findAllByOrderByCriadoEmDescIdDesc();
 
+	/** Quadro de separação: só as etapas pedidas, sem carregar o histórico inteiro. */
+	List<Pedido> findAllByStatusNotInOrderByCriadoEmDescIdDesc(Collection<StatusPedido> fora);
+
+	// Números do dashboard, contados no banco
+	long countByStatusIn(Collection<StatusPedido> status);
+
+	long countByStatusNotIn(Collection<StatusPedido> status);
+
+	@Query("select coalesce(sum(p.total), 0) from Pedido p where p.status not in :fora")
+	BigDecimal somarTotalExceto(@Param("fora") Collection<StatusPedido> fora);
+
+	List<Pedido> findTop6ByOrderByCriadoEmDescIdDesc();
+
+	List<Pedido> findAllByEstornoStatusIsNotNullAndEstornoStatusNotOrderByCriadoEmDescIdDesc(String estornoStatus);
+
 	/** Usos de um cupom (pedidos não cancelados). */
 	long countByCupomCodigoAndStatusNot(String cupomCodigo, StatusPedido status);
 

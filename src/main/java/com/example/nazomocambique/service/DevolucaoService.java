@@ -2,7 +2,6 @@ package com.example.nazomocambique.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -146,11 +145,5 @@ public class DevolucaoService {
 		p.registrarAlteracao(p.getStatus(), p.getStatus(), false, null, null, quem.length() > 80 ? quem.substring(0, 80) : quem,
 				null, "Solicitação de " + s.getTipoRotulo().toLowerCase() + ": " + s.getStatusRotulo().toLowerCase() + ".");
 		pedidoRepository.save(p);
-	}
-
-	/** Dias corridos desde a entrega (para a tela do admin). */
-	public static long diasDesdeEntrega(Pedido p) {
-		LocalDateTime e = entregueEm(p);
-		return e == null ? -1 : ChronoUnit.DAYS.between(e.toLocalDate(), LocalDate.now());
 	}
 }

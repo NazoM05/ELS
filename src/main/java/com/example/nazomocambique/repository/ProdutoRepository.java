@@ -19,6 +19,8 @@ import com.example.nazomocambique.model.Produto;
 
 
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
+
+	long countByStatusTrue();
 	Optional<Produto> findByNome(String nome);
 
 	List<Produto> findAllByNomeContainingIgnoreCase(String termoPesquisa);

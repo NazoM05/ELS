@@ -460,10 +460,6 @@ public final class CatalogoPersonalizacao {
 		return CAMPOS.get(chave);
 	}
 
-	public static ItemCor itemCor(String id) {
-		return CORES_POR_ID.get(id);
-	}
-
 	/** Grupos de cores para o site todo (sem os que só fazem sentido numa página) ou para uma página. */
 	public static List<GrupoCores> gruposDeCores(boolean paraPagina) {
 		Map<String, List<ItemCor>> porGrupo = new LinkedHashMap<>();

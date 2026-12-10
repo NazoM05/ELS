@@ -180,8 +180,7 @@ public class AdminPedidoController {
 	@ResponseBody
 	@PreAuthorize("hasAnyRole('ADMIN', 'SEPARADOR')")
 	public List<CartaoPedido> pedidosSeparacao() {
-		return gestaoPedidoService.listarTodos().stream()
-				.filter(p -> p.getStatus() != StatusPedido.ENTREGUE && p.getStatus() != StatusPedido.CANCELADO)
+		return gestaoPedidoService.listarParaSeparacao().stream()
 				.map(AdminPedidoController::cartao)
 				.toList();
 	}
