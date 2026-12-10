@@ -2850,24 +2850,58 @@ input, select, textarea { min-width: 0; }
 @media (hover: none) {
   .hero__nav { opacity: 1; transform: translateY(-50%) scale(1); }
 }
+/* Celular: a foto (feita em formato largo, ~600 px de altura) aparece inteira no formato dela, sem ser
+   ampliada nem cortada; o texto vai para uma faixa na cor da campanha logo abaixo, longe dos rostos.
+   Os slides ficam empilhados na mesma célula do grid: o banner tem a altura do slide mais alto. */
 @media (max-width: 760px) {
   .hero {
+    display: grid;
     width: calc(100% - 24px);
     margin: 14px auto 26px;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: auto;
     min-height: 0;
-    max-height: 78vh;
+    max-height: none;
     border-radius: 22px;
   }
+  .hero__slide {
+    position: relative;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--hero-sombra);
+  }
+  .hero__img {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: center;
+    transform: none;
+    transition: none;
+  }
+  .hero__slide.is-active .hero__img { transform: none; }
+  /* a foto se funde na faixa de texto */
   .hero__slide::before {
-    background: linear-gradient(0deg, color-mix(in srgb, var(--hero-sombra) 92%, transparent) 0%, color-mix(in srgb, var(--hero-sombra) 60%, transparent) 38%, transparent 68%);
+    inset: 0 0 auto;
+    aspect-ratio: 16 / 9;
+    z-index: 0;
+    background: linear-gradient(0deg, var(--hero-sombra) 0%, color-mix(in srgb, var(--hero-sombra) 55%, transparent) 16%, transparent 42%);
   }
+  .hero__slide::after { display: none; }
   .hero__content {
-    justify-content: flex-end;
-    padding: 28px 24px 64px;
-    gap: 14px;
+    flex: 1;
+    max-width: none;
+    height: auto;
+    justify-content: flex-start;
+    margin-top: -8px;
+    padding: 0 22px 56px;
+    gap: 12px;
   }
+  .hero__title { font-size: clamp(2.1rem, 10vw, 2.8rem); text-shadow: none; }
+  .hero__accent { filter: none; }
   .hero__cta { min-height: 44px; }
+  .hero__dots { bottom: 20px; }
   .hero__nav,
   .hero__brand { display: none; }
 }

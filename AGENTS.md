@@ -1065,3 +1065,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   `Pacote`, `ResumoCheckout`, `RegrasFrete`, `FreteConfig`, `PedidoService` e o README.
 - Os Correios continuam como transportadora cotada pelo Melhor Envio.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 570 testes, 0 falhas.
+
+## Banner da home no celular (2026-12-10)
+- No celular (até 760 px) o banner era 4:5 com a foto (larga, ~600 px de altura) cortada no meio e ampliada ~2x: ficava
+  borrada, cortava as pessoas e o texto caía sobre os rostos. Agora a foto aparece em 16:9, sem zoom (Ken Burns e granulado
+  desligados no celular), e o texto vai numa faixa na cor da campanha (`--hero-sombra`) logo abaixo.
+- Os slides ficam empilhados no mesmo grid (altura do slide mais alto); sem `filter` no título de destaque no celular.
+- Desktop sem mudança. CSS `site.css` (seção do hero) e `v=20261210-banner-celular`.
+- Conferido com prints no Pixel 7, Galaxy S9+ e tela de 360 px. Testes: `CssCentralizadoTests`,
+  `ConfiguracoesCampanhasTelaTests`, `FaixaColecaoTests`, `MelhoriasCatalogoTests` (22 testes, 0 falhas).
