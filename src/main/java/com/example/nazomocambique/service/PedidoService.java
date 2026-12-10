@@ -139,7 +139,7 @@ public class PedidoService {
 
 	/**
 	 * Confere o carrinho sem alterar nada: usado para montar a tela de finalização.
-	 * Com CEP e estado informados, o frete vem da cotação dos Correios (se configurados).
+	 * Com CEP e estado informados, o frete vem da cotação do Melhor Envio (se ligado) ou da entrega padrão.
 	 */
 	@Transactional(readOnly = true)
 	public ResumoCheckout montarResumo(List<ItemCarrinho> itens, DadosEntrega dados) {

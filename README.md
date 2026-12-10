@@ -16,7 +16,7 @@ frete calculado, área do cliente, painel administrativo e emissão de nota fisc
 - Página de produto com galeria, tamanhos, estoque por tamanho e guia de medidas.
 - Favoritos, carrinho e checkout com vários endereços salvos.
 - Pagamento por **Pix** (QR Code), **cartão de crédito** (inclusive cartões salvos de forma tokenizada) e **boleto**, via Asaas.
-- Frete pelos Correios ou por várias transportadoras via **Melhor Envio**, com frete grátis configurável.
+- Frete por várias transportadoras via **Melhor Envio** (Correios, Jadlog, Azul...), com frete grátis configurável.
 - Carteira com **cashback**, histórico de pedidos, rastreio e DANFE.
 - **Troca, desistência e defeito** solicitados direto na tela do pedido, dentro dos prazos da política da loja.
 - E-mails da loja: pedido recebido, pagamento confirmado (com DANFE simplificada), enviado, entregue e cancelado.
@@ -44,7 +44,7 @@ frete calculado, área do cliente, painel administrativo e emissão de nota fisc
 | Back-end | Java 25, Spring Boot 4 (Web MVC, Data JPA, Security, Mail), Lombok |
 | Front-end | Thymeleaf, HTML, CSS único (`static/css/site.css`), JavaScript puro |
 | Banco | H2 (desenvolvimento e testes), PostgreSQL (produção), Flyway (opcional) |
-| Integrações | Asaas (pagamentos), Correios e Melhor Envio (frete), Focus NFe (nota fiscal), SMTP (e-mails), ViaCEP |
+| Integrações | Asaas (pagamentos), Melhor Envio (frete), Focus NFe (nota fiscal), SMTP (e-mails), ViaCEP |
 | Qualidade | JUnit 5, MockMvc, GitHub Actions (testes e subida com PostgreSQL a cada PR) |
 | Hospedagem | Render (Docker) |
 
@@ -97,7 +97,7 @@ Nunca coloque tokens ou senhas no código, no Git ou em prints.
 - [`DEPLOY-RENDER.md`](DEPLOY-RENDER.md): publicação no Render.
 - [`AGENTS.md`](AGENTS.md): regras do projeto (CSS único), plano de desenvolvimento e histórico de entregas.
 - [`docs/`](docs): pagamentos ([Asaas](docs/ASAAS.md)), [nota fiscal](docs/NOTA-FISCAL.md), [banco de dados e backup](docs/BANCO-DE-DADOS.md),
-  [Correios](docs/CORREIOS.md), [pedidos](docs/PEDIDOS.md), [cashback e carteira](docs/IMPLEMENTACAO-CASHBACK-CARTEIRA.md),
+  [pedidos](docs/PEDIDOS.md), [cashback e carteira](docs/IMPLEMENTACAO-CASHBACK-CARTEIRA.md),
   [cartões salvos](docs/CARTOES-SALVOS.md), [recuperação de senha](docs/EMAIL-RECUPERACAO-SENHA.md) e outros.
 
 ---

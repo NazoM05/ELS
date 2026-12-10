@@ -22,7 +22,7 @@ public class ResumoCheckout {
 		this(linhas, subtotal, frete, faltaParaFreteGratis, List.of(), null);
 	}
 
-	/** opcoesFrete = formas de entrega cotadas (Correios ou regra da loja); freteEscolhido = a que vale no total. */
+	/** opcoesFrete = formas de entrega cotadas (Melhor Envio ou regra da loja); freteEscolhido = a que vale no total. */
 	public ResumoCheckout(List<Linha> linhas, BigDecimal subtotal, BigDecimal frete, BigDecimal faltaParaFreteGratis,
 			List<OpcaoFrete> opcoesFrete, OpcaoFrete freteEscolhido) {
 		this.linhas = linhas;
