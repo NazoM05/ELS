@@ -6667,6 +6667,33 @@ html[data-acess-fonte="120"] body { zoom: 1.2; }
 html[data-acess-fonte="130"] body { zoom: 1.3; }
 html[data-acess-fonte="140"] body { zoom: 1.4; }
 html[data-acess-fonte="150"] body { zoom: 1.5; }
+/* Com o zoom do texto, tudo dentro do body cresce junto, inclusive vh/vw: um painel fixo de 100vh fica 1,5 tela e o
+   fim dele some (issue #216). Os painéis que precisam caber na tela dividem as medidas pelo zoom (--z). */
+html[data-acess-fonte="110"] { --z: 1.1; }
+html[data-acess-fonte="120"] { --z: 1.2; }
+html[data-acess-fonte="130"] { --z: 1.3; }
+html[data-acess-fonte="140"] { --z: 1.4; }
+html[data-acess-fonte="150"] { --z: 1.5; }
+html[data-acess-fonte] .sidebar { height: calc(100dvh / var(--z)); max-width: calc(85vw / var(--z)); }
+html[data-acess-fonte] .el-cart-drawer { height: calc(100dvh / var(--z)); width: min(420px, calc(100vw / var(--z))); }
+html[data-acess-fonte] body.admin-dashboard-page .adm-sidebar { height: calc(100dvh / var(--z)); min-height: 0; width: min(300px, calc(86vw / var(--z))); }
+html[data-acess-fonte] body.admin-dashboard-page .adm-sidebar-rolagem { height: calc((100dvh - var(--barra-safari, 0px)) / var(--z)); }
+html[data-acess-fonte] .adm-dialogo { max-height: calc((100dvh - 32px) / var(--z)); max-width: calc(100vw / var(--z)); }
+html[data-acess-fonte] .acess-painel { max-height: calc((100dvh - 100px) / var(--z)); width: min(360px, calc((100vw - 32px) / var(--z))); }
+html[data-acess-fonte] .zoom-figura { max-width: min(900px, calc(92vw / var(--z))); max-height: calc(92dvh / var(--z)); }
+html[data-acess-fonte] .zoom-figura img { max-height: calc(82dvh / var(--z)); }
+html[data-acess-fonte] .config-menu,
+html[data-acess-fonte] body.pg-adminConfig .config-menu { max-height: calc((100dvh - 170px) / var(--z)); }
+@media (max-width: 900px) {
+    html[data-acess-fonte] .sidebar,
+    html[data-acess-fonte] .el-cart-drawer {
+        height: calc(100lvh / var(--z));
+        padding-bottom: calc((100lvh - 100dvh + var(--barra-safari)) / var(--z));
+    }
+}
+@media (max-width: 760px) {
+    html[data-acess-fonte] .adm-dialogo { width: calc(100vw / var(--z)); height: calc(100dvh / var(--z)); max-height: calc(100dvh / var(--z)); }
+}
 html[data-acess-animacoes] *, html[data-acess-animacoes] *::before, html[data-acess-animacoes] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html[data-acess-contraste] { --bg: #000; --tile: #000; --ink: #fff; --muted: #fff; --line: #fff; --soft: #000; --primary-color: #ffeb3b; --primary-contrast: #000; color-scheme: dark; }
 html[data-acess-contraste] body *:not(img):not(svg):not(path):not(video):not(canvas):not([class*="sombra"]):not(.acess-filtros) { background-color: #000 !important; color: #fff !important; border-color: #fff !important; text-shadow: none !important; }
