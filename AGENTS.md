@@ -1159,3 +1159,16 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   transparente), no mesmo bloco do CSS. CSS `v=20261210-scroll-menu-admin`. Conferido no Chromium: menu rola,
   `scrollbar-width: thin` e a cor aplicadas.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Painel de acessibilidade redesenhado com ícones (2026-12-10)
+
+- Cabeçalho com selo do ícone, título e subtítulo; "×" vira botão redondo com ícone; cabeçalho fica fixo ao rolar.
+- Cada seção tem ícone (olho, livro, letra, alto-falante). Cores para daltonismo em grade de cartões com nome, dica
+  e uma amostra de cores que passa pelo próprio filtro (`.acess-amostra[data-modo]`), mostrando o efeito do modo.
+- Alto contraste e Reduzir animações viram linhas com ícone e chave (reaproveita `.pref-sw`); tamanho do texto em
+  "A− 100% A+" (`output` com `aria-live`); leitura em voz alta em botão cheio com ícone; "Limpar escolhas" discreto.
+- O foco do teclado volta ao mesmo botão depois de cada escolha (o painel se redesenha); no limite (A+ em 150%)
+  vai para o outro botão do grupo.
+- CSS `v=20261210-acessibilidade`, `acessibilidade.js v=4`. Conferido no Chromium (claro, escuro, Pixel 7) e pelo
+  teclado; sem erros JS.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
