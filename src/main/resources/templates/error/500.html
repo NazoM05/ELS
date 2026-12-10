@@ -30,7 +30,11 @@
                 <p class="acesso-negado-destaque">...mas eu vou descobrir.</p>
                 <p>Algo deu errado do nosso lado, e não por culpa sua. O segurança já está investigando com a lupa na mão.</p>
                 <p>Tente de novo daqui a alguns instantes. Se o problema continuar, fale com a gente pelos canais de atendimento.</p>
-                <p class="acesso-negado-acoes"><a class="btn-comprar" th:href="@{/}">Voltar para a loja</a></p>
+                <div class="acesso-negado-acoes">
+                    <a class="btn-comprar" href="">Tentar de novo</a>
+                    <a class="btn-comprar btn-secundario" th:href="@{/}">Ir para a loja</a>
+                </div>
+                <p class="erro-ajuda" th:if="${whatsappLink != null}">Ainda com problema? <a th:href="${whatsappLink}" target="_blank" rel="noopener">Fale com o atendimento</a></p>
             </div>
             <figure class="acesso-negado-mascote">
                 <img th:src="@{/img/mascote-investigando.png(v=2)}" alt="Mascote da Estilo London Store, um buldogue de óculos escuros e camiseta preta escrita Security, olhando de perto com uma lupa, no meio de placas de direção quebradas" width="671" height="900">

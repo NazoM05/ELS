@@ -1207,3 +1207,21 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   a `.img-costas` do mesmo card passa a `loading="eager"`. Vale para a vitrine e para as recomendações em detalhes.
 - Conferido no Chromium (1366×768 e Pixel 7): as costas já estão carregadas antes do hover, sem erros JS.
   `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
+
+## Telas de erro com ações claras (2026-12-10)
+
+- 400, 401, 403, 404, 405, 413 e 500 trocaram o botão único por `div.acesso-negado-acoes` com uma ação principal e
+  uma secundária, lado a lado no computador e em largura total no celular:
+  - 404: busca (`form.erro-busca` → `/home?busca=`), mais "Voltar para a loja" e "Voltar".
+  - 500: "Tentar de novo" (`href=""` recarrega) e "Ir para a loja".
+  - 401: "Fazer login" e "Criar conta".
+  - 413: "Escolher outro arquivo" (volta ao formulário) e "Ir para a loja".
+  - 400, 403 e 405: "Voltar para a loja" e "Voltar".
+- `p.erro-ajuda` (só quando `whatsappLink` existe): "Ainda com problema? Fale com o atendimento".
+- `.js-voltar` (motion.js v=4): volta no histórico só quando a página anterior é da própria loja; senão vale o href
+  (a loja).
+- Corrigido: `.acesso-negado-acoes .btn-comprar` forçava texto claro com `!important` e o texto sumia no hover.
+- Destaque menor no celular. CSS `v=20261210-telas-erro`.
+- Conferido no Chromium (1366×768 claro e escuro, Pixel 7): "Voltar" vindo do /outlet volta ao /outlet; sem
+  histórico, vai para /; a busca leva a /home?busca=camiseta; sem erros JS.
+  `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
