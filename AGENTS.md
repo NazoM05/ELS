@@ -1247,3 +1247,19 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - `.checkout-totais dd` agora tem `white-space: nowrap`, e quem quebra é o rótulo (`dt`). CSS `v=20261210-preco-total`.
 - Conferido no Chromium com resumos de 374px e 300px: os valores ficam numa linha só, inclusive "– R$ 1.234,56".
   `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
+
+## Navegação com o texto ampliado (2026-12-10, issue #216)
+
+- "Aumentar o texto" aplica `zoom` no body, e o zoom também multiplica vh/vw e px. Com 150%, o menu lateral
+  (100vh) ficava com 1,5 tela de altura e o fim dele não era alcançável. No celular, ficava mais largo que a tela.
+- Cada nível define `--z` (1.1 a 1.5) em `html[data-acess-fonte]`. Os painéis que precisam caber na tela dividem a
+  altura e a largura por `var(--z)`:
+  - menu lateral e sacola (com a regra do Safari ≤900px);
+  - menu do painel admin, `.adm-dialogo`, `.acess-painel`, `.zoom-figura` e `.config-menu`.
+- Um painel fixo novo que usa vh/vw deve entrar nesse bloco.
+- CSS `v=20261210-fonte-grande`.
+- Conferido no Chromium com 150% (Pixel 7 e 1366×768):
+  - menu, menu do admin, sacola e painel de acessibilidade cabem na tela;
+  - o menu rola até "Sair";
+  - sem rolagem lateral e sem erros JS.
+- `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
