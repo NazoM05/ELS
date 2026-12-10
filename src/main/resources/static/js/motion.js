@@ -35,6 +35,17 @@
         b.setAttribute('aria-label', costas ? 'Ver a frente da peça' : 'Ver as costas da peça');
     });
 
+    // ---------- Costas do card: o clip-path em 0% esconde a foto e o "lazy" do navegador nunca a carregava antes do
+    // hover (atraso na 1ª passada do mouse). Quando a frente carrega, o card está perto da tela: busca as costas. ----------
+    function carregarCostas(frente) {
+        var costas = frente.parentNode && frente.parentNode.querySelector('.img-costas[loading="lazy"]');
+        if (costas) costas.loading = 'eager';
+    }
+    document.addEventListener('load', function (e) {
+        if (e.target.classList && e.target.classList.contains('img-frente')) carregarCostas(e.target);
+    }, true);
+    document.querySelectorAll('.img-frente').forEach(function (f) { if (f.complete) carregarCostas(f); });
+
     // ---------- Onda no ponto do toque (resposta imediata em botões principais) ----------
     var SELETOR_ONDA = '.btn-comprar, .js-add-carrinho, .el-cart-checkout-btn, .paginacao-item, .novidades-seta, .filtro-drop > summary';
     document.addEventListener('pointerdown', function (e) {
