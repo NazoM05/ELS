@@ -74,63 +74,98 @@
     painel.id = 'acessPainel'; painel.className = 'acess-painel'; painel.hidden = true;
     painel.setAttribute('role', 'dialog'); painel.setAttribute('aria-label', 'Acessibilidade');
 
+    var ICONES = {
+      pessoa: '<circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/><path d="M5 8.5h14v2h-5.2v3.2l2.1 6.3-1.9.6L12 15.5l-2 5.1-1.9-.6 2.1-6.3v-3.2H5z" fill="currentColor" stroke="none"/>',
+      olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+      livro: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z"/>',
+      contraste: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>',
+      pausa: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+      texto: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+      som: '<path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+      parar: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+      limpar: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+      fechar: '<path d="M18 6 6 18M6 6l12 12"/>'
+    };
+    function ico(nome) { return '<svg class="acess-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONES[nome] + '</svg>'; }
     function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (texto) { e.textContent = texto; } return e; }
-    function botao(texto, fn, pressionado) {
+    // icone: nome em ICONES; o texto continua sendo o nome acessível do botão
+    function botao(texto, fn, pressionado, icone) {
       var b = el('button', 'acess-op', texto); b.type = 'button';
+      if (icone) { b.insertAdjacentHTML('afterbegin', ico(icone)); }
       if (pressionado !== undefined) { b.setAttribute('aria-pressed', String(pressionado)); }
       b.addEventListener('click', fn); return b;
     }
 
     var cab = el('div', 'acess-cab');
-    cab.appendChild(el('strong', '', 'Acessibilidade'));
+    var tit = el('div', 'acess-tit');
+    tit.innerHTML = '<span class="acess-selo">' + ico('pessoa') + '</span><span><strong>Acessibilidade</strong><small>Ajuste a loja do seu jeito</small></span>';
+    cab.appendChild(tit);
     var fechar = botao('Fechar', function () { abrir(false); }); fechar.classList.add('acess-fechar'); fechar.setAttribute('aria-label', 'Fechar o menu de acessibilidade');
-    fechar.textContent = '×';
+    fechar.textContent = ''; fechar.insertAdjacentHTML('afterbegin', ico('fechar'));
     cab.appendChild(fechar);
     painel.appendChild(cab);
 
     function desenhar() {
       var corpo = painel.querySelector('.acess-corpo');
       if (corpo) { corpo.remove(); }
+      function rotulo(g, texto, icone) { var r = el('p', 'acess-rotulo', texto); r.insertAdjacentHTML('afterbegin', ico(icone)); g.appendChild(r); }
+      // Liga/desliga em linha inteira: ícone, nome e chave
+      function chave(texto, icone, ligado, fn) {
+        var b = botao(texto, fn, ligado, icone); b.classList.add('acess-chave');
+        b.insertAdjacentHTML('beforeend', '<span class="pref-sw" aria-hidden="true"></span>'); return b;
+      }
       corpo = el('div', 'acess-corpo');
 
       if (modos.length) {
-        var g = el('div', 'acess-grupo'); g.appendChild(el('p', 'acess-rotulo', 'Cores para daltonismo'));
-        var lista = el('div', 'acess-lista');
-        lista.appendChild(botao('Normal', function () { prefs.daltonismo = ''; mudou(); }, prefs.daltonismo === ''));
-        modos.forEach(function (m) {
-          var b = botao(NOMES[m], function () { prefs.daltonismo = m; mudou(); }, prefs.daltonismo === m);
-          b.title = DICAS[m]; lista.appendChild(b);
-        });
+        var g = el('div', 'acess-grupo'); rotulo(g, 'Cores para daltonismo', 'olho');
+        var lista = el('div', 'acess-lista acess-cores');
+        // amostra de cores passando pelo próprio filtro: mostra como a loja fica no modo
+        function cor(m, nome, dica) {
+          var b = botao(nome, function () { prefs.daltonismo = m; mudou(); }, prefs.daltonismo === m);
+          b.insertAdjacentHTML('afterbegin', '<span class="acess-amostra"' + (m ? ' data-modo="' + m + '"' : '') + ' aria-hidden="true"></span>');
+          b.insertAdjacentHTML('beforeend', '<small>' + dica + '</small>');
+          lista.appendChild(b);
+        }
+        cor('', 'Normal', 'cores originais');
+        modos.forEach(function (m) { cor(m, NOMES[m], DICAS[m]); });
         g.appendChild(lista); corpo.appendChild(g);
       }
-      var extras = el('div', 'acess-grupo'); extras.appendChild(el('p', 'acess-rotulo', 'Leitura e movimento'));
-      var le = el('div', 'acess-lista');
-      if (cfg.contraste) { le.appendChild(botao('Alto contraste', function () { prefs.contraste = !prefs.contraste; mudou(); }, prefs.contraste)); }
-      if (cfg.animacoes) { le.appendChild(botao('Reduzir animações', function () { prefs.animacoes = !prefs.animacoes; mudou(); }, prefs.animacoes)); }
+      var extras = el('div', 'acess-grupo'); rotulo(extras, 'Leitura e movimento', 'livro');
+      var le = el('div', 'acess-linhas');
+      if (cfg.contraste) { le.appendChild(chave('Alto contraste', 'contraste', prefs.contraste, function () { prefs.contraste = !prefs.contraste; mudou(); })); }
+      if (cfg.animacoes) { le.appendChild(chave('Reduzir animações', 'pausa', prefs.animacoes, function () { prefs.animacoes = !prefs.animacoes; mudou(); })); }
       if (le.children.length) { extras.appendChild(le); corpo.appendChild(extras); }
 
       if (cfg.fonte) {
-        var tf = el('div', 'acess-grupo'); tf.appendChild(el('p', 'acess-rotulo', 'Tamanho do texto: ' + prefs.fonte + '%'));
-        var par = el('div', 'acess-lista');
+        var tf = el('div', 'acess-grupo'); rotulo(tf, 'Tamanho do texto', 'texto');
+        var par = el('div', 'acess-passo');
         var menos = botao('A−', function () { prefs.fonte = Math.max(100, prefs.fonte - 10); mudou(); }); menos.setAttribute('aria-label', 'Diminuir o texto');
         var mais = botao('A+', function () { prefs.fonte = Math.min(150, prefs.fonte + 10); mudou(); }); mais.setAttribute('aria-label', 'Aumentar o texto');
         menos.disabled = prefs.fonte <= 100; mais.disabled = prefs.fonte >= 150;
-        par.appendChild(menos); par.appendChild(mais); tf.appendChild(par); corpo.appendChild(tf);
+        var valor = el('output', 'acess-valor', prefs.fonte + '%'); valor.setAttribute('aria-live', 'polite');
+        par.appendChild(menos); par.appendChild(valor); par.appendChild(mais); tf.appendChild(par); corpo.appendChild(tf);
       }
       if (cfg.audio) {
-        var ga = el('div', 'acess-grupo'); ga.appendChild(el('p', 'acess-rotulo', 'Audiodescrição'));
+        var ga = el('div', 'acess-grupo'); rotulo(ga, 'Audiodescrição', 'som');
         var falando = !!(window.speechSynthesis && window.speechSynthesis.speaking);
-        var lb = botao(falando ? 'Parar a leitura' : 'Ler esta página em voz alta', function () { falando ? parar() : ler(); });
+        var lb = botao(falando ? 'Parar a leitura' : 'Ler esta página em voz alta', function () { falando ? parar() : ler(); }, undefined, falando ? 'parar' : 'som');
+        lb.classList.add('acess-ler');
         if (!('speechSynthesis' in window)) { lb.disabled = true; ga.appendChild(lb); ga.appendChild(el('p', 'acess-nota', 'Este navegador não tem leitura em voz alta.')); }
         else { ga.appendChild(lb); ga.appendChild(el('p', 'acess-nota', 'Lê os textos e a descrição das imagens com a voz do seu aparelho.')); }
         corpo.appendChild(ga);
       }
       var rest = botao('Limpar escolhas', function () { prefs = { daltonismo: '', contraste: false, fonte: 100, animacoes: false }; parar(); mudou(); });
-      rest.classList.add('acess-limpar'); corpo.appendChild(rest);
+      rest.classList.add('acess-limpar'); rest.insertAdjacentHTML('afterbegin', ico('limpar')); corpo.appendChild(rest);
       painel.appendChild(corpo);
     }
 
-    function mudou() { guardar(); aplicar(); desenhar(); }
+    // o painel se redesenha a cada escolha: devolve o foco ao mesmo botão para quem usa teclado ou leitor de tela
+    function mudou() {
+      var ops = Array.prototype.slice.call(painel.querySelectorAll('.acess-op')), i = ops.indexOf(document.activeElement);
+      guardar(); aplicar(); desenhar();
+      var novo = painel.querySelectorAll('.acess-op')[i];
+      if (i >= 0 && novo) { (novo.disabled ? novo.parentNode.querySelector('.acess-op:not([disabled])') || painel.querySelector('.acess-fechar') : novo).focus(); }
+    }
 
     // Leitura em voz alta: texto da área principal + descrição (alt) das imagens, em pedaços curtos
     function textoDaPagina() {

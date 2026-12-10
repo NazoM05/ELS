@@ -6587,20 +6587,51 @@ body.admin-dashboard-page .adm-shell { display: block; }
    ========================================================== */
 .acess-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
 .acess-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
-.acess-painel { position: fixed; right: 16px; bottom: 16px; z-index: 1040; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 44px rgba(0, 0, 0, .35); }
+.acess-painel { position: fixed; right: 16px; bottom: 16px; z-index: 1040; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 44px rgba(0, 0, 0, .35); }
 .acess-painel[hidden] { display: none; }
-.acess-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); font: 800 14px var(--font-body); }
-.acess-corpo { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.acess-ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.acess-cab { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.acess-tit { display: flex; align-items: center; gap: 10px; }
+.acess-tit strong { display: block; font: 800 15px var(--font-body); }
+.acess-tit small { display: block; margin-top: 2px; color: var(--muted); font: 500 12px var(--font-body); }
+.acess-selo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--bg); }
+.acess-selo .acess-ico { width: 22px; height: 22px; }
+.acess-corpo { display: flex; flex-direction: column; gap: 18px; padding: 14px; }
 .acess-grupo { display: flex; flex-direction: column; gap: 8px; }
-.acess-rotulo { margin: 0; font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.acess-rotulo { display: flex; align-items: center; gap: 6px; margin: 0; font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.acess-rotulo .acess-ico { width: 15px; height: 15px; }
 .acess-lista { display: flex; flex-wrap: wrap; gap: 8px; }
-.acess-op { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 700 13px var(--font-body); cursor: pointer; }
+.acess-op { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 700 13px var(--font-body); cursor: pointer; transition: border-color .15s ease, background .15s ease; }
 .acess-op:hover:not([disabled]) { border-color: var(--ink); }
-.acess-op[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.acess-op[disabled] { opacity: .45; cursor: not-allowed; }
-.acess-fechar { min-width: 44px; padding: 0 10px; font-size: 22px; line-height: 1; }
+.acess-op[disabled] { opacity: .4; cursor: not-allowed; }
+/* Cores: grade de cartões com amostra, nome e dica */
+.acess-cores { display: grid; grid-template-columns: 1fr 1fr; }
+.acess-cores .acess-op { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; justify-content: stretch; align-content: center; column-gap: 10px; row-gap: 1px; padding: 9px 10px; text-align: left; }
+.acess-cores .acess-op small { grid-column: 2; color: var(--muted); font: 500 11px var(--font-body); }
+.acess-amostra { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12);
+  background: conic-gradient(#e53935 0 25%, #fdd835 0 50%, #43a047 0 75%, #1e88e5 0); }
+.acess-amostra[data-modo="protanopia"] { filter: url("#nazo-f-protanopia"); }
+.acess-amostra[data-modo="deuteranopia"] { filter: url("#nazo-f-deuteranopia"); }
+.acess-amostra[data-modo="tritanopia"] { filter: url("#nazo-f-tritanopia"); }
+.acess-amostra[data-modo="acromatopsia"] { filter: url("#nazo-f-acromatopsia"); }
+.acess-cores .acess-op[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--soft, #f4f4f4); }
+/* Liga/desliga em linhas */
+.acess-linhas { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.acess-chave { justify-content: flex-start; width: 100%; border: 0; border-radius: 0; font-weight: 600; }
+.acess-chave + .acess-chave { border-top: 1px solid var(--line); }
+.acess-chave:hover:not([disabled]) { background: var(--soft, #f4f4f4); }
+.acess-chave[aria-pressed="true"] .pref-sw { background: #a91524; }
+.acess-chave[aria-pressed="true"] .pref-sw::after { transform: translateX(16px); }
+/* Tamanho do texto: A− 100% A+ */
+.acess-passo { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.acess-passo .acess-op { border: 0; border-radius: 0; font-size: 15px; }
+.acess-valor { text-align: center; font: 800 15px var(--font-body); border-left: 1px solid var(--line); border-right: 1px solid var(--line); line-height: 44px; }
+.acess-ler { width: 100%; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.acess-ler:hover:not([disabled]) { filter: brightness(1.15); }
+.acess-fechar { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
 .acess-nota { margin: 0; font: 500 12px/1.4 var(--font-body); color: var(--muted); }
-.acess-limpar { align-self: flex-start; }
+.acess-limpar { align-self: center; border: 0; color: var(--muted); font-weight: 600; }
+.acess-limpar:hover:not([disabled]) { color: var(--ink); }
 
 /* modos (marcados no <html> pelo acessibilidade.js) */
 html[data-acess-daltonismo="protanopia"] { filter: url("#nazo-f-protanopia"); }
