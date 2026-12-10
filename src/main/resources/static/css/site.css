@@ -5406,12 +5406,14 @@ input, select, textarea { min-width: 0; }
   display: flex; align-items: stretch;
   font-family: var(--font-body);
   transform: translateX(200px); transition: transform .3s ease;
+  /* uma sombra só para aba + painel: duas sombras marcavam a emenda */
+  filter: drop-shadow(-4px 4px 10px rgba(0,0,0,.16));
 }
 .pref-gaveta.aberta { transform: none; }
 .pref-aba {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 6px; border: 1.5px solid #0a0a0a; border-right: 0; border-radius: 10px 0 0 10px;
-  background: #fff; color: #0a0a0a; box-shadow: -4px 4px 14px rgba(0,0,0,.18); cursor: pointer;
+  background: #fff; color: #0a0a0a; cursor: pointer;
   font: 600 12px/1 var(--font-body); letter-spacing: .02em;
 }
 .pref-aba span { writing-mode: vertical-rl; transform: rotate(180deg); }
@@ -5421,9 +5423,10 @@ input, select, textarea { min-width: 0; }
 .pref-logo { width: 18px; height: 18px; object-fit: contain; transform: rotate(-90deg); }
 .pref-aba:focus-visible, .pref-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
 .pref-painel {
-  width: 200px; margin-left: -1.5px; display: flex; flex-direction: column; justify-content: center;
-  border: 1.5px solid #0a0a0a; border-right: 0; border-radius: 10px 0 0 10px;
-  background: #fff; box-shadow: -6px 6px 20px rgba(0,0,0,.18);
+  width: 200px; display: flex; flex-direction: column; justify-content: center;
+  /* emenda com a aba: sem borda nem canto à esquerda, as duas partes formam uma peça só */
+  border: 1.5px solid #0a0a0a; border-left: 0; border-right: 0; border-radius: 0;
+  background: #fff;
   visibility: hidden; transition: visibility 0s linear .3s;
 }
 .pref-gaveta.aberta .pref-painel { visibility: visible; transition: none; }
