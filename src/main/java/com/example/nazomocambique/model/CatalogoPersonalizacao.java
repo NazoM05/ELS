@@ -127,7 +127,7 @@ public final class CatalogoPersonalizacao {
 						opc("geral.rodapeEmail", "E-mail de contato", "suporteelsonline@gmail.com"),
 						t("geral.rodapeColecoes", "Título da coluna de coleções (os nomes vêm de Campanhas e coleções)", "Coleções"),
 						t("geral.rodapeOutlet", "Link: outlet", "Outlet"),
-						opc("geral.rodapeCopyright", "Linha de direitos / CNPJ", "© 2026 Estilo London Store. CNPJ: 00.000.000/0001-00."),
+						opc("geral.rodapeCopyright", "Linha de direitos / CNPJ", "© 2026 Estilo London Store. Projeto acadêmico, sem fins comerciais."),
 						opc("geral.rodapeEndereco", "Endereço", "Rua Exemplo, 123 - Cidade/UF | CEP 00000-000")),
 				grupo("Redes sociais no rodapé (endereço começando com https://; vazio = ícone escondido)",
 						opc("geral.redeInstagram", "Instagram", ""),
