@@ -8,7 +8,7 @@ import java.math.RoundingMode;
  *
  * @param gratisSul    subtotal mínimo para frete grátis no Sul (PR, SC, RS)
  * @param gratisDemais subtotal mínimo para frete grátis nos demais estados
- * @param valorPadrao  frete fixo cobrado abaixo do mínimo quando não há cotação (Correios/Melhor Envio)
+ * @param valorPadrao  frete fixo cobrado abaixo do mínimo quando não há cotação do Melhor Envio
  */
 public record RegrasFrete(BigDecimal gratisSul, BigDecimal gratisDemais, BigDecimal valorPadrao) {
 

@@ -287,7 +287,7 @@ Status geral: `⬜ NÃO INICIADO`
 - [x] Garantir reserva/baixa/liberação de estoque de forma transacional e concorrente (trava pessimista por produto, ordem por id; teste em 2026-12-05).
 - [ ] Registrar histórico imutável de mudanças de status e responsável.
 - [ ] Revisar separação, embalagem, despacho, código de rastreio e confirmação de entrega.
-- [ ] Tratar falhas e indisponibilidade dos Correios sem perder o pedido.
+- [ ] Tratar falhas e indisponibilidade do Melhor Envio sem perder o pedido (o checkout já cai na entrega padrão).
 - [x] Implementar cancelamento/troca/devolução conforme política comercial (2026-12-05, `DevolucaoService`).
 - [x] Criar testes para estoque concorrente, pedidos simultâneos e transições inválidas (2026-12-05: `EstoqueConcorrenciaTests`, `GestaoPedidoServiceTests`).
 
@@ -1040,3 +1040,14 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Cadastro exige marcar "Li e aceito os Termos e Condições e a Política de Privacidade"; a data vai para
   `usuario.termos_aceitos_em` (V12, `SQL-PRODUCAO.sql`; contas antigas ficam null). O checkout mostra que confirmar o pedido aceita os termos.
 - Teste: `TermosEPrivacidadeTests`. CSS `.login-aceite-rotulo`, `.checkout-termos` (`v=20261209-termos`).
+
+## Limpeza das sobras da integração com os Correios (2026-12-10)
+- Complemento da entrada de 2026-12-09: saíram `model/PrePostagem`, `model/SolicitacaoPostagem`, `docs/CORREIOS.md`,
+  as variáveis `CORREIOS_*` do `.env.example` e, do `Pedido`, `correiosIdPrePostagem`, `correiosCodigoObjeto`,
+  `etiquetaGeradaEm`, `isEtiquetaGerada()` e `getEtiquetaGeradaEmFormatado()` (nenhuma tela ou serviço os usava).
+- O banco não muda: as colunas antigas continuam na tabela `pedido` e o Hibernate só passa a ignorá-las
+  (`ddl-auto=validate` em produção não reclama de coluna a mais).
+- Textos corrigidos: Configurações > Frete ("Desligado, a loja usa a entrega padrão."), comentários de `OpcaoFrete`,
+  `Pacote`, `ResumoCheckout`, `RegrasFrete`, `FreteConfig`, `PedidoService` e o README.
+- Os Correios continuam como transportadora cotada pelo Melhor Envio.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 570 testes, 0 falhas.
