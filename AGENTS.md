@@ -1239,3 +1239,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   - O login com admin funciona.
   - A página de criar conta mostra 2 olhos. Sem erros JS.
 - `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
+
+## Preço do resumo sem quebra de linha (2026-12-10, issue #212)
+
+- No resumo "Valores" do checkout e do pedido, o valor do frete quebrava em "R$" / "30,60" quando o rótulo era longo
+  ("Frete (Correios SEDEX, até 6 dias úteis)").
+- `.checkout-totais dd` agora tem `white-space: nowrap`, e quem quebra é o rótulo (`dt`). CSS `v=20261210-preco-total`.
+- Conferido no Chromium com resumos de 374px e 300px: os valores ficam numa linha só, inclusive "– R$ 1.234,56".
+  `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
