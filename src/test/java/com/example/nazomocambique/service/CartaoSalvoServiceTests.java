@@ -62,7 +62,7 @@ class CartaoSalvoServiceTests {
 				throw new CartaoRecusadoException("Cartão não aprovado (teste).");
 			}
 			String numero = s.cartao().numero();
-			return new CartaoTokenizado(tokenFixo != null ? tokenFixo : "tok_" + System.nanoTime() + "_" + tokenizacoes, s.cartao().bandeira(),
+			return new CartaoTokenizado(tokenFixo != null ? tokenFixo : "tok_" + numero, s.cartao().bandeira(),
 					numero.substring(numero.length() - 4));
 		}
 	}
@@ -207,6 +207,17 @@ class CartaoSalvoServiceTests {
 		assertEquals(1, lista.size());
 		assertEquals(segundo.getId(), lista.get(0).getId());
 		assertTrue(lista.get(0).isPadrao());
+	}
+
+	@Test
+	void cartoesDiferentesComMesmoFinalEBandeiraSaoAceitos() {
+		servico.adicionar(usuarioId, visa(), false, "200.10.10.10");
+		DadosCartao outroVisaMesmoFinal = DadosCartao.deFormulario("Cliente Cartao", "4000 0000 0006 1111", "12/99", "123");
+
+		CartaoSalvo segundo = servico.adicionar(usuarioId, outroVisaMesmoFinal, false, "200.10.10.10");
+
+		assertEquals("1111", segundo.getFinalCartao());
+		assertEquals(2, servico.listar(usuarioId).size());
 	}
 
 	@Test
