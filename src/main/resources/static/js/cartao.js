@@ -52,6 +52,18 @@
 
     cvv?.addEventListener('input', () => { cvv.value = digitos(cvv.value).slice(0, 4); });
 
+    // Revela o CVV apenas durante a digitação; o valor continua sendo enviado
+    // pelo formulário protegido e nunca é persistido na carteira.
+    const alternarCvv = document.querySelector('[data-cvv-toggle]');
+    alternarCvv?.addEventListener('click', () => {
+        if (!cvv) return;
+        const mostrar = cvv.type === 'password';
+        cvv.type = mostrar ? 'text' : 'password';
+        alternarCvv.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+        alternarCvv.setAttribute('aria-label', mostrar ? 'Ocultar código de segurança' : 'Mostrar código de segurança');
+        cvv.focus();
+    });
+
     // Aviso imediato ao sair do campo (o servidor decide de verdade ao enviar)
     const avisar = (campo, mensagem) => {
         const caixa = campo.closest('.cadastro-campo');
