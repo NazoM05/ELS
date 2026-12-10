@@ -15,6 +15,9 @@
     }
     var current = Math.max(0, slides.findIndex(function (s) { return s.classList.contains('is-active'); }));
     var timer = null;
+    // Clique/toque pode dar foco ao botão de navegação. Esse foco não deve manter
+    // o autoplay pausado depois que o ponteiro sair do banner.
+    var focoPorPonteiro = false;
 
     var dots = slides.map(function (_, i) {
       var b = document.createElement('button');
@@ -58,13 +61,24 @@
     function pausar() { hero.classList.add('is-paused'); clearTimeout(timer); }
     function retomar() { hero.classList.remove('is-paused'); restart(); }
 
-    hero.querySelector('.hero__nav--prev').addEventListener('click', function () { go(current - 1); });
-    hero.querySelector('.hero__nav--next').addEventListener('click', function () { go(current + 1); });
+    var anterior = hero.querySelector('.hero__nav--prev');
+    var proximo = hero.querySelector('.hero__nav--next');
+    if (anterior) anterior.addEventListener('click', function () { go(current - 1); });
+    if (proximo) proximo.addEventListener('click', function () { go(current + 1); });
 
+    // Registra foco provocado por mouse/toque para diferenciá-lo do foco via teclado.
+    hero.addEventListener('pointerdown', function () { focoPorPonteiro = true; });
     hero.addEventListener('mouseenter', pausar);
-    hero.addEventListener('mouseleave', function () { if (!hero.contains(document.activeElement)) retomar(); });
-    hero.addEventListener('focusin', pausar);
-    hero.addEventListener('focusout', function (e) { if (!hero.contains(e.relatedTarget)) retomar(); });
+    hero.addEventListener('mouseleave', function () {
+      if (focoPorPonteiro || !hero.contains(document.activeElement)) retomar();
+    });
+    hero.addEventListener('focusin', function () { if (!focoPorPonteiro) pausar(); });
+    hero.addEventListener('focusout', function (e) {
+      if (!hero.contains(e.relatedTarget)) {
+        focoPorPonteiro = false;
+        retomar();
+      }
+    });
 
     hero.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
