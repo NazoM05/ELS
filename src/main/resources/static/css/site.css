@@ -4200,6 +4200,12 @@ input, select, textarea { min-width: 0; }
 .cartao-c-nome { grid-column: span 2; }
 .cartao-c-validade, .cartao-c-cvv { grid-column: span 1; }
 .cartao-bandeira { margin-left: 6px; color: var(--muted); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.cartao-cvv-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+.cartao-cvv-wrap input { width: 100%; padding-right: 46px !important; }
+.cartao-cvv-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 5px; color: var(--muted); background: transparent; cursor: pointer; }
+.cartao-cvv-toggle:hover, .cartao-cvv-toggle:focus-visible { color: var(--ink); background: var(--surface-2, rgba(127,127,127,.12)); }
+.cartao-cvv-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.cartao-cvv-olho { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cartao-seguranca { display: block; margin-top: 12px; }
 .cartao-parcelas { margin-top: 14px; max-width: 460px; }
 .cartao-parcelas select { width: 100%; min-height: 44px; }
