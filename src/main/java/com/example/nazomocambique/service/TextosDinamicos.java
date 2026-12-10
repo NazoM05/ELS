@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import com.example.nazomocambique.model.Campanha;
 import com.example.nazomocambique.model.RegrasFrete;
 
 /**
@@ -25,6 +26,16 @@ public final class TextosDinamicos {
 	private static final Pattern NAO_DIGITO = Pattern.compile("\\D");
 
 	private TextosDinamicos() {
+	}
+
+	/** A campanha com {parcelas}, {freteSul}... trocados no selo, nos títulos, no texto e no botão (carrossel, banner e faixa). */
+	public static Campanha aplicar(Campanha c, RegrasFrete regras, int parcelas) {
+		if (c == null) {
+			return null;
+		}
+		return new Campanha(c.id(), c.slug(), c.nome(), aplicar(c.titulo1(), regras, parcelas), aplicar(c.titulo2(), regras, parcelas),
+				aplicar(c.selo(), regras, parcelas), aplicar(c.texto(), regras, parcelas), aplicar(c.botao(), regras, parcelas),
+				c.acento(), c.imagem(), c.alt(), c.produtos(), c.inicio(), c.fim(), c.ativa(), c.noCarrossel(), c.fixa());
 	}
 
 	public static String aplicar(String texto, RegrasFrete regras, int parcelas) {

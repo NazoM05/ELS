@@ -21,6 +21,9 @@ import com.example.nazomocambique.model.Ordenacao;
 import com.example.nazomocambique.model.Paginacao;
 import com.example.nazomocambique.model.Produto;
 import com.example.nazomocambique.service.CampanhaService;
+import com.example.nazomocambique.service.PedidoService;
+import com.example.nazomocambique.service.RecursosService;
+import com.example.nazomocambique.service.TextosDinamicos;
 import com.example.nazomocambique.service.ProdutoService;
 import com.example.nazomocambique.model.Campanha;
 import org.springframework.http.HttpStatus;
@@ -33,9 +36,16 @@ public class PageController {
 
 	ProdutoService produtoService;
 	CampanhaService campanhaService;
-	public PageController (ProdutoService produtoService, CampanhaService campanhaService) {
+	RecursosService recursosService;
+	public PageController (ProdutoService produtoService, CampanhaService campanhaService, RecursosService recursosService) {
 		this.produtoService = produtoService;
 		this.campanhaService = campanhaService;
+		this.recursosService = recursosService;
+	}
+
+	/** Faixa/banner da coleção com {parcelas}, {freteSul}... já trocados pelos valores das Configurações. */
+	private Campanha comTextos(Campanha c) {
+		return TextosDinamicos.aplicar(c, PedidoService.regrasFrete(), recursosService.obter().parcelas());
 	}
 
 	@GetMapping({"/", "/home"})
@@ -91,7 +101,7 @@ public class PageController {
 		carregarCatalogo(model, caminho, busca, categoria, genero, ordem, pagina, false, colecao);
 		model.addAttribute("paginaColecao", true);
 		// Faixa da coleção: nome, frase e foto vêm da campanha fixa (editável em Configurações > Campanhas e coleções)
-		Campanha faixa = campanhaService.fixaPorSlug(slug).orElse(null);
+		Campanha faixa = comTextos(campanhaService.fixaPorSlug(slug).orElse(null));
 		model.addAttribute("faixaColecao", faixa);
 		model.addAttribute("colecaoTitulo", faixa != null ? faixa.nome() : titulo);
 		model.addAttribute("colecaoCaminho", caminho);
@@ -135,8 +145,8 @@ public class PageController {
 		model.addAttribute("colecaoTitulo", campanha.nome());
 		model.addAttribute("colecaoCaminho", caminho);
 		model.addAttribute("colecaoTema", "padrao");
-		model.addAttribute("campanhaAtual", campanha);
-		model.addAttribute("faixaColecao", campanha);
+		model.addAttribute("campanhaAtual", comTextos(campanha));
+		model.addAttribute("faixaColecao", comTextos(campanha));
 		return "berzerk";
 	}
 
