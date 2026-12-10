@@ -106,6 +106,10 @@ public class EnderecoService {
 		if (!erros.isEmpty()) {
 			return erros;
 		}
+		if (jaExiste(usuarioId, cep, numero, complemento, alvo.getId())) {
+			erros.put("geral", "Você já tem esse endereço salvo.");
+			return erros;
+		}
 
 		// Etiqueta é única na conta: sai do endereço que a tinha
 		if (!tag.isEmpty()) {
@@ -145,11 +149,15 @@ public class EnderecoService {
 		String cep = digitos(d.getCep());
 		String numero = limpar(d.getNumero());
 		String complemento = limpar(d.getComplemento());
-		boolean jaExiste = listar(usuarioId).stream().anyMatch(e -> cep.equals(digitos(e.getCep()))
-				&& numero.equalsIgnoreCase(limpar(e.getNumero())) && complemento.equalsIgnoreCase(limpar(e.getComplemento())));
-		if (jaExiste) return false;
+		if (jaExiste(usuarioId, cep, numero, complemento, null)) return false;
 		return salvar(usuarioId, null, new DadosEndereco(null, d.getCep(), d.getEndereco(), d.getNumero(), d.getComplemento(),
 				d.getBairro(), d.getCidade(), d.getUf()), false).isEmpty();
+	}
+
+	/** Mesmo CEP, número e complemento (sem diferenciar maiúsculas) já salvos na conta, fora o endereço {@code ignorarId}. */
+	private boolean jaExiste(Long usuarioId, String cep, String numero, String complemento, Long ignorarId) {
+		return listar(usuarioId).stream().anyMatch(e -> !e.getId().equals(ignorarId) && cep.equals(digitos(e.getCep()))
+				&& numero.equalsIgnoreCase(limpar(e.getNumero())) && complemento.equalsIgnoreCase(limpar(e.getComplemento())));
 	}
 
 	/** Botão "Definir como padrão". @return false se o endereço não é desta conta */
