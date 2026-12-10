@@ -74,4 +74,24 @@ class FiltrosPainelTelaTests {
 	void separacaoTemBuscaEEtapa() throws Exception {
 		temBarra(html("/admin/separacao"), "etapa");
 	}
+
+	@Test
+	@WithMockUser(username = "admin", roles = "ADMIN")
+	void historicoUsaABarraComPeriodoEEtiquetas() throws Exception {
+		String h = html("/admin/historico?codigo=EL-1&etapa=PAGO&de=2026-12-01&ate=2026-12-10&soEtapas=true");
+		assertTrue(h.contains("filtros-loja filtros-admin") && h.contains("id=\"filtrosHistorico\""));
+		assertTrue(h.contains("name=\"etapa\" value=\"PAGO\" checked"), "etapa marcada");
+		assertTrue(h.contains("de 01/12 até 10/12"), "período no menu e na etiqueta");
+		assertTrue(h.contains("data-limpa=\"codigo\"") && h.contains("data-limpa=\"de ate\"") && h.contains("data-limpa=\"soEtapas\""));
+		assertFalse(h.contains("hist-filtros"), "formulário em grade antigo");
+	}
+
+	@Test
+	@WithMockUser(username = "admin", roles = "ADMIN")
+	void acoesUsaABarraDeBuscaEAPaginacaoDaLoja() throws Exception {
+		String h = html("/admin/acoes?busca=frete");
+		assertTrue(h.contains("filtros-loja filtros-admin") && h.contains("name=\"busca\""));
+		assertTrue(h.contains("class=\"filtro-tag\""), "busca ativa vira etiqueta");
+		assertFalse(h.contains("acoes-paginas"), "paginação antiga");
+	}
 }

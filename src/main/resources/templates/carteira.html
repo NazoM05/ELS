@@ -27,21 +27,17 @@
         </header>
 
         <th:block th:if="${mostrarCashback}">
+        <!-- Saldo e regras do cashback num cartão só (antes: saldo grande + dois cartões de texto) -->
         <section class="carteira-saldo" aria-label="Saldo disponível">
-            <p class="saldo-label">Saldo disponível para usar</p>
-            <strong class="saldo-valor" th:text="|R$ ${#numbers.formatDecimal(saldo,1,'POINT',2,'COMMA')}|">R$ 0,00</strong>
-            <p class="saldo-nota">Seu cashback é creditado após a confirmação do pagamento e pode ser utilizado em compras futuras.</p>
-        </section>
-
-        <section class="carteira-info" aria-label="Regras da carteira">
-            <article class="cadastro-form-box">
-                <h2><span aria-hidden="true">✦</span> Como funciona</h2>
-                <p>O cashback entra na carteira quando o pagamento do pedido é confirmado. Você pode aplicar o saldo disponível no checkout.</p>
-            </article>
-            <article class="cadastro-form-box">
-                <h2><span aria-hidden="true">◷</span> Prazo de validade</h2>
-                <p>Todo crédito de cashback tem validade de <strong>90 dias corridos</strong> a partir da data em que foi creditado. Após esse prazo, o valor não utilizado expira automaticamente.</p>
-            </article>
+            <div>
+                <p class="saldo-label">Saldo disponível para usar</p>
+                <strong class="saldo-valor" th:text="|R$ ${#numbers.formatDecimal(saldo,1,'POINT',2,'COMMA')}|">R$ 0,00</strong>
+            </div>
+            <ul class="carteira-regras" aria-label="Como funciona o cashback">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg>Entra quando o pagamento do pedido é confirmado</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h15l-2 9H8z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Use o saldo no checkout da próxima compra</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Vale por <strong>90 dias corridos</strong> depois de creditado</span></li>
+            </ul>
         </section>
         </th:block>
 

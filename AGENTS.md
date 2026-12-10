@@ -1080,3 +1080,19 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   (Playwright): 48 usuários em 3 páginas, filtro por perfil com etiqueta, estado no endereço após recarregar, busca sem
   resultado, limpar, produtos inativos por `?situacao=inativos`, celular (Pixel 7) e tema escuro, sem erros no console.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 577 testes, 0 falhas.
+## Histórico, Ações, Carteira e Perfil no visual novo (2026-12-10)
+- Histórico de alterações: o formulário em grade virou a barra `.filtros-admin` (busca por pedido e por quem alterou,
+  menu de etapa, menu de período com De/Até e Aplicar, chip "Só mudanças de etapa", etiquetas removíveis, total e
+  "Limpar filtros"). Continua filtrando e paginando no servidor (GET); etapa e chip enviam ao mudar, buscas com Enter,
+  e campos vazios não vão para o endereço.
+- Ações no painel: busca na mesma barra (busca ativa vira etiqueta) e a paginação da loja (`Paginacao` no
+  `AdminAcoesController`) no lugar dos links "Mais recentes / Mais antigas".
+- Carteira: saldo e regras do cashback num cartão só, mais baixo (três linhas curtas com ícone), no lugar do saldo
+  grande + dois cartões "Como funciona" e "Prazo de validade". A regra dos 90 dias continua na tela.
+- Perfil: o selo de perfil completo ficou compacto e semitransparente, e a porcentagem fica dentro de um anel SVG
+  que se completa conforme o cadastro (`--p` vindo de `data-percentual`; sem animação com "reduzir movimento").
+- CSS sem uso removido: `.hist-filtros/-campo/-check/-botoes/-limpar`, `.acoes-busca*`, `.acoes-paginas`,
+  `.saldo-nota`, `.carteira-info`, `.perfil-completude-topo/-barra/-preenchido`.
+- `FiltrosPainelTelaTests` ganhou Histórico e Ações; conferido no Chromium (filtros, etiquetas, período, endereço limpo,
+  anel em 20%, carteira no claro, escuro e celular).
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.

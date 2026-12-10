@@ -36,40 +36,48 @@
             <a class="adm-voltar" th:href="@{/admin/acoes}">Ações no painel (produtos, configurações) →</a>
         </header>
 
-        <!-- Filtros (GET: o endereço pode ser salvo ou compartilhado) -->
-        <form class="hist-filtros" th:action="@{/admin/historico}" method="get" aria-label="Filtrar histórico">
-            <label class="hist-campo">
-                <span class="adm-rotulo">Pedido</span>
-                <input type="search" name="codigo" th:value="${filtros['codigo']}" placeholder="Código do pedido" autocomplete="off">
+        <!-- Filtros (GET: o endereço pode ser salvo ou compartilhado), no visual da barra das outras listas.
+             Etapa e "só etapas" filtram ao mudar; buscas com Enter; período com o botão Aplicar. -->
+        <form class="filtros-loja filtros-admin" id="filtrosHistorico" th:action="@{/admin/historico}" method="get"
+              role="search" aria-label="Filtrar histórico"
+              th:with="periodo=${(filtros['de'] != '' ? 'de ' + #strings.substring(filtros['de'], 8, 10) + '/' + #strings.substring(filtros['de'], 5, 7) : '') + (filtros['de'] != '' and filtros['ate'] != '' ? ' ' : '') + (filtros['ate'] != '' ? 'até ' + #strings.substring(filtros['ate'], 8, 10) + '/' + #strings.substring(filtros['ate'], 5, 7) : '')}">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="codigo" th:value="${filtros['codigo']}" placeholder="Código do pedido" autocomplete="off" aria-label="Código do pedido">
             </label>
-            <label class="hist-campo">
-                <span class="adm-rotulo">Quem alterou</span>
-                <input type="search" name="usuario" th:value="${filtros['usuario']}" placeholder="Nome ou e-mail" autocomplete="off">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                <input type="search" name="usuario" th:value="${filtros['usuario']}" placeholder="Quem alterou (nome ou e-mail)" autocomplete="off" aria-label="Quem alterou: nome ou e-mail">
             </label>
-            <label class="hist-campo">
-                <span class="adm-rotulo">Etapa</span>
-                <select name="etapa">
-                    <option value="">Todas</option>
-                    <option th:each="s : ${statusPedido}" th:value="${s.name()}" th:text="${s.rotulo}"
-                            th:selected="${filtros['etapa'] == s.name()}">Etapa</option>
-                </select>
-            </label>
-            <label class="hist-campo">
-                <span class="adm-rotulo">De</span>
-                <input type="date" name="de" th:value="${filtros['de']}">
-            </label>
-            <label class="hist-campo">
-                <span class="adm-rotulo">Até</span>
-                <input type="date" name="ate" th:value="${filtros['ate']}">
-            </label>
-            <label class="hist-check">
+            <details class="filtro-drop" th:classappend="${filtros['etapa'] != ''} ? 'ativo'">
+                <summary><span class="filtro-drop-nome">Etapa</span><small><th:block th:if="${filtros['etapa'] == ''}">Todas</th:block><th:block th:each="s : ${statusPedido}" th:if="${filtros['etapa'] == s.name()}" th:text="${s.rotulo}"></th:block></small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Etapa">
+                    <label class="filtro-op"><input type="radio" name="etapa" value="" th:checked="${filtros['etapa'] == ''}"><span>Todas</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="s : ${statusPedido}"><input type="radio" name="etapa" th:value="${s.name()}" th:checked="${filtros['etapa'] == s.name()}"><span th:text="${s.rotulo}">Etapa</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" th:classappend="${periodo != ''} ? 'ativo'">
+                <summary><span class="filtro-drop-nome">Período</span><small th:text="${periodo != ''} ? ${periodo} : 'Qualquer data'">Qualquer data</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu hist-periodo" role="group" aria-label="Período">
+                    <label class="hist-data"><span>De</span><input type="date" name="de" th:value="${filtros['de']}"></label>
+                    <label class="hist-data"><span>Até</span><input type="date" name="ate" th:value="${filtros['ate']}"></label>
+                    <button type="submit" class="filtro-aplicar">Aplicar</button>
+                </div>
+            </details>
+            <label class="filtro-chip">
                 <input type="checkbox" name="soEtapas" value="true" th:checked="${filtros['soEtapas'] == 'true'}">
                 <span>Só mudanças de etapa</span>
             </label>
-            <div class="hist-botoes">
-                <button type="submit" class="adm-btn adm-btn-sec">Filtrar</button>
-                <a class="hist-limpar" th:if="${temFiltro}" th:href="@{/admin/historico}">Limpar filtros</a>
-            </div>
+
+            <!-- Filtros ativos: o × limpa aquele campo e filtra de novo -->
+            <button type="button" class="filtro-tag" data-limpa="codigo" th:if="${filtros['codigo'] != ''}" th:aria-label="'Remover filtro pedido ' + ${filtros['codigo']}"><span th:text="'Pedido: ' + ${filtros['codigo']}">Pedido</span><b aria-hidden="true">&times;</b></button>
+            <button type="button" class="filtro-tag" data-limpa="usuario" th:if="${filtros['usuario'] != ''}" th:aria-label="'Remover filtro quem alterou ' + ${filtros['usuario']}"><span th:text="'Quem: ' + ${filtros['usuario']}">Quem</span><b aria-hidden="true">&times;</b></button>
+            <button type="button" class="filtro-tag" data-limpa="etapa" th:if="${filtros['etapa'] != ''}" aria-label="Remover filtro de etapa"><span><th:block th:each="s : ${statusPedido}" th:if="${filtros['etapa'] == s.name()}" th:text="${s.rotulo}"></th:block></span><b aria-hidden="true">&times;</b></button>
+            <button type="button" class="filtro-tag" data-limpa="de ate" th:if="${periodo != ''}" aria-label="Remover filtro de período"><span th:text="${periodo}">Período</span><b aria-hidden="true">&times;</b></button>
+            <button type="button" class="filtro-tag" data-limpa="soEtapas" th:if="${filtros['soEtapas'] == 'true'}" aria-label="Remover filtro só mudanças de etapa"><span>Só etapas</span><b aria-hidden="true">&times;</b></button>
+
+            <span class="filtro-resultado" role="status" th:text="${total == 1} ? '1 registro' : ${total} + ' registros'">0 registros</span>
+            <a class="filtro-limpar" th:if="${temFiltro}" th:href="@{/admin/historico}">Limpar filtros</a>
         </form>
 
         <section class="listagem-painel ativo">
@@ -133,5 +141,34 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=14)}"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('filtrosHistorico');
+            function enviar() { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+            form.querySelectorAll('input[name="etapa"], input[name="soEtapas"]').forEach(function (i) { i.addEventListener('change', enviar); });
+            form.querySelectorAll('input[type="search"]').forEach(function (i) {
+                i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
+            });
+            form.querySelectorAll('[data-limpa]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    b.dataset.limpa.split(' ').forEach(function (nome) {
+                        form.querySelectorAll('[name="' + nome + '"]').forEach(function (c) {
+                            if (c.type === 'checkbox') c.checked = false;
+                            else if (c.type === 'radio') c.checked = c.value === '';
+                            else c.value = '';
+                        });
+                    });
+                    enviar();
+                });
+            });
+            // Endereço limpo: campos vazios não vão na URL (?codigo=&usuario=...)
+            form.addEventListener('submit', function () {
+                form.querySelectorAll('input').forEach(function (c) { if (c.value === '') c.disabled = true; });
+            });
+            window.addEventListener('pageshow', function () {
+                form.querySelectorAll('input').forEach(function (c) { c.disabled = false; });
+            });
+        })();
+    </script>
 </body>
 </html>
