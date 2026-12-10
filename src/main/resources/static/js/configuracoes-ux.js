@@ -23,8 +23,9 @@
             }
         });
     }
-    var mobile = document.getElementById('menuMobile');
-    if (mobile) { mobile.addEventListener('change', function () { window.location.href = mobile.value; }); }
+    // Celular: o menu vira uma fileira de botões que rola para o lado; a seção atual já aparece na tela
+    var atual = document.querySelector('.config-menu a.atual');
+    if (atual && window.matchMedia('(max-width: 760px)').matches) { atual.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 
     // ---------- Filtro de campos ----------
     var filtro = document.getElementById('filtroCampos');

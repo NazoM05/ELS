@@ -1172,3 +1172,19 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - CSS `v=20261210-acessibilidade`, `acessibilidade.js v=4`. Conferido no Chromium (claro, escuro, Pixel 7) e pelo
   teclado; sem erros JS.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Páginas institucionais no celular e Configurações com ícones (2026-12-10)
+
+- Rodapé no celular: a regra de área de toque deixava os links `inline-flex`, então "Sobre nós" e "Frete e Entrega"
+  saíam na mesma linha. Agora `display: flex` (um por linha, 40px de altura); "WhatsApp (SAC)" sem link no mesmo
+  tamanho dos demais (13px).
+- Abas das páginas institucionais (até 620px): eram grade de 2 colunas com alturas desiguais; viraram uma fileira de
+  botões que rola para o lado, e `institucional.js` (v=4) centraliza a aba atual.
+- Configurações: ícones SVG em cada seção e nos atalhos "Em outras telas" (`fragments/icones.html` ganhou aparencia,
+  recursos, campanhas, frete, textos, paginas, pix, email, erro); coluna do menu com 260px; no celular o `<select>`
+  deu lugar à mesma fileira de botões com ícone que rola para o lado (`configuracoes-ux.js` v=2 mostra a seção
+  atual), a prévia em miniatura some (fica o link "Abrir em nova aba") e o botão "Painel admin" sobe acima da barra
+  de salvar; no computador o menu termina acima desse botão.
+- CSS `v=20261210-config-institucional`. Conferido no Chromium (Pixel 7 e 1366×768, claro e escuro): sem rolagem
+  lateral, aba atual visível, links do rodapé um por linha, menu e botão sem sobreposição; sem erros JS.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.

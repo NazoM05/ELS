@@ -40,28 +40,21 @@
 
             <!-- Menu das seções: o número mostra quantos itens estão fora do padrão -->
             <nav class="config-menu" aria-label="Seções das configurações">
-                <label class="config-menu-mobile">
-                    <span class="adm-rotulo">O que você quer alterar?</span>
-                    <select id="menuMobile" aria-label="Escolher seção">
-                        <option th:each="i : ${menu}" th:value="@{/admin/configuracoes(secao=${i.id()})}"
-                                th:selected="${i.atual()}"
-                                th:text="${i.nome()} + (${i.alterados() > 0} ? ' (' + ${i.alterados()} + ' alterado(s))' : '')">Seção</option>
-                    </select>
-                </label>
                 <a th:each="i : ${menu}" th:href="@{/admin/configuracoes(secao=${i.id()})}"
                    th:classappend="${i.atual()} ? 'atual'"
                    th:attr="aria-current=${i.atual()} ? 'page'">
-                    <span th:text="${i.nome()}">Seção</span>
+                    <svg th:replace="~{fragments/icones :: icone(${i.id()})}"></svg>
+                    <span class="config-menu-nome" th:text="${i.nome()}">Seção</span>
                     <span class="config-contador" th:if="${i.alterados() > 0}" th:text="${i.alterados()}"
                           th:title="${i.alterados()} + ' alterado(s)'">2</span>
                 </a>
                 <!-- O que se configura em outras telas do painel, para não precisar procurar -->
                 <p class="config-menu-titulo">Em outras telas</p>
-                <a class="config-menu-externo" th:href="@{/admin/pix}">Pix (chave e QR Code)</a>
-                <a class="config-menu-externo" th:href="@{/admin/cashback}">Cashback</a>
-                <a class="config-menu-externo" th:href="@{/admin/comercial} + '#emails'">E-mails de pedido</a>
-                <a class="config-menu-externo" th:href="@{/admin/previa-erro/404}">Páginas de erro (prévia)</a>
-                <a class="config-menu-externo" th:href="@{/admin/acoes}">Quem mudou o quê (histórico)</a>
+                <a class="config-menu-externo" th:href="@{/admin/pix}"><svg th:replace="~{fragments/icones :: icone('pix')}"></svg><span class="config-menu-nome">Pix (chave e QR Code)</span></a>
+                <a class="config-menu-externo" th:href="@{/admin/cashback}"><svg th:replace="~{fragments/icones :: icone('financeiro')}"></svg><span class="config-menu-nome">Cashback</span></a>
+                <a class="config-menu-externo" th:href="@{/admin/comercial} + '#emails'"><svg th:replace="~{fragments/icones :: icone('email')}"></svg><span class="config-menu-nome">E-mails de pedido</span></a>
+                <a class="config-menu-externo" th:href="@{/admin/previa-erro/404}"><svg th:replace="~{fragments/icones :: icone('erro')}"></svg><span class="config-menu-nome">Páginas de erro (prévia)</span></a>
+                <a class="config-menu-externo" th:href="@{/admin/acoes}"><svg th:replace="~{fragments/icones :: icone('auditoria')}"></svg><span class="config-menu-nome">Quem mudou o quê (histórico)</span></a>
             </nav>
 
             <div class="config-conteudo">
@@ -300,7 +293,7 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=14)}"></script>
-    <script th:src="@{/js/configuracoes-ux.js(v=1)}" defer></script>
+    <script th:src="@{/js/configuracoes-ux.js(v=2)}" defer></script>
     <script>
         (function () {
             var raiz = document.documentElement;
