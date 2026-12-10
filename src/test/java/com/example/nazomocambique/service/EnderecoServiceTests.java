@@ -269,7 +269,8 @@ class EnderecoServiceTests {
 	@Test
 	void limiteDeEnderecos() {
 		for (int i = 0; i < EnderecoService.LIMITE; i++) {
-			assertTrue(enderecos.salvar(usuarioId, null, poa(""), false).isEmpty());
+			assertTrue(enderecos.salvar(usuarioId, null, new DadosEndereco("", "90010-000", "Rua dos Andradas",
+					String.valueOf(100 + i), "", "Centro", "Porto Alegre", "RS"), false).isEmpty());
 		}
 
 		Map<String, String> erros = enderecos.salvar(usuarioId, null, sp(""), false);
@@ -338,5 +339,23 @@ class EnderecoServiceTests {
 		assertEquals("Rua dos Andradas, 100 - Apto 302", e.getLinha1());
 		assertEquals("Centro · Porto Alegre/RS · CEP 90010-000", e.getLinha2());
 		assertEquals("90010-000", e.getCepFormatado());
+	}
+
+	@Test
+	void naoSalvaEnderecoRepetido() {
+		assertTrue(enderecos.salvar(usuarioId, null, poa(null), false).isEmpty());
+		// Mesmo CEP (com outra máscara), número e complemento (outra caixa): é o mesmo endereço
+		Map<String, String> erros = enderecos.salvar(usuarioId, null, new DadosEndereco(null, "90010000",
+				"Rua dos Andradas", " 100 ", "APTO 302", "Centro", "Porto Alegre", "RS"), false);
+		assertEquals("Você já tem esse endereço salvo.", erros.get("geral"));
+		assertEquals(1, lista().size());
+
+		// Editar o próprio endereço sem mudar nada continua permitido; virar cópia de outro, não
+		Long poaId = lista().get(0).getId();
+		assertTrue(enderecos.salvar(usuarioId, poaId, poa("CASA"), false).isEmpty());
+		assertTrue(enderecos.salvar(usuarioId, null, sp(null), false).isEmpty());
+		Long spId = porUf("SP").getId();
+		assertEquals("Você já tem esse endereço salvo.", enderecos.salvar(usuarioId, spId, poa(null), false).get("geral"));
+		assertEquals(2, lista().size());
 	}
 }

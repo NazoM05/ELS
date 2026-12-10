@@ -1188,3 +1188,13 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - CSS `v=20261210-config-institucional`. Conferido no Chromium (Pixel 7 e 1366×768, claro e escuro): sem rolagem
   lateral, aba atual visível, links do rodapé um por linha, menu e botão sem sobreposição; sem erros JS.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Endereço repetido barrado (2026-12-10)
+
+- "Meus endereços" deixava salvar o mesmo endereço duas vezes. `EnderecoService.salvar` agora recusa, com
+  "Você já tem esse endereço salvo.", um endereço com o mesmo CEP (só dígitos), número e complemento (sem diferenciar
+  maiúsculas) de outro da conta. Ao editar, o próprio endereço não conta como repetido. O checkout usa a mesma
+  conferência (`jaExiste`).
+- Cartões já eram barrados: mesma bandeira + final + validade, e mesmo token Asaas (`CartaoSalvoService`); nada mudou.
+- Testes: `EnderecoServiceTests.naoSalvaEnderecoRepetido`; `limiteDeEnderecos` passou a usar números diferentes.
+  `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
