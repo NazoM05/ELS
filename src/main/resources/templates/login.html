@@ -44,7 +44,7 @@
                 <input type="text" id="username" name="username" autocomplete="username" required autofocus>
 
                 <label for="password" th:text="${txt['pg.login.senha']}">Senha</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
+                <input type="password" data-ver-senha id="password" name="password" autocomplete="current-password" required>
 
                 <a class="login-esqueci" th:href="@{/esqueci-senha}"  th:text="${txt['pg.login.esqueci']}">Esqueci minha senha</a>
 
@@ -60,5 +60,6 @@
 
     <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
 
+    <script th:src="@{/js/ver-senha.js(v=1)}"></script>
 </body>
 </html>

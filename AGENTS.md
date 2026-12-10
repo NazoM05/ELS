@@ -1225,3 +1225,17 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Conferido no Chromium (1366×768 claro e escuro, Pixel 7): "Voltar" vindo do /outlet volta ao /outlet; sem
   histórico, vai para /; a busca leva a /home?busca=camiseta; sem erros JS.
   `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
+
+## Mostrar/ocultar senha no login e no criar conta (2026-12-10, issue #214)
+
+- `js/ver-senha.js` (v=1) coloca um botão de olho dentro de todo `input[data-ver-senha]`:
+  - Usado no login (Senha) e no criar conta (Senha e Confirmar senha).
+  - O botão tem `aria-pressed` e `aria-label` "Mostrar senha"/"Ocultar senha", e o foco volta ao campo depois do clique.
+  - Ao enviar o formulário, o campo volta a ser do tipo senha.
+- CSS `.campo-senha` e `.ver-senha`: a margem do campo passou para o invólucro. CSS `v=20261210-ver-senha`.
+- Para usar em outro campo, basta `data-ver-senha` e o `<script>` na página.
+- Conferido no Chromium (claro, escuro e Pixel 7):
+  - Clique e teclado (Tab e Enter) alternam e mantêm o foco.
+  - O login com admin funciona.
+  - A página de criar conta mostra 2 olhos. Sem erros JS.
+- `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.

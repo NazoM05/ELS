@@ -49,7 +49,7 @@
 
                 <div class="login-campo">
                     <label for="senha" th:text="${txt['pg.criarConta.senha']}">Senha</label>
-                    <input type="password" id="senha" name="senha" maxlength="64" autocomplete="new-password" required
+                    <input type="password" data-ver-senha id="senha" name="senha" maxlength="64" autocomplete="new-password" required
                            th:attr="aria-invalid=${erros.containsKey('senha')}">
                     <p class="campo-ajuda" th:unless="${erros.containsKey('senha')}">De 8 a 64 caracteres, com pelo menos uma letra e um número.</p>
                     <p class="campo-erro" th:if="${erros.containsKey('senha')}" th:text="${erros['senha']}" role="alert"></p>
@@ -57,7 +57,7 @@
 
                 <div class="login-campo">
                     <label for="confirmarSenha" th:text="${txt['pg.criarConta.confirmar']}">Confirmar senha</label>
-                    <input type="password" id="confirmarSenha" name="confirmarSenha" maxlength="64" autocomplete="new-password" required
+                    <input type="password" data-ver-senha id="confirmarSenha" name="confirmarSenha" maxlength="64" autocomplete="new-password" required
                            th:attr="aria-invalid=${erros.containsKey('confirmarSenha')}">
                     <p class="campo-erro" th:if="${erros.containsKey('confirmarSenha')}" th:text="${erros['confirmarSenha']}" role="alert"></p>
                 </div>
@@ -83,5 +83,6 @@
 
     <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
 
+    <script th:src="@{/js/ver-senha.js(v=1)}"></script>
 </body>
 </html>
