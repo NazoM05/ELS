@@ -114,12 +114,8 @@ public class CartaoSalvoService {
 		if (vazio(cep) || vazio(numeroEnd) || vazio(telefone)) {
 			throw new CartaoSalvoException("Complete seu perfil (telefone, CEP e número do endereço) para salvar um cartão.");
 		}
-		// Cartão repetido é barrado antes de ir ao Asaas (evita gerar token à toa); a gravação confere de novo
-		String numero = cartao.numero();
-		if (cartoes.existsByUsuarioIdAndBandeiraAndFinalCartaoAndMesValidadeAndAnoValidade(usuarioId, cartao.bandeira(),
-				numero.substring(numero.length() - 4), cartao.mesValidade(), cartao.anoValidade())) {
-			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
-		}
+		// Não comparar apenas bandeira, últimos 4 dígitos e validade: cartões diferentes podem compartilhar esses dados.
+		// A identidade do cartão é confirmada pelo token devolvido pelo Asaas.
 		String nome = vazio(usuario.getNome()) ? cartao.nome() : usuario.getNome();
 
 		CartaoTokenizado tokenizado = gateway.tokenizarCartao(new SolicitacaoTokenizacao(usuarioId, cartao, nome,
@@ -131,10 +127,6 @@ public class CartaoSalvoService {
 	}
 
 	private CartaoSalvo gravar(Long usuarioId, Usuario usuario, DadosCartao cartao, CartaoTokenizado t, boolean definirPadrao) {
-		if (cartoes.existsByUsuarioIdAndBandeiraAndFinalCartaoAndMesValidadeAndAnoValidade(usuarioId, t.bandeira(),
-				t.finalCartao(), cartao.mesValidade(), cartao.anoValidade())) {
-			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
-		}
 		// O Asaas devolve o mesmo token quando o mesmo cartão é tokenizado de novo: sem esta conferência o INSERT
 		// estourava a restrição única (usuario_id, asaas_token) e a tela mostrava erro 500.
 		if (cartoes.existsByUsuarioIdAndAsaasToken(usuarioId, t.token())) {
