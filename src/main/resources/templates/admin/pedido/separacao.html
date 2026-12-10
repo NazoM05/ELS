@@ -23,15 +23,27 @@
                 <h1 class="adm-titulo">Separação de pedidos</h1>
                 <p class="sep-ao-vivo"><span class="sep-ponto" id="ponto"></span> <span id="estadoSync">Conectando…</span></p>
             </div>
-            <input type="search" id="busca" class="sep-busca" placeholder="Buscar por código ou cliente" aria-label="Buscar por código ou cliente" autocomplete="off">
         </header>
 
-        <div class="sep-filtros" role="group" aria-label="Filtrar por etapa">
-            <button type="button" class="sep-filtro ativo" data-filtro="TODOS">Todos <b data-cont="TODOS">0</b></button>
-            <button type="button" class="sep-filtro" data-filtro="NOVOS">Novos <b data-cont="NOVOS">0</b></button>
-            <button type="button" class="sep-filtro" data-filtro="EM_SEPARACAO">Em separação <b data-cont="EM_SEPARACAO">0</b></button>
-            <button type="button" class="sep-filtro" data-filtro="SEPARADO">Separado <b data-cont="SEPARADO">0</b></button>
-            <button type="button" class="sep-filtro" data-filtro="ENVIADO">Enviado <b data-cont="ENVIADO">0</b></button>
+        <!-- Filtros (mesmo visual da home): busca e etapa. As contagens seguem a busca e o quadro ao vivo. -->
+        <div class="filtros-loja filtros-admin" id="filtrosSeparacao" role="group" aria-label="Filtrar pedidos da separação">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" autocomplete="off" placeholder="Código ou cliente" aria-label="Buscar por código ou cliente">
+            </label>
+            <details class="filtro-drop" data-padrao="TODOS">
+                <summary><span class="filtro-drop-nome">Etapa</span><small>Todas</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Etapa">
+                    <label class="filtro-op"><input type="radio" name="etapa" value="TODOS" checked><span>Todas</span><em class="filtro-op-cont" data-cont="TODOS">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="NOVOS"><span>Novos / Aguardando</span><em class="filtro-op-cont" data-cont="NOVOS">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="EM_SEPARACAO"><span>Em separação</span><em class="filtro-op-cont" data-cont="EM_SEPARACAO">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="SEPARADO"><span>Separado</span><em class="filtro-op-cont" data-cont="SEPARADO">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="ENVIADO"><span>Enviado</span><em class="filtro-op-cont" data-cont="ENVIADO">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
         </div>
 
         <div class="sep-quadro" id="quadro">
@@ -46,6 +58,7 @@
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
     <script th:src="@{/jshome.js(v=14)}"></script>
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
     <script th:inline="javascript">
     (function () {
         var base = /*[[@{/admin/separacao}]]*/ '/admin/separacao';
@@ -57,8 +70,7 @@
         var csrfToken = document.querySelector('meta[name="_csrf"]').content;
         var csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
         var INTERVALO = 3000;
-        var pedidos = [], conhecidos = null, filtro = 'TODOS', ocupado = {};
-        var busca = document.getElementById('busca');
+        var pedidos = [], conhecidos = null, ocupado = {}, filtros = null;
         var aviso = document.getElementById('aviso');
         // Arrays com espaço depois do "[": "[[" seria lido pelo Thymeleaf como expressão e quebraria a página
         var acoes = {
@@ -70,14 +82,15 @@
         function coluna(s) { return (s === 'PAGO' || s === 'AGUARDANDO_PAGAMENTO') ? 'NOVOS' : s; }
         function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
 
-        function desenhar() {
-            var termo = busca.value.trim().toLowerCase().replace(/-/g, '');
+        // Chamado pelo AdminFiltros (v = busca e etapa); devolve quantos cartões ficaram visíveis
+        function desenhar(v) {
+            var filtro = v.etapa, termo = v.termo.replace(/-/g, '');
             var cont = { TODOS: 0, NOVOS: 0, EM_SEPARACAO: 0, SEPARADO: 0, ENVIADO: 0 };
             var html = { NOVOS: '', EM_SEPARACAO: '', SEPARADO: '', ENVIADO: '' };
             pedidos.forEach(function (p) {
                 var c = coluna(p.status);
                 if (!html.hasOwnProperty(c)) return;
-                var texto = (p.codigo.replace(/-/g, '') + ' ' + p.cliente).toLowerCase();
+                var texto = (p.codigo.replace(/-/g, '') + ' ' + p.cliente).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
                 if (termo && texto.indexOf(termo) === -1) return;
                 cont[c]++; cont.TODOS++;
                 var botoes = acoes[c].map(function (a) {
@@ -97,6 +110,7 @@
             });
             document.getElementById('quadro').classList.toggle('sep-quadro-unico', filtro !== 'TODOS');
             Object.keys(cont).forEach(function (k) { document.querySelector('[data-cont="' + k + '"]').textContent = cont[k]; });
+            return cont[filtro];
         }
 
         function sincronizar() {
@@ -107,7 +121,7 @@
                     conhecidos = {};
                     lista.forEach(function (p) { conhecidos[p.codigo] = true; p.novo = antes !== null && !antes[p.codigo]; });
                     pedidos = lista;
-                    desenhar();
+                    filtros.mostrar();
                     document.getElementById('ponto').classList.add('ok');
                     document.getElementById('estadoSync').textContent = 'Ao vivo · atualizado às ' + new Date().toLocaleTimeString('pt-BR');
                 })
@@ -121,7 +135,7 @@
             var b = e.target.closest('button[data-para]');
             if (!b) return;
             var codigo = b.dataset.codigo, para = b.dataset.para;
-            ocupado[codigo] = true; desenhar();
+            ocupado[codigo] = true; filtros.mostrar();
             fetch(base + '/' + encodeURIComponent(codigo) + '/status', {
                 method: 'POST', credentials: 'same-origin',
                 headers: (function () {
@@ -135,13 +149,7 @@
               .catch(function (j) { aviso.textContent = (j && j.erro) || 'Não foi possível mudar a etapa.'; aviso.hidden = false; })
               .finally(function () { delete ocupado[codigo]; sincronizar(); });
         });
-        document.querySelectorAll('.sep-filtro').forEach(function (f) {
-            f.addEventListener('click', function () {
-                document.querySelectorAll('.sep-filtro').forEach(function (x) { x.classList.remove('ativo'); });
-                f.classList.add('ativo'); filtro = f.dataset.filtro; desenhar();
-            });
-        });
-        busca.addEventListener('input', desenhar);
+        filtros = AdminFiltros({ barra: document.getElementById('filtrosSeparacao'), nomes: ['pedido', 'pedidos'], aoMudar: desenhar });
         sincronizar();
         setInterval(function () { if (!document.hidden) sincronizar(); }, INTERVALO);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });

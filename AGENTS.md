@@ -1065,3 +1065,18 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   `Pacote`, `ResumoCheckout`, `RegrasFrete`, `FreteConfig`, `PedidoService` e o README.
 - Os Correios continuam como transportadora cotada pelo Melhor Envio.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 570 testes, 0 falhas.
+## Filtros e paginação nas listas do painel (2026-12-10)
+- Pedidos, Separação, Produtos e Usuários trocaram as abas de status por uma barra como a da home: busca, menus
+  `.filtro-drop` com opções de rádio e contagem, etiquetas removíveis, "Limpar filtros" e total encontrado.
+  Pedidos: etapa (começa em "Em aberto") e pagamento. Produtos: situação (troca a tabela ativos/inativos), categoria e
+  gênero. Usuários: situação e perfil. Separação: etapa, com contagens que seguem a busca e o quadro ao vivo.
+- Script único `static/admin-filtros.js` (`AdminFiltros({...})`): filtra, pagina 20 por página com o mesmo desenho da
+  paginação da home e guarda o estado no endereço (`?etapa=PAGO&q=ana&pagina=2`), então voltar de um pedido ou
+  recarregar mantém a lista. A busca ignora maiúsculas e acentos. A busca do topo saiu dessas telas; em Pedidos, Enter
+  com o código completo ainda abre o pedido (`/admin/pedidos/buscar`).
+- A paginação é feita na tela: o servidor ainda manda a lista inteira (como antes). O quadro de separação não pagina.
+- CSS: regras de `.listagem-aba`, `.listagem-contador`, `.sep-filtro(s)` e `.sep-busca` removidas (sem uso).
+- Teste novo `FiltrosPainelTelaTests` (as 4 telas têm a barra e nenhuma aba antiga); conferido também no Chromium
+  (Playwright): 48 usuários em 3 páginas, filtro por perfil com etiqueta, estado no endereço após recarregar, busca sem
+  resultado, limpar, produtos inativos por `?situacao=inativos`, celular (Pixel 7) e tema escuro, sem erros no console.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 577 testes, 0 falhas.

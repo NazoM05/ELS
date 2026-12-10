@@ -18,15 +18,9 @@
 
 <body class="admin-ui pg-adminUsuarios">
 
-    <!-- Busca por nome, e-mail ou perfil: filtra a tabela enquanto digita -->
     <div class="barrabranca">
         <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
-        <form class="search-form" data-servidor action="#" method="get" id="formBuscaUsuario">
-            <input type="text" id="filtroUsuarios" autocomplete="off" placeholder="Nome, e-mail ou perfil"
-                   aria-label="Buscar usuário por nome, e-mail ou perfil">
-            <button type="submit">Buscar</button>
-        </form>
     </div>
 
     <main class="listagem-container">
@@ -45,16 +39,32 @@
             </div>
         </header>
 
-        <div class="listagem-abas" role="tablist">
-            <button type="button" class="listagem-aba ativa" role="tab" aria-selected="true" data-filtro="todos">
-                Todos <span class="listagem-contador" th:text="${usuarios.size()}">0</span>
-            </button>
-            <button type="button" class="listagem-aba" role="tab" aria-selected="false" data-filtro="ativos">
-                Ativos <span class="listagem-contador" th:text="${totalAtivos}">0</span>
-            </button>
-            <button type="button" class="listagem-aba" role="tab" aria-selected="false" data-filtro="inativos">
-                Desativados <span class="listagem-contador" th:text="${totalInativos}">0</span>
-            </button>
+        <!-- Filtros (mesmo visual da home): busca, situação e perfil; admin-filtros.js filtra e pagina a tabela -->
+        <div class="filtros-loja filtros-admin" id="filtrosUsuarios" role="group" aria-label="Filtrar usuários">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" autocomplete="off" placeholder="Nome, e-mail ou perfil" aria-label="Buscar usuário por nome, e-mail ou perfil">
+            </label>
+            <details class="filtro-drop" data-padrao="todos">
+                <summary><span class="filtro-drop-nome">Situação</span><small>Todos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Situação">
+                    <label class="filtro-op"><input type="radio" name="situacao" value="todos" checked><span>Todos</span><em class="filtro-op-cont" th:text="${usuarios.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="situacao" value="ativos"><span>Ativos</span><em class="filtro-op-cont" th:text="${totalAtivos}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="situacao" value="inativos"><span>Desativados</span><em class="filtro-op-cont" th:text="${totalInativos}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Perfil</span><small>Todos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Perfil">
+                    <label class="filtro-op"><input type="radio" name="perfil" value="" checked><span>Todos</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="perfil" value="Administrador"><span>Administrador</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="perfil" value="Separador"><span>Separador</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="perfil" value="Cliente"><span>Cliente</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
         </div>
 
         <section class="listagem-painel ativo" role="tabpanel">
@@ -73,7 +83,7 @@
                 <tbody>
                     <tr th:each="r : ${usuarios}" th:with="u=${r.usuario}" class="usuarios-linha"
                         th:classappend="${!u.ativo} ? 'usuario-inativo'"
-                        th:attr="data-ativo=${u.ativo},data-busca=${#strings.toLowerCase(u.nomeExibicao + ' ' + u.username + ' ' + u.rotuloPerfil)}"
+                        th:attr="data-ativo=${u.ativo},data-perfil=${u.rotuloPerfil},data-busca=${#strings.toLowerCase(u.nomeExibicao + ' ' + u.username + ' ' + u.rotuloPerfil)}"
                         th:data-id="${u.id}" th:data-acao="@{'/admin/usuarios/' + ${u.id} + '/dados'}"
                         th:data-nome="${u.nome}" th:data-email="${u.username}" th:data-telefone="${u.telefoneFormatado}"
                         th:data-cpf="${u.cpfFormatado}" th:data-cep="${u.cepFormatado}" th:data-nascimento="${u.dataNascimento}"
@@ -142,6 +152,7 @@
             </table>
         </section>
 
+        <nav class="paginacao" id="paginacaoUsuarios" aria-label="Paginação dos usuários" hidden></nav>
         <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
         <p class="adm-sub">“Total gasto” soma os pedidos já pagos, sem os cancelados e os que aguardam pagamento.</p>
     </main>
@@ -235,43 +246,20 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=14)}"></script>
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
     <script>
-        var abas = document.querySelectorAll('.listagem-aba');
-        var busca = document.getElementById('filtroUsuarios');
-        var semResultados = document.getElementById('semResultados');
-        var linhas = document.querySelectorAll('.usuarios-linha');
-        var filtro = 'todos';
-
-        abas.forEach(function (aba) {
-            aba.addEventListener('click', function () {
-                abas.forEach(function (a) { a.classList.remove('ativa'); a.setAttribute('aria-selected', 'false'); });
-                aba.classList.add('ativa');
-                aba.setAttribute('aria-selected', 'true');
-                filtro = aba.dataset.filtro;
-                filtrar();
-            });
+        AdminFiltros({
+            barra: document.getElementById('filtrosUsuarios'),
+            nomes: ['usuário', 'usuários'],
+            linhas: function () { return Array.prototype.slice.call(document.querySelectorAll('.usuarios-linha')); },
+            aceita: function (l, v) {
+                var ativo = l.dataset.ativo === 'true';
+                var naSituacao = v.situacao === 'todos' || (v.situacao === 'ativos' ? ativo : !ativo);
+                return naSituacao && (!v.perfil || l.dataset.perfil === v.perfil);
+            },
+            paginacao: document.getElementById('paginacaoUsuarios'),
+            vazio: document.getElementById('semResultados')
         });
-
-        function filtrar() {
-            var termo = busca.value.trim().toLowerCase();
-            var visiveis = 0;
-            linhas.forEach(function (linha) {
-                var ativo = linha.dataset.ativo === 'true';
-                var naAba = filtro === 'todos' || (filtro === 'ativos' ? ativo : !ativo);
-                var mostra = naAba && linha.dataset.busca.indexOf(termo) !== -1;
-                linha.style.display = mostra ? '' : 'none';
-                if (mostra) { visiveis++; }
-            });
-            if (linhas.length > 0 && visiveis === 0) {
-                semResultados.textContent = termo ? 'Nenhum usuário encontrado para “' + busca.value.trim() + '” nesta aba.' : 'Nenhum usuário nesta aba.';
-                semResultados.hidden = false;
-            } else {
-                semResultados.hidden = true;
-            }
-        }
-        busca.addEventListener('input', filtrar);
-        busca.closest('form').addEventListener('submit', function (e) { e.preventDefault(); });
-        filtrar();
 
         // Confirmação antes de desativar uma conta
         document.addEventListener('submit', function (e) {

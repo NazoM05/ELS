@@ -18,16 +18,9 @@
 <body class="admin-ui pg-adminPedidos">
 
 
-    <!-- Busca pelo código: código completo abre o pedido; enquanto digita, filtra a tabela -->
     <div class="barrabranca">
         <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
-        <form class="search-form" data-servidor th:action="@{/admin/pedidos/buscar}" method="get" id="formBuscaPedido">
-            <input type="text" name="codigo" id="filtroPedidos" autocomplete="off"
-                   th:placeholder="${txt['pg.adminPedidos.buscaPlaceholder']}" placeholder="Código, cliente ou e-mail"
-                   th:aria-label="${txt['pg.adminPedidos.buscaPlaceholder']}">
-            <button type="submit" th:text="${txt['pg.adminPedidos.btnBuscar']}">Abrir pedido</button>
-        </form>
     </div>
 
     <main class="listagem-container">
@@ -45,19 +38,32 @@
             </div>
         </header>
 
-        <!-- Abas: filtram a mesma tabela pela etapa -->
-        <div class="listagem-abas" role="tablist">
-            <button type="button" class="listagem-aba ativa" role="tab" aria-selected="true" data-filtro="aberto">
-                Em aberto <span class="listagem-contador" th:text="${emAberto}">0</span>
-            </button>
-            <button type="button" class="listagem-aba" role="tab" aria-selected="false" data-filtro="todos">
-                Todos <span class="listagem-contador" th:text="${pedidos.size()}">0</span>
-            </button>
-            <button type="button" class="listagem-aba" role="tab" aria-selected="false"
-                    th:each="s : ${statusPedido}" th:attr="data-filtro=${s.name()}">
-                <th:block th:text="${s.rotulo}">Etapa</th:block>
-                <span class="listagem-contador" th:text="${contagem.get(s)}">0</span>
-            </button>
+        <!-- Filtros (mesmo visual da home): busca, etapa e pagamento; admin-filtros.js filtra e pagina a tabela.
+             Enter com o código completo abre o pedido direto. -->
+        <div class="filtros-loja filtros-admin" id="filtrosPedidos" role="group" aria-label="Filtrar pedidos">
+            <form class="filtro-busca" th:action="@{/admin/pedidos/buscar}" method="get" role="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="codigo" autocomplete="off" placeholder="Código, cliente, e-mail ou cidade"
+                       aria-label="Buscar pedido por código, cliente, e-mail ou cidade">
+            </form>
+            <details class="filtro-drop" data-padrao="aberto">
+                <summary><span class="filtro-drop-nome">Etapa</span><small>Em aberto</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Etapa">
+                    <label class="filtro-op"><input type="radio" name="etapa" value="aberto" checked><span>Em aberto</span><em class="filtro-op-cont" th:text="${emAberto}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="todos"><span>Todas as etapas</span><em class="filtro-op-cont" th:text="${pedidos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="s : ${statusPedido}"><input type="radio" name="etapa" th:value="${s.name()}"><span th:text="${s.rotulo}">Etapa</span><em class="filtro-op-cont" th:text="${contagem.get(s)}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Pagamento</span><small>Todos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Pagamento">
+                    <label class="filtro-op"><input type="radio" name="pagamento" value="" checked><span>Todos</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="f : ${formasPagamento}"><input type="radio" name="pagamento" th:value="${f.name()}"><span th:text="${f.rotulo}">Pix</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
         </div>
 
         <section class="listagem-painel ativo" role="tabpanel">
@@ -75,7 +81,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="p : ${pedidos}" class="pedidos-linha"
-                        th:attr="data-status=${p.status.name()},data-aberto=${p.status.emAberto},data-busca=${#strings.toLowerCase(p.codigo + ' ' + #strings.replace(p.codigo, '-', '') + ' ' + p.nomeDestinatario + ' ' + p.usuario.username + ' ' + p.cidade)}">
+                        th:attr="data-status=${p.status.name()},data-aberto=${p.status.emAberto},data-pagamento=${p.formaPagamento != null ? p.formaPagamento.name() : ''},data-busca=${#strings.toLowerCase(p.codigo + ' ' + #strings.replace(p.codigo, '-', '') + ' ' + p.nomeDestinatario + ' ' + p.usuario.username + ' ' + p.cidade)}">
                         <td>
                             <a class="pedidos-codigo" th:href="@{'/admin/pedidos/' + ${p.codigo}}" th:text="${p.codigo}">EL-000000-AAAA</a>
                         </td>
@@ -104,6 +110,7 @@
             </table>
         </section>
 
+        <nav class="paginacao" id="paginacaoPedidos" aria-label="Paginação dos pedidos" hidden></nav>
         <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
     </main>
 
@@ -111,45 +118,19 @@
     <div class="overlay" id="overlay"></div>
 
     <script th:src="@{/jshome.js(v=14)}"></script>
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
     <script>
-        var abas = document.querySelectorAll('.listagem-aba');
-        var busca = document.getElementById('filtroPedidos');
-        var semResultados = document.getElementById('semResultados');
-        var linhas = document.querySelectorAll('.pedidos-linha');
-        var filtro = 'aberto';
-
-        abas.forEach(function (aba) {
-            aba.addEventListener('click', function () {
-                abas.forEach(function (a) { a.classList.remove('ativa'); a.setAttribute('aria-selected', 'false'); });
-                aba.classList.add('ativa');
-                aba.setAttribute('aria-selected', 'true');
-                filtro = aba.dataset.filtro;
-                filtrar();
-            });
+        AdminFiltros({
+            barra: document.getElementById('filtrosPedidos'),
+            nomes: ['pedido', 'pedidos'],
+            linhas: function () { return Array.prototype.slice.call(document.querySelectorAll('.pedidos-linha')); },
+            aceita: function (l, v) {
+                var naEtapa = v.etapa === 'todos' || (v.etapa === 'aberto' ? l.dataset.aberto === 'true' : l.dataset.status === v.etapa);
+                return naEtapa && (!v.pagamento || l.dataset.pagamento === v.pagamento);
+            },
+            paginacao: document.getElementById('paginacaoPedidos'),
+            vazio: document.getElementById('semResultados')
         });
-
-        function filtrar() {
-            var termo = busca.value.trim().toLowerCase();
-            var visiveis = 0;
-            linhas.forEach(function (linha) {
-                var naAba = filtro === 'todos' || (filtro === 'aberto' ? linha.dataset.aberto === 'true' : linha.dataset.status === filtro);
-                var mostra = naAba && linha.dataset.busca.indexOf(termo) !== -1;
-                linha.style.display = mostra ? '' : 'none';
-                if (mostra) { visiveis++; }
-            });
-            if (linhas.length > 0 && visiveis === 0) {
-                semResultados.textContent = termo ? 'Nenhum pedido encontrado para “' + busca.value.trim() + '” nesta aba.' : 'Nenhum pedido nesta aba.';
-                semResultados.hidden = false;
-            } else {
-                semResultados.hidden = true;
-            }
-        }
-        busca.addEventListener('input', filtrar);
-        filtrar();
-
-        if (document.querySelector('.cadastro-alerta') && window.history.replaceState) {
-            window.history.replaceState(null, '', window.location.pathname);
-        }
     </script>
 </body>
 </html>
