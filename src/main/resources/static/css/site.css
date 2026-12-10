@@ -5399,71 +5399,54 @@ input, select, textarea { min-width: 0; }
 }
 :root[data-theme="dark"] .admin-ui .listagem-vazio td { color: #c5c5c5; }
 
-/* Controle de tema: dois botões (lua = noturno, sol = claro) com indicador deslizante.
-   O indicador fica sempre sob o botão do tema realmente ativo (lua à esquerda, sol à direita). */
-.theme-toggle {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  /* abaixo da gaveta do carrinho (1050), do zoom (1000) e do menu lateral (999): quem abre por cima cobre o controle */
-  z-index: 900;
-  width: 72px;
-  height: 36px;
-  padding: 2px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  border: 1px solid #454545;
-  border-radius: 999px;
-  background: #f4f4f4;
-  color: #171717;
-  box-shadow: 0 3px 12px rgba(0,0,0,.22);
-  transition: background .22s ease, border-color .22s ease;
+/* Gaveta "Preferências" (theme.js): aba vertical presa à borda direita; ao tocar, desliza o painel com
+   Modo escuro e Acessibilidade. Fica abaixo da gaveta do carrinho (1050), do zoom (1000) e do menu lateral (999). */
+.pref-gaveta {
+  position: fixed; right: 0; bottom: 96px; z-index: 900;
+  display: flex; align-items: stretch;
+  font-family: var(--font-body);
+  transform: translateX(200px); transition: transform .3s ease;
 }
-.theme-toggle-indicator {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #202020;
-  box-shadow: 0 1px 4px rgba(0,0,0,.24);
-  /* tema claro: indicador sob o sol (direita) */
-  transform: translateX(34px);
-  transition: transform .28s cubic-bezier(.2,.8,.2,1), background .22s ease;
-  pointer-events: none;
+.pref-gaveta.aberta { transform: none; }
+.pref-aba {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 6px; border: 1.5px solid #0a0a0a; border-right: 0; border-radius: 10px 0 0 10px;
+  background: #fff; color: #0a0a0a; box-shadow: -4px 4px 14px rgba(0,0,0,.18); cursor: pointer;
+  font: 600 12px/1 var(--font-body); letter-spacing: .02em;
 }
-.theme-toggle-icon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: 22px/1 Arial, sans-serif;
-  color: #555;
-  cursor: pointer;
-  transition: color .2s ease, transform .28s ease;
-  -webkit-tap-highlight-color: transparent;
+.pref-aba span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.pref-aba svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform .3s ease; }
+.pref-gaveta.aberta .pref-aba svg { transform: scaleX(-1); }
+/* símbolo no mesmo sentido do texto (lido de baixo para cima) */
+.pref-logo { width: 18px; height: 18px; object-fit: contain; transform: rotate(-90deg); }
+.pref-aba:focus-visible, .pref-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
+.pref-painel {
+  width: 200px; margin-left: -1.5px; display: flex; flex-direction: column; justify-content: center;
+  border: 1.5px solid #0a0a0a; border-right: 0; border-radius: 10px 0 0 10px;
+  background: #fff; box-shadow: -6px 6px 20px rgba(0,0,0,.18);
+  visibility: hidden; transition: visibility 0s linear .3s;
 }
-.theme-toggle-icon:hover { transform: translateY(-1px); }
-.theme-toggle-icon:active { transform: scale(.94); }
-.theme-toggle-icon:focus-visible { outline: 2px solid #a91524; outline-offset: 2px; border-radius: 50%; }
-.theme-toggle-icon.is-active { color: #fff; transform: scale(1.04); cursor: default; }
-:root[data-theme="dark"] .theme-toggle { background: #171717; color: #fff; border-color: #666; }
-/* tema noturno: indicador sob a lua (esquerda) */
-:root[data-theme="dark"] .theme-toggle-indicator { background: #444; transform: translateX(0); }
-:root[data-theme="dark"] .theme-toggle-icon { color: #999; }
-:root[data-theme="dark"] .theme-toggle-icon.is-active { color: #fff; }
+.pref-gaveta.aberta .pref-painel { visibility: visible; transition: none; }
+.pref-tit { margin: 0; padding: 10px 14px 2px; color: #777; font: 800 11px var(--font-body); letter-spacing: .12em; }
+.pref-op {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 14px;
+  border: 0; background: transparent; color: #0a0a0a; text-align: left; cursor: pointer;
+  font: 500 13px var(--font-body);
+}
+.pref-op + .pref-op { border-top: 1px solid #e2e2e2; }
+.pref-op svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.pref-op em { margin-left: auto; font-style: normal; color: #777; }
+.pref-sw { position: relative; margin-left: auto; width: 36px; height: 20px; border-radius: 20px; background: #d4d4d4; transition: background .2s ease; }
+.pref-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s ease; }
+.pref-tema[aria-checked="true"] .pref-sw { background: #a91524; }
+.pref-tema[aria-checked="true"] .pref-sw::after { transform: translateX(16px); }
+:root[data-theme="dark"] .pref-aba, :root[data-theme="dark"] .pref-painel { background: #171717; color: #f2f2f2; border-color: #666; }
+:root[data-theme="dark"] .pref-op { color: #f2f2f2; }
+:root[data-theme="dark"] .pref-op + .pref-op { border-top-color: #333; }
+:root[data-theme="dark"] .pref-logo { filter: invert(1); }
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle, .theme-toggle-indicator, .theme-toggle-icon { transition: none; }
+  .pref-gaveta, .pref-aba svg, .pref-sw, .pref-sw::after { transition: none; }
 }
-/* Páginas institucionais têm o botão "voltar ao topo" no mesmo canto: o controle sobe para não ficar por cima */
-:root:has(.institucional-pagina) .theme-toggle { bottom: 78px; }
 
 
 /* Revisão global do modo noturno: superfícies e ícones em todas as telas. */
@@ -5497,8 +5480,8 @@ input, select, textarea { min-width: 0; }
   color: #f2f2f2;
   border-color: #505050;
 }
-:root[data-theme="dark"] :is(button,a,[role="button"],.btn):not(.theme-toggle-icon) svg,
-:root[data-theme="dark"] :is(button,a,[role="button"],.btn):not(.theme-toggle-icon) i {
+:root[data-theme="dark"] :is(button,a,[role="button"],.btn) svg,
+:root[data-theme="dark"] :is(button,a,[role="button"],.btn) i {
   color: currentColor;
 }
 :root[data-theme="dark"] :is(.icone,.icon,.material-icons,.fa,.fas,.far,.bi) {
@@ -5510,10 +5493,6 @@ input, select, textarea { min-width: 0; }
   :is(.muted,.text-muted,.subtitulo,.descricao,small) { color: #b8b8b8; }
 :root[data-theme="dark"] .el-cart-drawer { background: #151515; color: #f2f2f2; border-color: #383838; }
 :root[data-theme="dark"] .el-cart-drawer :is(button,a,svg) { color: inherit; }
-:root:not([data-theme="dark"]) .theme-toggle { background: #f4f4f4; color: #171717; }
-:root:not([data-theme="dark"]) .theme-toggle-icon.is-active { color: #fff; }
-:root:not([data-theme="dark"]) .theme-toggle-icon:not(.is-active) { color: #555; }
-:root[data-theme="dark"] .theme-toggle-icon:not(.is-active) { color: #aaa; }
 
 
 /* ==========================================================
@@ -5621,7 +5600,7 @@ body.admin-dashboard-page .adm-sidebar-rolagem { display: contents; }
         mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
     }
     /* Com o menu aberto, o botão claro/escuro não fica por cima da gaveta */
-    body.admin-dashboard-page.adm-menu-aberto .theme-toggle { display: none; }
+    body.admin-dashboard-page.adm-menu-aberto .pref-gaveta { display: none; }
     body.admin-dashboard-page.adm-menu-aberto .adm-sidebar {
         transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0, 0, 0, .45);
         transition: transform .25s ease;
@@ -6602,12 +6581,8 @@ body.admin-dashboard-page .adm-sidebar-rolagem { display: contents; }
    Acessibilidade na loja (acessibilidade.js): botão, menu e os modos escolhidos pelo cliente
    ========================================================== */
 .acess-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
-.acess-fab { position: fixed; left: 16px; bottom: 16px; z-index: 900; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 2px solid var(--primary-contrast); border-radius: 50%; background: var(--primary-color); color: var(--primary-contrast); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
-.acess-fab svg { width: 26px; height: 26px; fill: currentColor; }
-.acess-fab:hover { filter: brightness(1.12); }
-.acess-fab:focus-visible, .acess-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
-:root[data-theme="dark"] .acess-fab { border-color: #f2f2f2; background: #f2f2f2; color: #101010; }
-.acess-painel { position: fixed; left: 16px; bottom: 76px; z-index: 1040; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 44px rgba(0, 0, 0, .35); }
+.acess-op:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.acess-painel { position: fixed; right: 16px; bottom: 16px; z-index: 1040; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 44px rgba(0, 0, 0, .35); }
 .acess-painel[hidden] { display: none; }
 .acess-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); font: 800 14px var(--font-body); }
 .acess-corpo { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
@@ -6636,8 +6611,6 @@ html[data-acess-animacoes] *, html[data-acess-animacoes] *::before, html[data-ac
 html[data-acess-contraste] { --bg: #000; --tile: #000; --ink: #fff; --muted: #fff; --line: #fff; --soft: #000; --primary-color: #ffeb3b; --primary-contrast: #000; color-scheme: dark; }
 html[data-acess-contraste] body *:not(img):not(svg):not(path):not(video):not(canvas):not([class*="sombra"]):not(.acess-filtros) { background-color: #000 !important; color: #fff !important; border-color: #fff !important; text-shadow: none !important; }
 html[data-acess-contraste] a { text-decoration: underline; }
-html[data-acess-contraste] .acess-fab { background-color: #ffeb3b !important; color: #000 !important; }
-html[data-acess-contraste] .acess-fab svg { fill: #000; }
 html[data-acess-contraste] :focus-visible { outline: 3px solid #ffeb3b !important; outline-offset: 2px; }
 
 /* Lista de desejos desligada em Configurações > Recursos */
@@ -6823,8 +6796,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     @keyframes faixa-colecao-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
 }
 
-/* Botão "Painel admin" ao lado do botão de acessibilidade (os dois ficavam no mesmo canto, um em cima do outro) */
-body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 
 /* Carrossel "Novidades" da home: trilho com rolagem lateral e encaixe; 2 cards no celular, 3 no tablet, 5 no computador */
 .novidades { margin: 0 0 40px; }
@@ -6846,12 +6817,11 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
    para o último conteúdo não ficar embaixo deles */
 @media (max-width: 760px) {
   body { padding-bottom: 68px; }
-  .acess-fab { width: 42px; height: 42px; left: 12px; bottom: 12px; }
-  .acess-fab svg { width: 22px; height: 22px; }
-  .theme-toggle { right: 12px; bottom: 14px; }
-  body:has(.acess-fab) .adm-atalho-painel { left: 62px; bottom: 12px; }
-  .acess-fab, .theme-toggle, .adm-atalho-painel { transition: opacity .2s ease, transform .2s ease; }
-  .fab-recolhido .acess-fab, .fab-recolhido .theme-toggle, .fab-recolhido .adm-atalho-painel { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  .pref-gaveta { bottom: 84px; }
+  .adm-atalho-painel { transition: opacity .2s ease, transform .2s ease; }
+  .fab-recolhido .adm-atalho-painel { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  .pref-gaveta:not(.aberta) { transition: transform .3s ease, opacity .2s ease; }
+  .fab-recolhido .pref-gaveta:not(.aberta) { opacity: 0; pointer-events: none; }
 }
 
 
@@ -7166,7 +7136,7 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
     }
 
     /* Com um menu aberto, os botões flutuantes (tema e atalho do painel) não ficam por cima */
-    body:has(.sidebar.active) .theme-toggle,
+    body:has(.sidebar.active) .pref-gaveta,
     body:has(.sidebar.active) .adm-atalho-painel { display: none; }
 }
 
@@ -7235,17 +7205,11 @@ body:has(.acess-fab) .adm-atalho-painel { left: 76px; bottom: 20px; }
 .adm-estoque-tam { grid-column: 1; color: var(--muted); font-size: 12px; }
 .adm-estoque-lista .adm-status { grid-column: 2; grid-row: 1 / 3; }
 :root[data-theme="dark"] .adm-estoque-lista a { border-color: #303030; color: #eee; }
-/* Botão de acessibilidade (fixo no canto) fica ao lado do menu lateral, não por cima do "Sair da conta";
-   o menu rola inteiro quando a tela é baixa (antes só a lista rolava e escondia itens) */
+/* Menu lateral do dashboard rola inteiro quando a tela é baixa (antes só a lista rolava e escondia itens) */
 @media (min-width: 701px) {
-    body.admin-dashboard-page .acess-fab { left: 254px; }
     body.admin-dashboard-page .adm-sidebar { overflow-y: auto; }
     body.admin-dashboard-page .adm-nav { flex: none; overflow: visible; }
 }
-@media (min-width: 701px) and (max-width: 1050px) {
-    body.admin-dashboard-page .acess-fab { left: 231px; }
-}
-body.admin-dashboard-page.adm-menu-aberto .acess-fab { display: none; }
 /* Celular: só os 4 mais críticos (a lista completa fica em "Ver produtos"), para não alongar a página */
 @media (max-width: 700px) {
     .adm-estoque-lista li:nth-child(n+5) { display: none; }

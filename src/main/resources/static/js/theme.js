@@ -1,4 +1,31 @@
 (() => {
+  // Gaveta "Preferências" na borda direita (modo escuro + acessibilidade). Criada só quando alguém adiciona uma opção.
+  const logo = new URL('../brand/logo-el.png', document.currentScript ? document.currentScript.src : location.href).href;
+  let painelPref = null;
+  window.nazoPreferencias = function () {
+    if (painelPref) return painelPref;
+    const g = document.createElement('div');
+    g.className = 'pref-gaveta';
+    g.innerHTML = '<button type="button" class="pref-aba" aria-expanded="false" aria-controls="prefPainel" aria-label="Preferências">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Preferências</span>'
+      + '<img class="pref-logo" src="' + logo + '" alt=""></button>'
+      + '<div class="pref-painel" id="prefPainel" role="group" aria-label="Preferências"><p class="pref-tit">PREFERÊNCIAS</p></div>';
+    const aba = g.querySelector('.pref-aba');
+    const abrir = (sim) => { g.classList.toggle('aberta', sim); aba.setAttribute('aria-expanded', String(sim)); };
+    aba.addEventListener('click', () => abrir(!g.classList.contains('aberta')));
+    // composedPath: o painel de acessibilidade se redesenha no clique, e o alvo já pode ter saído da página
+    document.addEventListener('click', (e) => {
+      if (!e.composedPath().some((n) => n === g || (n.classList && n.classList.contains('acess-painel')))) abrir(false);
+    });
+    // captura: roda antes do Esc do painel de acessibilidade, que fecha primeiro se estiver aberto
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && g.classList.contains('aberta') && !document.querySelector('.acess-painel:not([hidden])')) { abrir(false); aba.focus(); }
+    }, true);
+    document.body.appendChild(g);
+    painelPref = g.querySelector('.pref-painel');
+    return painelPref;
+  };
+
   const KEY = 'nazo-theme';
   const root = document.documentElement;
   let saved = null;
@@ -15,17 +42,10 @@
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
 
-  /** Marca cada botão conforme o tema ativo (lua = noturno, sol = claro). */
+  /** Chave "Modo escuro" acompanha o tema ativo. */
   function syncButtons() {
-    const group = document.querySelector('.theme-toggle');
-    if (!group) return;
-    const dark = current() === 'dark';
-    group.classList.toggle('is-dark', dark);
-    group.querySelectorAll('[data-theme-set]').forEach((btn) => {
-      const active = btn.getAttribute('data-theme-set') === current();
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
+    const sw = document.querySelector('.pref-tema');
+    if (sw) sw.setAttribute('aria-checked', String(current() === 'dark'));
   }
 
   function apply(theme) {
@@ -39,36 +59,17 @@
     try { localStorage.setItem(KEY, theme); } catch (_) {}
   }
 
-  function buildButton(theme, icon, label) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'theme-toggle-icon theme-toggle-' + (theme === 'dark' ? 'moon' : 'sun');
-    btn.setAttribute('data-theme-set', theme);
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
-    btn.innerHTML = '<span aria-hidden="true">' + icon + '</span>';
-    btn.addEventListener('click', () => choose(theme));
-    return btn;
-  }
-
   apply(initial);
 
   function mount() {
-    if (!noturnoLigado) return;
-    let group = document.querySelector('.theme-toggle');
-    if (!group) {
-      group = document.createElement('div');
-      group.className = 'theme-toggle';
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', 'Tema do site');
-      const indicator = document.createElement('span');
-      indicator.className = 'theme-toggle-indicator';
-      indicator.setAttribute('aria-hidden', 'true');
-      group.appendChild(indicator);
-      group.appendChild(buildButton('dark', '☾', 'Ativar modo noturno'));
-      group.appendChild(buildButton('light', '☼', 'Ativar modo claro'));
-      document.body.appendChild(group);
-    }
+    if (!noturnoLigado || document.querySelector('.pref-tema')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pref-op pref-tema';
+    btn.setAttribute('role', 'switch');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Modo escuro<span class="pref-sw" aria-hidden="true"></span>';
+    btn.addEventListener('click', () => choose(current() === 'dark' ? 'light' : 'dark'));
+    window.nazoPreferencias().querySelector('.pref-tit').after(btn); // sempre a primeira opção
     syncButtons();
   }
 

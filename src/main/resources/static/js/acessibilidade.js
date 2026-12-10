@@ -1,4 +1,4 @@
-/* Acessibilidade da loja: botão no canto da tela com modos para daltonismo, alto contraste, tamanho do texto,
+/* Acessibilidade da loja: opção na gaveta Preferências (theme.js) com modos para daltonismo, alto contraste, tamanho do texto,
    reduzir animações e leitura da página em voz alta (audiodescrição). O admin define o que existe
    (Configurações > Recursos e acessibilidade, lido da meta nazo-recursos); a escolha de cada cliente fica no aparelho dele. */
 (function () {
@@ -63,11 +63,12 @@
       document.body.appendChild(svg);
     }
 
+    if (!window.nazoPreferencias) { return; }
     var fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'acess-fab';
+    fab.type = 'button'; fab.className = 'pref-op acess-abrir';
     fab.setAttribute('aria-label', 'Abrir o menu de acessibilidade'); fab.setAttribute('aria-expanded', 'false');
     fab.setAttribute('aria-controls', 'acessPainel');
-    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14v2h-5.2v3.2l2.1 6.3-1.9.6L12 15.5l-2 5.1-1.9-.6 2.1-6.3v-3.2H5z"/></svg>';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14v2h-5.2v3.2l2.1 6.3-1.9.6L12 15.5l-2 5.1-1.9-.6 2.1-6.3v-3.2H5z"/></svg>Acessibilidade<em aria-hidden="true">›</em>';
 
     var painel = document.createElement('div');
     painel.id = 'acessPainel'; painel.className = 'acess-painel'; painel.hidden = true;
@@ -186,7 +187,7 @@
     window.addEventListener('pagehide', function () { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); } });
 
     document.body.appendChild(painel);
-    document.body.appendChild(fab);
+    window.nazoPreferencias().appendChild(fab);
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', montar); } else { montar(); }

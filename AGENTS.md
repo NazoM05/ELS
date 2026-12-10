@@ -1117,3 +1117,19 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   o menu lateral rola inteiro em telas baixas; com a gaveta aberta no celular o botão some.
 - CSS `v=20261210-dashboard`. Conferido no Chromium 1366×768 claro/escuro e Pixel 7.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Gaveta "Preferências" no lugar dos botões flutuantes (2026-12-10)
+
+- O botão redondo de acessibilidade (canto esquerdo) e o controle sol/lua (canto direito) viraram uma gaveta só:
+  aba vertical na borda direita, embaixo (`bottom: 96px`, 84px no celular), com o símbolo da ELS girado no sentido
+  do texto "Preferências". Ao tocar, desliza o painel com "Modo escuro" (chave `role="switch"`) e "Acessibilidade"
+  (abre o mesmo painel de antes, agora no canto direito).
+- `theme.js` cria a gaveta (`window.nazoPreferencias()`, só quando alguma opção existe) e põe o Modo escuro como
+  primeira opção; `acessibilidade.js` só acrescenta a linha dele. Com o noturno ou a acessibilidade desligados no
+  admin, a opção some; com os dois desligados, não há gaveta.
+- Fecha tocando na aba, fora dela ou com Esc (o primeiro Esc fecha o painel de acessibilidade, se aberto).
+  No celular some ao rolar para baixo, como os botões antigos. Símbolo branco no tema escuro (`filter: invert`).
+- Removidas as regras de `.theme-toggle*` e `.acess-fab` e os desvios do botão no dashboard e no atalho do painel.
+- CSS `v=20261210-preferencias`, `theme.js v=7`, `acessibilidade.js v=3`. Conferido no Chromium (Pixel 7 e
+  1366×768): abre/fecha, liga o escuro e guarda, abre a acessibilidade, Esc, toque fora, dashboard; sem erros JS.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
