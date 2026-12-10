@@ -1133,3 +1133,15 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - CSS `v=20261210-preferencias`, `theme.js v=7`, `acessibilidade.js v=3`. Conferido no Chromium (Pixel 7 e
   1366×768): abre/fecha, liga o escuro e guarda, abre a acessibilidade, Esc, toque fora, dashboard; sem erros JS.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Menu do painel em gaveta e ícones desenhados (2026-12-10)
+
+- O menu lateral do dashboard deixou de ser coluna fixa: em qualquer largura ele é uma gaveta à esquerda, aberta pelo
+  botão de menu da barra superior (mesma barra da loja), e fecha no fundo escuro, no Esc ou ao escolher um item.
+  As regras da gaveta saíram do `@media (max-width: 700px)`; o conteúdo usa a largura toda.
+- Ícones de texto (▦ ▤ ◇ ♙ ＄ ⚙ …) trocados por SVG de traço em `fragments/icones.html`
+  (`th:replace="~{fragments/icones :: icone('pedidos')}"`), no menu, no "Sair da conta", nos cartões e nos atalhos.
+  Estilo em `.adm-ico` (herda a cor; ativo em vermelho).
+- CSS `v=20261210-menu-admin`. Conferido no Chromium 1366×768 claro/escuro e Pixel 7: gaveta fechada ao carregar,
+  abre no botão, Esc fecha, 13 ícones no menu, sem erros JS.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
