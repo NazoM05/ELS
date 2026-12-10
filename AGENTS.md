@@ -1152,3 +1152,10 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   visível entre elas. Agora o painel não tem borda nem canto à esquerda e a sombra é uma só (`filter: drop-shadow`
   na `.pref-gaveta`). CSS `v=20261210-gaveta-emenda`. Conferido no Chromium claro/escuro: vão 0px, mesma altura.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Barra de rolagem do menu do painel igual à do menu da loja (2026-12-10)
+
+- `.adm-sidebar-rolagem` usa as mesmas regras de rolagem do `.sidebar` (fina, 6px, `--primary-faint`, fundo
+  transparente), no mesmo bloco do CSS. CSS `v=20261210-scroll-menu-admin`. Conferido no Chromium: menu rola,
+  `scrollbar-width: thin` e a cor aplicadas.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
