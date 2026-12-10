@@ -258,10 +258,12 @@ img { max-width: 100%; }
     scrollbar-width: thin;
     scrollbar-color: var(--primary-faint) transparent;
 }
-.sidebar::-webkit-scrollbar { width: 6px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: var(--primary-faint); border-radius: 999px; }
-.sidebar::-webkit-scrollbar-thumb:hover { background: var(--primary-soft); }
+/* mesma barra no menu do painel (dashboard) */
+.adm-sidebar-rolagem { scrollbar-width: thin; scrollbar-color: var(--primary-faint) transparent; }
+.sidebar::-webkit-scrollbar, .adm-sidebar-rolagem::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-track, .adm-sidebar-rolagem::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb, .adm-sidebar-rolagem::-webkit-scrollbar-thumb { background: var(--primary-faint); border-radius: 999px; }
+.sidebar::-webkit-scrollbar-thumb:hover, .adm-sidebar-rolagem::-webkit-scrollbar-thumb:hover { background: var(--primary-soft); }
 .sidebar.active { left: 0; }
 .sidebar nav a {
     display: block;
