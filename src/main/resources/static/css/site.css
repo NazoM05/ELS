@@ -1058,6 +1058,18 @@ th.listagem-col-acoes { text-align: right; }
     transition: border-color .15s, background .15s;
 }
 .login-form input:focus { outline: none; border-color: var(--ink); background: #fff; }
+/* Mostrar/ocultar senha (ver-senha.js): o olho fica dentro do campo, à direita */
+.login-form .campo-senha { position: relative; display: block; margin-bottom: 18px; }
+.login-campo .campo-senha { margin-bottom: 6px; }
+.login-form .campo-senha input { margin-bottom: 0; padding-right: 52px; }
+.ver-senha {
+    position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    background: none; border: 0; border-radius: 4px; color: var(--muted); cursor: pointer;
+}
+.ver-senha:hover { color: var(--ink); }
+.ver-senha:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; color: var(--ink); }
+.ver-senha[aria-pressed="true"] .ver-senha-risco { display: none; }
 .login-esqueci { align-self: flex-end; margin: -6px 0 20px; color: var(--muted); font: 500 13px var(--font-body); text-decoration: underline; }
 .login-esqueci:hover { color: var(--ink); }
 .login-btn {
