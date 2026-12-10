@@ -1,6 +1,7 @@
 package com.example.nazomocambique.securityconfig;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,6 +19,14 @@ class FaixaColecaoTests {
 
 	@Autowired
 	MockMvc mvc;
+
+	@Test
+	void faixaDaColecaoTrocaOsMarcadoresPelosValoresDasConfiguracoes() throws Exception {
+		mvc.perform(get("/colecao/tricolor")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("sem juros")))
+				.andExpect(content().string(not(containsString("{parcelas}"))))
+				.andExpect(content().string(not(containsString("{freteSul}"))));
+	}
 
 	@Test
 	void colecoesFixasMostramAFaixa() throws Exception {
