@@ -25,10 +25,6 @@
     <div class="barrabranca">
         <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
-        <form class="search-form" action="#" method="get">
-            <input type="text" name="search" id="filtroBusca" placeholder="Pesquisar...">
-            <button type="submit">Buscar</button>
-        </form>
     </div>
 
     <!--
@@ -54,16 +50,36 @@
             <a class="btn-comprar adm-btn" th:href="@{/admin/produto/cadastrar}" th:text="${txt['pg.adminProdutos.btnNovo']}">+ Novo produto</a>
         </header>
 
-        <!-- Abas -->
-        <div class="listagem-abas" role="tablist">
-            <button type="button" class="listagem-aba ativa" role="tab"
-                    aria-selected="true" data-alvo="painelAtivos">
-                Itens Ativos <span class="listagem-contador" th:text="${ativos.size()}">0</span>
-            </button>
-            <button type="button" class="listagem-aba" role="tab"
-                    aria-selected="false" data-alvo="painelInativos">
-                Itens Inativos <span class="listagem-contador" th:text="${inativos.size()}">0</span>
-            </button>
+        <!-- Filtros (mesmo visual da home): busca, situação, categoria e gênero; admin-filtros.js filtra e pagina -->
+        <div class="filtros-loja filtros-admin" id="filtrosProdutos" role="group" aria-label="Filtrar produtos">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" autocomplete="off" placeholder="Nome do produto" aria-label="Buscar produto pelo nome">
+            </label>
+            <details class="filtro-drop" data-padrao="ativos">
+                <summary><span class="filtro-drop-nome">Situação</span><small>Ativos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Situação">
+                    <label class="filtro-op"><input type="radio" name="situacao" value="ativos" checked><span>Ativos</span><em class="filtro-op-cont" th:text="${ativos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="situacao" value="inativos"><span>Inativos</span><em class="filtro-op-cont" th:text="${inativos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Categoria</span><small>Todas</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Categoria">
+                    <label class="filtro-op"><input type="radio" name="categoria" value="" checked><th:block th:replace="~{fragments/fragmentos :: icone-categoria(null)}"></th:block><span>Todas</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="c : ${categorias}"><input type="radio" name="categoria" th:value="${c.name()}"><th:block th:replace="~{fragments/fragmentos :: icone-categoria(${c})}"></th:block><span th:text="${c.rotulo}">Camiseta</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Gênero</span><small>Todos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Gênero">
+                    <label class="filtro-op"><input type="radio" name="genero" value="" checked><span>Todos</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="g : ${generos}"><input type="radio" name="genero" th:value="${g.name()}"><span th:text="${g.rotulo}">Masculino</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
         </div>
 
         <!-- ===================== ATIVOS ===================== -->
@@ -78,7 +94,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="produto : ${ativos}">
+                    <tr th:each="produto : ${ativos}" class="produtos-linha" th:attr="data-categoria=${produto.categoria != null ? produto.categoria.name() : ''},data-genero=${produto.genero != null ? produto.genero.name() : ''},data-busca=${produto.nome}">
                         <td class="listagem-col-foto">
                             <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/80x100/ffb6c1/ffffff?text=Sem+foto'"
                                  th:alt="${produto.nome}" alt="Produto" width="56" height="70" loading="lazy">
@@ -132,7 +148,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="produto : ${inativos}" class="listagem-linha-inativa">
+                    <tr th:each="produto : ${inativos}" class="produtos-linha listagem-linha-inativa" th:attr="data-categoria=${produto.categoria != null ? produto.categoria.name() : ''},data-genero=${produto.genero != null ? produto.genero.name() : ''},data-busca=${produto.nome}">
                         <td class="listagem-col-foto">
                             <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/80x100/ffb6c1/ffffff?text=Sem+foto'"
                                  th:alt="${produto.nome}" alt="Produto" width="56" height="70" loading="lazy">
@@ -172,6 +188,7 @@
             </table>
         </section>
 
+        <nav class="paginacao" id="paginacaoProdutos" aria-label="Paginação dos produtos" hidden></nav>
         <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
 
     </main>
@@ -182,53 +199,25 @@
 
     <script th:src="@{/jshome.js(v=14)}"></script>
 
-    <!-- Alterna as abas, filtra as linhas pela busca e cuida dos avisos -->
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
     <script>
-        var abas = document.querySelectorAll('.listagem-aba');
-        var paineis = document.querySelectorAll('.listagem-painel');
-        var busca = document.getElementById('filtroBusca');
-        var semResultados = document.getElementById('semResultados');
-
-        abas.forEach(function (aba) {
-            aba.addEventListener('click', function () {
-                abas.forEach(function (a) {
-                    a.classList.remove('ativa');
-                    a.setAttribute('aria-selected', 'false');
-                });
-                paineis.forEach(function (p) { p.classList.remove('ativo'); });
-                aba.classList.add('ativa');
-                aba.setAttribute('aria-selected', 'true');
-                document.getElementById(aba.dataset.alvo).classList.add('ativo');
-                filtrar();
-            });
+        // A situação troca a tabela (ativos / inativos); busca, categoria e gênero filtram a tabela aberta
+        AdminFiltros({
+            barra: document.getElementById('filtrosProdutos'),
+            nomes: ['produto', 'produtos'],
+            antes: function (v) {
+                document.getElementById('painelAtivos').classList.toggle('ativo', v.situacao !== 'inativos');
+                document.getElementById('painelInativos').classList.toggle('ativo', v.situacao === 'inativos');
+            },
+            linhas: function () { return Array.prototype.slice.call(document.querySelectorAll('.listagem-painel.ativo .produtos-linha')); },
+            aceita: function (l, v) {
+                return (!v.categoria || l.dataset.categoria === v.categoria) && (!v.genero || l.dataset.genero === v.genero);
+            },
+            paginacao: document.getElementById('paginacaoProdutos'),
+            vazio: document.getElementById('semResultados')
         });
 
-        // Busca simples por nome, sem recarregar a página
-        function filtrar() {
-            var termo = busca.value.trim().toLowerCase();
-            document.querySelectorAll('.listagem-tabela tbody tr:not(.listagem-vazio)').forEach(function (linha) {
-                var nome = linha.querySelector('.listagem-col-nome').textContent.toLowerCase();
-                linha.style.display = nome.indexOf(termo) === -1 ? 'none' : '';
-            });
-
-            // Avisa quando a busca não encontra nada na aba aberta
-            var painel = document.querySelector('.listagem-painel.ativo');
-            var linhas = painel.querySelectorAll('tbody tr:not(.listagem-vazio)');
-            var visiveis = Array.prototype.filter.call(linhas, function (l) { return l.style.display !== 'none'; });
-            if (termo && linhas.length > 0 && visiveis.length === 0) {
-                semResultados.textContent = 'Nenhum produto encontrado para “' + busca.value.trim() + '”.';
-                semResultados.hidden = false;
-            } else {
-                semResultados.hidden = true;
-            }
-        }
-        busca.closest('form').addEventListener('submit', function (e) { e.preventDefault(); });
-        busca.addEventListener('input', filtrar);
-
-        // Aviso de sucesso some sozinho; a URL é limpa para não repetir o aviso ao atualizar
-        if (document.querySelector('.cadastro-alerta') && window.history.replaceState) {
-            window.history.replaceState(null, '', window.location.pathname);
-        }
+        // Aviso de sucesso some sozinho (o AdminFiltros já tira ?sucesso/?erro do endereço)
         var ok = document.querySelector('.cadastro-alerta-ok');
         if (ok) {
             setTimeout(function () { ok.remove(); }, 5000);

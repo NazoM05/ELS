@@ -28,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
+import com.example.nazomocambique.model.FormaPagamento;
 import com.example.nazomocambique.model.HistoricoPedido;
 import com.example.nazomocambique.model.Paginacao;
 import com.example.nazomocambique.model.Pedido;
@@ -89,6 +90,7 @@ public class AdminPedidoController {
 	public String listar(Model model) {
 		List<Pedido> pedidos = gestaoPedidoService.listarTodos();
 		model.addAttribute("statusPedido", StatusPedido.values());
+		model.addAttribute("formasPagamento", FormaPagamento.values());
 		model.addAttribute("pedidos", pedidos);
 		model.addAttribute("contagem", GestaoPedidoService.contarPorStatus(pedidos));
 		model.addAttribute("emAberto", pedidos.stream().filter(p -> p.getStatus().isEmAberto()).count());

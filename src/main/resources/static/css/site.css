@@ -868,41 +868,7 @@ a.detalhes-avaliacao:hover { color: var(--ink); text-decoration: underline; }
 .cadastro-alerta-ok { background: var(--soft); border: 1px solid var(--line); color: var(--ink); }
 .cadastro-alerta-erro { background: var(--primary-color); color: var(--primary-contrast); }
 
-/* ---------- Admin: listagem (abas + tabela) ---------- */
-.listagem-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.listagem-aba {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    background: #fff;
-    color: var(--ink);
-    border: 1px solid var(--primary-color);
-    border-radius: 4px;
-    font: 800 12px var(--font-body);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background .15s, color .15s;
-}
-.listagem-aba:hover,
-.listagem-aba.ativa { background: var(--primary-color); color: var(--primary-contrast); }
-
-.listagem-contador {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: var(--primary-color);
-    color: var(--primary-contrast);
-    font: 800 11px var(--font-body);
-}
-.listagem-aba:hover .listagem-contador,
-.listagem-aba.ativa .listagem-contador { background: #fff; color: var(--ink); }
+/* ---------- Admin: listagem (filtros + tabela) ---------- */
 
 .listagem-painel { display: none; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .listagem-painel.ativo { display: block; }
@@ -1517,6 +1483,33 @@ th.listagem-col-acoes { text-align: right; }
 .filtro-vazio a { color: var(--ink); font-weight: 700; }
 .listagem-meta { display: block; margin-top: 2px; font: 500 12px var(--font-body); color: var(--muted); }
 :root[data-theme="dark"] .filtro-menu { box-shadow: 0 16px 36px rgba(0, 0, 0, .5); }
+
+/* Admin: a mesma barra de filtros nas listas (pedidos, separação, produtos, usuários), com busca e contagens */
+.filtros-admin { margin-bottom: 18px; scroll-margin-top: 88px; }
+.filtro-busca {
+    display: flex; align-items: center; gap: 8px; flex: 1 1 280px; max-width: 420px;
+    min-height: 44px; padding: 0 14px; margin: 0;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg, #fff); color: var(--ink);
+}
+.filtro-busca:focus-within { border-color: var(--ink); }
+.filtro-busca svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.filtro-busca input { flex: 1; min-width: 0; height: 42px; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 500 16px var(--font-body); }
+.filtro-op-cont { font: 700 12px var(--font-body); font-style: normal; color: var(--muted); }
+.filtro-tags { display: contents; }
+button.filtro-tag { border: 0; }
+button.filtro-limpar { padding: 0; border: 0; background: none; cursor: pointer; }
+button.filtro-limpar[hidden] { display: none; }
+button.paginacao-item { cursor: pointer; }
+button.paginacao-item:hover { background: var(--soft); }
+button.paginacao-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.paginacao-seta:hover { border-color: var(--ink); background: transparent; }
+.paginacao[hidden] { display: none; }
+.listagem-container .paginacao { margin-top: 24px; }
+/* No celular a linha da tabela vira grade (display: grid); a linha fora da página ou do filtro continua escondida */
+.listagem-tabela tbody tr[hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .filtro-busca { flex-basis: 100%; max-width: none; }
+}
 
 @media (max-width: 600px) {
     .filtro-drop { flex: 1 1 calc(50% - 5px); min-width: 0; }
@@ -2313,12 +2306,6 @@ body.zoom-aberto { overflow: hidden; }
 .sep-ponto { width: 9px; height: 9px; border-radius: 50%; background: #b3202a; display: inline-block; }
 .sep-ponto.ok { background: #16a34a; box-shadow: 0 0 0 0 rgba(22,163,74,.5); animation: sep-pulso 2s infinite; }
 @keyframes sep-pulso { 70% { box-shadow: 0 0 0 8px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
-.sep-busca { flex: 1 1 280px; max-width: 420px; padding: 12px 16px; font-size: 16px; border: 1px solid rgba(0,0,0,.28); border-radius: 10px; font-family: inherit; }
-.sep-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.sep-filtro { padding: 10px 16px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(0,0,0,.2); background: #fff; font: 600 14px 'Montserrat', sans-serif; cursor: pointer; }
-.sep-filtro b { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.07); }
-.sep-filtro.ativo { background: var(--primary-color, #0A0A0A); color: var(--primary-contrast, #fff); border-color: transparent; }
-.sep-filtro.ativo b { background: rgba(255,255,255,.2); }
 .sep-quadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .sep-quadro-unico { grid-template-columns: 1fr; }
 .sep-quadro-unico .sep-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
@@ -3893,20 +3880,6 @@ input, select, textarea { min-width: 0; }
     .upload-card input[type="file"] { padding: 8px; font-size: 11px; }
     .upload-card input[type="file"]::file-selector-button { margin-right: 6px; padding: 7px 9px; font-size: 10px; }
 
-    /* --- Admin: abas e filtros em uma linha com rolagem lateral --- */
-    .listagem-abas, .sep-filtros {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        margin-inline: -14px;
-        padding: 0 14px 4px;
-        scroll-padding-inline: 14px;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-    .listagem-abas::-webkit-scrollbar, .sep-filtros::-webkit-scrollbar { display: none; }
-    .sep-filtros { margin-inline: -12px; padding-inline: 12px; }
-    .listagem-aba, .sep-filtro { flex: 0 0 auto; white-space: nowrap; }
-    .listagem-aba { min-height: 40px; padding: 0 14px; }
 
     /* --- Admin: lista de produtos. Foto e nome na largura toda; preço e ações abaixo --- */
     .listagem-tabela:not(.usuarios-tabela):not(.pedidos-tabela) tbody tr:not(.listagem-vazio) {
@@ -4476,13 +4449,6 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .adm-btn-sec {
   background: #191919;
 }
-:root[data-theme="dark"] .listagem-aba {
-  background: #191919;
-}
-:root[data-theme="dark"] .listagem-aba:hover .listagem-contador,
-:root[data-theme="dark"] .listagem-aba.ativa .listagem-contador {
-  background: #191919;
-}
 :root[data-theme="dark"] .listagem-painel {
   background: #191919;
 }
@@ -4715,16 +4681,6 @@ input, select, textarea { min-width: 0; }
 }
 :root[data-theme="dark"] .config-contagem.perto {
   color: #eb8b84;
-}
-:root[data-theme="dark"] .sep-busca {
-  border: 1px solid rgba(255,255,255,0.28);
-}
-:root[data-theme="dark"] .sep-filtro {
-  border: 1px solid rgba(255,255,255,0.2);
-  background: #191919;
-}
-:root[data-theme="dark"] .sep-filtro b {
-  background: rgba(255,255,255,0.07);
 }
 :root[data-theme="dark"] .sep-coluna {
   background: rgba(255,255,255,0.04);
@@ -5420,6 +5376,7 @@ input, select, textarea { min-width: 0; }
   color-scheme: dark;
 }
 :root[data-theme="dark"] :is(input, textarea)::placeholder { color: #aaa; }
+:root[data-theme="dark"] .filtro-busca input { background-color: transparent; } /* a caixa é o .filtro-busca */
 :root[data-theme="dark"] .sidebar { background: #090909; border-color: #353535; }
 :root[data-theme="dark"] .sidebar nav a { color: #f2f2f2; }
 :root[data-theme="dark"] .overlay { background: rgba(0,0,0,.76); }
@@ -5439,26 +5396,6 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .admin-ui .adm-sub,
 :root[data-theme="dark"] .admin-ui .listagem-meta,
 :root[data-theme="dark"] .admin-ui .pedidos-data { color: #bdbdbd; }
-:root[data-theme="dark"] .admin-ui .listagem-aba {
-  background: #242424;
-  color: #ededed;
-  border-color: #555;
-}
-:root[data-theme="dark"] .admin-ui .listagem-aba:hover,
-:root[data-theme="dark"] .admin-ui .listagem-aba.ativa {
-  background: #f0f0f0;
-  color: #111;
-  border-color: #f0f0f0;
-}
-:root[data-theme="dark"] .admin-ui .listagem-contador {
-  background: #080808;
-  color: #fff;
-}
-:root[data-theme="dark"] .admin-ui .listagem-aba.ativa .listagem-contador,
-:root[data-theme="dark"] .admin-ui .listagem-aba:hover .listagem-contador {
-  background: #222;
-  color: #fff;
-}
 :root[data-theme="dark"] .admin-ui .listagem-painel {
   background: #191919;
   border-color: #414141;
@@ -5645,7 +5582,7 @@ input, select, textarea { min-width: 0; }
 /* Botões na cor principal: com o padrão preto, o contorno some sobre o fundo escuro. Um contorno cinza os destaca
    (a cor principal continua a escolhida no admin: só a borda muda). */
 :root[data-theme="dark"] :is(.btn-comprar, .login-btn, .search-form button, .sep-btn-principal, .mp-btn-destaque,
-  .tema-previa-btn, .paginacao-item.atual, .sep-filtro.ativo, .mp-filtro-ativo) {
+  .tema-previa-btn, .paginacao-item.atual, .mp-filtro-ativo) {
   border-color: var(--primary-line-forte);
 }
 
