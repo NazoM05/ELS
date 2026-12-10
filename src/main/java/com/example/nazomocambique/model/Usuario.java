@@ -1,6 +1,7 @@
 package com.example.nazomocambique.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import jakarta.persistence.Column;
@@ -68,6 +69,17 @@ public class Usuario {
 
 	@Column(nullable = false)
 	private boolean ativo = true;
+
+	/** Quando a pessoa aceitou os Termos e Condições e a Política de Privacidade (null em contas antigas). */
+	private LocalDateTime termosAceitosEm;
+
+	public LocalDateTime getTermosAceitosEm() {
+		return termosAceitosEm;
+	}
+
+	public void setTermosAceitosEm(LocalDateTime termosAceitosEm) {
+		this.termosAceitosEm = termosAceitosEm;
+	}
 
 	public void setId(Long id) {
 		this.id =id;

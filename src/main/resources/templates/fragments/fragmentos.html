@@ -786,6 +786,7 @@
                     <a th:href="@{/frete-e-entrega}" th:text="${txt['geral.rodapeFrete']}">Frete e Entrega</a>
                     <a th:href="@{/trocas-e-devolucoes}" th:text="${txt['geral.rodapeTrocas']}">Trocas e Devoluções</a>
                     <a th:href="@{/politica-de-privacidade}" th:text="${txt['geral.rodapePrivacidade']}">Política de Privacidade</a>
+                    <a th:href="@{/termos-e-condicoes}" th:text="${txt['geral.rodapeTermos']}">Termos e Condições</a>
 
                     <h4 th:text="${txt['geral.rodapeAtendimento']}">Atendimento</h4>
                     <a th:if="${whatsappLink != null and !#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:href="${whatsappLink}" target="_blank" rel="noopener" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</a>

@@ -341,6 +341,7 @@
 
                 <button type="submit" class="btn-comprar checkout-confirmar" th:disabled="${resumo.temErros}"
                         th:text="${txt['pg.checkout.btnConfirmar']}">Confirmar pedido</button>
+                <p class="checkout-termos">Ao confirmar, você concorda com os <a th:href="@{/termos-e-condicoes}" target="_blank" rel="noopener">Termos e Condições</a> e com a <a th:href="@{/politica-de-privacidade}" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
                 <p class="checkout-seguro" th:unless="${#strings.isEmpty(txt['pg.checkout.seguro'])}" th:text="${txt['pg.checkout.seguro']}">Os itens são reservados no estoque assim que você confirma.</p>
             </aside>
         </form>

@@ -56,7 +56,8 @@ public class ContaController {
 	public String criarConta(@RequestParam(defaultValue = "") String nome,
 			@RequestParam(defaultValue = "") String email,
 			@RequestParam(defaultValue = "") String senha,
-			@RequestParam(defaultValue = "") String confirmarSenha, HttpServletRequest request,
+			@RequestParam(defaultValue = "") String confirmarSenha,
+			@RequestParam(defaultValue = "false") boolean aceiteTermos, HttpServletRequest request,
 			HttpServletResponse response, Model model) {
 		if (!cadastrosPorIp.registrar(request.getRemoteAddr())) {
 			model.addAttribute("erros", Map.of("email", "Muitos cadastros seguidos a partir desta rede. Tente de novo mais tarde."));
@@ -65,7 +66,7 @@ public class ContaController {
 			return "criar-conta";
 		}
 
-		Map<String, String> erros = contaService.cadastrar(nome, email, senha, confirmarSenha);
+		Map<String, String> erros = contaService.cadastrar(nome, email, senha, confirmarSenha, aceiteTermos);
 		if (!erros.isEmpty()) {
 			// devolve o que foi digitado (menos as senhas) para a pessoa corrigir sem redigitar tudo
 			model.addAttribute("erros", erros);

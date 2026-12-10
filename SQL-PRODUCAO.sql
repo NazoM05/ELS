@@ -190,3 +190,6 @@ create table if not exists carrinho_salvo (
     itens varchar(4000) not null,
     atualizado_em timestamp not null
 );
+
+-- 2026-12-09: aceite dos Termos e da Política de Privacidade no cadastro
+alter table usuario add column if not exists termos_aceitos_em timestamp;
