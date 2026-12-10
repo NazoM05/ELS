@@ -1105,3 +1105,15 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - CSS `v=20261210-banner-compacto`. Conferido no Chromium (Pixel 7, claro e escuro): banner de 268px, selos e
   "Novidades" visíveis sem rolar.
 - Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
+
+## Dashboard administrativo no visual da loja (2026-12-10)
+
+- Removido o "layout compacto" (≥701px) que travava o dashboard em 100vh com `overflow: hidden`: cortava Estornos,
+  Pedidos recentes e Atalhos abaixo do Estoque e reduzia as fontes a 7–9px.
+- Fonte Montserrat (`--font-body`) no lugar de Inter/Arial; título "Dashboard" em Anton como as demais telas; escala de
+  texto 11–14px; cabeçalho das tabelas igual ao `.listagem-tabela` (caixa alta, 11px).
+- Estoque baixo em cartões (`.adm-estoque-lista`, cada um abre o produto para repor); no celular só os 4 primeiros.
+- Botão de acessibilidade ao lado do menu lateral (`left: 254px`, 231px até 1050px) em vez de cobrir "Sair da conta";
+  o menu lateral rola inteiro em telas baixas; com a gaveta aberta no celular o botão some.
+- CSS `v=20261210-dashboard`. Conferido no Chromium 1366×768 claro/escuro e Pixel 7.
+- Teste: `./mvnw test` com JDK 25 em 2026-12-10 — 579 testes, 0 falhas.
