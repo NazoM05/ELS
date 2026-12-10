@@ -1198,3 +1198,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Cartões já eram barrados: mesma bandeira + final + validade, e mesmo token Asaas (`CartaoSalvoService`); nada mudou.
 - Testes: `EnderecoServiceTests.naoSalvaEnderecoRepetido`; `limiteDeEnderecos` passou a usar números diferentes.
   `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
+
+## Foto das costas do card sem atraso no 1º hover (2026-12-10)
+
+- Antes, na primeira vez que o mouse passava num card, a foto das costas demorava a aparecer. Ela fica escondida com
+  `clip-path: circle(0%)` e tem `loading="lazy"`. Sem área visível, o navegador nunca a carregava antes do hover.
+- `motion.js` (v=3): quando a `.img-frente` carrega (evento `load` em captura, e também as já carregadas ao iniciar),
+  a `.img-costas` do mesmo card passa a `loading="eager"`. Vale para a vitrine e para as recomendações em detalhes.
+- Conferido no Chromium (1366×768 e Pixel 7): as costas já estão carregadas antes do hover, sem erros JS.
+  `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
