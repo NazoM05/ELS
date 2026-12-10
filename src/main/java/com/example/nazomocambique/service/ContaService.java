@@ -108,7 +108,16 @@ public class ContaService implements UserDetailsService {
 
 	// ---------------------------------------------------------------- criar conta
 
+	/** Cadastro já com o aceite dos termos (uso interno e testes). */
 	public Map<String, String> cadastrar(String nome, String email, String senha, String confirmacao) {
+		return cadastrar(nome, email, senha, confirmacao, true);
+	}
+
+	/**
+	 * Cadastro pela tela: sem marcar "Li e aceito os Termos e a Política de Privacidade" a conta não é criada.
+	 * A data do aceite fica gravada na conta.
+	 */
+	public Map<String, String> cadastrar(String nome, String email, String senha, String confirmacao, boolean aceitouTermos) {
 		Map<String, String> erros = new LinkedHashMap<>();
 
 		String nomeLimpo = nome == null ? "" : nome.trim();
@@ -127,12 +136,16 @@ public class ContaService implements UserDetailsService {
 		}
 
 		validarNovaSenha(senha, confirmacao, "senha", "confirmarSenha", erros);
+		if (!aceitouTermos) {
+			erros.put("termos", "Para criar a conta, aceite os Termos e Condições e a Política de Privacidade.");
+		}
 
 		if (!erros.isEmpty()) {
 			return erros;
 		}
 
 		Usuario usuario = new Usuario();
+		usuario.setTermosAceitosEm(java.time.LocalDateTime.now());
 		usuario.setNome(nomeLimpo);
 		usuario.setUsername(emailLimpo);
 		usuario.setEmail(emailLimpo);

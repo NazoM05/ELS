@@ -91,4 +91,10 @@ public class InstitucionalController {
 		model.addAttribute("paginaInstitucional", "privacidade");
 		return "institucional/politica-de-privacidade";
 	}
+
+	@GetMapping("/termos-e-condicoes")
+	public String termos(Model model) {
+		model.addAttribute("paginaInstitucional", "termos");
+		return "institucional/termos-e-condicoes";
+	}
 }

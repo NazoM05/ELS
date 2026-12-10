@@ -786,6 +786,7 @@
                     <a th:href="@{/frete-e-entrega}" th:text="${txt['geral.rodapeFrete']}">Frete e Entrega</a>
                     <a th:href="@{/trocas-e-devolucoes}" th:text="${txt['geral.rodapeTrocas']}">Trocas e Devoluções</a>
                     <a th:href="@{/politica-de-privacidade}" th:text="${txt['geral.rodapePrivacidade']}">Política de Privacidade</a>
+                    <a th:href="@{/termos-e-condicoes}" th:text="${txt['geral.rodapeTermos']}">Termos e Condições</a>
 
                     <h4 th:text="${txt['geral.rodapeAtendimento']}">Atendimento</h4>
                     <a th:if="${whatsappLink != null and !#strings.isEmpty(txt['geral.rodapeWhatsapp'])}" th:href="${whatsappLink}" target="_blank" rel="noopener" th:text="${txt['geral.rodapeWhatsapp']}">WhatsApp (SAC)</a>
@@ -804,7 +805,7 @@
         </div>
 
         <div class="rodape-base">
-            <p th:unless="${#strings.isEmpty(txt['geral.rodapeCopyright'])}" th:text="${txt['geral.rodapeCopyright']}">© 2026 Estilo London Store. CNPJ: 00.000.000/0001-00.</p>
+            <p th:unless="${#strings.isEmpty(txt['geral.rodapeCopyright'])}" th:text="${txt['geral.rodapeCopyright']}">© 2026 Estilo London Store. Projeto acadêmico, sem fins comerciais.</p>
             <p th:unless="${#strings.isEmpty(txt['geral.rodapeEndereco'])}" th:text="${txt['geral.rodapeEndereco']}">Rua Exemplo, 123 - Cidade/UF | CEP 00000-000</p>
         </div>
     </footer>

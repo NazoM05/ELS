@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Regras para usar a Estilo London Store: conta, compras, pagamento, entrega, trocas, cupons, cashback e avaliações.">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo(${txt['pg.termos.titulo']})}">Termos e Condições - Estilo London Store</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/brand/apple-touch-icon.png(v=2)}">
+</head>
+
+<body class="institucional-pagina pg-termos">
+    <div th:replace="~{fragments/fragmentos :: anuncios}"></div>
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+        <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
+    </div>
+
+    <main class="institucional">
+        <nav class="institucional-menu" aria-label="Páginas institucionais">
+            <a th:href="@{/sobre}" th:classappend="${paginaInstitucional == 'sobre'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'sobre'} ? 'page'" th:text="${txt['geral.rodapeSobre']}">Sobre nós</a>
+            <a th:href="@{/frete-e-entrega}" th:classappend="${paginaInstitucional == 'frete'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'frete'} ? 'page'" th:text="${txt['geral.rodapeFrete']}">Frete e Entrega</a>
+            <a th:href="@{/trocas-e-devolucoes}" th:classappend="${paginaInstitucional == 'trocas'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'trocas'} ? 'page'" th:text="${txt['geral.rodapeTrocas']}">Trocas e Devoluções</a>
+            <a th:href="@{/politica-de-privacidade}" th:classappend="${paginaInstitucional == 'privacidade'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'privacidade'} ? 'page'" th:text="${txt['geral.rodapePrivacidade']}">Política de Privacidade</a>
+            <a th:href="@{/termos-e-condicoes}" th:classappend="${paginaInstitucional == 'termos'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'termos'} ? 'page'" th:text="${txt['geral.rodapeTermos']}">Termos e Condições</a>
+        </nav>
+
+        <article class="institucional-texto">
+            <div class="inst-topic-mark inst-topic-privacidade" aria-label="REGRAS CLARAS"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h3"/></svg></span><strong>REGRAS CLARAS</strong><i aria-hidden="true"></i></div>
+
+            <header class="inst-page-head"><p class="institucional-kicker" th:unless="${#strings.isEmpty(txt['pg.termos.kicker'])}" th:text="${txt['pg.termos.kicker']}">Regras da loja</p><h1 class="adm-titulo" th:text="${txt['pg.termos.h1']}">Termos e Condições</h1><p class="institucional-lead" th:text="${txt['pg.termos.lead']}">As regras para usar a loja, criar sua conta, comprar, pagar, receber e trocar as peças.</p><p class="institucional-data">Última atualização: 9 de dezembro de 2026.</p></header>
+            <div class="inst-privacy-intro"><span class="inst-privacy-mark">!</span><div><strong>Loja de demonstração</strong><p>A Estilo London Store é um projeto acadêmico do curso Técnico em Informática da Escola Técnica José César de Mesquita. Pagamentos, frete e nota fiscal rodam em ambiente de testes: nenhuma cobrança real é feita, nenhuma peça é enviada e a nota fiscal é simulada, sem valor fiscal. Use dados e cartões de teste.</p></div></div>
+            <nav class="inst-toc" aria-label="Nestes termos"><strong>NESTA PÁGINA</strong><div><a href="#termos-aceite">Aceite</a><a href="#termos-conta">Sua conta</a><a href="#termos-produtos">Produtos e preços</a><a href="#termos-pagamento">Pedido e pagamento</a><a href="#termos-entrega">Entrega</a><a href="#termos-trocas">Trocas e devoluções</a><a href="#termos-beneficios">Cupons e cashback</a><a href="#termos-avaliacoes">Avaliações</a><a href="#termos-uso">Uso permitido</a><a href="#termos-responsabilidade">Responsabilidades</a><a href="#termos-gerais">Disposições gerais</a></div></nav>
+            <section class="inst-privacy-section" id="termos-aceite"><span class="inst-index">01 / ACEITE</span><h2>Quando estes termos valem</h2><p>Ao criar uma conta você marca que leu e aceita estes Termos e a <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a>; a data do aceite fica registrada. Ao confirmar um pedido, valem os termos em vigor naquele momento. Nada aqui reduz os seus direitos pelo Código de Defesa do Consumidor (Lei nº 8.078/1990) e pelo Decreto do Comércio Eletrônico (nº 7.962/2013).</p></section>
+            <section class="inst-privacy-section" id="termos-conta"><span class="inst-index">02 / CONTA</span><h2>Sua conta</h2><div class="inst-privacy-purpose"><p><b>01</b><span>Para criar conta é preciso ter 18 anos ou mais, ou a autorização de um responsável legal.</span></p><p><b>02</b><span>Informe dados verdadeiros e mantenha-os atualizados; o CPF é exigido no pagamento.</span></p><p><b>03</b><span>A senha é pessoal. Depois de 10 senhas erradas em 15 minutos a conta fica bloqueada por um tempo; para recuperar, use "Esqueci a senha".</span></p><p><b>04</b><span>Podemos desativar uma conta usada para fraude, teste de cartões de terceiros ou violação destes termos, avisando pelo e-mail cadastrado. Você pode pedir o encerramento da sua conta pelo canal de atendimento.</span></p></div></section>
+            <section class="inst-privacy-section" id="termos-produtos"><span class="inst-index">03 / PRODUTOS</span><h2>Produtos, fotos e preços</h2><p>Fotos e cores são ilustrativas e podem variar conforme a tela. Medidas estão no guia de tamanhos de cada peça. Preços e estoque podem mudar sem aviso, mas o valor que vale é o mostrado no checkout quando você confirma o pedido. Em caso de erro evidente de preço (por exemplo, um valor muito abaixo do normal por falha do sistema), podemos cancelar o pedido e devolver integralmente o que foi pago, avisando você.</p></section>
+            <section class="inst-privacy-section" id="termos-pagamento"><span class="inst-index">04 / PAGAMENTO</span><h2>Pedido e pagamento</h2><div class="inst-privacy-cards"><div><span>01</span><h3>Reserva</h3><p>As peças são reservadas no estoque quando você confirma o pedido. A separação começa só depois da confirmação do pagamento.</p></div><div><span>02</span><h3>Pix</h3><p>Aprovação imediata após o pagamento.</p></div><div><span>03</span><h3>Cartão de crédito</h3><p>Em até 12 vezes. As parcelas sem juros e a taxa das demais aparecem no checkout antes de confirmar, com o total de cada opção. Parcela mínima de R$ 5,00. Há um limite de tentativas de cartão por conta e por rede, contra fraude.</p></div><div><span>04</span><h3>Boleto</h3><p>Vence em 3 dias corridos; a compensação leva até 3 dias úteis.</p></div></div><p>Os pagamentos são processados pelo Asaas. Se o pagamento não for aprovado, o pedido não segue; um pedido cancelado devolve as peças ao estoque e, se já tiver sido pago, o valor é estornado.</p></section>
+            <section class="inst-privacy-section" id="termos-entrega"><span class="inst-index">05 / ENTREGA</span><h2>Frete e entrega</h2><p>O frete, as opções de transportadora e o prazo aparecem no checkout para o seu CEP, antes de confirmar. O prazo conta em dias úteis a partir do envio. Confira o endereço: depois do envio ele não pode ser trocado. Regras de frete grátis e prazos por estado estão em <a th:href="@{/frete-e-entrega}">Frete e Entrega</a>.</p></section>
+            <section class="inst-privacy-section" id="termos-trocas"><span class="inst-index">06 / TROCAS</span><h2>Trocas, devoluções e arrependimento</h2><div class="inst-retention-grid"><div><strong>Arrependimento: 7 dias</strong><p>Direito garantido pelo art. 49 do CDC em compras pela internet, contado do recebimento, com devolução integral do valor, inclusive o frete.</p></div><div><strong>Troca: 30 dias</strong><p>Peça sem uso, com etiqueta, a partir do recebimento.</p></div><div><strong>Defeito: 90 dias</strong><p>Prazo do art. 26 do CDC para produtos duráveis, a partir do recebimento.</p></div></div><p>O pedido é feito na tela do pedido entregue, em Meus pedidos. Detalhes em <a th:href="@{/trocas-e-devolucoes}">Trocas e Devoluções</a>.</p></section>
+            <section class="inst-privacy-section" id="termos-beneficios"><span class="inst-index">07 / BENEFÍCIOS</span><h2>Cupons e cashback</h2><p>Cada cupom tem validade, valor mínimo e limite de uso próprios, mostrados ao aplicar. O desconto vale para peças sem outra promoção (Outlet e promoções ficam de fora) e não vale para o frete. Um pedido cancelado devolve o uso do cupom.</p><p>O cashback entra na carteira depois que o pagamento é confirmado, pode ser usado em compras na loja e não é trocado por dinheiro. Se o pedido for cancelado ou devolvido, o cashback dele é retirado da carteira.</p></section>
+            <section class="inst-privacy-section" id="termos-avaliacoes"><span class="inst-index">08 / AVALIAÇÕES</span><h2>Avaliações de produtos</h2><p>Só avalia quem recebeu o produto. Antes de aparecer, cada avaliação passa pela equipe, e só o seu primeiro nome é mostrado. Não publicamos ofensas, discriminação, dados pessoais, propaganda ou conteúdo sem relação com a peça. Ao enviar, você autoriza a loja a exibir o texto na página do produto.</p></section>
+            <section class="inst-privacy-section" id="termos-uso"><span class="inst-index">09 / USO</span><h2>Uso permitido</h2><p>Não é permitido: usar cartões ou dados de outras pessoas, tentar acessar áreas ou contas sem autorização, sobrecarregar o site com robôs ou ataques, nem copiar fotos, textos, marcas e o visual da loja para uso comercial. As marcas Estilo London Store e Nazo · Urban Culture, as fotos e os textos pertencem aos seus autores.</p></section>
+            <section class="inst-privacy-section" id="termos-responsabilidade"><span class="inst-index">10 / RESPONSABILIDADES</span><h2>Disponibilidade e responsabilidades</h2><p>Por ser um projeto de estudo em hospedagem gratuita, o site pode ficar lento ou fora do ar (a primeira visita depois de um tempo parado pode levar alguns minutos para abrir). Serviços de terceiros, como o meio de pagamento e as transportadoras, têm regras próprias. Respondemos pelos produtos e pelo serviço nos termos do Código de Defesa do Consumidor.</p></section>
+            <section class="inst-privacy-section" id="termos-gerais"><span class="inst-index">11 / GERAL</span><h2>Disposições gerais</h2><p>Podemos atualizar estes termos; a data no topo mostra a versão em vigor e pedidos já confirmados seguem a versão da época. Valem as leis brasileiras, e eventuais disputas podem ser levadas ao foro do seu domicílio (art. 101 do CDC). Dúvidas ou reclamações:</p><div class="inst-inline-contact"><span>Atendimento</span><a href="mailto:suporteelsonline@gmail.com" th:href="|mailto:${txt['geral.rodapeEmail']}|">[[${txt['geral.rodapeEmail']}]]</a></div></section>
+            <div class="inst-bottom-note"><strong>Ficou com alguma dúvida?</strong><span>Tenha o número do pedido em mãos, se for sobre uma compra.</span><a href="mailto:suporteelsonline@gmail.com" th:href="|mailto:${txt['geral.rodapeEmail']}|">Falar com atendimento ↗</a></div>
+
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <th:block th:replace="~{fragments/fragmentos :: carrinho-drawer}"></th:block>
+    <div class="overlay" id="overlay"></div>
+
+    <script th:src="@{/jshome.js(v=14)}"></script>
+    <script th:src="@{/institucional.js(v=3)}"></script>
+</body>
+</html>

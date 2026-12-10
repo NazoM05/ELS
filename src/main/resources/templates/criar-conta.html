@@ -62,6 +62,15 @@
                     <p class="campo-erro" th:if="${erros.containsKey('confirmarSenha')}" th:text="${erros['confirmarSenha']}" role="alert"></p>
                 </div>
 
+                <div class="login-campo login-aceite">
+                    <label class="login-aceite-rotulo" for="aceiteTermos">
+                        <input type="checkbox" id="aceiteTermos" name="aceiteTermos" value="true" required
+                               th:attr="aria-invalid=${erros.containsKey('termos')},aria-describedby=${erros.containsKey('termos')} ? 'erroTermos'">
+                        <span>Li e aceito os <a th:href="@{/termos-e-condicoes}" target="_blank" rel="noopener">Termos e Condições</a> e a <a th:href="@{/politica-de-privacidade}" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+                    </label>
+                    <p class="campo-erro" id="erroTermos" th:if="${erros.containsKey('termos')}" th:text="${erros['termos']}" role="alert"></p>
+                </div>
+
                 <button type="submit" class="login-btn" th:text="${txt['pg.criarConta.btnCriar']}">Criar conta</button>
 
                 <p class="login-cadastro"><th:block th:text="${txt['pg.criarConta.jaTem']}">Já tem uma conta?</th:block> <a th:href="@{/login}" th:text="${txt['pg.criarConta.linkLogin']}">Fazer login</a></p>

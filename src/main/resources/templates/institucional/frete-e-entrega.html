@@ -30,6 +30,7 @@
             <a th:href="@{/frete-e-entrega}" th:classappend="${paginaInstitucional == 'frete'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'frete'} ? 'page'" th:text="${txt['geral.rodapeFrete']}">Frete e Entrega</a>
             <a th:href="@{/trocas-e-devolucoes}" th:classappend="${paginaInstitucional == 'trocas'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'trocas'} ? 'page'" th:text="${txt['geral.rodapeTrocas']}">Trocas e Devoluções</a>
             <a th:href="@{/politica-de-privacidade}" th:classappend="${paginaInstitucional == 'privacidade'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'privacidade'} ? 'page'" th:text="${txt['geral.rodapePrivacidade']}">Política de Privacidade</a>
+            <a th:href="@{/termos-e-condicoes}" th:classappend="${paginaInstitucional == 'termos'} ? 'atual'" th:attr="aria-current=${paginaInstitucional == 'termos'} ? 'page'" th:text="${txt['geral.rodapeTermos']}">Termos e Condições</a>
         </nav>
 
         <article class="institucional-texto">

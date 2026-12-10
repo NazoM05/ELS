@@ -1027,3 +1027,16 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   gera o degradê do título, a pincelada, a sombra da foto e o contorno de foco.
 - Pausa com mouse, foco no teclado, aba escondida e "Reduzir animações" (`data-acess-animacoes`); slides escondidos ficam
   com `aria-hidden` e o link fora do Tab. As regras antigas `.promo-miami*` foram removidas.
+
+## Política de Privacidade revista e Termos e Condições (2026-12-09)
+- `/politica-de-privacidade` reescrita a partir do que o código faz: responsável (projeto acadêmico, sem CNPJ; o CNPJ e o
+  endereço fictícios saíram), todos os dados (perfil, endereços, cartão salvo, carteira, avaliações, Avise-me, carrinho na conta,
+  IP para limites), finalidades com base legal da LGPD, cookies/armazenamento local, terceiros (Asaas, Melhor Envio, ViaCEP,
+  SMTP, Render, Google Fonts, Placehold.co), transferência internacional (Render em Oregon/EUA), prazos, direitos do art. 18 + ANPD,
+  segurança, menores. **Ao ligar um serviço novo que recebe dados, atualize a seção "Com quem compartilhamos" e a data.**
+- `/termos-e-condicoes` (novo, público): loja de demonstração em ambiente de testes, conta, preços, pagamento (Pix, cartão até 12x,
+  boleto), entrega, arrependimento 7 dias / troca 30 / defeito 90, cupons e cashback, avaliações, uso permitido, foro do consumidor.
+  Link no rodapé (`geral.rodapeTermos`), no menu das páginas institucionais e textos editáveis em Configurações (`pg.termos.*`).
+- Cadastro exige marcar "Li e aceito os Termos e Condições e a Política de Privacidade"; a data vai para
+  `usuario.termos_aceitos_em` (V12, `SQL-PRODUCAO.sql`; contas antigas ficam null). O checkout mostra que confirmar o pedido aceita os termos.
+- Teste: `TermosEPrivacidadeTests`. CSS `.login-aceite-rotulo`, `.checkout-termos` (`v=20261209-termos`).
