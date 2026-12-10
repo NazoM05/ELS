@@ -26,17 +26,20 @@
             <div>
                 <h1 class="adm-titulo">Ações no painel</h1>
                 <p class="adm-sub">Quem mudou o quê e quando: produtos, configurações, cupons, avaliações e pedidos.
-                    · <strong th:text="${total} + ' registro(s)'">0 registros</strong></p>
+                   </p>
             </div>
             <a class="adm-voltar" th:href="@{/admin/historico}">Histórico de pedidos →</a>
         </header>
 
-        <form class="acoes-busca" method="get" th:action="@{/admin/acoes}" role="search">
-            <label class="acoes-busca-rotulo" for="acoesBusca">Buscar por pessoa, ação ou detalhe</label>
-            <div class="acoes-busca-linha">
-                <input type="search" id="acoesBusca" name="busca" maxlength="80" th:value="${busca}" placeholder="ex.: frete, cupom, Ana">
-                <button type="submit" class="adm-btn">Buscar</button>
-            </div>
+        <!-- Busca (GET), no visual da barra de filtros das outras listas: Enter busca -->
+        <form class="filtros-loja filtros-admin" method="get" th:action="@{/admin/acoes}" role="search" aria-label="Buscar ações">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" id="acoesBusca" name="busca" maxlength="80" th:value="${busca}" placeholder="Pessoa, ação ou detalhe (ex.: frete, cupom, Ana)"
+                       autocomplete="off" aria-label="Buscar por pessoa, ação ou detalhe">
+            </label>
+            <a class="filtro-tag" th:if="${!#strings.isEmpty(busca)}" th:href="@{/admin/acoes}" th:aria-label="'Remover busca ' + ${busca}"><span th:text="${busca}">frete</span><b aria-hidden="true">&times;</b></a>
+            <span class="filtro-resultado" role="status" th:text="${total == 1} ? '1 registro' : ${total} + ' registros'">0 registros</span>
         </form>
 
         <section class="listagem-painel ativo" aria-label="Ações registradas">
@@ -56,11 +59,7 @@
             </table>
         </section>
 
-        <nav class="acoes-paginas" th:if="${totalPaginas > 1}" aria-label="Páginas">
-            <a th:if="${pagina > 1}" th:href="@{/admin/acoes(busca=${busca},pagina=${pagina - 1})}">← Mais recentes</a>
-            <span th:text="'Página ' + ${pagina} + ' de ' + ${totalPaginas}">Página 1 de 2</span>
-            <a th:if="${pagina < totalPaginas}" th:href="@{/admin/acoes(busca=${busca},pagina=${pagina + 1})}">Mais antigas →</a>
-        </nav>
+        <nav th:replace="~{fragments/fragmentos :: paginacao}"></nav>
     </main>
 
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>

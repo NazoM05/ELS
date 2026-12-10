@@ -37,23 +37,25 @@
         <!-- Incentivo: perfil completo deixa o cliente elegível para promoções e campanhas -->
         <section class="perfil-completude" th:if="${completude != null}"
                  th:classappend="${completude.completo} ? 'perfil-completude-ok'" aria-labelledby="completudeTitulo">
-            <div class="perfil-completude-topo">
-                <div>
-                    <h2 id="completudeTitulo" th:text="${completude.completo} ? 'Perfil completo: você está elegível' : 'Complete seu perfil e não perca promoções'">Complete seu perfil e não perca promoções</h2>
-                    <p th:if="${!completude.completo}">Algumas promoções e campanhas da loja são só para clientes com o cadastro completo. Preencha o que falta para ficar elegível.</p>
-                    <p th:if="${completude.completo}">Seu cadastro está em dia. Você participa das promoções e campanhas exclusivas da loja.</p>
-                </div>
+            <!-- Anel que se completa conforme o cadastro é preenchido (a volta vem de data-percentual, pelo script abaixo) -->
+            <div class="perfil-anel" role="progressbar" aria-label="Perfil preenchido" aria-valuemin="0" aria-valuemax="100"
+                 th:attr="aria-valuenow=${completude.percentual},data-percentual=${completude.percentual}">
+                <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <circle class="perfil-anel-trilho" cx="24" cy="24" r="20" pathLength="100"/>
+                    <circle class="perfil-anel-valor" cx="24" cy="24" r="20" pathLength="100"/>
+                </svg>
                 <strong class="perfil-completude-num" th:text="${completude.percentual} + '%'">60%</strong>
             </div>
-            <div class="perfil-completude-barra" role="progressbar" aria-label="Perfil preenchido"
-                 aria-valuemin="0" aria-valuemax="100" th:attr="aria-valuenow=${completude.percentual},data-percentual=${completude.percentual}">
-                <span class="perfil-completude-preenchido"></span>
+            <div class="perfil-completude-texto">
+                <h2 id="completudeTitulo" th:text="${completude.completo} ? 'Perfil completo: você está elegível' : 'Complete seu perfil e não perca promoções'">Complete seu perfil e não perca promoções</h2>
+                <p th:if="${!completude.completo}">Algumas promoções são só para quem tem o cadastro completo. Falta pouco:</p>
+                <p th:if="${completude.completo}">Você participa das promoções e campanhas exclusivas da loja.</p>
+                <ul class="perfil-completude-lista" th:unless="${completude.completo}">
+                    <li th:each="p : ${completude.pendentes}">
+                        <a th:href="'#' + ${p.ancora}" th:attr="data-campo=${p.ancora}" th:text="${p.rotulo}">CPF</a>
+                    </li>
+                </ul>
             </div>
-            <ul class="perfil-completude-lista" th:unless="${completude.completo}">
-                <li th:each="p : ${completude.pendentes}">
-                    <a th:href="'#' + ${p.ancora}" th:attr="data-campo=${p.ancora}" th:text="${p.rotulo}">CPF</a>
-                </li>
-            </ul>
         </section>
 
         <!-- Meus dados: visualizar e editar na mesma tela -->
@@ -316,10 +318,10 @@
     <script th:src="@{/jshome.js(v=14)}"></script>
     <script>
         (function () {
-            // Barra "perfil completo": a largura vem do percentual; os itens pendentes levam ao campo e o focam
-            var barra = document.querySelector(".perfil-completude-barra");
-            if (barra) {
-                requestAnimationFrame(function () { barra.style.setProperty("--pct", (barra.getAttribute("data-percentual") || "0") + "%"); });
+            // Anel "perfil completo": a volta vem do percentual; os itens pendentes levam ao campo e o focam
+            var anel = document.querySelector(".perfil-anel");
+            if (anel) {
+                requestAnimationFrame(function () { anel.style.setProperty("--p", anel.getAttribute("data-percentual") || "0"); });
             }
             document.querySelectorAll(".perfil-completude-lista a[data-campo]").forEach(function (a) {
                 a.addEventListener("click", function (e) {
