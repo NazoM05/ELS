@@ -28,7 +28,7 @@
 
         <th:block th:if="${mostrarCashback}">
         <!-- Saldo e regras do cashback num cartão só (antes: saldo grande + dois cartões de texto) -->
-        <section class="carteira-saldo" aria-label="Saldo disponível">
+        <section class="carteira-saldo" aria-label="Saldo disponível"><span class="usuario-card-icone carteira-saldo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.5c-.8-.8-2-1.2-4-1.2-2 0-3.5 1-3.5 2.5s1.2 2.2 3.5 2.5 3.5 1 3.5 2.5-1.5 2.5-3.5 2.5c-1.7 0-3-.5-4-1.5M12 5v14"/></svg></span>
             <div>
                 <p class="saldo-label">Saldo disponível para usar</p>
                 <strong class="saldo-valor" th:text="|R$ ${#numbers.formatDecimal(saldo,1,'POINT',2,'COMMA')}|">R$ 0,00</strong>
@@ -43,7 +43,7 @@
 
         <!-- Cartões de crédito salvos: o checkout oferece estes cartões (o padrão já vem selecionado) -->
         <section class="cadastro-form-box carteira-cartoes" id="cartoes" aria-labelledby="cartoes-titulo">
-            <h2 id="cartoes-titulo"><svg class="icone-leque" viewBox="0 0 36 30" aria-hidden="true" focusable="false"><g transform="rotate(-26 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/></g><g transform="rotate(-11 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/></g><g transform="rotate(5 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/><line x1="5" y1="14.5" x2="27" y2="14.5"/><rect class="icone-leque-chip" x="8.5" y="17.5" width="5" height="3.6" rx=".8"/></g></svg> Meus cartões</h2>
+            <h2 id="cartoes-titulo" class="usuario-secao-titulo"><svg class="usuario-secao-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><svg class="icone-leque" viewBox="0 0 36 30" aria-hidden="true" focusable="false"><g transform="rotate(-26 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/></g><g transform="rotate(-11 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/></g><g transform="rotate(5 8 26)"><rect x="5" y="10" width="22" height="14" rx="2.4"/><line x1="5" y1="14.5" x2="27" y2="14.5"/><rect class="icone-leque-chip" x="8.5" y="17.5" width="5" height="3.6" rx=".8"/></g></svg> Meus cartões</h2>
             <p>Salve um ou mais cartões de crédito para escolher no checkout. O cartão marcado como <strong>padrão</strong> já vem selecionado na hora de pagar.</p>
             <p class="carteira-aviso-ok" th:if="${cartaoSucesso != null}" th:text="${cartaoSucesso}" role="status"></p>
             <p class="campo-erro" th:if="${cartaoErro != null}" th:text="${cartaoErro}" role="alert"></p>
@@ -51,7 +51,7 @@
             <div th:if="${#lists.isEmpty(cartoes)}" class="carteira-vazia">Você ainda não salvou nenhum cartão.</div>
             <ul class="cartoes-lista" th:unless="${#lists.isEmpty(cartoes)}">
                 <li class="cartao-salvo" th:each="c : ${cartoes}" th:classappend="${c.vencido} ? 'cartao-salvo-vencido'">
-                    <span class="cartao-salvo-marca" aria-hidden="true">▣</span>
+                    <span class="cartao-salvo-marca" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
                     <div class="cartao-salvo-info">
                         <strong th:text="|${c.bandeira} final ${c.finalCartao}|">Visa final 1111</strong>
                         <small th:text="|${c.nomeTitular} · vence ${c.validadeTexto}|">Nome · vence 12/30</small>
