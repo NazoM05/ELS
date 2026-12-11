@@ -30,10 +30,6 @@
                 <p class="acesso-negado-destaque">Nem o faro do segurança achou esta página.</p>
                 <p>O endereço pode ter sido digitado errado, ou a página mudou de lugar ou saiu do ar.</p>
                 <p>Volte para a loja e siga a trilha a partir de lá: as coleções e as novidades continuam no mesmo lugar.</p>
-                <form class="erro-busca" th:action="@{/pesquisa}" method="get" role="search">
-                    <input type="search" name="p" placeholder="O que você procura?" aria-label="Pesquisar produtos" autocomplete="off">
-                    <button type="submit" class="btn-comprar">Buscar</button>
-                </form>
                 <div class="acesso-negado-acoes">
                     <a class="btn-comprar" th:href="@{/}">Voltar para a loja</a>
                     <a class="btn-comprar btn-secundario js-voltar" th:href="@{/}">Voltar</a>
