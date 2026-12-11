@@ -64,7 +64,14 @@
       timer = setTimeout(function () { go(current + 1, false); }, DELAY);
     }
     function pausar() { hero.classList.add('is-paused'); clearTimeout(timer); }
-    function retomar() { hero.classList.remove('is-paused'); restart(); }
+    function retomar() {
+      // Só reinicia ao sair de uma pausa real. Se uma seta já retomou o ciclo
+      // enquanto o ponteiro ainda estava sobre o banner, não mexe no timer.
+      if (!hero.classList.contains('is-paused')) return;
+      hero.classList.remove('is-paused');
+      marcar(); // reinicia a barra junto com o novo intervalo completo
+      restart();
+    }
 
     var anterior = hero.querySelector('.hero__nav--prev');
     var proximo = hero.querySelector('.hero__nav--next');
