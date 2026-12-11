@@ -7345,7 +7345,7 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 
 /* Ícones da navegação e dos cartões da área do usuário */
-.sidebar nav .sidebar-conta-link .adm-ico { flex:0 0 21px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.sidebar nav .sidebar-conta-link .adm-ico { flex:0 0 21px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 
 .sidebar nav .sidebar-conta-link { display:flex; align-items:center; gap:14px; }
 .sidebar nav .sidebar-conta-link .sidebar-link-icone { flex:0 0 21px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
