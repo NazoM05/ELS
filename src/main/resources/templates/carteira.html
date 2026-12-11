@@ -73,7 +73,7 @@
             <p class="carteira-nota" th:if="${!cartoesDisponivel}">Salvar cartões não está disponível no momento. Tente novamente mais tarde.</p>
             <p class="carteira-nota" th:if="${cartoesDisponivel and #lists.size(cartoes) >= cartoesLimite}"
                th:text="|Você atingiu o limite de ${cartoesLimite} cartões. Remova um para adicionar outro.|">Limite de cartões.</p>
-            <details class="cartao-novo" th:if="${cartoesDisponivel and #lists.size(cartoes) < cartoesLimite}" th:open="${!erros.isEmpty()}">
+            <details class="cartao-novo" th:if="${cartoesDisponivel and #lists.size(cartoes) < cartoesLimite}" th:open="${!erros.isEmpty() or cartaoSucesso != null}">
                 <summary>+ Adicionar cartão</summary>
                 <form id="formCartaoCarteira" th:action="@{/carteira/cartoes}" method="post" novalidate>
                     <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>
