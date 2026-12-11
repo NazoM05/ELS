@@ -72,33 +72,33 @@
             <!-- Na loja pública, inclusive o administrador visualiza a mesma navegação do cliente. -->
             <div class="sidebar-conta sidebar-geral" sec:authorize="!hasRole('SEPARADOR') or hasRole('ADMIN')">
                 <p class="sidebar-conta-titulo" th:text="${txt['geral.menuGeralTitulo']}">Geral</p>
-                <a class="sidebar-conta-link" th:href="@{/home}"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></svg><span th:text="${txt['geral.menuInicio']}">Início</span></a>
+                <a class="sidebar-conta-link" th:href="@{/home}"><svg th:replace="~{fragments/icones :: icone('loja')}"></svg><span th:text="${txt['geral.menuInicio']}">Início</span></a>
                 <!-- Coleções no ar, na ordem de Configurações > Campanhas e coleções (Vice City mantém o estilo neon) -->
                 <th:block th:each="c : ${colecoesMenu}">
-                    <a th:if="${c.slug() == 'vice-city'}" class="sidebar-conta-link sidebar-vice" th:href="@{${c.link()}}"><span class="sidebar-vice-texto" th:text="${c.nome()}">Coleção Vice City</span></a>
-                    <a th:unless="${c.slug() == 'vice-city'}" class="sidebar-conta-link" th:href="@{${c.link()}}" th:text="${c.nome()}">Coleção</a>
+                    <a th:if="${c.slug() == 'vice-city'}" class="sidebar-conta-link sidebar-vice" th:href="@{${c.link()}}"><svg th:replace="~{fragments/icones :: icone('campanhas')}"></svg><span class="sidebar-vice-texto" th:text="${c.nome()}">Coleção Vice City</span></a>
+                    <a th:unless="${c.slug() == 'vice-city'}" class="sidebar-conta-link" th:href="@{${c.link()}}"><svg th:replace="~{fragments/icones :: icone('campanhas')}"></svg><span th:text="${c.nome()}">Coleção</span></a>
                 </th:block>
-                <a class="sidebar-conta-link" th:href="@{/outlet}"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 3 11V4h7Z"/><circle cx="7.5" cy="8" r="1"/></svg><span th:text="${txt['geral.menuOutlet']}">Outlet</span></a>
-                <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg><span th:text="${txt['geral.menuEntrar']}">Login</span></a>
+                <a class="sidebar-conta-link" th:href="@{/outlet}"><svg th:replace="~{fragments/icones :: icone('cupons')}"></svg><span th:text="${txt['geral.menuOutlet']}">Outlet</span></a>
+                <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()"><svg th:replace="~{fragments/icones :: icone('sair')}"></svg><span th:text="${txt['geral.menuEntrar']}">Login</span></a>
             </div>
 
             <div class="sidebar-conta sidebar-geral" sec:authorize="hasRole('ADMIN')">
                 <p class="sidebar-conta-titulo" th:text="${txt['geral.menuAdminTitulo']}">Administração</p>
-                <a class="sidebar-conta-link" th:href="@{/admin/dashboard}" th:text="${txt['geral.menuPainel']}">Painel administrativo</a>
+                <a class="sidebar-conta-link" th:href="@{/admin/dashboard}"><svg th:replace="~{fragments/icones :: icone('painel')}"></svg><span th:text="${txt['geral.menuPainel']}">Painel administrativo</span></a>
             </div>
 
             <div class="sidebar-admin" sec:authorize="hasRole('SEPARADOR') and !hasRole('ADMIN')">
                 <p class="sidebar-admin-titulo">Área do separador</p>
-                <a th:href="@{/admin/separacao}">Separação de pedidos</a>
+                <a class="sidebar-conta-link" th:href="@{/admin/separacao}"><svg th:replace="~{fragments/icones :: icone('separacao')}"></svg><span>Separação de pedidos</span></a>
             </div>
 
             <div class="sidebar-conta" sec:authorize="isAuthenticated()">
                 <p class="sidebar-conta-titulo" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')" th:text="${txt['geral.menuAreaUsuario']}">Área do usuário</p>
-                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span th:text="${txt['geral.menuMeusPedidos']}">Meus pedidos</span></a>
-                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="15" rx="2"/><path d="M3 9h18M16 14h2"/></svg><span th:text="${txt['geral.menuCarteira']}">Minha carteira</span></a>
-                <a class="sidebar-conta-link" th:href="@{/perfil}"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span th:text="${txt['geral.menuPerfil']}">Perfil</span></a>
+                <a class="sidebar-conta-link" th:href="@{/meus-pedidos}" th:classappend="${areaPedidos} ? 'sidebar-conta-ativo'" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"><svg th:replace="~{fragments/icones :: icone('meus-pedidos')}"></svg><span th:text="${txt['geral.menuMeusPedidos']}">Meus pedidos</span></a>
+                <a class="sidebar-conta-link" th:href="@{/carteira}" sec:authorize="hasAnyRole('ADMIN', 'USUARIO')"><svg th:replace="~{fragments/icones :: icone('carteira')}"></svg><span th:text="${txt['geral.menuCarteira']}">Minha carteira</span></a>
+                <a class="sidebar-conta-link" th:href="@{/perfil}"><svg th:replace="~{fragments/icones :: icone('perfil')}"></svg><span th:text="${txt['geral.menuPerfil']}">Perfil</span></a>
                 <form class="sidebar-sair-form" th:action="@{/logout}" method="post">
-                    <button type="submit" class="sidebar-conta-link sidebar-sair"><svg class="sidebar-link-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg><span th:text="${txt['geral.menuSair']}">Sair</span></button>
+                    <button type="submit" class="sidebar-conta-link sidebar-sair"><svg th:replace="~{fragments/icones :: icone('sair')}"></svg><span th:text="${txt['geral.menuSair']}">Sair</span></button>
                 </form>
             </div>
         </nav>
