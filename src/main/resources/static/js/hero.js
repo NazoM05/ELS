@@ -24,7 +24,7 @@
       b.type = 'button';
       b.className = 'hero__dot';
       b.setAttribute('aria-label', 'Ver anúncio ' + (i + 1) + ' de ' + slides.length);
-      b.addEventListener('click', function () { go(i); });
+      b.addEventListener('click', function () { go(i, true); });
       dotsBox.appendChild(b);
       return b;
     });
@@ -47,24 +47,29 @@
       dots[current].classList.add('is-active');
     }
 
-    function go(i) {
+    // Uma navegação manual inicia um novo ciclo completo, mesmo se o ponteiro
+    // estiver sobre o banner. O hover continua pausando normalmente até a
+    // próxima interação; assim, clicar nas setas não deixa o carrossel travado.
+    function go(i, retomarAposInteracao) {
+      if (retomarAposInteracao) hero.classList.remove('is-paused');
       current = (i + slides.length) % slides.length;
       marcar();
-      restart();
+      restart(retomarAposInteracao);
     }
 
-    function restart() {
+    function restart(forcar) {
       clearTimeout(timer);
+      if (forcar) hero.classList.remove('is-paused');
       if (semMovimento() || hero.classList.contains('is-paused') || document.hidden) return;
-      timer = setTimeout(function () { go(current + 1); }, DELAY);
+      timer = setTimeout(function () { go(current + 1, false); }, DELAY);
     }
     function pausar() { hero.classList.add('is-paused'); clearTimeout(timer); }
     function retomar() { hero.classList.remove('is-paused'); restart(); }
 
     var anterior = hero.querySelector('.hero__nav--prev');
     var proximo = hero.querySelector('.hero__nav--next');
-    if (anterior) anterior.addEventListener('click', function () { go(current - 1); });
-    if (proximo) proximo.addEventListener('click', function () { go(current + 1); });
+    if (anterior) anterior.addEventListener('click', function () { go(current - 1, true); });
+    if (proximo) proximo.addEventListener('click', function () { go(current + 1, true); });
 
     // Registra foco provocado por mouse/toque para diferenciá-lo do foco via teclado.
     hero.addEventListener('pointerdown', function () { focoPorPonteiro = true; });
@@ -81,8 +86,8 @@
     });
 
     hero.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1, true); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1, true); }
     });
 
     var startX = null;
@@ -90,7 +95,7 @@
     hero.addEventListener('touchend', function (e) {
       if (startX === null) return;
       var dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1), true);
       startX = null;
     });
 
