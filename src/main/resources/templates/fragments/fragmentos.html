@@ -78,7 +78,7 @@
                     <a th:if="${c.slug() == 'vice-city'}" class="sidebar-conta-link sidebar-vice" th:href="@{${c.link()}}"><svg th:replace="~{fragments/icones :: icone('campanhas')}"></svg><span class="sidebar-vice-texto" th:text="${c.nome()}">Coleção Vice City</span></a>
                     <a th:unless="${c.slug() == 'vice-city'}" class="sidebar-conta-link" th:href="@{${c.link()}}"><svg th:replace="~{fragments/icones :: icone('campanhas')}"></svg><span th:text="${c.nome()}">Coleção</span></a>
                 </th:block>
-                <a class="sidebar-conta-link" th:href="@{/outlet}"><svg th:replace="~{fragments/icones :: icone('cupons')}"></svg><span th:text="${txt['geral.menuOutlet']}">Outlet</span></a>
+                <a class="sidebar-conta-link" th:href="@{/outlet}"><svg th:replace="~{fragments/icones :: icone('outlet')}"></svg><span th:text="${txt['geral.menuOutlet']}">Outlet</span></a>
                 <a class="sidebar-conta-link" th:href="@{/login}" sec:authorize="isAnonymous()"><svg th:replace="~{fragments/icones :: icone('sair')}"></svg><span th:text="${txt['geral.menuEntrar']}">Login</span></a>
             </div>
 
