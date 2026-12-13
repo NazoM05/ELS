@@ -66,7 +66,7 @@
       <div class="adm-panel-head"><div><span class="adm-eyebrow">PARCERIAS</span><h2>Cupons</h2></div><a th:href="@{/admin/configuracoes(secao='cupons')}">Gerenciar cupons →</a></div>
       <p class="adm-cupons-resumo"><b th:text="${cuponsUsos}">0</b> uso(s) · <b th:text="${#numbers.formatCurrency(cuponsVendas)}">R$ 0,00</b> em vendas pagas · <b th:text="${#numbers.formatCurrency(cuponsDesconto)}">R$ 0,00</b> em descontos</p>
       <div class="adm-table-wrap">
-        <table><thead><tr><th>Cupom</th><th>Parceiro</th><th>Desconto</th><th>Usos</th><th>Pagos</th><th>Clientes</th><th>Vendas</th><th>Comissão</th><th>Situação</th></tr></thead>
+        <table><thead><tr><th scope="col">Cupom</th><th scope="col">Parceiro</th><th scope="col">Desconto</th><th scope="col">Usos</th><th scope="col">Pagos</th><th scope="col">Clientes</th><th scope="col">Vendas</th><th scope="col">Comissão</th><th scope="col">Situação</th></tr></thead>
         <tbody>
           <tr th:each="r : ${metricasCupons}">
             <td><a class="adm-order-link" th:href="@{/admin/configuracoes(secao='cupons',editar=${r.cupom().id})}" th:text="${r.cupom().codigo}">CUPOM</a></td>
@@ -101,7 +101,7 @@
     <section class="adm-panel adm-orders" th:if="${not #lists.isEmpty(estornosPendentes)}">
       <div class="adm-panel-head"><div><span class="adm-eyebrow">CONCILIAÇÃO</span><h2>Estornos pendentes</h2></div></div>
       <div class="adm-table-wrap">
-        <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Situação do estorno</th><th>Tentativas</th></tr></thead>
+        <table><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Valor</th><th scope="col">Situação do estorno</th><th scope="col">Tentativas</th></tr></thead>
         <tbody>
           <tr th:each="pedido : ${estornosPendentes}">
             <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
@@ -117,7 +117,7 @@
       <article class="adm-panel adm-orders">
         <div class="adm-panel-head"><div><span class="adm-eyebrow">ACOMPANHAMENTO</span><h2>Pedidos recentes</h2></div><a th:href="@{/admin/pedidos}">Ver todos →</a></div>
         <div class="adm-table-wrap">
-          <table><thead><tr><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead>
+          <table><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Valor</th><th scope="col">Status</th><th scope="col">Data</th></tr></thead>
           <tbody>
             <tr th:each="pedido : ${pedidosRecentes}">
               <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
