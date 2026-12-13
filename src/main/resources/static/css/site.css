@@ -7404,3 +7404,23 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .conta-btn-encerrar { min-height:44px; border:1px solid #b42318; color:#fff; background:#b42318; }
 .conta-btn-encerrar:hover { background:#8f1d14; }
 @media (max-width:600px) { .conta-encerramento-conteudo { padding:0 14px 16px; } .conta-btn-encerrar { width:100%; } }
+
+
+/* Administração de usuários: origem da inativação, distinta de bloqueio administrativo. */
+.status-usuario-cancelado {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 5px 9px;
+    border: 1px solid #7c3aed;
+    border-radius: 999px;
+    background: #f3e8ff;
+    color: #581c87;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+    .status-usuario-cancelado { transition: none; }
+}
