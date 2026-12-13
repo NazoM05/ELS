@@ -39,9 +39,13 @@
     window.addEventListener('resize', updateScrollUI);
     updateScrollUI();
 
-    // Revela blocos conforme entram na área visível; fallback sem IntersectionObserver.
+    // As páginas legais precisam permanecer legíveis mesmo quando o navegador móvel
+    // não dispara o IntersectionObserver (caso em que o efeito de reveal poderia ocultar tudo).
+    const paginasLegais = page.classList.contains('pg-privacidade') || page.classList.contains('pg-termos');
     const revealItems = texto.querySelectorAll('.inst-hero, .inst-page-head, .inst-section, .inst-contact-panel, .inst-shipping-summary, .inst-privacy-intro, .inst-toc, .inst-privacy-section, .inst-bottom-note');
-    if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    if (paginasLegais || reduceMotion.matches || !('IntersectionObserver' in window)) {
+        revealItems.forEach(function (el) { el.classList.add('inst-visible'); });
+    } else {
         const observer = new IntersectionObserver(function (entries, obs) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
@@ -55,8 +59,6 @@
             el.dataset.instDelay = String(index % 4);
             observer.observe(el);
         });
-    } else {
-        revealItems.forEach(function (el) { el.classList.add('inst-visible'); });
     }
 
     // Marca o tópico de privacidade que está mais próximo do topo da leitura.
