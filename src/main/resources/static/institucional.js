@@ -6,6 +6,10 @@
     if (!page || !texto) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // A opção do menu de acessibilidade é própria do site e não altera a media query do sistema.
+    function motionIsReduced() {
+        return reduceMotion.matches || document.documentElement.hasAttribute('data-acess-animacoes');
+    }
     // Celular: as abas rolam para o lado; a página atual já aparece na tela
     const abaAtual = menu && menu.querySelector('a.atual');
     if (abaAtual && window.matchMedia('(max-width: 620px)').matches) {
@@ -26,7 +30,7 @@
     topButton.innerHTML = '↑';
     page.appendChild(topButton);
     topButton.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        window.scrollTo({ top: 0, behavior: motionIsReduced() ? 'auto' : 'smooth' });
     });
 
     function updateScrollUI() {
@@ -43,10 +47,18 @@
     // não dispara o IntersectionObserver (caso em que o efeito de reveal poderia ocultar tudo).
     const paginasLegais = page.classList.contains('pg-privacidade') || page.classList.contains('pg-termos');
     const revealItems = texto.querySelectorAll('.inst-hero, .inst-page-head, .inst-section, .inst-contact-panel, .inst-shipping-summary, .inst-privacy-intro, .inst-toc, .inst-privacy-section, .inst-bottom-note');
-    if (paginasLegais || reduceMotion.matches || !('IntersectionObserver' in window)) {
+    let revealObserver = null;
+    function revealAll() {
         revealItems.forEach(function (el) { el.classList.add('inst-visible'); });
+        if (revealObserver) {
+            revealObserver.disconnect();
+            revealObserver = null;
+        }
+    }
+    if (paginasLegais || motionIsReduced() || !('IntersectionObserver' in window)) {
+        revealAll();
     } else {
-        const observer = new IntersectionObserver(function (entries, obs) {
+        revealObserver = new IntersectionObserver(function (entries, obs) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('inst-visible');
@@ -57,7 +69,18 @@
         revealItems.forEach(function (el, index) {
             el.classList.add('inst-reveal');
             el.dataset.instDelay = String(index % 4);
-            observer.observe(el);
+            revealObserver.observe(el);
+        });
+    }
+
+    // O controle customizado dispara "nazo-acess" após atualizar data-acess-animacoes.
+    // Se a redução for ativada depois do carregamento, revela o conteúdo imediatamente.
+    document.addEventListener('nazo-acess', function () {
+        if (motionIsReduced()) revealAll();
+    });
+    if (typeof reduceMotion.addEventListener === 'function') {
+        reduceMotion.addEventListener('change', function (event) {
+            if (event.matches) revealAll();
         });
     }
 
@@ -94,7 +117,7 @@
             window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
             return;
         }
-        if (reduceMotion.matches) return;
+        if (motionIsReduced()) return;
         e.preventDefault();
         texto.classList.add('saindo');
         window.setTimeout(function () { window.location.href = link.href; }, EXIT_MS);
