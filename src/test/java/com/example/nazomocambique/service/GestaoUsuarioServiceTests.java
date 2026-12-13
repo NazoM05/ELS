@@ -139,10 +139,14 @@ class GestaoUsuarioServiceTests {
 
 		assertTrue(gestao.alterarAtivo(cliente.getId(), false, "admin"));
 		assertFalse(usuarioRepository.findById(cliente.getId()).orElseThrow().getAtivo());
+		assertFalse(usuarioRepository.findById(cliente.getId()).orElseThrow().isEncerramentoSolicitadoPeloUsuario(),
+				"desativação administrativa não pode receber o motivo de cancelamento voluntário");
+		assertNotNull(usuarioRepository.findById(cliente.getId()).orElseThrow().getDataInativacao());
 		assertFalse(gestao.alterarAtivo(cliente.getId(), false, "admin")); // já estava desativada
 
 		assertTrue(gestao.alterarAtivo(cliente.getId(), true, "admin"));
 		assertTrue(usuarioRepository.findById(cliente.getId()).orElseThrow().getAtivo());
+		assertNull(usuarioRepository.findById(cliente.getId()).orElseThrow().getDataInativacao());
 	}
 
 	@Test
