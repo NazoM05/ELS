@@ -20,6 +20,9 @@ public interface CartaoSalvoRepository extends JpaRepository<CartaoSalvo, Long> 
 
 	long countByUsuarioId(Long usuarioId);
 
+	/** Remove tokens de cartão da carteira local após o encerramento da conta. */
+	void deleteAllByUsuarioId(Long usuarioId);
+
 	boolean existsByUsuarioIdAndBandeiraAndFinalCartaoAndMesValidadeAndAnoValidade(Long usuarioId, String bandeira,
 			String finalCartao, String mesValidade, String anoValidade);
 }
