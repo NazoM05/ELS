@@ -96,7 +96,7 @@
                 Nenhum produto cadastrado ainda. Use o formulário acima para adicionar o primeiro.
             </p>
  
-            <p class="cadastro-vazio" id="filtroStatus" role="status" aria-live="polite" hidden></p>
+            <p class="cadastro-filtro-status" id="filtroStatus" role="status" aria-live="polite" hidden></p>
             <div class="produtos-grid" id="gridProdutos">
                 <div th:each="produto : ${listaProdutos}" class="produto-card" th:attr="data-nome=${#strings.toLowerCase(produto.nome)}">
                     <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/400x500/ffb6c1/ffffff?text=Sem+foto'"
@@ -129,7 +129,7 @@
             let encontrados = 0;
             cardsProdutos.forEach(card => {
                 const corresponde = card.dataset.nome.includes(termo);
-                card.hidden = !corresponde;
+                card.style.display = corresponde ? '' : 'none';
                 if (corresponde) encontrados++;
             });
             statusFiltro.hidden = termo.length === 0;
