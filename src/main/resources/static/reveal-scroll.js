@@ -8,6 +8,10 @@
     function iniciar() {
         /* Painel admin não usa animação de revelação. */
         if (document.body.classList.contains('admin-ui')) return;
+        /* As páginas legais devem estar disponíveis imediatamente. O artigo inteiro pode ser
+           mais alto que a viewport e nunca atingir o threshold do IntersectionObserver. */
+        if (document.body.classList.contains('pg-privacidade') ||
+            document.body.classList.contains('pg-termos')) return;
         /* Na Home, a entrada/saída por rolagem não deve ser aplicada aos produtos.
            No máximo, o banner pode receber a revelação. As demais páginas
            continuam usando a lista completa abaixo. */
