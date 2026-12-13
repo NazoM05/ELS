@@ -22,8 +22,9 @@
         <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
  
-        <form class="search-form" onsubmit="return false;">
-            <input type="text" id="filtro" placeholder="Pesquisar produto cadastrado...">
+        <form class="search-form" role="search" aria-label="Filtrar produtos cadastrados" onsubmit="return false;">
+            <label class="sr-only" for="filtro">Buscar produtos cadastrados</label>
+            <input type="search" id="filtro" placeholder="Pesquisar produto cadastrado..." autocomplete="off" aria-controls="gridProdutos" aria-describedby="filtroStatus">
             <button type="submit">Buscar</button>
         </form>
     </div>
@@ -41,13 +42,13 @@
 
         <!-- Formulário de cadastro -->
         <section class="cadastro-form-box">
-            <h2 th:text="${txt['pg.adminCadastrar.h2']}">Novo produto</h2>
+            <h1 class="adm-titulo" th:text="${txt['pg.adminCadastrar.h2']}">Novo produto</h1>
 
             <form th:action="@{/admin/produto/salvar}" method="post" enctype="multipart/form-data" class="cadastro-form">
 
                 <div class="cadastro-campo adm-c4">
                     <label for="nome">Nome do produto</label>
-                    <input type="text" id="nome" name="nome" maxlength="120" required autofocus>
+                    <input type="text" id="nome" name="nome" maxlength="120" required>
                 </div>
 
                 <div class="cadastro-campo adm-c2">
@@ -95,6 +96,7 @@
                 Nenhum produto cadastrado ainda. Use o formulário acima para adicionar o primeiro.
             </p>
  
+            <p class="cadastro-vazio" id="filtroStatus" role="status" aria-live="polite" hidden></p>
             <div class="produtos-grid" id="gridProdutos">
                 <div th:each="produto : ${listaProdutos}" class="produto-card" th:attr="data-nome=${#strings.toLowerCase(produto.nome)}">
                     <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/400x500/ffb6c1/ffffff?text=Sem+foto'"
@@ -118,13 +120,29 @@
  
     <script th:src="@{/jshome.js(v=14)}"></script>
     <script>
-        // Filtra os cards já cadastrados pela barra de pesquisa
+        // Filtra os cards já cadastrados e anuncia quando não há correspondências.
         const filtro = document.getElementById('filtro');
-        filtro.addEventListener('input', () => {
-            const termo = filtro.value.trim().toLowerCase();
-            document.querySelectorAll('#gridProdutos .produto-card').forEach(card => {
-                card.style.display = card.dataset.nome.includes(termo) ? '' : 'none';
+        const statusFiltro = document.getElementById('filtroStatus');
+        const cardsProdutos = Array.from(document.querySelectorAll('#gridProdutos .produto-card'));
+        function filtrarProdutos() {
+            const termo = filtro.value.trim().toLocaleLowerCase('pt-BR');
+            let encontrados = 0;
+            cardsProdutos.forEach(card => {
+                const corresponde = card.dataset.nome.includes(termo);
+                card.hidden = !corresponde;
+                if (corresponde) encontrados++;
             });
+            statusFiltro.hidden = termo.length === 0;
+            if (termo.length > 0) {
+                statusFiltro.textContent = encontrados === 0
+                    ? 'Nenhum produto encontrado para essa busca.'
+                    : encontrados === 1 ? '1 produto encontrado.' : encontrados + ' produtos encontrados.';
+            }
+        }
+        filtro.addEventListener('input', filtrarProdutos);
+        filtro.form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            filtrarProdutos();
         });
  
         // Aviso de sucesso some sozinho
