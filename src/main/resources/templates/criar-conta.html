@@ -27,7 +27,7 @@
 
         <!-- Formulário -->
         <section class="login-area">
-            <form class="login-form" th:action="@{/criar-conta}" method="post" novalidate>
+            <form class="login-form" th:action="@{/criar-conta}" method="post">
 
                 <h2 th:text="${txt['pg.criarConta.h2']}">Criar conta</h2>
 
@@ -35,7 +35,7 @@
 
                 <div class="login-campo">
                     <label for="nome" th:text="${txt['pg.criarConta.nome']}">Nome</label>
-                    <input type="text" id="nome" name="nome" th:value="${nome}" maxlength="80" autocomplete="name" required autofocus
+                    <input type="text" id="nome" name="nome" th:value="${nome}" maxlength="80" autocomplete="name" required
                            th:attr="aria-invalid=${erros.containsKey('nome')}">
                     <p class="campo-erro" th:if="${erros.containsKey('nome')}" th:text="${erros['nome']}" role="alert"></p>
                 </div>

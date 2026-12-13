@@ -27,7 +27,7 @@
 
         <!-- Formulário -->
         <section class="login-area">
-            <form class="login-form" th:action="@{/perform_login}" method="post">
+            <form class="login-form" th:action="@{/perform_login}" method="post" aria-label="Formulário de acesso à conta">
 
                 <h2 th:text="${txt['pg.login.h2']}">Entrar</h2>
 
@@ -41,7 +41,7 @@
                 <p class="login-info" th:if="${param.senhaRedefinida}" role="status">Senha redefinida com sucesso. Entre com sua nova senha.</p>
 
                 <label for="username" th:text="${txt['pg.login.email']}">E-mail</label>
-                <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+                <input type="email" id="username" name="username" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
 
                 <label for="password" th:text="${txt['pg.login.senha']}">Senha</label>
                 <input type="password" data-ver-senha id="password" name="password" autocomplete="current-password" required>
