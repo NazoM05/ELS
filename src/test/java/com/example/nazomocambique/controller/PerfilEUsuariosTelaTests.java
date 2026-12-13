@@ -285,4 +285,26 @@ class PerfilEUsuariosTelaTests {
 				.andExpect(content().string(not(containsString("adm-atalho-painel"))))
 				.andExpect(content().string(containsString("Ver produtos")));
 	}
+	// ================================================================ área perigosa / encerramento da conta
+
+	@Test
+	void perfilApresentaAreaPerigosaEExplicaRetencaoDeDados() throws Exception {
+		mvc.perform(get("/perfil").with(comoCliente))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Área perigosa")))
+				.andExpect(content().string(containsString("Encerrar minha conta")))
+				.andExpect(content().string(containsString("obrigações legais/fiscais")))
+				.andExpect(content().string(containsString("Política de Privacidade")));
+	}
+
+	@Test
+	void encerramentoSemConfirmacaoExplicitaNaoInativaConta() throws Exception {
+		mvc.perform(post("/perfil/encerrar-conta").with(comoCliente).with(csrf())
+				.param("senhaAtual", "Senha123"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("perfil"))
+				.andExpect(model().attributeExists("errosEncerramento"))
+				.andExpect(content().string(containsString("Marque a confirmação")));
+		assertTrue(recarregar().getAtivo());
+	}
 }

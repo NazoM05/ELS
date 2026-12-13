@@ -1,6 +1,7 @@
 package com.example.nazomocambique.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -219,6 +220,32 @@ public class ContaService implements UserDetailsService {
 		return erros;
 	}
 
+	/**
+	 * Encerra voluntariamente uma conta de cliente. Mantém os registros comerciais vinculados
+	 * para cumprimento de obrigações legais e exercício regular de direitos; a retenção deve
+	 * observar a política de privacidade e os prazos aplicáveis.
+	 */
+	public Map<String, String> encerrarConta(Long usuarioId, String senhaAtual) {
+		Map<String, String> erros = new LinkedHashMap<>();
+		Usuario usuario = buscarPorId(usuarioId);
+		if (!"ROLE_USUARIO".equals(usuario.getRole())) {
+			erros.put("geral", "Este recurso está disponível somente para contas de clientes.");
+			return erros;
+		}
+		if (!usuario.getAtivo()) {
+			erros.put("geral", "Esta conta já está encerrada ou desativada.");
+			return erros;
+		}
+		if (!senhaConfere(senhaAtual, usuario)) {
+			erros.put("senhaAtual", "Senha atual incorreta. Confirme sua identidade para continuar.");
+			return erros;
+		}
+		usuario.setAtivo(false);
+		usuario.setDataInativacao(LocalDateTime.now());
+		usuario.setEncerramentoSolicitadoPeloUsuario(true);
+		usuarioRepository.save(usuario);
+		return erros;
+	}
 	/** Tudo o que a tela "Meu perfil" envia de uma vez. O CPF só é aceito enquanto a conta ainda não tem um. */
 	public record DadosPerfil(String nome, String email, String senhaAtual, String cpf, String dataNascimento,
 			String telefone, String cep, String endereco, String numero, String complemento, String bairro, String cidade,

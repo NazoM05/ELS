@@ -309,6 +309,46 @@
                 </form>
             </div>
         </section>
+        <!-- Área perigosa: encerramento voluntário da conta. -->
+        <section class="cadastro-form-box conta-area-perigosa" id="area-perigosa" aria-labelledby="areaPerigosaTitulo">
+            <h2 class="usuario-secao-titulo" id="areaPerigosaTitulo">
+                <svg class="usuario-secao-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+                <span>Área perigosa</span>
+            </h2>
+            <p>Se você não quiser mais utilizar a Estilo London Store, poderá solicitar o encerramento da sua conta.</p>
+            <details class="conta-encerramento" th:open="${abrirAreaPerigosa == true}">
+                <summary>Encerrar minha conta</summary>
+                <div class="conta-encerramento-conteudo">
+                    <h3>Antes de continuar, veja o que acontecerá</h3>
+                    <ul>
+                        <li><strong>Acesso:</strong> sua conta será inativada imediatamente, você será desconectado e não poderá entrar ou realizar novas compras com ela.</li>
+                        <li><strong>Compras e documentos:</strong> pedidos, comprovantes e documentos fiscais poderão permanecer armazenados pelo período exigido por obrigações legais/regulatórias e para exercício regular de direitos.</li>
+                        <li><strong>Dados pessoais:</strong> o encerramento não apaga automaticamente todos os dados. Informações necessárias a obrigações legais/fiscais, prevenção a fraude ou defesa de direitos poderão ser mantidas pelo prazo aplicável; dados sem base legal ou necessidade de retenção devem ser eliminados ou anonimizados.</li>
+                        <li><strong>Serviços vinculados:</strong> benefícios, cashback e recursos da conta deixarão de poder ser utilizados. Compras em andamento e obrigações já assumidas continuarão sendo tratadas até sua conclusão.</li>
+                        <li><strong>Seus direitos:</strong> você poderá solicitar informações sobre o tratamento, correção, portabilidade ou análise de eliminação dos dados pelos canais indicados na Política de Privacidade, respeitadas as hipóteses legais de conservação.</li>
+                    </ul>
+                    <p class="conta-encerramento-nota">A inativação preserva os registros necessários e não substitui a análise individual de pedidos de eliminação de dados. Para conhecer os critérios de retenção, consulte a <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a>.</p>
+                    <div th:if="${!errosEncerramento.isEmpty()}" class="cadastro-alerta cadastro-alerta-erro" role="alert">
+                        <p th:each="erro : ${errosEncerramento.values()}" th:text="${erro}">Não foi possível encerrar a conta.</p>
+                    </div>
+                    <form th:action="@{/perfil/encerrar-conta}" method="post" class="cadastro-form conta-encerramento-form">
+                        <div class="cadastro-campo campo-min">
+                            <label for="senhaEncerramento">Senha atual</label>
+                            <input type="password" id="senhaEncerramento" name="senhaAtual" autocomplete="current-password" required
+                                   th:attr="aria-invalid=${errosEncerramento.containsKey('senhaAtual')}"/>
+                        </div>
+                        <label class="conta-encerramento-check">
+                            <input type="checkbox" name="confirmarEncerramento" value="true" required/>
+                            Li as informações acima e quero realmente encerrar minha conta.
+                        </label>
+                        <p class="campo-erro" th:if="${errosEncerramento.containsKey('confirmacao')}" th:text="${errosEncerramento['confirmacao']}" role="alert"></p>
+                        <div class="adm-acoes">
+                            <button type="submit" class="adm-btn conta-btn-encerrar">Confirmar encerramento da conta</button>
+                        </div>
+                    </form>
+                </div>
+            </details>
+        </section>
     </main>
 
     <footer th:replace="~{fragments/fragmentos :: rodape}"></footer>

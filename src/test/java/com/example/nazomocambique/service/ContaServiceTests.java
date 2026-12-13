@@ -490,4 +490,33 @@ class ContaServiceTests {
 		assertEquals(hashAntigo, edicao.getSenha());
 		verify(usuarioRepository, never()).existsByCpfAndIdNot(anyString(), eq(10L));
 	}
+	// ================================================================ encerramento voluntário da conta
+
+	@Test
+	void encerramentoComSenhaCorretaInativaContaERegistraSolicitacao() {
+		Map<String, String> erros = conta.encerrarConta(10L, SENHA);
+		assertTrue(erros.isEmpty(), erros::toString);
+		assertFalse(usuario.getAtivo());
+		assertTrue(usuario.isEncerramentoSolicitadoPeloUsuario());
+		assertTrue(usuario.getDataInativacao() != null);
+		verify(usuarioRepository).save(usuario);
+	}
+
+	@Test
+	void encerramentoComSenhaIncorretaNaoAlteraConta() {
+		Map<String, String> erros = conta.encerrarConta(10L, "senha-errada");
+		assertTrue(erros.containsKey("senhaAtual"));
+		assertTrue(usuario.getAtivo());
+		assertFalse(usuario.isEncerramentoSolicitadoPeloUsuario());
+		verify(usuarioRepository, never()).save(usuario);
+	}
+
+	@Test
+	void encerramentoNaoPodeSerSolicitadoPorAdministradorOuSeparador() {
+		usuario.setRole("ROLE_ADMIN");
+		Map<String, String> erros = conta.encerrarConta(10L, SENHA);
+		assertTrue(erros.containsKey("geral"));
+		assertTrue(usuario.getAtivo());
+		verify(usuarioRepository, never()).save(usuario);
+	}
 }

@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -165,6 +166,27 @@ public class ContaController {
 		return "redirect:/perfil";
 	}
 
+	@PostMapping("/perfil/encerrar-conta")
+	public String encerrarConta(Principal principal, @RequestParam(defaultValue = "") String senhaAtual,
+			@RequestParam(defaultValue = "false") boolean confirmarEncerramento, HttpServletRequest request,
+			HttpServletResponse response, Model model) {
+		Usuario usuario = usuarioLogado(principal);
+		Map<String, String> erros = new java.util.LinkedHashMap<>();
+		if (!confirmarEncerramento) {
+			erros.put("confirmacao", "Marque a confirmação para solicitar o encerramento da conta.");
+		} else {
+			erros.putAll(contaService.encerrarConta(usuario.getId(), senhaAtual));
+		}
+		if (!erros.isEmpty()) {
+			carregarPerfil(principal, model);
+			model.addAttribute("errosEncerramento", erros);
+			model.addAttribute("abrirAreaPerigosa", true);
+			return "perfil";
+		}
+		// Invalida o contexto e a sessão atuais imediatamente; ContaAtivaFilter protege sessões remanescentes.
+		new SecurityContextLogoutHandler().logout(request, response, SecurityContextHolder.getContext().getAuthentication());
+		return "redirect:/login?contaEncerrada=true";
+	}
 	// ---------------------------------------------------------------- apoio
 
 	private Usuario usuarioLogado(Principal principal) {
@@ -241,6 +263,9 @@ public class ContaController {
 		}
 		if (!model.containsAttribute("errosDados")) {
 			model.addAttribute("errosDados", Map.of());
+		}
+		if (!model.containsAttribute("errosEncerramento")) {
+			model.addAttribute("errosEncerramento", Map.of());
 		}
 		if (!model.containsAttribute("errosSenha")) {
 			model.addAttribute("errosSenha", Map.of());

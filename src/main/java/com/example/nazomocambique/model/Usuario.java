@@ -70,8 +70,20 @@ public class Usuario {
 	@Column(nullable = false)
 	private boolean ativo = true;
 
+	/** Momento em que a conta foi encerrada pelo próprio titular. */
+	private LocalDateTime dataInativacao;
+
+	/** Diferencia encerramento voluntário de bloqueio administrativo. */
+	@Column(nullable = false)
+	private boolean encerramentoSolicitadoPeloUsuario = false;
+
 	/** Quando a pessoa aceitou os Termos e Condições e a Política de Privacidade (null em contas antigas). */
 	private LocalDateTime termosAceitosEm;
+
+	public LocalDateTime getDataInativacao() { return dataInativacao; }
+	public void setDataInativacao(LocalDateTime dataInativacao) { this.dataInativacao = dataInativacao; }
+	public boolean isEncerramentoSolicitadoPeloUsuario() { return encerramentoSolicitadoPeloUsuario; }
+	public void setEncerramentoSolicitadoPeloUsuario(boolean encerramentoSolicitadoPeloUsuario) { this.encerramentoSolicitadoPeloUsuario = encerramentoSolicitadoPeloUsuario; }
 
 	public LocalDateTime getTermosAceitosEm() {
 		return termosAceitosEm;
