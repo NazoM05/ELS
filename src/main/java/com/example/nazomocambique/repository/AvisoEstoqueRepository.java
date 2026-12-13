@@ -14,5 +14,8 @@ public interface AvisoEstoqueRepository extends JpaRepository<AvisoEstoque, Long
 
 	long countByProdutoId(Long produtoId);
 
+	/** Remove inscrições de aviso vinculadas ao e-mail encerrado. */
+	void deleteAllByEmailIgnoreCase(String email);
+
 	List<AvisoEstoque> findAllByProdutoIdAndTamanhoIn(Long produtoId, java.util.Collection<String> tamanhos);
 }
