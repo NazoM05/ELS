@@ -35,8 +35,8 @@
         </nav>
 
         <!-- Conta sem nenhum pedido -->
-        <section class="mp-vazio" th:if="${totalGeral == 0}">
-            <h2>Você ainda não fez pedidos</h2>
+        <section class="mp-vazio" th:if="${totalGeral == 0}" aria-labelledby="pedidosVaziosTitulo">
+            <h2 id="pedidosVaziosTitulo">Você ainda não fez pedidos</h2>
             <p>Quando você finalizar uma compra, ela aparece aqui para você acompanhar pagamento, envio e rastreio.</p>
             <a class="mp-btn mp-btn-destaque" th:href="@{/home}">Ver produtos</a>
         </section>
@@ -48,7 +48,7 @@
             <a class="mp-btn" th:href="@{/meus-pedidos}">Ver todos os pedidos</a>
         </section>
 
-        <ul class="mp-lista" th:unless="${#lists.isEmpty(pedidos)}">
+        <ul class="mp-lista" aria-label="Lista de pedidos da sua conta" th:unless="${#lists.isEmpty(pedidos)}">
             <li class="mp-card" th:each="p : ${pedidos}">
                 <div class="mp-card-topo">
                     <div class="mp-ident">
