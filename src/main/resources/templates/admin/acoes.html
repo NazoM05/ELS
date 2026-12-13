@@ -44,7 +44,7 @@
 
         <section class="listagem-painel ativo" aria-label="Ações registradas">
             <table class="listagem-tabela">
-                <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th><th>Resultado</th></tr></thead>
+                <thead><tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">Ação</th><th scope="col">Detalhe</th><th scope="col">Resultado</th></tr></thead>
                 <tbody>
                     <tr th:each="r : ${registros}">
                         <td data-rotulo="Quando" th:text="${r.quandoFormatado}">06/12/2026 10:00:00</td>

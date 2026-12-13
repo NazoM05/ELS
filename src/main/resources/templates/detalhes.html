@@ -26,18 +26,13 @@
     <div th:replace="~{fragments/fragmentos :: anuncios}"></div>
 
     <div class="barrabranca">
-        <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu">
             <span></span>
             <span></span>
             <span></span>
         </button>
         <a th:replace="~{fragments/fragmentos :: logo}"></a>
-        <form class="search-form busca-loja" action="#" method="get">
-            <input type="text" name="search" th:placeholder="${txt['geral.buscaPlaceholder']}">
-            <button type="submit" th:aria-label="${txt['geral.buscaBotao']}" th:title="${txt['geral.buscaBotao']}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            </button>
-        </form>
+        <form th:replace="~{fragments/fragmentos :: busca-loja}"></form>
         <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
     </div>
 
@@ -144,7 +139,7 @@
                 </p>
 
                 <p class="detalhes-opcao" th:text="${txt['pg.detalhes.rotuloTamanho']}">Selecione o Tamanho:</p>
-                <div class="detalhes-tamanhos" role="radiogroup" aria-label="Tamanho do produto">
+                <div class="detalhes-tamanhos" role="group" aria-label="Escolha o tamanho do produto">
                     <button type="button" th:each="linha : ${produto.estoquePorTamanho}"
                             th:with="esgotado=${linha.quantidade == null or linha.quantidade le 0},
                                       ativo=${linha.tamanho == produto.tamanhoInicial}"
@@ -152,7 +147,7 @@
                             th:classappend="${ativo} ? 'ativo'"
                             th:disabled="${esgotado}"
                             th:title="${esgotado} ? 'Esgotado' : (${linha.situacao == 'BAIXO'} ? |Últimas ${linha.quantidade} unidades| : null)"
-                            th:attr="data-tamanho=${linha.tamanho},aria-checked=${ativo ? 'true' : 'false'}">M</button>
+                            th:attr="data-tamanho=${linha.tamanho},aria-pressed=${ativo ? 'true' : 'false'}">M</button>
                 </div>
                 <p class="detalhes-sem-tamanho" th:if="${produto.tamanhoInicial == null}">Nenhum tamanho disponível no momento.</p>
 

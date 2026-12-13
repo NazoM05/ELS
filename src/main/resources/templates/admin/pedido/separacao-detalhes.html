@@ -61,7 +61,7 @@
                     <ul class="sepd-itens" id="listaItens">
                         <li class="sepd-item" th:each="item : ${pedido.itens}">
                             <label class="sepd-conferir">
-                                <input type="checkbox" class="sepd-check" aria-label="Marcar produto como conferido">
+                                <input type="checkbox" class="sepd-check" th:attr="aria-label=|Marcar ${item.nomeProduto}, tamanho ${item.tamanho}, quantidade ${item.quantidade} como conferido|">
                                 <span class="sepd-check-visual" aria-hidden="true"></span>
                             </label>
                             <img class="sepd-foto" th:src="${item.imagem != null} ? @{'/img/' + ${item.imagem}} : @{/img/sem-foto.svg}"
