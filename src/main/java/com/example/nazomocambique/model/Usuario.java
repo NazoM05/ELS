@@ -70,7 +70,6 @@ public class Usuario {
 	@Column(nullable = false)
 	private boolean ativo = true;
 
-	/** Quando a pessoa aceitou os Termos e Condições e a Política de Privacidade (null em contas antigas). */
 	/** Momento em que a conta foi encerrada pelo próprio titular. */
 	private LocalDateTime dataInativacao;
 
@@ -78,6 +77,7 @@ public class Usuario {
 	@Column(nullable = false)
 	private boolean encerramentoSolicitadoPeloUsuario = false;
 
+	/** Quando a pessoa aceitou os Termos e Condições e a Política de Privacidade (null em contas antigas). */
 	private LocalDateTime termosAceitosEm;
 
 	public LocalDateTime getDataInativacao() { return dataInativacao; }
