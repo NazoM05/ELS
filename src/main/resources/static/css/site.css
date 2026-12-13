@@ -1128,6 +1128,9 @@ th.listagem-col-acoes { text-align: right; }
 .rodape-col .rodape-texto { display: block; padding: 7px 0; color: var(--primary-soft); font: 500 14px var(--font-body); overflow-wrap: anywhere; }
 .rodape-base { max-width: 1440px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--primary-line); text-align: center; color: var(--primary-faint); font-size: 12px; line-height: 1.8; }
 .rodape-base p { margin: 0; }
+.rodape-endereco { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 6px; }
+.rodape-endereco .rodape-cep { white-space:nowrap; }
+@media (max-width:600px) { .rodape-endereco { row-gap:2px; } }
 
 /* ---------- Responsivo ---------- */
 @media (min-width: 640px) {
