@@ -302,7 +302,7 @@ public final class CatalogoPersonalizacao {
 						"Somos uma loja de moda com estilo urbano, feita para quem quer se vestir bem no dia a dia sem complicação.",
 						t("pg.sobre.btn", "Botão no fim da página", "Conhecer a coleção")),
 				institucional("frete", "Frete e Entrega", "/frete-e-entrega", "Atendimento", "Frete e Entrega",
-						"Enviamos para todo o Brasil. O valor do frete aparece no resumo assim que você escolhe o estado de entrega, antes de confirmar o pedido."),
+						"Enviamos para todo o Brasil. O valor e o prazo do frete aparecem no checkout, a partir do CEP de entrega, antes de você confirmar o pedido."),
 				institucional("trocas", "Trocas e Devoluções", "/trocas-e-devolucoes", "Atendimento", "Trocas e Devoluções",
 						"Não serviu ou não gostou? Você tem até 30 dias, a partir do recebimento, para trocar a peça."),
 				institucional("privacidade", "Política de Privacidade", "/politica-de-privacidade", "Seus dados", "Política de Privacidade",

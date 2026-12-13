@@ -7404,3 +7404,8 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .conta-btn-encerrar { min-height:44px; border:1px solid #b42318; color:#fff; background:#b42318; }
 .conta-btn-encerrar:hover { background:#8f1d14; }
 @media (max-width:600px) { .conta-encerramento-conteudo { padding:0 14px 16px; } .conta-btn-encerrar { width:100%; } }
+
+/* Páginas institucionais: coleções como links no "Sobre" e reembolso em três formas de pagamento */
+.institucional-pagina a.inst-feature-card { color: inherit; text-decoration: none; }
+.institucional-pagina a.inst-feature-card:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (min-width: 761px) { .institucional-pagina .inst-refund-grid:has(> div:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

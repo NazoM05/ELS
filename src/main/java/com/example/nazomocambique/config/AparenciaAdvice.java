@@ -76,7 +76,9 @@ public class AparenciaAdvice {
 	@ModelAttribute("colecoesMenu")
 	public List<Campanha> colecoesMenu() {
 		java.time.LocalDate hoje = CampanhaService.hoje();
-		return campanhaService.todas().stream().filter(c -> c.noAr(hoje)).toList();
+		var regras = PedidoService.regrasFrete();
+		int parcelas = recursosService.obter().parcelas();
+		return campanhaService.todas().stream().filter(c -> c.noAr(hoje)).map(c -> TextosDinamicos.aplicar(c, regras, parcelas)).toList();
 	}
 
 	/** Redes sociais do rodapé: só os endereços https preenchidos em Configurações › Textos do site. */

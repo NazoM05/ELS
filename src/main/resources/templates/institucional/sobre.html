@@ -48,9 +48,9 @@
 
             <section class="inst-section" aria-labelledby="sobre-proposta"><div class="inst-section-heading"><span class="inst-index">01 / A LOJA</span><h2 id="sobre-proposta">Moda para diferentes estilos e momentos</h2><p>Uma seleção pensada para compor o dia a dia, com variedade de categorias e opções para diferentes públicos.</p></div>
                 <div class="inst-feature-grid">
-                    <div class="inst-feature-card"><span class="inst-card-number">01</span><h3>Moda masculina</h3><p>Camisetas, camisas, calças, bermudas, jaquetas, moletons e acessórios.</p></div>
-                    <div class="inst-feature-card"><span class="inst-card-number">02</span><h3>Moda feminina</h3><p>Vestidos, saias, camisetas, calças, jaquetas e outras peças para compor combinações.</p></div>
-                    <div class="inst-feature-card"><span class="inst-card-number">03</span><h3>Estilo unissex</h3><p>Opções versáteis para quem busca conforto e liberdade na hora de se vestir.</p></div>
+                    <div class="inst-feature-card"><span class="inst-card-number">01</span><h3>Moda masculina</h3><p>Camisas, bermudas e jaquetas, além de toda a linha unissex.</p></div>
+                    <div class="inst-feature-card"><span class="inst-card-number">02</span><h3>Moda feminina</h3><p>Vestidos, saias, blusas, calças e moletons para compor combinações.</p></div>
+                    <div class="inst-feature-card"><span class="inst-card-number">03</span><h3>Estilo unissex</h3><p>Camisetas, moletons, jaquetas, calças, bermudas e acessórios para quem busca conforto e liberdade.</p></div>
                 </div>
             </section>
             <section class="inst-section" aria-labelledby="sobre-experiencia"><div class="inst-section-heading"><span class="inst-index">02 / EXPERIÊNCIA</span><h2 id="sobre-experiencia">Uma compra mais simples, do início ao fim</h2><p>Organizamos informações importantes para que você escolha com mais segurança.</p></div>
@@ -60,7 +60,13 @@
                     <div class="inst-benefit"><span class="inst-icon">♡</span><div><h3>Compra e pós-venda</h3><p>Você encontra informações sobre pagamento, entrega, trocas e devoluções nas páginas institucionais.</p></div></div>
                 </div>
             </section>
-            <section class="inst-contact-panel"><div><span class="inst-index">03 / CONTE COM A GENTE</span><h2>Estamos aqui para ajudar.</h2><p>Dúvidas, sugestões ou elogios? Entre em contato por e-mail. Respondemos em dias úteis.</p></div><a href="mailto:suporteelsonline@gmail.com" th:href="|mailto:${txt['geral.rodapeEmail']}|" class="inst-contact-link">[[${txt['geral.rodapeEmail']}]] <span>↗</span></a></section>
+            <section class="inst-section" aria-labelledby="sobre-colecoes" th:unless="${#lists.isEmpty(colecoesMenu)}"><div class="inst-section-heading"><span class="inst-index">03 / COLEÇÕES</span><h2 id="sobre-colecoes">Cada coleção, uma história</h2><p>Além do catálogo geral, as peças se reúnem em coleções com identidade própria.</p></div>
+                <div class="inst-feature-grid">
+                    <a class="inst-feature-card" th:each="c, st : ${colecoesMenu}" th:href="@{${c.link()}}"><span class="inst-card-number" th:text="${#numbers.formatInteger(st.count, 2)}">01</span><h3 th:text="${c.nome()}">Coleção</h3><p th:text="${c.texto()}">Frase da coleção.</p></a>
+                </div>
+            </section>
+            <section class="inst-section" aria-labelledby="sobre-projeto"><div class="inst-section-heading"><span class="inst-index">04 / O PROJETO</span><h2 id="sobre-projeto">Uma loja feita em sala de aula</h2><p>A Estilo London Store é um projeto do curso Técnico em Informática da Escola Técnica José César de Mesquita, desenvolvido na disciplina de Web II. Pagamentos, frete e nota fiscal funcionam em ambiente de testes: nenhuma cobrança real é feita e nenhuma peça é enviada. Veja os <a th:href="@{/termos-e-condicoes}">Termos e Condições</a>.</p></div></section>
+            <section class="inst-contact-panel"><div><span class="inst-index">05 / CONTE COM A GENTE</span><h2>Estamos aqui para ajudar.</h2><p>Dúvidas, sugestões ou elogios? Entre em contato por e-mail. Respondemos em dias úteis.</p></div><a href="mailto:suporteelsonline@gmail.com" th:href="|mailto:${txt['geral.rodapeEmail']}|" class="inst-contact-link">[[${txt['geral.rodapeEmail']}]] <span>↗</span></a></section>
 
         </article>
     </main>
