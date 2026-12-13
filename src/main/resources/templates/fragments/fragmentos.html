@@ -806,7 +806,7 @@
 
         <div class="rodape-base">
             <p th:unless="${#strings.isEmpty(txt['geral.rodapeCopyright'])}" th:text="${txt['geral.rodapeCopyright']}">© 2026 Estilo London Store. Projeto acadêmico, sem fins comerciais.</p>
-            <p th:unless="${#strings.isEmpty(txt['geral.rodapeEndereco'])}" th:text="${txt['geral.rodapeEndereco']}">Rua Exemplo, 123 - Cidade/UF | CEP 00000-000</p>
+            <p class="rodape-endereco" th:unless="${#strings.isEmpty(txt['geral.rodapeEndereco'])}" th:with="endereco=${txt['geral.rodapeEndereco']}"><span th:text="${#strings.substringBefore(endereco, ' | CEP ')}">Rua Exemplo, 123 - Cidade/UF</span><span class="rodape-cep" th:text="${'CEP ' + #strings.substringAfter(endereco, ' | CEP ')}">CEP 00000-000</span></p>
         </div>
     </footer>
 
