@@ -23,6 +23,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	List<Pedido> findAllByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
 
+	/** Há pedido ainda não entregue nem cancelado que exige comunicação transacional com o cliente? */
+	boolean existsByUsuarioIdAndStatusNotIn(Long usuarioId, Collection<StatusPedido> statusFinais);
+
 	Optional<Pedido> findByCodigo(String codigo);
 
 	boolean existsByCodigo(String codigo);
