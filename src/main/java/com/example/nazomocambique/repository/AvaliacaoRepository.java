@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,6 +22,11 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 	Optional<Avaliacao> findByProdutoIdAndUsuarioId(Long produtoId, Long usuarioId);
 
 	long countBySituacao(Situacao situacao);
+
+	/** Mantém nota e métricas, mas remove nome público e texto livre que pode conter dados pessoais. */
+	@Modifying
+	@Query("update Avaliacao a set a.nomeExibicao = 'Cliente', a.comentario = null where a.usuarioId = :usuarioId")
+	int anonimizarPorUsuarioId(@Param("usuarioId") Long usuarioId);
 
 	/** Média e quantidade das aprovadas de um produto: [media, total]. */
 	@Query("select avg(a.nota), count(a) from Avaliacao a where a.produtoId = :produtoId and a.situacao = :situacao")
