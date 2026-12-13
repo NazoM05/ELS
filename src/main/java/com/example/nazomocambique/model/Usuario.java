@@ -73,6 +73,12 @@ public class Usuario {
 	/** Momento em que a conta foi encerrada pelo próprio titular. */
 	private LocalDateTime dataInativacao;
 
+	/** Momento em que os dados pessoais dispensáveis foram anonimizados após o encerramento. */
+	private LocalDateTime dadosAnonimizadosEm;
+
+	public LocalDateTime getDadosAnonimizadosEm() { return dadosAnonimizadosEm; }
+	public void setDadosAnonimizadosEm(LocalDateTime dadosAnonimizadosEm) { this.dadosAnonimizadosEm = dadosAnonimizadosEm; }
+
 	/** Diferencia encerramento voluntário de bloqueio administrativo. */
 	@Column(nullable = false)
 	private boolean encerramentoSolicitadoPeloUsuario = false;
