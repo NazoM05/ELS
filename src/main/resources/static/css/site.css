@@ -7385,3 +7385,22 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 /* Status da busca local no cadastro de produtos: texto legível nos temas claro e escuro. */
 .cadastro-filtro-status { margin: 12px 0; color: var(--ink); font: 500 14px/1.5 var(--font-body); }
+
+/* Área perigosa do perfil: contraste e foco visível também no tema escuro. */
+.conta-area-perigosa { border:1px solid color-mix(in srgb, #b42318 38%, var(--line)); }
+.conta-area-perigosa > p { color:var(--ink); line-height:1.65; }
+.conta-encerramento { margin-top:18px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+.conta-encerramento > summary { padding:16px 18px; color:#b42318; font-weight:700; cursor:pointer; }
+.conta-encerramento > summary:focus-visible, .conta-encerramento a:focus-visible, .conta-encerramento button:focus-visible { outline:3px solid var(--focus, #2563eb); outline-offset:3px; }
+.conta-encerramento-conteudo { padding:0 18px 20px; color:var(--ink); }
+.conta-encerramento-conteudo h3 { margin:8px 0 12px; color:var(--ink); font-size:1.05rem; }
+.conta-encerramento-conteudo ul { display:grid; gap:10px; padding-left:22px; line-height:1.6; }
+.conta-encerramento-conteudo li::marker { color:#b42318; }
+.conta-encerramento-nota { padding:12px 14px; border-left:3px solid #b7791f; background:var(--soft); line-height:1.6; }
+.conta-encerramento-nota a { color:var(--ink); font-weight:700; text-decoration:underline; }
+.conta-encerramento-form { margin-top:18px; }
+.conta-encerramento-check { display:flex; align-items:flex-start; gap:10px; color:var(--ink); line-height:1.5; }
+.conta-encerramento-check input { flex:0 0 auto; width:18px; height:18px; margin-top:2px; accent-color:#b42318; }
+.conta-btn-encerrar { min-height:44px; border:1px solid #b42318; color:#fff; background:#b42318; }
+.conta-btn-encerrar:hover { background:#8f1d14; }
+@media (max-width:600px) { .conta-encerramento-conteudo { padding:0 14px 16px; } .conta-btn-encerrar { width:100%; } }
