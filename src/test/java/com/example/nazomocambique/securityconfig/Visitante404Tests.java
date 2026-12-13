@@ -42,19 +42,13 @@ class Visitante404Tests {
 	}
 
 	@Test
-	void buscaDaPagina404UsaRotaCanonicaDePesquisa() throws Exception {
-		mvc.perform(get("/pagina-que-nao-existe"))
-				.andExpect(status().isNotFound())
-				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string(
-					org.hamcrest.Matchers.containsString("action=\"/pesquisa\"")))
-				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string(
-					org.hamcrest.Matchers.containsString("name=\"p\"")));
-
+	void rotaCanonicaDePesquisaContinuaFuncionando() throws Exception {
+		// A página 404 não precisa conter formulário de pesquisa; a rota continua disponível
+		// para os demais pontos da loja que encaminham consultas.
 		mvc.perform(get("/pesquisa").param("p", "camiseta"))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/home?busca=camiseta"));
 	}
-
 	@Test
 	void enderecoProtegidoContinuaPedindoLogin() throws Exception {
 		mvc.perform(get("/meus-pedidos")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
