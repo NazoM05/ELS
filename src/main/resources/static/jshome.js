@@ -233,10 +233,10 @@ if (searchForm && !buscaNoServidor) {
         btn.addEventListener('click', () => {
             botoesTamanho.forEach((b) => {
                 b.classList.remove('ativo');
-                b.setAttribute('aria-checked', 'false');
+                b.setAttribute('aria-pressed', 'false');
             });
             btn.classList.add('ativo');
-            btn.setAttribute('aria-checked', 'true');
+            btn.setAttribute('aria-pressed', 'true');
             sincronizarTamanho(btn.getAttribute('data-tamanho') || btn.textContent.trim());
         });
     });
