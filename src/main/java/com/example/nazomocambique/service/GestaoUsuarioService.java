@@ -122,6 +122,15 @@ public class GestaoUsuarioService {
 			}
 		}
 		alvo.setAtivo(ativo);
+		if (ativo) {
+			// Ao reativar, encerra o motivo atual de inativação; uma futura desativação administrativa
+			// não pode herdar incorretamente a marca de cancelamento voluntário.
+			alvo.setEncerramentoSolicitadoPeloUsuario(false);
+			alvo.setDataInativacao(null);
+		} else {
+			alvo.setEncerramentoSolicitadoPeloUsuario(false);
+			alvo.setDataInativacao(LocalDateTime.now());
+		}
 		usuarioRepository.save(alvo);
 		return true;
 	}
