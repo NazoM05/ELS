@@ -1280,3 +1280,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   usa `ddl-auto=update`, não Flyway, e `boolean not null` sem default quebra a subida (#246).
 - Testes: `ContaServiceTests`, `AnonimizacaoContaServiceTests`, `GestaoUsuarioServiceTests`, `PerfilEUsuariosTelaTests`,
   `EncerramentoContaIntegracaoTests` (H2, ponta a ponta), `EncerramentoContaAtomicoTests` (rollback).
+
+## Encerramento: bloqueio com pedido em andamento e aviso do saldo (2026-12-13)
+- `ContaService.encerrarConta` recusa (erro `pedidos`, sem tocar na conta) enquanto houver pedido que não esteja ENTREGUE
+  nem CANCELADO (`pedidosEmAndamento`, `PedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc`). Motivo: os
+  avisos do pedido vão para o e-mail da conta, que a anonimização troca por `@invalid.local`, e o cliente perderia o
+  rastreio e o pedido de troca/desistência. AGUARDANDO_PAGAMENTO também bloqueia (Pix/boleto ainda podem cair).
+- Área perigosa (`perfil.html`): lista os pedidos em andamento com o botão desabilitado e mostra o saldo da carteira que
+  será perdido (`saldoCarteira`, só aviso; cashback não vira dinheiro).
+- Teste: `ContaServiceTests.encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta`.

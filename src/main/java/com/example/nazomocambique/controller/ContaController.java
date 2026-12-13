@@ -36,7 +36,11 @@ public class ContaController {
 	private final ContaService contaService;
 	private final EnderecoService enderecoService;
 
-	public ContaController(ContaService contaService, EnderecoService enderecoService) {
+	private final com.example.nazomocambique.service.CarteiraService carteiraService;
+
+	public ContaController(ContaService contaService, EnderecoService enderecoService,
+			com.example.nazomocambique.service.CarteiraService carteiraService) {
+		this.carteiraService = carteiraService;
 		this.contaService = contaService;
 		this.enderecoService = enderecoService;
 	}
@@ -255,6 +259,9 @@ public class ContaController {
 		model.addAttribute("completude", com.example.nazomocambique.model.CompletudePerfil.de(usuario, enderecos.size()));
 		model.addAttribute("tagsEndereco", EnderecoUsuario.TAGS);
 		model.addAttribute("limiteEnderecos", EnderecoService.LIMITE);
+		// Área perigosa: mostra antes do formulário o que impede ou se perde no encerramento
+		model.addAttribute("pedidosEmAndamento", contaService.pedidosEmAndamento(usuario.getId()));
+		model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
 		if (!model.containsAttribute("errosEndereco")) {
 			model.addAttribute("errosEndereco", Map.of());
 		}

@@ -57,6 +57,9 @@ class ContaServiceTests {
 	@Mock
 	private AnonimizacaoContaService anonimizacao;
 
+	@Mock
+	private com.example.nazomocambique.repository.PedidoRepository pedidoRepository;
+
 	private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
 
 	private ContaService conta;
@@ -64,7 +67,7 @@ class ContaServiceTests {
 
 	@BeforeEach
 	void preparar() {
-		conta = new ContaService(usuarioRepository, encoder, enderecoService, anonimizacao);
+		conta = new ContaService(usuarioRepository, encoder, enderecoService, anonimizacao, pedidoRepository);
 		usuario = new Usuario();
 		usuario.setId(10L);
 		usuario.setUsername("maria@exemplo.com");
@@ -494,6 +497,22 @@ class ContaServiceTests {
 		verify(usuarioRepository, never()).existsByCpfAndIdNot(anyString(), eq(10L));
 	}
 	// ================================================================ encerramento voluntário da conta
+
+	@Test
+	void encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta() {
+		com.example.nazomocambique.model.Pedido emAndamento = new com.example.nazomocambique.model.Pedido();
+		emAndamento.setCodigo("EL-261213-AB12");
+		when(pedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc(eq(10L), any())).thenReturn(java.util.List.of(emAndamento));
+
+		Map<String, String> erros = conta.encerrarConta(10L, SENHA);
+
+		assertTrue(erros.get("pedidos").contains("EL-261213-AB12"), erros::toString);
+		assertTrue(usuario.getAtivo());
+		assertFalse(usuario.isEncerramentoSolicitadoPeloUsuario());
+		assertNull(usuario.getDadosAnonimizadosEm());
+		verify(anonimizacao, never()).anonimizarDadosDispensaveis(usuario);
+		verify(usuarioRepository, never()).save(usuario);
+	}
 
 	@Test
 	void encerramentoComSenhaCorretaInativaContaERegistraSolicitacao() {
