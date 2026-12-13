@@ -38,6 +38,7 @@
                 <p class="login-info" th:if="${param.perfil}">O perfil da sua conta foi alterado. Entre novamente.</p>
                 <p class="login-info" th:if="${param.email}">O e-mail de acesso da sua conta foi alterado pela loja. Entre com o novo e-mail.</p>
                 <p class="login-info" th:if="${param.conta}" role="status">Conta criada com sucesso! Entre com o seu e-mail e a senha.</p>
+                <p class="login-info" th:if="${param.contaEncerrada}" role="status">Sua conta foi encerrada. Você saiu da sua sessão e não poderá mais acessar essa conta. Os registros que precisem ser conservados seguirão os prazos legais aplicáveis.</p>
                 <p class="login-info" th:if="${param.senhaRedefinida}" role="status">Senha redefinida com sucesso. Entre com sua nova senha.</p>
 
                 <label for="username" th:text="${txt['pg.login.email']}">E-mail</label>
