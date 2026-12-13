@@ -21,7 +21,7 @@
         <header class="sep-topo">
             <div>
                 <h1 class="adm-titulo">Separação de pedidos</h1>
-                <p class="sep-ao-vivo"><span class="sep-ponto" id="ponto"></span> <span id="estadoSync">Conectando…</span></p>
+                <p class="sep-ao-vivo" role="status" aria-live="polite" aria-atomic="true"><span class="sep-ponto" id="ponto" aria-hidden="true"> <span id="estadoSync">Conectando…</span></p>
             </div>
         </header>
 
@@ -46,7 +46,7 @@
             <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
         </div>
 
-        <div class="sep-quadro" id="quadro">
+        <div class="sep-quadro" id="quadro" role="region" aria-label="Quadro de pedidos por etapa">
             <section class="sep-coluna" data-coluna="NOVOS"><h2><span class="status-pedido status-pedido-pago">Novos / Aguardando</span></h2><div class="sep-lista"></div></section>
             <section class="sep-coluna" data-coluna="EM_SEPARACAO"><h2><span class="status-pedido status-pedido-separacao">Em separação</span></h2><div class="sep-lista"></div></section>
             <section class="sep-coluna" data-coluna="SEPARADO"><h2><span class="status-pedido status-pedido-separado">Separado</span></h2><div class="sep-lista"></div></section>
