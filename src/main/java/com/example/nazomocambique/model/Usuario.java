@@ -80,7 +80,8 @@ public class Usuario {
 	public void setDadosAnonimizadosEm(LocalDateTime dadosAnonimizadosEm) { this.dadosAnonimizadosEm = dadosAnonimizadosEm; }
 
 	/** Diferencia encerramento voluntário de bloqueio administrativo. */
-	@Column(nullable = false)
+	// default no banco: o Hibernate (ddl-auto=update) não consegue criar coluna NOT NULL sem default numa tabela com dados
+	@Column(nullable = false, columnDefinition = "boolean default false not null")
 	private boolean encerramentoSolicitadoPeloUsuario = false;
 
 	/** Quando a pessoa aceitou os Termos e Condições e a Política de Privacidade (null em contas antigas). */
