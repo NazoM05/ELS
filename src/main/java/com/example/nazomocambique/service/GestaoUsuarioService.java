@@ -115,6 +115,10 @@ public class GestaoUsuarioService {
 		if (alvo.getAtivo() == ativo) {
 			return false;
 		}
+		if (ativo && alvo.getDadosAnonimizadosEm() != null) {
+			// sem senha, com e-mail sintético e sem dados: reativar só esconderia que a conta foi encerrada pelo titular
+			throw new GestaoUsuarioException("Esta conta foi encerrada pelo titular e teve os dados anonimizados; não pode ser reativada. A pessoa pode criar uma conta nova.");
+		}
 		if (!ativo) {
 			String motivo = motivoBloqueio(alvo, loginAdmin, contarAdminsAtivos());
 			if (motivo != null) {

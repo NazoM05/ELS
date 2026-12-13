@@ -6,7 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.AvaliacaoRepository;
 import com.example.nazomocambique.repository.AvisoEstoqueRepository;
+import com.example.nazomocambique.repository.CarrinhoSalvoRepository;
 import com.example.nazomocambique.repository.CartaoSalvoRepository;
+import com.example.nazomocambique.repository.CodigoRedefinicaoSenhaRepository;
 import com.example.nazomocambique.repository.EnderecoUsuarioRepository;
 
 /**
@@ -21,10 +23,15 @@ public class AnonimizacaoContaService {
     private final CartaoSalvoRepository cartaoRepository;
     private final AvisoEstoqueRepository avisoEstoqueRepository;
     private final AvaliacaoRepository avaliacaoRepository;
+    private final CarrinhoSalvoRepository carrinhoRepository;
+    private final CodigoRedefinicaoSenhaRepository codigoRepository;
 
     public AnonimizacaoContaService(EnderecoUsuarioRepository enderecoRepository,
             CartaoSalvoRepository cartaoRepository, AvisoEstoqueRepository avisoEstoqueRepository,
-            AvaliacaoRepository avaliacaoRepository) {
+            AvaliacaoRepository avaliacaoRepository, CarrinhoSalvoRepository carrinhoRepository,
+            CodigoRedefinicaoSenhaRepository codigoRepository) {
+        this.carrinhoRepository = carrinhoRepository;
+        this.codigoRepository = codigoRepository;
         this.enderecoRepository = enderecoRepository;
         this.cartaoRepository = cartaoRepository;
         this.avisoEstoqueRepository = avisoEstoqueRepository;
@@ -58,6 +65,10 @@ public class AnonimizacaoContaService {
         if (emailAnterior != null && !emailAnterior.isBlank()) {
             avisoEstoqueRepository.deleteAllByEmailIgnoreCase(emailAnterior);
         }
+
+        // Carrinho guardado na conta e códigos de nova senha não têm utilidade depois do encerramento.
+        carrinhoRepository.deleteById(usuario.getId());
+        codigoRepository.deleteByUsuario(usuario);
 
         // Mantém nota/agregados, mas retira nome público e texto livre de avaliação.
         avaliacaoRepository.anonimizarPorUsuarioId(usuario.getId());

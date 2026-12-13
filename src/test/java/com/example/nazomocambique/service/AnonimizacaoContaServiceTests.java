@@ -13,7 +13,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.AvaliacaoRepository;
 import com.example.nazomocambique.repository.AvisoEstoqueRepository;
+import com.example.nazomocambique.repository.CarrinhoSalvoRepository;
 import com.example.nazomocambique.repository.CartaoSalvoRepository;
+import com.example.nazomocambique.repository.CodigoRedefinicaoSenhaRepository;
 import com.example.nazomocambique.repository.EnderecoUsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -23,6 +25,8 @@ class AnonimizacaoContaServiceTests {
     @Mock CartaoSalvoRepository cartaoRepository;
     @Mock AvisoEstoqueRepository avisoEstoqueRepository;
     @Mock AvaliacaoRepository avaliacaoRepository;
+    @Mock CarrinhoSalvoRepository carrinhoRepository;
+    @Mock CodigoRedefinicaoSenhaRepository codigoRepository;
 
     @InjectMocks AnonimizacaoContaService service;
 
@@ -66,5 +70,7 @@ class AnonimizacaoContaServiceTests {
         verify(cartaoRepository).deleteAllByUsuarioId(42L);
         verify(avisoEstoqueRepository).deleteAllByEmailIgnoreCase("pessoa@example.com");
         verify(avaliacaoRepository).anonimizarPorUsuarioId(42L);
+        verify(carrinhoRepository).deleteById(42L);
+        verify(codigoRepository).deleteByUsuario(usuario);
     }
 }
