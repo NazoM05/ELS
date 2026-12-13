@@ -1862,6 +1862,14 @@ body.zoom-aberto { overflow: hidden; }
 .institucional-acoes { margin-top: 32px; }
 .institucional-acoes .btn-comprar { display: inline-block; width: auto; padding: 14px 32px; }
 
+/* Páginas legais: conteúdo sempre visível, sem depender de animações ou IntersectionObserver. */
+.pg-privacidade .institucional-texto > *,
+.pg-termos .institucional-texto > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
 /* ---------- Transição entre as páginas institucionais ----------
    Entrada: o menu desliza e o conteúdo sobe em cascata (título, texto, blocos), do mais importante
    para o menos. Saída: ao clicar no menu o conteúdo some rápido (institucional.js) e a próxima
