@@ -54,6 +54,9 @@ class ContaServiceTests {
 	@Mock
 	private EnderecoService enderecoService;
 
+	@Mock
+	private AnonimizacaoContaService anonimizacao;
+
 	private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
 
 	private ContaService conta;
@@ -61,7 +64,7 @@ class ContaServiceTests {
 
 	@BeforeEach
 	void preparar() {
-		conta = new ContaService(usuarioRepository, encoder, enderecoService);
+		conta = new ContaService(usuarioRepository, encoder, enderecoService, anonimizacao);
 		usuario = new Usuario();
 		usuario.setId(10L);
 		usuario.setUsername("maria@exemplo.com");
@@ -499,6 +502,8 @@ class ContaServiceTests {
 		assertFalse(usuario.getAtivo());
 		assertTrue(usuario.isEncerramentoSolicitadoPeloUsuario());
 		assertTrue(usuario.getDataInativacao() != null);
+		assertTrue(usuario.getDadosAnonimizadosEm() != null);
+		verify(anonimizacao).anonimizarDadosDispensaveis(usuario);
 		verify(usuarioRepository).save(usuario);
 	}
 
@@ -508,6 +513,7 @@ class ContaServiceTests {
 		assertTrue(erros.containsKey("senhaAtual"));
 		assertTrue(usuario.getAtivo());
 		assertFalse(usuario.isEncerramentoSolicitadoPeloUsuario());
+		verify(anonimizacao, never()).anonimizarDadosDispensaveis(usuario);
 		verify(usuarioRepository, never()).save(usuario);
 	}
 

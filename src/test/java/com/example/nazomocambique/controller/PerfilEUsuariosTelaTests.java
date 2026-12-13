@@ -80,6 +80,25 @@ class PerfilEUsuariosTelaTests {
 		return usuarioRepository.findById(cliente.getId()).orElseThrow();
 	}
 
+	@Test
+	void administracaoDistingueCancelamentoVoluntarioDeDesativacaoAdministrativa() throws Exception {
+		cliente.setAtivo(false);
+		cliente.setEncerramentoSolicitadoPeloUsuario(true);
+		usuarioRepository.save(cliente);
+		Usuario desativadoPeloAdmin = new Usuario();
+		desativadoPeloAdmin.setUsername("admin-desativou-" + System.nanoTime() + "@teste.com");
+		desativadoPeloAdmin.setNome("Conta administrativa");
+		desativadoPeloAdmin.setRole("ROLE_USUARIO");
+		desativadoPeloAdmin.setAtivo(false);
+		desativadoPeloAdmin.setEncerramentoSolicitadoPeloUsuario(false);
+		usuarioRepository.save(desativadoPeloAdmin);
+
+		mvc.perform(get("/admin/usuarios").with(comoAdmin))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("Inativado por cancelamento")))
+				.andExpect(content().string(containsString("Desativado pelo admin")));
+	}
+
 	// ================================================================ Meu perfil > Meus endereços
 
 	@Test

@@ -20,4 +20,7 @@ public interface EnderecoUsuarioRepository extends JpaRepository<EnderecoUsuario
 	List<EnderecoUsuario> findByUsuarioIdAndTag(Long usuarioId, String tag);
 
 	long countByUsuarioId(Long usuarioId);
+
+	/** Remove os endereços pessoais salvos quando a conta é encerrada. */
+	void deleteAllByUsuarioId(Long usuarioId);
 }

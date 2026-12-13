@@ -73,6 +73,12 @@ public class Usuario {
 	/** Momento em que a conta foi encerrada pelo próprio titular. */
 	private LocalDateTime dataInativacao;
 
+	/** Momento em que os dados pessoais dispensáveis foram anonimizados após o encerramento. */
+	private LocalDateTime dadosAnonimizadosEm;
+
+	public LocalDateTime getDadosAnonimizadosEm() { return dadosAnonimizadosEm; }
+	public void setDadosAnonimizadosEm(LocalDateTime dadosAnonimizadosEm) { this.dadosAnonimizadosEm = dadosAnonimizadosEm; }
+
 	/** Diferencia encerramento voluntário de bloqueio administrativo. */
 	// default no banco: o Hibernate (ddl-auto=update) não consegue criar coluna NOT NULL sem default numa tabela com dados
 	@Column(nullable = false, columnDefinition = "boolean default false not null")

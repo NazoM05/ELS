@@ -38,8 +38,9 @@
                 <p class="adm-sub pedido-admin-rotulo" th:text="${u.rotuloPerfil}">Cliente</p>
                 <h1 class="adm-titulo" th:text="${u.nomeExibicao}">Nome do usuário</h1>
                 <p class="adm-sub">
-                    <span class="status-pedido" th:classappend="${u.ativo} ? 'status-usuario-ativo' : 'status-usuario-inativo'"
-                          th:text="${u.ativo} ? 'Ativo' : 'Desativado'">Ativo</span>
+                    <span class="status-pedido status-usuario-ativo" th:if="${u.ativo}">Ativo</span>
+                    <span class="status-pedido status-usuario-cancelado" th:if="${!u.ativo and u.encerramentoSolicitadoPeloUsuario}">Inativado por cancelamento</span>
+                    <span class="status-pedido status-usuario-inativo" th:if="${!u.ativo and !u.encerramentoSolicitadoPeloUsuario}">Desativado pelo admin</span>
                     <span th:text="${u.username}">email@exemplo.com</span>
                 </p>
             </div>
@@ -118,7 +119,7 @@
                         </div>
                         <div>
                             <dt>Situação</dt>
-                            <dd th:text="${u.ativo} ? 'Ativa' : 'Desativada'">Ativa</dd>
+                            <dd th:text="${u.ativo} ? 'Ativa' : (u.encerramentoSolicitadoPeloUsuario ? 'Inativada por cancelamento' : 'Desativada pelo admin')">Ativa</dd>
                         </div>
                         <div>
                             <dt>CPF</dt>

@@ -1264,6 +1264,23 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   - sem rolagem lateral e sem erros JS.
 - `./mvnw test` com JDK 25 em 2026-12-10 — 580 testes, 0 falhas.
 
+## Encerramento voluntário com anonimização (2026-12-13, PRs #244, #245 e #246)
+- Meu perfil › Área perigosa: com a senha atual, `ContaService.encerrarConta` inativa a conta, marca
+  `encerramento_solicitado_pelo_usuario` e chama `AnonimizacaoContaService` NA MESMA transação (falha em qualquer etapa
+  desfaz tudo: `EncerramentoContaAtomicoTests`). Não há caminho que encerre sem anonimizar.
+- **Anonimizado/apagado** (não serve mais a nenhuma finalidade): nome → "Conta encerrada", e-mail/login →
+  `conta-encerrada-{id}@invalid.local` (o e-mail real fica livre para nova conta), senha (null; conta inativa é recusada
+  antes da senha), CPF, nascimento, telefone, endereço do cadastro, endereços salvos, cartões salvos (tokens),
+  carrinho salvo, códigos de nova senha, avisos de estoque do e-mail, nome e comentário das avaliações (nota fica).
+- **Preservado** (obrigação legal/fiscal, CDC, defesa de direitos): pedidos (com os dados de entrega da época), notas
+  fiscais, lançamentos da carteira/cashback e o registro de ações do admin. O cliente no Asaas (`NAZO-USR-{id}`) não é
+  apagado pela loja: fica com o Asaas, que tem as próprias obrigações de retenção.
+- Admin: "Inativado por cancelamento" x "Desativado pelo admin"; conta anonimizada NÃO pode ser reativada
+  (`GestaoUsuarioService.alterarAtivo` recusa). Colunas novas em `usuario` precisam de default no `@Column`: o Render
+  usa `ddl-auto=update`, não Flyway, e `boolean not null` sem default quebra a subida (#246).
+- Testes: `ContaServiceTests`, `AnonimizacaoContaServiceTests`, `GestaoUsuarioServiceTests`, `PerfilEUsuariosTelaTests`,
+  `EncerramentoContaIntegracaoTests` (H2, ponta a ponta), `EncerramentoContaAtomicoTests` (rollback).
+
 ## Revisão das páginas institucionais (2026-12-13)
 - Sobre: categorias conforme o catálogo real; seção "Coleções" com as campanhas no ar (`colecoesMenu`, agora com os
   marcadores `{parcelas}`/`{freteSul}` já trocados em `AparenciaAdvice`) e seção "O projeto" (curso, ambiente de testes).

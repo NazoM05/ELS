@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -44,13 +45,16 @@ public class ContaService implements UserDetailsService {
 	private final UsuarioRepository usuarioRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final EnderecoService enderecoService;
+	private final AnonimizacaoContaService anonimizacaoContaService;
 
 	public ContaService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
-			EnderecoService enderecoService) {
+			EnderecoService enderecoService, AnonimizacaoContaService anonimizacaoContaService) {
 		this.usuarioRepository = usuarioRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.enderecoService = enderecoService;
+		this.anonimizacaoContaService = anonimizacaoContaService;
 	}
+
 
 	// ---------------------------------------------------------------- login
 
@@ -225,6 +229,7 @@ public class ContaService implements UserDetailsService {
 	 * para cumprimento de obrigações legais e exercício regular de direitos; a retenção deve
 	 * observar a política de privacidade e os prazos aplicáveis.
 	 */
+	@Transactional
 	public Map<String, String> encerrarConta(Long usuarioId, String senhaAtual) {
 		Map<String, String> erros = new LinkedHashMap<>();
 		Usuario usuario = buscarPorId(usuarioId);
@@ -243,6 +248,9 @@ public class ContaService implements UserDetailsService {
 		usuario.setAtivo(false);
 		usuario.setDataInativacao(LocalDateTime.now());
 		usuario.setEncerramentoSolicitadoPeloUsuario(true);
+		// mesma transação: se qualquer exclusão falhar, a conta continua ativa e intacta
+		anonimizacaoContaService.anonimizarDadosDispensaveis(usuario);
+		usuario.setDadosAnonimizadosEm(LocalDateTime.now());
 		usuarioRepository.save(usuario);
 		return erros;
 	}

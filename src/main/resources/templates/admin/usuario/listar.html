@@ -107,8 +107,11 @@
                             <span th:if="${r.bloqueioPerfil != null}" th:text="${u.rotuloPerfil}" th:title="${r.bloqueioPerfil}">Administrador</span>
                         </td>
                         <td>
-                            <span class="status-pedido" th:classappend="${u.ativo} ? 'status-usuario-ativo' : 'status-usuario-inativo'"
-                                  th:text="${u.ativo} ? 'Ativo' : 'Desativado'">Ativo</span>
+                            <span class="status-pedido" th:if="${u.ativo}" th:classappend="' status-usuario-ativo'">Ativo</span>
+                            <span class="status-pedido status-usuario-cancelado" th:if="${!u.ativo and u.encerramentoSolicitadoPeloUsuario}"
+                                  title="A própria pessoa solicitou o encerramento da conta">Inativado por cancelamento</span>
+                            <span class="status-pedido status-usuario-inativo" th:if="${!u.ativo and !u.encerramentoSolicitadoPeloUsuario}"
+                                  title="Conta desativada pela administração">Desativado pelo admin</span>
                         </td>
                         <td class="pedidos-col-num" th:text="${r.totalPedidos}">0</td>
                         <td class="listagem-col-preco" th:text="${'R$ ' + #numbers.formatDecimal(r.totalGasto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
