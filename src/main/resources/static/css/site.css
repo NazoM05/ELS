@@ -7373,3 +7373,7 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
   .cartao-salvo-marca { flex-basis:38px; width:38px; height:38px; }
   .carteira-saldo-icone { top:12px; right:12px; }
 }
+
+
+/* Status da busca local no cadastro de produtos: texto legível nos temas claro e escuro. */
+.cadastro-filtro-status { margin: 12px 0; color: var(--ink); font: 500 14px/1.5 var(--font-body); }
