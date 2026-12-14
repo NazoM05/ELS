@@ -7442,3 +7442,32 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .institucional-pagina a.inst-feature-card { color: inherit; text-decoration: none; }
 .institucional-pagina a.inst-feature-card:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (min-width: 761px) { .institucional-pagina .inst-refund-grid:has(> div:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Sessão da Matilha (easter egg da busca "aproveitando o assunto", templates/sessao-matilha.html) */
+.sessao-matilha { width: min(calc(100% - 32px), 760px); margin: 28px auto 48px; color: var(--ink); }
+.sessao-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.sessao-mascote { width: 96px; height: 96px; object-fit: contain; flex: 0 0 auto; }
+.sessao-kicker { margin: 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sessao-titulo { margin: 2px 0 4px; font: 400 clamp(2rem, 6vw, 3rem)/1 var(--font-display); text-transform: uppercase; }
+.sessao-sub { margin: 0; font: 500 14px var(--font-body); color: var(--muted); }
+.sessao-lista { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sessao-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.sessao-card-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sessao-filme { margin: 0; font: 700 16px/1.3 var(--font-body); }
+.sessao-patinhas { display: inline-flex; gap: 2px; flex: 0 0 auto; }
+.sessao-pata { width: 16px; height: 16px; fill: var(--line); }
+.sessao-pata.on { fill: var(--ink); }
+.sessao-autor { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; }
+.sessao-avatar { width: 32px; height: 32px; flex: 0 0 auto; }
+.sessao-avatar .fundo { fill: #d9d9d9; }
+.sessao-avatar .busto { fill: #9e9e9e; }
+.sessao-autor-nome { font: 700 13px var(--font-body); }
+.sessao-texto { margin: 0; font: 500 14px/1.6 var(--font-body); }
+.sessao-curiosidade { margin: 18px 0 0; padding: 12px 14px; border: 1px dashed var(--muted); border-radius: 8px; font: 500 13px/1.5 var(--font-body); }
+.sessao-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+@media (max-width: 560px) {
+  .sessao-topo { align-items: flex-start; }
+  .sessao-mascote { width: 64px; height: 64px; }
+  .sessao-card-topo { flex-direction: column; gap: 4px; }
+}
+

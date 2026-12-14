@@ -55,6 +55,14 @@ public class PageController {
 			@RequestParam(required = false) String ordem,
 			@RequestParam(required = false) String pagina, Model model, java.security.Principal principal,
 			RedirectAttributes redirect) {
+		// Easter egg: a frase secreta abre a Sessão da Matilha em vez da vitrine
+		if (com.example.nazomocambique.model.SessaoMatilha.ehAFrase(busca)) {
+			java.util.Random sorte = new java.util.Random();
+			model.addAttribute("resenhas", com.example.nazomocambique.model.SessaoMatilha.sortear(sorte));
+			model.addAttribute("curiosidade", com.example.nazomocambique.model.SessaoMatilha.curiosidade(sorte));
+			model.addAttribute("resenhista", com.example.nazomocambique.model.SessaoMatilha.RESENHISTA);
+			return "sessao-matilha";
+		}
 		// Buscou o nome de uma categoria ("calças", "moletons"...): abre a vitrine com essa categoria marcada no filtro
 		Categoria pelaBusca = (categoria == null || categoria.isBlank()) ? Categoria.daBusca(busca) : null;
 		if (pelaBusca != null) {
@@ -247,6 +255,10 @@ public class PageController {
   public String pesquisa(@RequestParam Optional<String> p, @RequestParam(required = false) String origem,
       RedirectAttributes redirect, Model model, jakarta.servlet.http.HttpServletResponse response) {
     String termo = p.map(String::trim).orElse("");
+    if (com.example.nazomocambique.model.SessaoMatilha.ehAFrase(termo)) {
+      redirect.addAttribute("busca", termo);
+      return "redirect:/home";
+    }
     Categoria pelaBusca = Categoria.daBusca(termo);
     if (pelaBusca != null) {
       redirect.addAttribute("categoria", pelaBusca.name());
