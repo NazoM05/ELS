@@ -123,4 +123,10 @@ public interface GatewayPagamento {
 	 * estorna o parcelamento inteiro. Implementações sem suporte devem falhar explicitamente.
 	 */
 	default void estornar(String paymentId) { throw new PagamentoIndisponivelException("Estorno automático não disponível neste gateway."); }
+
+	/**
+	 * Boleto pago não volta sozinho: o gateway abre o reembolso e devolve o link onde o comprador informa a conta
+	 * bancária para receber. Retorna esse link.
+	 */
+	default String estornarBoleto(String paymentId) { throw new PagamentoIndisponivelException("Estorno de boleto não disponível neste gateway."); }
 }
