@@ -1310,3 +1310,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   até o Asaas confirmar (REFUNDED → CONFIRMADO pela conferência agendada) e vai no e-mail de cancelamento.
 - Testes: `PagamentoAsaasServiceTests.boletoPagoECanceladoAbreReembolsoNoAsaasEGuardaOLinkParaOCliente`,
   `NotificacaoPedidoTests.cancelamentoDeBoletoLevaOLinkDoReembolso`. Validar no sandbox com um boleto pago e cancelado.
+
+## Encerramento e prazo de troca (2026-12-14)
+- Troca/devolução ABERTA ou APROVADA também bloqueia o encerramento (`PedidoRepository.codigosComDevolucaoEmAndamento`,
+  somado em `ContaService.pedidosEmAndamento`): a resposta e as instruções de postagem vão para o e-mail da conta.
+- Pedido ENTREGUE ainda no prazo de troca/desistência/defeito NÃO bloqueia (prenderia a conta por até 90 dias), mas a Área
+  perigosa avisa que, depois do encerramento, o pedido só pode ser feito por e-mail (`ContaService.pedidosNoPrazoDeTroca`,
+  regra de prazo reaproveitada de `DevolucaoService.opcoesNoPrazo`).
+- Testes: `ContaServiceTests.encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue`,
+  `ContaServiceTests.pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao`.
