@@ -1,5 +1,9 @@
 package com.example.nazomocambique.service;
 
+import com.example.nazomocambique.model.StatusPedido;
+
+import com.example.nazomocambique.model.Pedido;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -46,9 +50,12 @@ public class ContaService implements UserDetailsService {
 	private final PasswordEncoder passwordEncoder;
 	private final EnderecoService enderecoService;
 	private final AnonimizacaoContaService anonimizacaoContaService;
+	private final com.example.nazomocambique.repository.PedidoRepository pedidoRepository;
 
 	public ContaService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
-			EnderecoService enderecoService, AnonimizacaoContaService anonimizacaoContaService) {
+			EnderecoService enderecoService, AnonimizacaoContaService anonimizacaoContaService,
+			com.example.nazomocambique.repository.PedidoRepository pedidoRepository) {
+		this.pedidoRepository = pedidoRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.enderecoService = enderecoService;
@@ -229,6 +236,16 @@ public class ContaService implements UserDetailsService {
 	 * para cumprimento de obrigações legais e exercício regular de direitos; a retenção deve
 	 * observar a política de privacidade e os prazos aplicáveis.
 	 */
+	/**
+	 * Códigos dos pedidos ainda não entregues nem cancelados. Com algum deles a conta não pode ser encerrada:
+	 * os avisos (envio, rastreio, entrega, estorno) vão para o e-mail da conta, que a anonimização apaga,
+	 * e o cliente perderia o acesso ao rastreio e ao pedido de troca ou desistência.
+	 */
+	public List<String> pedidosEmAndamento(Long usuarioId) {
+		return pedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc(usuarioId,
+				List.of(StatusPedido.ENTREGUE, StatusPedido.CANCELADO)).stream().map(Pedido::getCodigo).toList();
+	}
+
 	@Transactional
 	public Map<String, String> encerrarConta(Long usuarioId, String senhaAtual) {
 		Map<String, String> erros = new LinkedHashMap<>();
@@ -239,6 +256,13 @@ public class ContaService implements UserDetailsService {
 		}
 		if (!usuario.getAtivo()) {
 			erros.put("geral", "Esta conta já está encerrada ou desativada.");
+			return erros;
+		}
+		List<String> emAndamento = pedidosEmAndamento(usuarioId);
+		if (!emAndamento.isEmpty()) {
+			erros.put("pedidos", "Você tem " + (emAndamento.size() == 1 ? "um pedido" : emAndamento.size() + " pedidos")
+					+ " em andamento (" + String.join(", ", emAndamento) + "). Para não perder os avisos de envio, o rastreio e o direito de troca,"
+					+ " a conta só pode ser encerrada depois que " + (emAndamento.size() == 1 ? "ele for entregue ou cancelado." : "eles forem entregues ou cancelados."));
 			return erros;
 		}
 		if (!senhaConfere(senhaAtual, usuario)) {

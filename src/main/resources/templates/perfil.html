@@ -328,6 +328,12 @@
                         <li><strong>Seus direitos:</strong> você poderá solicitar informações sobre o tratamento, correção, portabilidade ou análise de eliminação dos dados pelos canais indicados na Política de Privacidade, respeitadas as hipóteses legais de conservação.</li>
                     </ul>
                     <p class="conta-encerramento-nota">A inativação preserva os registros necessários e não substitui a análise individual de pedidos de eliminação de dados. Para conhecer os critérios de retenção, consulte a <a th:href="@{/politica-de-privacidade}">Política de Privacidade</a>.</p>
+                    <div th:if="${saldoCarteira != null and saldoCarteira.signum() > 0}" class="cadastro-alerta cadastro-alerta-aviso conta-encerramento-saldo" role="note">
+                        <p>Você tem <strong th:text="${'R$ ' + #numbers.formatDecimal(saldoCarteira, 1, 'POINT', 2, 'COMMA')}">R$ 10,00</strong> de saldo na <a th:href="@{/carteira}">carteira</a>. Esse saldo é perdido ao encerrar a conta e não pode ser trocado por dinheiro. Se quiser, use-o numa compra antes.</p>
+                    </div>
+                    <div th:if="${!#lists.isEmpty(pedidosEmAndamento) and !errosEncerramento.containsKey('pedidos')}" class="cadastro-alerta cadastro-alerta-erro conta-encerramento-pedidos" role="note">
+                        <p>Você tem pedido em andamento (<th:block th:each="c, st : ${pedidosEmAndamento}"><a th:href="@{/meus-pedidos}" th:text="${c}">EL-1</a><th:block th:unless="${st.last}">, </th:block></th:block>). A conta só pode ser encerrada depois que ele for entregue ou cancelado, para você não perder os avisos de envio, o rastreio e o direito de troca.</p>
+                    </div>
                     <div th:if="${!errosEncerramento.isEmpty()}" class="cadastro-alerta cadastro-alerta-erro" role="alert">
                         <p th:each="erro : ${errosEncerramento.values()}" th:text="${erro}">Não foi possível encerrar a conta.</p>
                     </div>
@@ -343,7 +349,7 @@
                         </label>
                         <p class="campo-erro" th:if="${errosEncerramento.containsKey('confirmacao')}" th:text="${errosEncerramento['confirmacao']}" role="alert"></p>
                         <div class="adm-acoes">
-                            <button type="submit" class="adm-btn conta-btn-encerrar">Confirmar encerramento da conta</button>
+                            <button type="submit" class="adm-btn conta-btn-encerrar" th:disabled="${!#lists.isEmpty(pedidosEmAndamento)}">Confirmar encerramento da conta</button>
                         </div>
                     </form>
                 </div>
