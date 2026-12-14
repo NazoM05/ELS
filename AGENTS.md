@@ -1355,3 +1355,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   entre @knando, @rodr1sk, @nazoM05 e @mocambiquedestroyer, mais uma curiosidade inútil. "Sortear outros filmes" refaz a busca.
 - Lista de filmes, piadas, curiosidades e amigos em `model/SessaoMatilha.java`. Tudo inventado: sem pôster nem trecho de filme real.
 - Testes: `SessaoMatilhaTests`, `MelhoriasCatalogoTests.fraseSecretaNaBuscaAbreASessaoDaMatilha`.
+
+## Sessão da Matilha: bordão só na primeira resenha (2026-12-14)
+
+- Antes, as 4 resenhas começavam com "Aproveitando o assunto, nesse fim de semana eu assisti…" e o bordão cansava.
+  Agora só a 1ª usa o bordão (`ABERTURA_FRASE`). As outras sorteiam aberturas diferentes entre si em
+  `SessaoMatilha.ABERTURAS`, e cada abertura cita o filme e o amigo.
+- Testes: `SessaoMatilhaTests` confere 50 sorteios: o bordão aparece em 1 resenha só e as 4 aberturas são
+  diferentes. `MelhoriasCatalogoTests` segue achando o bordão na página. Conferido no Chromium, sem erros JS.
+  `./mvnw test` com JDK 25 em 2026-12-14 — 609 testes, 0 falhas.
