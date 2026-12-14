@@ -1347,3 +1347,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   `/home?categoria=X` (mantendo gênero e ordem): todas as peças da categoria, com o filtro marcado. Termo com mais
   palavras ("calça preta") continua busca por nome. Categoria nova entra sozinha (vem do rótulo do enum).
 - Testes: `CategoriaBuscaTests`, `MelhoriasCatalogoTests.buscarONomeDeUmaCategoriaAbreAVitrineComOFiltroMarcado`.
+
+## Easter egg "Sessão da Matilha" (2026-12-14)
+- Buscar "aproveitando o assunto" (sem diferença de acento, maiúscula ou pontuação) na busca do topo ou do 404 abre
+  `templates/sessao-matilha.html`: 4 paródias de filme sorteadas, nota em patinhas e resenha do "letraA" (avatar genérico
+  cinza) no formato "Aproveitando o assunto, nesse fim de semana eu assisti {filme} com o {amigo}. {piada}", amigo sorteado
+  entre @knando, @rodr1sk, @nazoM05 e @mocambiquedestroyer, mais uma curiosidade inútil. "Sortear outros filmes" refaz a busca.
+- Lista de filmes, piadas, curiosidades e amigos em `model/SessaoMatilha.java`. Tudo inventado: sem pôster nem trecho de filme real.
+- Testes: `SessaoMatilhaTests`, `MelhoriasCatalogoTests.fraseSecretaNaBuscaAbreASessaoDaMatilha`.

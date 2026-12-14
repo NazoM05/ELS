@@ -121,4 +121,15 @@ class MelhoriasCatalogoTests {
 				.andExpect(header().string("Location", "/home?categoria=MOLETOM"));
 		mvc.perform(get("/home").param("busca", "calça preta")).andExpect(status().isOk());
 	}
+
+	@Test
+	void fraseSecretaNaBuscaAbreASessaoDaMatilha() throws Exception {
+		mvc.perform(get("/home").param("busca", "Aproveitando o Assunto")).andExpect(status().isOk())
+				.andExpect(content().string(containsString("Sessão da Matilha")))
+				.andExpect(content().string(containsString("letraA")))
+				.andExpect(content().string(containsString("Aproveitando o assunto, nesse fim de semana eu assisti")));
+		mvc.perform(get("/pesquisa").param("p", "aproveitando o assunto").param("origem", "404"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(header().string("Location", startsWith("/home?busca=aproveitando")));
+	}
 }
