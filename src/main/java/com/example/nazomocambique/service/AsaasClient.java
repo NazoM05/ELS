@@ -532,6 +532,16 @@ public class AsaasClient implements GatewayPagamento {
                 .contentType(MediaType.APPLICATION_JSON).retrieve().toBodilessEntity();
         } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível solicitar o estorno no Asaas.", e); }
     }
+    /** POST /payments/{id}/bankSlip/refund: o Asaas não devolve boleto pelo /refund; responde com o link para o comprador informar a conta. */
+    @Override public String estornarBoleto(String paymentId) {
+        try {
+            Map<?, ?> r = http.post().uri("/payments/{id}/bankSlip/refund", paymentId).headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of()).retrieve().body(Map.class);
+            String link = r == null ? "" : text(r.get("requestUrl"));
+            if (!link.startsWith("https://")) throw new PagamentoIndisponivelException("O Asaas não devolveu o link do reembolso do boleto.");
+            return link;
+        } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível solicitar o reembolso do boleto no Asaas.", e); }
+    }
     private static String text(Object o) { return o == null ? "" : o.toString().trim(); }
     private static String resumo(String s) { return s == null ? "" : s.substring(0, Math.min(s.length(), 350)); }
 }

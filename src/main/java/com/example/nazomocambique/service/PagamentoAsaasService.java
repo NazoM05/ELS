@@ -390,12 +390,13 @@ public class PagamentoAsaasService {
 	 * A exceção continua subindo para quem chamou registrar no histórico.
 	 */
 	public void estornarPedido(Long pedidoId) {
-		String paymentId = tx.execute(status -> pedidoRepository.findById(pedidoId)
-				.filter(p -> p.getStatus() == StatusPedido.CANCELADO)
-				.map(Pedido::getAsaasPaymentId).orElse(null));
+		Pedido cancelado = tx.execute(status -> pedidoRepository.findById(pedidoId)
+				.filter(p -> p.getStatus() == StatusPedido.CANCELADO).orElse(null));
+		String paymentId = cancelado == null ? null : cancelado.getAsaasPaymentId();
 		if (paymentId == null) {
 			return;
 		}
+		boolean boleto = cancelado.getFormaPagamento() == FormaPagamento.BOLETO;
 		Optional<Pagamento> pagamento;
 		try {
 			pagamento = gateway.consultar(paymentId);
@@ -406,14 +407,15 @@ public class PagamentoAsaasService {
 		if (pagamento.isEmpty() || !pago(pagamento.get().status())) {
 			return; // nada foi cobrado: não há o que devolver
 		}
+		String linkBoleto;
 		try {
-			gateway.estornar(paymentId);
+			linkBoleto = solicitarEstorno(paymentId, boleto);
 		} catch (RuntimeException e) {
 			tx.executeWithoutResult(status -> registrarFalhaEstorno(pedidoId));
 			throw e;
 		}
 		tx.executeWithoutResult(status -> pedidoRepository.findById(pedidoId).ifPresent(p -> {
-			marcarEstornoSolicitado(p);
+			marcarEstornoSolicitado(p, linkBoleto);
 			pedidoRepository.save(p);
 		}));
 	}
@@ -427,6 +429,24 @@ public class PagamentoAsaasService {
 
 	private static boolean pago(String status) {
 		return APROVADO.equals(status) || "CONFIRMED".equals(status);
+	}
+
+	/** Cartão e Pix: o Asaas devolve sozinho. Boleto: abre o reembolso e devolve o link para o comprador informar a conta. */
+	private String solicitarEstorno(String paymentId, boolean boleto) {
+		if (boleto) {
+			return gateway.estornarBoleto(paymentId);
+		}
+		gateway.estornar(paymentId);
+		return null;
+	}
+
+	private void marcarEstornoSolicitado(Pedido p, String linkBoleto) {
+		marcarEstornoSolicitado(p);
+		if (linkBoleto != null) {
+			p.setEstornoLinkBoleto(linkBoleto);
+			p.registrarAlteracao(p.getStatus(), p.getStatus(), false, null, null, RESPONSAVEL, null,
+					"Reembolso do boleto aberto no Asaas: o cliente informa a conta bancária pelo link mostrado no pedido.");
+		}
 	}
 
 	private void marcarEstornoSolicitado(Pedido p) {
@@ -493,14 +513,15 @@ public class PagamentoAsaasService {
 		}
 		String paymentId = p.getAsaasPaymentId();
 		if (ESTORNO_SOLICITADO.equals(p.getEstornoStatus())) {
+			String linkBoleto;
 			try {
-				gateway.estornar(paymentId);
+				linkBoleto = solicitarEstorno(paymentId, p.getFormaPagamento() == FormaPagamento.BOLETO);
 			} catch (RuntimeException e) {
 				tx.executeWithoutResult(status -> registrarFalhaEstorno(pedidoId));
 				return;
 			}
 			tx.executeWithoutResult(status -> pedidoRepository.findById(pedidoId).ifPresent(atual -> {
-				marcarEstornoSolicitado(atual);
+				marcarEstornoSolicitado(atual, linkBoleto);
 				atual.registrarAlteracao(atual.getStatus(), atual.getStatus(), false, null, null, RESPONSAVEL, null,
 						"Estorno integral solicitado ao Asaas (nova tentativa automática).");
 				pedidoRepository.save(atual);
@@ -689,8 +710,8 @@ public class PagamentoAsaasService {
 		} else if (atual == StatusPedido.CANCELADO) {
 			// Pedido cancelado não é reaberto; pagamento aprovado após cancelamento é reembolsado.
 			try {
-				gateway.estornar(pg.id());
-				marcarEstornoSolicitado(pedido);
+				String linkBoleto = solicitarEstorno(pg.id(), pedido.getFormaPagamento() == FormaPagamento.BOLETO);
+				marcarEstornoSolicitado(pedido, linkBoleto);
 				pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null,
 						"Pagamento #" + pg.id() + " aprovado após cancelamento; estorno integral solicitado ao Asaas.");
 			} catch (RuntimeException e) {

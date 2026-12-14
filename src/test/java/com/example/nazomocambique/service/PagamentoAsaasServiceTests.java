@@ -89,6 +89,16 @@ class PagamentoAsaasServiceTests {
 		/** Por padrão o falso não estorna (como antes); os testes de estorno ligam. */
 		boolean estornoOk;
 		int estornos;
+		int estornosBoleto;
+
+		@Override
+		public String estornarBoleto(String paymentId) {
+			if (!estornoOk) {
+				throw new PagamentoIndisponivelException("Estorno indisponível (teste).");
+			}
+			estornosBoleto++;
+			return "https://sandbox.asaas.com/solicitar-estorno/teste-" + paymentId;
+		}
 
 		@Override
 		public void estornar(String paymentId) {
@@ -624,6 +634,29 @@ class PagamentoAsaasServiceTests {
 		servico.reprocessarEstornos();
 		assertEquals("CONFIRMADO", ler(p).getEstornoStatus());
 		assertTrue(ler(p).getHistoricoRecente().get(0).getObservacao().contains("Estorno confirmado"));
+	}
+
+	@Test
+	void boletoPagoECanceladoAbreReembolsoNoAsaasEGuardaOLinkParaOCliente() {
+		Pedido p = vender("BOLETO");
+		gestao.atualizar(p.getCodigo(), StatusPedido.CANCELADO, "", "Cliente desistiu", "Ana");
+		gateway.estornoOk = true;
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "RECEIVED", p.getCodigo(), p.getTotal());
+		servico.processarNotificacao(ID_ASAAS);
+
+		Pedido lido = ler(p);
+		assertEquals(1, gateway.estornosBoleto);
+		assertEquals(0, gateway.estornos); // o /refund de cartão e Pix não serve para boleto
+		assertEquals("EM_PROCESSAMENTO", lido.getEstornoStatus());
+		assertEquals("https://sandbox.asaas.com/solicitar-estorno/teste-" + ID_ASAAS, lido.getEstornoLinkBoleto());
+		assertTrue(lido.getHistoricoRecente().stream().anyMatch(h -> h.getObservacao() != null && h.getObservacao().contains("Reembolso do boleto")));
+
+		// quando o cliente informa a conta e o Asaas devolve, a conferência agendada confirma
+		gateway.pagamento = new GatewayPagamento.Pagamento(ID_ASAAS, "REFUNDED", p.getCodigo(), p.getTotal());
+		vencerEspera(p);
+		servico.reprocessarEstornos();
+		assertEquals("CONFIRMADO", ler(p).getEstornoStatus());
+		assertEquals(1, gateway.estornosBoleto);
 	}
 
 	@Test
