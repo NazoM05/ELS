@@ -1302,6 +1302,24 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   será perdido (`saldoCarteira`, só aviso; cashback não vira dinheiro).
 - Teste: `ContaServiceTests.encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta`.
 
+## Estorno de boleto pelo caminho certo do Asaas (2026-12-14)
+- O `/payments/{id}/refund` do Asaas só serve para cartão e Pix. Boleto usa `/payments/{id}/bankSlip/refund`, que devolve
+  um link (`requestUrl`) onde o comprador informa a conta bancária. `GatewayPagamento.estornarBoleto` /
+  `AsaasClient.estornarBoleto`; `PagamentoAsaasService.solicitarEstorno` escolhe pelo `FormaPagamento` do pedido.
+- O link fica em `pedido.estorno_link_boleto` (V15, `SQL-PRODUCAO.sql`; coluna nullable), aparece na tela do pedido
+  até o Asaas confirmar (REFUNDED → CONFIRMADO pela conferência agendada) e vai no e-mail de cancelamento.
+- Testes: `PagamentoAsaasServiceTests.boletoPagoECanceladoAbreReembolsoNoAsaasEGuardaOLinkParaOCliente`,
+  `NotificacaoPedidoTests.cancelamentoDeBoletoLevaOLinkDoReembolso`. Validar no sandbox com um boleto pago e cancelado.
+
+## Encerramento e prazo de troca (2026-12-14)
+- Troca/devolução ABERTA ou APROVADA também bloqueia o encerramento (`PedidoRepository.codigosComDevolucaoEmAndamento`,
+  somado em `ContaService.pedidosEmAndamento`): a resposta e as instruções de postagem vão para o e-mail da conta.
+- Pedido ENTREGUE ainda no prazo de troca/desistência/defeito NÃO bloqueia (prenderia a conta por até 90 dias), mas a Área
+  perigosa avisa que, depois do encerramento, o pedido só pode ser feito por e-mail (`ContaService.pedidosNoPrazoDeTroca`,
+  regra de prazo reaproveitada de `DevolucaoService.opcoesNoPrazo`).
+- Testes: `ContaServiceTests.encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue`,
+  `ContaServiceTests.pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao`.
+
 ## Cliente no Asaas ao encerrar a conta (2026-12-14)
 - A loja cria um cliente no Asaas por conta (`NAZO-USR-{id}`, cartão salvo) e um por pedido (`NAZO-{código}`, Pix e
   cobrança hospedada). `AnonimizacaoContaService` publica `ContaAnonimizadaEvent` com todas essas referências e

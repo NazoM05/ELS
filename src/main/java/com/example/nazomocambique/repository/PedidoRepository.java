@@ -49,6 +49,12 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 	/** Pedidos da conta que ainda não terminaram (usado para impedir o encerramento da conta no meio de uma compra). */
 	List<Pedido> findByUsuarioIdAndStatusNotInOrderByIdAsc(Long usuarioId, Collection<StatusPedido> status);
 
+	/** Pedidos da conta com troca/devolução ainda aberta (também impedem o encerramento). */
+	@Query("select distinct s.pedido.codigo from SolicitacaoDevolucao s where s.pedido.usuario.id = :usuarioId and s.status in :status")
+	List<String> codigosComDevolucaoEmAndamento(@Param("usuarioId") Long usuarioId, @Param("status") Collection<String> status);
+
+	List<Pedido> findByUsuarioIdAndStatusOrderByIdAsc(Long usuarioId, StatusPedido status);
+
 	@Query("select coalesce(sum(p.total), 0) from Pedido p where p.status not in :fora")
 	BigDecimal somarTotalExceto(@Param("fora") Collection<StatusPedido> fora);
 

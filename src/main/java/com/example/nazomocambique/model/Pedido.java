@@ -146,6 +146,10 @@ public class Pedido {
 	@Column(length = 20)
 	private String estornoStatus;
 
+	/** Boleto: link do Asaas onde o comprador informa a conta bancária para receber o reembolso. */
+	@Column(length = 500)
+	private String estornoLinkBoleto;
+
 	private Integer estornoTentativas;
 
 	private LocalDateTime estornoProximaEm;

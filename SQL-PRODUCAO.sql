@@ -193,3 +193,6 @@ create table if not exists carrinho_salvo (
 
 -- 2026-12-09: aceite dos Termos e da Política de Privacidade no cadastro
 alter table usuario add column if not exists termos_aceitos_em timestamp;
+
+-- 2026-12-14: link do reembolso de boleto (Asaas bankSlip/refund)
+alter table pedido add column if not exists estorno_link_boleto varchar(500);
