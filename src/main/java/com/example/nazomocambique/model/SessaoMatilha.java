@@ -52,6 +52,15 @@ public final class SessaoMatilha {
 			"Ninguém nunca devolveu um moletom por estar quente demais.",
 			"Frete grátis aumenta a felicidade em 37%. Número inventado agora, mas parece certo.");
 
+	/** Abertura da 1ª resenha: a frase secreta. As outras variam para o bordão não se repetir em todo card. */
+	static final String ABERTURA_FRASE = "Aproveitando o assunto, nesse fim de semana eu assisti %s com o %s. ";
+	static final List<String> ABERTURAS = List.of(
+			"Sexta à noite eu e o %2$s colocamos %1$s. ",
+			"O %2$s me arrastou pro cinema pra ver %1$s. ",
+			"Maratonei %1$s no domingo, indicação do %2$s. ",
+			"Dei uma chance para %1$s porque o %2$s não parava de falar dele. ",
+			"Vi %1$s com o %2$s e a pipoca acabou nos trailers. ");
+
 	private SessaoMatilha() {
 	}
 
@@ -69,11 +78,16 @@ public final class SessaoMatilha {
 	public static List<Resenha> sortear(RandomGenerator sorte) {
 		List<Filme> filmes = new ArrayList<>(FILMES);
 		Collections.shuffle(filmes, sorte instanceof java.util.Random r ? r : new java.util.Random(sorte.nextLong()));
-		return filmes.subList(0, POR_SESSAO).stream().map(f -> {
+		List<String> aberturas = new ArrayList<>(ABERTURAS);
+		Collections.shuffle(aberturas, sorte instanceof java.util.Random r ? r : new java.util.Random(sorte.nextLong()));
+		aberturas.add(0, ABERTURA_FRASE);
+		List<Resenha> resenhas = new ArrayList<>();
+		for (int i = 0; i < POR_SESSAO; i++) {
+			Filme f = filmes.get(i);
 			String amigo = AMIGOS.get(sorte.nextInt(AMIGOS.size()));
-			return new Resenha(f.titulo(), f.patinhas(), amigo, "Aproveitando o assunto, nesse fim de semana eu assisti "
-					+ f.titulo() + " com o " + amigo + ". " + f.piada());
-		}).toList();
+			resenhas.add(new Resenha(f.titulo(), f.patinhas(), amigo, String.format(aberturas.get(i), f.titulo(), amigo) + f.piada()));
+		}
+		return resenhas;
 	}
 
 	public static String curiosidade(RandomGenerator sorte) {
