@@ -19,12 +19,11 @@
             <form class="login-form" th:action="@{/esqueci-senha}" method="post">
                 <h2>Esqueci minha senha</h2>
                 <p class="login-info">Informe o e-mail cadastrado. Enviaremos um código de verificação para redefinir sua senha.</p>
-                <p class="login-info" th:if="${sucesso}" th:text="${sucesso}" role="status"></p>
                 <p class="login-erro" th:if="${erro}" th:text="${erro}" role="alert"></p>
                 <label for="email">E-mail</label>
                 <input type="email" id="email" name="email" th:value="${email}" autocomplete="email" required maxlength="150">
                 <button type="submit" class="login-btn">Enviar código</button>
-                <a class="login-voltar" th:href="@{/redefinir-senha(email=${email})}" th:if="${sucesso}">Já recebi o código — redefinir senha</a>
+                <a class="login-voltar" th:href="@{/redefinir-senha}">Já tenho um código</a>
                 <a class="login-voltar" th:href="@{/login}">Voltar para entrar</a>
             </form>
         </section>

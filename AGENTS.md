@@ -1402,3 +1402,19 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   ou função JS sem uso. As imagens de produto ficam, porque o nome delas vem dos dados.
 - CSS `v=20261214-auditoria`.
 - `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas.
+
+## Esqueci a senha vai direto para a tela do código (2026-12-14)
+- Antes, "Enviar código" voltava para a mesma página e empilhava um segundo aviso sob o texto fixo. Para seguir, a
+  pessoa ainda precisava clicar em "Já recebi o código", e o F5 reenviava o formulário.
+- Agora o pedido aceito redireciona para `/redefinir-senha` (padrão PRG, com flash attributes):
+  - um único aviso no lugar do texto fixo;
+  - o e-mail chega preenchido sem aparecer na URL;
+  - o cursor já fica no campo do código;
+  - o F5 não reenvia o e-mail.
+- Se o envio falhar (SMTP), a pessoa continua na página do e-mail, com o erro.
+- O link "Já tenho um código" fica sempre visível em `esqueci-senha.html`.
+- A resposta continua genérica, sem revelar se a conta existe.
+- Conferido no Chromium (412×915): o aviso é único, o e-mail vem preenchido, o foco fica no código e, depois do F5,
+  o aviso some sem reenvio.
+- `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas. `CsrfProtecaoTests` cobre o redirecionamento, o
+  caminho de erro e a tela do código.

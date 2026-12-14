@@ -6,6 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.nazomocambique.service.RedefinicaoSenhaService;
 
@@ -25,11 +26,13 @@ public class RecuperacaoSenhaController {
     }
 
     @PostMapping("/esqueci-senha")
-    public String solicitar(@RequestParam("email") String email, Model model) {
+    public String solicitar(@RequestParam("email") String email, Model model, RedirectAttributes flash) {
         try {
             service.solicitar(email);
-            model.addAttribute("email", email == null ? "" : email.trim());
-            model.addAttribute("sucesso", "Se o e-mail estiver cadastrado e ativo, enviaremos um código de verificação. Confira sua caixa de entrada e spam.");
+            // Vai direto para a tela do código (PRG: atualizar a página não reenvia o e-mail; o e-mail não fica na URL)
+            flash.addFlashAttribute("email", email == null ? "" : email.trim());
+            flash.addFlashAttribute("sucesso", "Se o e-mail estiver cadastrado e ativo, enviamos um código de 6 dígitos. Confira a caixa de entrada e o spam e digite-o abaixo.");
+            return "redirect:/redefinir-senha";
         } catch (RuntimeException e) {
             // Sem isto o motivo (SMTP recusado, remetente não verificado, chave errada...) some e não dá para diagnosticar.
             LOG.warn("Falha ao enviar o código de recuperação de senha: {}", causas(e));
@@ -42,7 +45,9 @@ public class RecuperacaoSenhaController {
 
     @GetMapping("/redefinir-senha")
     public String redefinirForm(@RequestParam(name = "email", required = false) String email, Model model) {
-        model.addAttribute("email", email == null ? "" : email.trim());
+        if (!model.containsAttribute("email")) { // vindo do "Enviar código", o e-mail já chega preenchido
+            model.addAttribute("email", email == null ? "" : email.trim());
+        }
         return "redefinir-senha";
     }
 
