@@ -53,7 +53,16 @@ public class PageController {
 			@RequestParam(required = false) String categoria,
 			@RequestParam(required = false) String genero,
 			@RequestParam(required = false) String ordem,
-			@RequestParam(required = false) String pagina, Model model, java.security.Principal principal) {
+			@RequestParam(required = false) String pagina, Model model, java.security.Principal principal,
+			RedirectAttributes redirect) {
+		// Buscou o nome de uma categoria ("calças", "moletons"...): abre a vitrine com essa categoria marcada no filtro
+		Categoria pelaBusca = (categoria == null || categoria.isBlank()) ? Categoria.daBusca(busca) : null;
+		if (pelaBusca != null) {
+			redirect.addAttribute("categoria", pelaBusca.name());
+			if (genero != null && !genero.isBlank()) redirect.addAttribute("genero", genero);
+			if (ordem != null && !ordem.isBlank()) redirect.addAttribute("ordem", ordem);
+			return "redirect:/home";
+		}
 		carregarCatalogo(model, "/home", busca, categoria, genero, ordem, pagina);
 		carregarAvisoPerfil(model, principal);
 		// Carrossel "Novidades": só na primeira página da home, sem busca nem filtro
@@ -238,6 +247,11 @@ public class PageController {
   public String pesquisa(@RequestParam Optional<String> p, @RequestParam(required = false) String origem,
       RedirectAttributes redirect, Model model, jakarta.servlet.http.HttpServletResponse response) {
     String termo = p.map(String::trim).orElse("");
+    Categoria pelaBusca = Categoria.daBusca(termo);
+    if (pelaBusca != null) {
+      redirect.addAttribute("categoria", pelaBusca.name());
+      return "redirect:/home";
+    }
     // Vindo da página 404 sem nenhum produto: volta para ela dizendo o que não foi encontrado
     if ("404".equals(origem) && !termo.isEmpty()
         && produtoService.buscarCategorias(termo, List.of(), null, null, 0).pagina().isEmpty()) {

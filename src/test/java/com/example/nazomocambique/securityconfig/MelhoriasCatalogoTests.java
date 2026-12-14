@@ -110,4 +110,15 @@ class MelhoriasCatalogoTests {
 		}
 		org.junit.jupiter.api.Assertions.assertTrue(lista.stream().allMatch(e -> e.quantidade() <= 2));
 	}
+
+	@Test
+	void buscarONomeDeUmaCategoriaAbreAVitrineComOFiltroMarcado() throws Exception {
+		mvc.perform(get("/home").param("busca", "calças").param("genero", "MASCULINO"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(header().string("Location", "/home?categoria=CALCA&genero=MASCULINO"));
+		mvc.perform(get("/pesquisa").param("p", "Moletons").param("origem", "404"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(header().string("Location", "/home?categoria=MOLETOM"));
+		mvc.perform(get("/home").param("busca", "calça preta")).andExpect(status().isOk());
+	}
 }
