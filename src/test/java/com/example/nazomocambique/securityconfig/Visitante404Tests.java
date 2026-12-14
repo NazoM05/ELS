@@ -45,9 +45,9 @@ class Visitante404Tests {
 	void rotaCanonicaDePesquisaContinuaFuncionando() throws Exception {
 		// A página 404 não precisa conter formulário de pesquisa; a rota continua disponível
 		// para os demais pontos da loja que encaminham consultas.
-		mvc.perform(get("/pesquisa").param("p", "camiseta"))
+		mvc.perform(get("/pesquisa").param("p", "oversized"))
 				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/home?busca=camiseta"));
+				.andExpect(redirectedUrl("/home?busca=oversized"));
 	}
 	@Test
 	void enderecoProtegidoContinuaPedindoLogin() throws Exception {
