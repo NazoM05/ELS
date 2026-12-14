@@ -50,7 +50,10 @@ final class EmailPedidoTemplate {
 			case ENTREGUE -> new Etapa("Pedido " + cod + " entregue - " + LOJA, "Pedido entregue",
 					"Marcamos o seu pedido como entregue. Esperamos que goste!");
 			case CANCELADO -> new Etapa("Pedido " + cod + " cancelado - " + LOJA, "Pedido cancelado",
-					"Seu pedido foi cancelado. Se houve pagamento, o estorno é feito pela mesma forma de pagamento.");
+					p.getEstornoLinkBoleto() != null
+							? "Seu pedido foi cancelado. Para receber o reembolso do boleto, informe a conta bancária de quem pagou neste link do Asaas: "
+									+ p.getEstornoLinkBoleto()
+							: "Seu pedido foi cancelado. Se houve pagamento, o estorno é feito pela mesma forma de pagamento.");
 			default -> null;
 		});
 	}

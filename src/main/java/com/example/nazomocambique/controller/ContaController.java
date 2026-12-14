@@ -261,6 +261,7 @@ public class ContaController {
 		model.addAttribute("limiteEnderecos", EnderecoService.LIMITE);
 		// Área perigosa: mostra antes do formulário o que impede ou se perde no encerramento
 		model.addAttribute("pedidosEmAndamento", contaService.pedidosEmAndamento(usuario.getId()));
+		model.addAttribute("pedidosNoPrazoTroca", contaService.pedidosNoPrazoDeTroca(usuario.getId()));
 		model.addAttribute("saldoCarteira", carteiraService.saldo(usuario.getId()));
 		if (!model.containsAttribute("errosEndereco")) {
 			model.addAttribute("errosEndereco", Map.of());

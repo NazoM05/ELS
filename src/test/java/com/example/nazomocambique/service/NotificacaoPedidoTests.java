@@ -127,6 +127,15 @@ class NotificacaoPedidoTests {
 	}
 
 	@Test
+	void cancelamentoDeBoletoLevaOLinkDoReembolso() {
+		Pedido p = pedido("Ana", "Camiseta");
+		p.setEstornoLinkBoleto("https://sandbox.asaas.com/solicitar-estorno/abc");
+		MensagemEmail m = EmailPedidoTemplate.montar(p, StatusPedido.CANCELADO, "cliente@teste.com", "").orElseThrow();
+		assertTrue(m.texto().contains("https://sandbox.asaas.com/solicitar-estorno/abc"));
+		assertTrue(m.texto().contains("conta bancária"));
+	}
+
+	@Test
 	void cadaEtapaTemAssuntoPropriaEMarcaDaLoja() {
 		Pedido p = pedido("Maria", "Camiseta");
 		for (StatusPedido s : new StatusPedido[] { StatusPedido.AGUARDANDO_PAGAMENTO, StatusPedido.PAGO, StatusPedido.ENVIADO,

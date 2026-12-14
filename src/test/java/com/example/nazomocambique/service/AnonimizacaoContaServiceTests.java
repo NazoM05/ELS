@@ -27,6 +27,8 @@ class AnonimizacaoContaServiceTests {
     @Mock AvaliacaoRepository avaliacaoRepository;
     @Mock CarrinhoSalvoRepository carrinhoRepository;
     @Mock CodigoRedefinicaoSenhaRepository codigoRepository;
+    @Mock com.example.nazomocambique.repository.PedidoRepository pedidoRepository;
+    @Mock org.springframework.context.ApplicationEventPublisher eventos;
 
     @InjectMocks AnonimizacaoContaService service;
 
@@ -72,5 +74,6 @@ class AnonimizacaoContaServiceTests {
         verify(avaliacaoRepository).anonimizarPorUsuarioId(42L);
         verify(carrinhoRepository).deleteById(42L);
         verify(codigoRepository).deleteByUsuario(usuario);
+        verify(eventos).publishEvent(new ContaAnonimizadaEvent(42L, java.util.List.of("NAZO-USR-42")));
     }
 }

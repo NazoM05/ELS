@@ -1273,8 +1273,8 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   antes da senha), CPF, nascimento, telefone, endereço do cadastro, endereços salvos, cartões salvos (tokens),
   carrinho salvo, códigos de nova senha, avisos de estoque do e-mail, nome e comentário das avaliações (nota fica).
 - **Preservado** (obrigação legal/fiscal, CDC, defesa de direitos): pedidos (com os dados de entrega da época), notas
-  fiscais, lançamentos da carteira/cashback e o registro de ações do admin. O cliente no Asaas (`NAZO-USR-{id}`) não é
-  apagado pela loja: fica com o Asaas, que tem as próprias obrigações de retenção.
+  fiscais, lançamentos da carteira/cashback e o registro de ações do admin. No Asaas, e-mail, telefone e endereço dos cadastros de
+  cliente são apagados depois do commit (ver "Cliente no Asaas ao encerrar a conta"); nome e CPF ficam.
 - Admin: "Inativado por cancelamento" x "Desativado pelo admin"; conta anonimizada NÃO pode ser reativada
   (`GestaoUsuarioService.alterarAtivo` recusa). Colunas novas em `usuario` precisam de default no `@Column`: o Render
   usa `ddl-auto=update`, não Flyway, e `boolean not null` sem default quebra a subida (#246).
@@ -1301,6 +1301,35 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Área perigosa (`perfil.html`): lista os pedidos em andamento com o botão desabilitado e mostra o saldo da carteira que
   será perdido (`saldoCarteira`, só aviso; cashback não vira dinheiro).
 - Teste: `ContaServiceTests.encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta`.
+
+## Estorno de boleto pelo caminho certo do Asaas (2026-12-14)
+- O `/payments/{id}/refund` do Asaas só serve para cartão e Pix. Boleto usa `/payments/{id}/bankSlip/refund`, que devolve
+  um link (`requestUrl`) onde o comprador informa a conta bancária. `GatewayPagamento.estornarBoleto` /
+  `AsaasClient.estornarBoleto`; `PagamentoAsaasService.solicitarEstorno` escolhe pelo `FormaPagamento` do pedido.
+- O link fica em `pedido.estorno_link_boleto` (V15, `SQL-PRODUCAO.sql`; coluna nullable), aparece na tela do pedido
+  até o Asaas confirmar (REFUNDED → CONFIRMADO pela conferência agendada) e vai no e-mail de cancelamento.
+- Testes: `PagamentoAsaasServiceTests.boletoPagoECanceladoAbreReembolsoNoAsaasEGuardaOLinkParaOCliente`,
+  `NotificacaoPedidoTests.cancelamentoDeBoletoLevaOLinkDoReembolso`. Validar no sandbox com um boleto pago e cancelado.
+
+## Encerramento e prazo de troca (2026-12-14)
+- Troca/devolução ABERTA ou APROVADA também bloqueia o encerramento (`PedidoRepository.codigosComDevolucaoEmAndamento`,
+  somado em `ContaService.pedidosEmAndamento`): a resposta e as instruções de postagem vão para o e-mail da conta.
+- Pedido ENTREGUE ainda no prazo de troca/desistência/defeito NÃO bloqueia (prenderia a conta por até 90 dias), mas a Área
+  perigosa avisa que, depois do encerramento, o pedido só pode ser feito por e-mail (`ContaService.pedidosNoPrazoDeTroca`,
+  regra de prazo reaproveitada de `DevolucaoService.opcoesNoPrazo`).
+- Testes: `ContaServiceTests.encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue`,
+  `ContaServiceTests.pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao`.
+
+## Cliente no Asaas ao encerrar a conta (2026-12-14)
+- A loja cria um cliente no Asaas por conta (`NAZO-USR-{id}`, cartão salvo) e um por pedido (`NAZO-{código}`, Pix e
+  cobrança hospedada). `AnonimizacaoContaService` publica `ContaAnonimizadaEvent` com todas essas referências e
+  `AsaasClienteEncerradoListener` (depois do commit, `@Async`) chama `AsaasClient.apagarContatoDoCliente`: PUT
+  `/customers/{id}` com e-mail, telefones, e-mails adicionais e endereço vazios e notificações desligadas. Nome e CPF ficam.
+- Falha do Asaas não afeta o encerramento; vai para o log sem dado pessoal. shortcut: sem nova tentativa automática.
+- A remoção completa (DELETE `/customers/{id}`) NÃO é usada: apaga cobranças pendentes e a doc não garante estorno de
+  cobrança paga de cliente removido. Validar no sandbox antes de mudar.
+- **Validar no sandbox** que o Asaas aceita string vazia para limpar os campos (a doc diz só "envie os campos a alterar").
+- Testes: `AsaasClienteEncerradoListenerTests`, `AnonimizacaoContaServiceTests`.
 
 ## Página 404 com atalhos (2026-12-14, substitui o PR #236)
 - O campo de busca do 404 continua e ganhou atalhos (`.erro-atalhos`): páginas fixas e as coleções no ar (`colecoesMenu`),

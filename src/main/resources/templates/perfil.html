@@ -332,7 +332,10 @@
                         <p>Você tem <strong th:text="${'R$ ' + #numbers.formatDecimal(saldoCarteira, 1, 'POINT', 2, 'COMMA')}">R$ 10,00</strong> de saldo na <a th:href="@{/carteira}">carteira</a>. Esse saldo é perdido ao encerrar a conta e não pode ser trocado por dinheiro. Se quiser, use-o numa compra antes.</p>
                     </div>
                     <div th:if="${!#lists.isEmpty(pedidosEmAndamento) and !errosEncerramento.containsKey('pedidos')}" class="cadastro-alerta cadastro-alerta-erro conta-encerramento-pedidos" role="note">
-                        <p>Você tem pedido em andamento (<th:block th:each="c, st : ${pedidosEmAndamento}"><a th:href="@{/meus-pedidos}" th:text="${c}">EL-1</a><th:block th:unless="${st.last}">, </th:block></th:block>). A conta só pode ser encerrada depois que ele for entregue ou cancelado, para você não perder os avisos de envio, o rastreio e o direito de troca.</p>
+                        <p>Você tem pedido em andamento (<th:block th:each="c, st : ${pedidosEmAndamento}"><a th:href="@{/meus-pedidos}" th:text="${c}">EL-1</a><th:block th:unless="${st.last}">, </th:block></th:block>). A conta só pode ser encerrada depois que ele for concluído (entregue, cancelado ou com a troca encerrada), para você não perder os avisos de envio, o rastreio e as respostas da troca.</p>
+                    </div>
+                    <div th:if="${#lists.isEmpty(pedidosEmAndamento) and !#lists.isEmpty(pedidosNoPrazoTroca)}" class="cadastro-alerta cadastro-alerta-aviso conta-encerramento-prazo" role="note">
+                        <p>Ainda dá para pedir troca, desistência ou reparo de <th:block th:each="c, st : ${pedidosNoPrazoTroca}"><a th:href="@{/meus-pedidos}" th:text="${c}">EL-1</a><th:block th:unless="${st.last}">, </th:block></th:block>. Depois de encerrar a conta, esse pedido só poderá ser feito por e-mail, informando o número do pedido.</p>
                     </div>
                     <div th:if="${!errosEncerramento.isEmpty()}" class="cadastro-alerta cadastro-alerta-erro" role="alert">
                         <p th:each="erro : ${errosEncerramento.values()}" th:text="${erro}">Não foi possível encerrar a conta.</p>

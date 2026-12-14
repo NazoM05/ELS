@@ -155,6 +155,26 @@ public class AsaasClient implements GatewayPagamento {
         }
     }
 
+    /**
+     * PUT /customers/{id} com os campos de contato vazios. Nome e CPF ficam (cobranças pagas dependem deles).
+     * Cliente que não existe no Asaas (pedido nunca cobrado lá) é ignorado.
+     */
+    @Override public void apagarContatoDoCliente(String referenciaExterna) {
+        try {
+            Map<String,Object> cliente = localizarCliente(referenciaExterna);
+            String customerId = text(cliente == null ? null : cliente.get("id"));
+            if (customerId.isBlank()) return;
+            Map<String,Object> corpo = new LinkedHashMap<>();
+            for (String campo : List.of("email", "phone", "mobilePhone", "additionalEmails", "address", "addressNumber",
+                    "complement", "province", "postalCode")) {
+                corpo.put(campo, "");
+            }
+            corpo.put("notificationDisabled", true);
+            http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(corpo).retrieve().toBodilessEntity();
+        } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível atualizar o cliente no Asaas.", e); }
+    }
+
     private Map<String,Object> localizarCliente(String externalReference) {
         Map<String,Object> response = http.get().uri(uri -> uri.path("/customers").queryParam("externalReference", externalReference).build())
             .headers(h -> h.set("access_token", props.apiKey())).retrieve().body(MAP);
@@ -531,6 +551,16 @@ public class AsaasClient implements GatewayPagamento {
             http.post().uri("/payments/{id}/refund", paymentId).headers(h -> h.set("access_token", props.apiKey()))
                 .contentType(MediaType.APPLICATION_JSON).retrieve().toBodilessEntity();
         } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível solicitar o estorno no Asaas.", e); }
+    }
+    /** POST /payments/{id}/bankSlip/refund: o Asaas não devolve boleto pelo /refund; responde com o link para o comprador informar a conta. */
+    @Override public String estornarBoleto(String paymentId) {
+        try {
+            Map<?, ?> r = http.post().uri("/payments/{id}/bankSlip/refund", paymentId).headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of()).retrieve().body(Map.class);
+            String link = r == null ? "" : text(r.get("requestUrl"));
+            if (!link.startsWith("https://")) throw new PagamentoIndisponivelException("O Asaas não devolveu o link do reembolso do boleto.");
+            return link;
+        } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível solicitar o reembolso do boleto no Asaas.", e); }
     }
     private static String text(Object o) { return o == null ? "" : o.toString().trim(); }
     private static String resumo(String s) { return s == null ? "" : s.substring(0, Math.min(s.length(), 350)); }
