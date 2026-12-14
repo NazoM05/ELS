@@ -54,6 +54,14 @@ class LimiteTentativasIpTests {
 	}
 
 	@Test
+	void campoDeLoginAceitaNomeDeUsuario() throws Exception {
+		// type="email" fazia o navegador barrar logins que não são e-mail (ex.: "admin")
+		String html = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/login"))
+				.andReturn().getResponse().getContentAsString();
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("type=\"text\" id=\"username\""));
+	}
+
+	@Test
 	void cabecalhosDeSegurancaPresentes() throws Exception {
 		var r = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/login")).andReturn().getResponse();
 		org.junit.jupiter.api.Assertions.assertTrue(r.getHeader("Content-Security-Policy").contains("object-src 'none'"));

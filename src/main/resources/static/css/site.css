@@ -19,7 +19,6 @@
      7. Área do usuário: sidebar e página Meus pedidos (sidebar-conta-, mp-)
    ===================================================================== */
 
-
 /* =====================================================================
    1. Base e componentes do site
    ===================================================================== */
@@ -606,37 +605,11 @@ a.produto-media:focus-visible { outline: 2px solid var(--ink); outline-offset: 3
     letter-spacing: .04em;
     text-transform: uppercase;
 }
-.badge-vendidas {
-    position: absolute;
-    left: 50%;
-    bottom: 10px;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    background: var(--primary-color);
-    color: var(--primary-contrast);
-    padding: 8px 14px;
-    border-radius: 999px;
-    font: 800 10px var(--font-body);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
 
 .produto-card h3 { margin: 14px 0 4px; font: 500 14px/1.3 var(--font-body); }
 .produto-card .preco { margin: 0; }
 
 .parcelamento { margin: 4px 0 0; font: 500 13px var(--font-body); color: var(--muted); }
-
-.tag-promo {
-    align-self: center;
-    margin-top: 8px;
-    background: var(--primary-color);
-    color: var(--primary-contrast);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font: 800 10px var(--font-body);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-}
 
 /* ---------- Detalhes do produto ---------- */
 .detalhes-container { max-width: 1200px; margin: 0 auto; padding: 24px 16px 72px; }
@@ -817,7 +790,7 @@ a.detalhes-avaliacao:hover { color: var(--ink); text-decoration: underline; }
     font: 500 14px var(--font-body);
 }
 .detalhes-compra p { margin: 0; }
-.detalhes-frete strong { font-weight: 800; }
+
 .detalhes-estoque { margin-top: 6px !important; font-weight: 800; }
 .detalhes-compra label { font-weight: 600; }
 .detalhes-compra select {
@@ -983,7 +956,6 @@ th.listagem-col-acoes { text-align: right; }
 .adm-chip input:checked + span::before { content: "\2713"; font-size: .9em; }
 .adm-chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.cadastro-campo-imagem { gap: 10px; }
 .cadastro-campo input[type="file"] {
     padding: 12px;
     background: var(--soft);
@@ -1004,8 +976,6 @@ th.listagem-col-acoes { text-align: right; }
     text-transform: uppercase;
     cursor: pointer;
 }
-.cadastro-previa { max-width: 200px; max-height: 250px; object-fit: cover; background: var(--tile); border-radius: 6px; }
-.cadastro-previa[hidden] { display: none; }
 
 /* Upload de imagens: Frente e Costas lado a lado */
 .upload-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -1033,8 +1003,7 @@ th.listagem-col-acoes { text-align: right; }
 
 .cadastro-acoes-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 12px 0 0; }
 .cadastro-acoes-card form { margin: 0; }
-.cadastro-btn-excluir { background: #fff; color: var(--ink); border: 1px solid var(--primary-color); }
-.cadastro-btn-excluir:hover { background: var(--primary-color); color: var(--primary-contrast); }
+
 .cadastro-vazio { padding: 32px 0; text-align: center; color: var(--muted); }
 
 /* ---------- Login ---------- */
@@ -1137,7 +1106,7 @@ th.listagem-col-acoes { text-align: right; }
     .container-produtos { padding: 32px 20px 80px; }
     .produtos-grid { grid-template-columns: repeat(3, 1fr); gap: 32px 16px; }
     .badge-desconto { font-size: 12px; }
-    .badge-vendidas { font-size: 11px; }
+    
     .produto-card h3 { font-size: 15px; }
     .barra-anuncios .anuncio { font-size: 13px; }
 }
@@ -1591,8 +1560,7 @@ a.paginacao-seta:hover { border-color: var(--ink); background: transparent; }
 .login-form .login-aceite-rotulo { display: flex; align-items: flex-start; gap: 10px; font: 500 13px/1.5 var(--font-body); color: var(--ink); cursor: pointer; }
 .login-form .login-aceite-rotulo input { flex: 0 0 auto; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; padding: 0; border-radius: 4px; accent-color: var(--ink); cursor: pointer; }
 .login-form .login-aceite-rotulo a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-.checkout-salvar-dados { margin-top: 12px; grid-column: 1 / -1; }
-.checkout-salvar-dados label { display: flex; gap: 8px; align-items: center; font: 500 14px var(--font-body); cursor: pointer; }
+
 .campo-erro { margin: 0; color: #b3202a; font: 600 12px var(--font-body); }
 .campo-ajuda { margin: 0; color: var(--muted); font: 500 12px var(--font-body); }
 input[aria-invalid="true"] { border-color: #b3202a; }
@@ -1855,10 +1823,7 @@ body.zoom-aberto { overflow: hidden; }
 .institucional-texto li::marker { color: var(--ink); }
 .institucional-texto strong { color: var(--ink); }
 .institucional-texto a:not(.btn-comprar) { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
-.institucional-destaques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
-.institucional-destaques div { display: flex; flex-direction: column; gap: 4px; padding: 18px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; }
-.institucional-destaques span { color: var(--muted); font: 800 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
-.institucional-destaques strong { font: 400 22px/1.15 var(--font-display); text-transform: uppercase; }
+
 .institucional-acoes { margin-top: 32px; }
 .institucional-acoes .btn-comprar { display: inline-block; width: auto; padding: 14px 32px; }
 
@@ -1906,7 +1871,7 @@ body.zoom-aberto { overflow: hidden; }
     .institucional-menu a.atual { background: var(--primary-color); border-color: var(--primary-color); color: var(--primary-contrast); }
     .institucional-menu a.atual::before { display: none; }
     .institucional-menu a:hover { transform: none; }
-    .institucional-destaques { grid-template-columns: 1fr; }
+    
 }
 
 /* Organização responsiva do conteúdo institucional: hierarquia e leitura consistentes em todas as páginas. */
@@ -1919,9 +1884,7 @@ body.zoom-aberto { overflow: hidden; }
 .institucional-texto li { position:relative; margin:0; padding:12px 14px 12px 34px; background:var(--soft); border:1px solid var(--line); border-radius:4px; line-height:1.6; }
 .institucional-texto li::before { content:""; position:absolute; left:15px; top:20px; width:6px; height:6px; background:var(--primary-color); border-radius:50%; }
 .institucional-texto li::marker { content:""; }
-.institucional-destaques { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:18px 0 22px; }
-.institucional-destaques div { min-height:104px; justify-content:space-between; padding:20px; }
-.institucional-destaques strong { overflow-wrap:anywhere; }
+
 .institucional-acoes { display:flex; flex-wrap:wrap; gap:12px; }
 @media(max-width:800px) {
     .institucional { width:min(100% - 28px,680px); }
@@ -1932,7 +1895,7 @@ body.zoom-aberto { overflow: hidden; }
 @media(max-width:480px) {
     .institucional { padding-left:0; padding-right:0; }
     .institucional-lead { font-size:16px; }
-    .institucional-destaques div { min-height:0; }
+    
 }
 
 /* ===== Mapa de prazos de entrega (Frete e Entrega) ===== */
@@ -2203,22 +2166,6 @@ body.zoom-aberto { overflow: hidden; }
 }
 
 /* Sidebar: Outlet desativado, divisória e ajustes de Perfil / Sair */
-.sidebar nav .sidebar-item-desativado {
-    display: block;
-    padding: 14px 28px;
-    color: var(--primary-faint);
-    font: 400 26px/1.2 var(--font-display);
-    letter-spacing: .02em;
-    text-transform: uppercase;
-    cursor: default;
-    user-select: none;
-}
-
-.sidebar nav .sidebar-divisor {
-    border: 0;
-    border-top: 1px solid var(--primary-line);
-    margin: 8px 0 4px;
-}
 
 .sidebar-conta {
     margin-top: 14px;
@@ -2287,7 +2234,7 @@ body.zoom-aberto { overflow: hidden; }
 .config-busca { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-body); }
 .config-busca:focus { outline: none; border-color: var(--ink); background: #fff; }
 .config-menu .config-busca { margin-bottom: 8px; }
-.config-menu-vazio { margin: 6px 10px; color: var(--muted); font: 500 12px var(--font-body); }
+
 .config-filtro { display: flex; flex-direction: column; gap: 6px; }
 .config-contagem { align-self: flex-end; color: var(--muted); font: 600 11px var(--font-body); font-variant-numeric: tabular-nums; }
 .config-contagem.perto { color: #b42318; }
@@ -2304,7 +2251,7 @@ body.zoom-aberto { overflow: hidden; }
     .config-menu { flex-direction: row; gap: 8px; margin: 0 -16px; padding: 2px 16px 6px; overflow-x: auto; background: none; border: 0; border-radius: 0; scroll-snap-type: x proximity; scrollbar-width: none; }
     .config-menu::-webkit-scrollbar { display: none; }
     .config-menu > a { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; scroll-snap-align: center; }
-    .config-menu > .config-menu-externo, .config-menu > .config-menu-titulo, .config-menu > .config-busca, .config-menu-vazio { display: none !important; }
+    .config-menu > .config-menu-externo, .config-menu > .config-menu-titulo, .config-menu > .config-busca{ display: none !important; }
     /* A prévia em miniatura não cabe no celular: fica só o link para abrir a página em outra aba */
     .config-previa-moldura, .config-previa > p { display: none; }
     /* O botão "Painel admin" sobe para não cobrir a barra de salvar */
@@ -2312,7 +2259,6 @@ body.zoom-aberto { overflow: hidden; }
     .config-status { width: 100%; order: -1; }
     .config-acoes .adm-btn { flex: 1 1 100%; }
 }
-
 
 /* =====================================================================
    2. Separação de pedidos (Kanban)
@@ -2348,10 +2294,7 @@ body.zoom-aberto { overflow: hidden; }
 @media (max-width: 1100px) { .sep-quadro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .sep-quadro { grid-template-columns: 1fr; } .sep { padding: 16px 12px 40px; } }
 
-
 /* Link "Ver detalhes" no cartão da separação (área de toque confortável no celular) */
-.sep-detalhes-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: 6px; font: 700 13px 'Montserrat', sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.sep-detalhes-link:hover { opacity: .75; }
 
 /* Conferência do pedido (separação -> detalhes). Prefixo sepd-. Computador: 2 colunas;
    tablet: 1 coluna com cliente/endereço lado a lado; celular: tudo empilhado. */
@@ -2423,7 +2366,6 @@ body.zoom-aberto { overflow: hidden; }
     .sepd-valores > div, .sepd-dados > div { flex-direction: column; }
     .sepd-valor-total { flex-direction: row !important; justify-content: space-between; }
 }
-
 
 /* =====================================================================
    3. Responsividade global
@@ -2499,7 +2441,7 @@ input, select, textarea { min-width: 0; }
 
 @media (max-width: 1100px) {
     .produtos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .el-hero-slides { padding-left: 44px; padding-right: 44px; }
+    
 }
 
 @media (max-width: 760px) {
@@ -2578,7 +2520,6 @@ input, select, textarea { min-width: 0; }
         transition-duration: .01ms !important;
     }
 }
-
 
 /* =====================================================================
    4. Banner de campanhas (carrossel)
@@ -2900,7 +2841,6 @@ input, select, textarea { min-width: 0; }
 :root[data-acess-animacoes] .hero__accent::after { transition: none !important; transform: none !important; }
 :root[data-acess-animacoes] .hero__dot.is-active::after { animation: none; transform: scaleX(1); }
 
-
 /* =====================================================================
    5. Carrinho lateral
    ===================================================================== */
@@ -3063,7 +3003,6 @@ input, select, textarea { min-width: 0; }
     font-weight: 500;
 }
 
-
 /* Estados dinâmicos e feedback de interação */
 .oculto { display: none !important; }
 .catalogo-sem-resultados {
@@ -3157,10 +3096,8 @@ input, select, textarea { min-width: 0; }
     }
 }
 
-
 /* Slide do carrossel com arte pronta (Vice City): selo, título e texto vêm na imagem; o botão é HTML, como nos outros slides.
    Imagem ancorada à esquerda para o texto nunca ser cortado; no celular o texto em HTML substitui o da imagem. */
-
 
 /* Coleção Vice City: subtítulo e aba do menu em gradiente (cores do pôr do sol de Vice City / GTA 6) */
 .colecao-subtitulo {
@@ -3185,12 +3122,8 @@ input, select, textarea { min-width: 0; }
     -webkit-text-fill-color: transparent;
 }
 
-
-
-
 /* Celular: o banner mantém a altura original; a imagem ocupa tudo, ancorada no lado do personagem,
    e o texto é compacto no canto inferior para não cobrir o personagem. */
-
 
 /* Imortal Tricolor: subtítulo nas três cores (azul, preto e branco com contorno para ler em qualquer fundo) */
 .colecao-subtitulo.colecao-subtitulo-tricolor {
@@ -3205,7 +3138,6 @@ input, select, textarea { min-width: 0; }
     color: #ffffff;
     text-shadow: -1px -1px 0 #141414, 1px -1px 0 #141414, -1px 1px 0 #141414, 1px 1px 0 #141414;
 }
-
 
 /* ===== Refinamento visual institucional e carteira ===== */
 .institucional-pagina {
@@ -3311,20 +3243,7 @@ input, select, textarea { min-width: 0; }
     width: 7px;
     height: 7px;
 }
-.institucional-pagina .institucional-destaques {
-    gap: 12px;
-    margin: 22px 0 26px;
-}
-.institucional-pagina .institucional-destaques div {
-    min-height: 116px;
-    padding: 19px;
-    background: #f7f7f6;
-    border: 1px solid #e8e8e6;
-    border-radius: 5px;
-}
-.institucional-pagina .institucional-destaques strong {
-    font-size: clamp(20px, 2.5vw, 25px);
-}
+
 .institucional-pagina .institucional-acoes { margin-top: 28px; }
 .institucional-pagina .institucional-acoes .btn-comprar { min-width: 210px; text-align: center; }
 
@@ -3498,7 +3417,6 @@ input, select, textarea { min-width: 0; }
  .institucional-pagina .inst-toc a { text-align:center; }
 }
 
-
 /* ===== Refinamento de interação e ocupação das páginas institucionais ===== */
 .institucional-pagina .institucional {
     width:min(1440px, calc(100% - 64px));
@@ -3641,7 +3559,6 @@ input, select, textarea { min-width: 0; }
 @media(max-width:700px){.institucional-pagina .institucional{width:calc(100% - 24px)!important;padding-top:22px}.institucional-pagina .institucional-texto{padding:24px 18px!important}.institucional-pagina .inst-feature-grid,.institucional-pagina .inst-policy-grid,.institucional-pagina .inst-benefit-list,.institucional-pagina .inst-check-grid,.institucional-pagina .inst-third-party-list,.institucional-pagina .inst-step-grid,.institucional-pagina .inst-shipping-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}.institucional-pagina .inst-hero{grid-template-columns:1fr!important}.institucional-pagina .inst-hero-aside{min-height:220px}}
 @media(max-width:480px){.institucional-pagina .institucional{width:calc(100% - 18px)!important}.institucional-pagina .institucional-texto{padding:21px 15px!important}.institucional-pagina .inst-feature-grid,.institucional-pagina .inst-policy-grid,.institucional-pagina .inst-benefit-list,.institucional-pagina .inst-check-grid,.institucional-pagina .inst-third-party-list,.institucional-pagina .inst-step-grid,.institucional-pagina .inst-shipping-summary,.institucional-pagina .inst-two-column,.institucional-pagina .inst-refund-grid,.institucional-pagina .inst-privacy-split,.institucional-pagina .inst-retention-grid,.institucional-pagina .inst-privacy-cards,.institucional-pagina .inst-rights-grid{grid-template-columns:1fr!important}.institucional-pagina .inst-step-grid-vertical .inst-step{grid-template-columns:38px 1fr!important}.institucional-pagina .inst-step-grid-vertical .inst-step p{grid-column:2}.institucional-pagina .inst-summary-card{min-height:125px!important}}
 @media(prefers-reduced-motion:reduce){.institucional-pagina .inst-feature-card,.institucional-pagina .inst-policy-card,.institucional-pagina .inst-privacy-cards>div,.institucional-pagina .inst-rights-grid>div,.institucional-pagina .inst-summary-card,.institucional-pagina .inst-info-panel,.institucional-pagina .inst-step,.institucional-pagina .inst-check-grid>div,.institucional-pagina .inst-refund-grid>div,.institucional-pagina .inst-privacy-split>div,.institucional-pagina .inst-retention-grid>div,.institucional-pagina .inst-third-party-list>div,.institucional-pagina .inst-benefit{transition:none!important}}
-
 
 /* ===== Contraste e iconografia das paginas institucionais ===== */
 .institucional-pagina{--inst-ink:#171717;--inst-muted:#454545;color:var(--inst-ink)}
@@ -3907,7 +3824,6 @@ input, select, textarea { min-width: 0; }
     .upload-card input[type="file"] { padding: 8px; font-size: 11px; }
     .upload-card input[type="file"]::file-selector-button { margin-right: 6px; padding: 7px 9px; font-size: 10px; }
 
-
     /* --- Admin: lista de produtos. Foto e nome na largura toda; preço e ações abaixo --- */
     .listagem-tabela:not(.usuarios-tabela):not(.pedidos-tabela) tbody tr:not(.listagem-vazio) {
         grid-template-columns: 52px minmax(0, 1fr) auto;
@@ -3979,7 +3895,7 @@ input, select, textarea { min-width: 0; }
 .comercial-fields-3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}.comercial-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa;font-weight:700}.comercial-check input{width:20px;height:20px;accent-color:#111}
 .comercial-btn{justify-self:start;border:0;border-radius:12px;padding:14px 18px;background:#151515;color:#fff;font:800 11px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .comercial-alert{padding:13px 15px;border-radius:12px;margin-bottom:18px;background:#f3f7fb;border:1px solid #dce5ef}.comercial-alert.ok{background:#eef9f2;border-color:#cce9d6}.comercial-alert.err{background:#fff1f1;border-color:#f0cccc}
-.comercial-footnote{margin-top:auto;padding-top:18px;color:#777;font-size:12px;line-height:1.6}.comercial-pix-preview{margin-top:18px;border-radius:15px;padding:16px;background:#171717;color:#fff}.comercial-pix-preview small{display:block;color:#aaa;text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:10px}.comercial-pix-preview strong{display:block;margin-top:7px;font-size:17px}.comercial-pix-preview span{display:block;margin-top:10px;color:#ccc;font-size:12px;overflow-wrap:anywhere}
+
 .admin-ui .comercial-page{position:relative;z-index:1}.admin-ui:has(.comercial-page) .sidebar{z-index:1400!important}.admin-ui:has(.comercial-page) .overlay{z-index:1390!important}.admin-ui:has(.comercial-page) .menu-btn{position:relative;z-index:1401}
 @media(max-width:820px){.comercial-grid{grid-template-columns:1fr}.comercial-fields-3{grid-template-columns:1fr}.comercial-page{padding:24px 14px 55px}.comercial-head{align-items:flex-start;flex-direction:column}}
 .comercial-h2{margin-top:12px}
@@ -4012,7 +3928,6 @@ input, select, textarea { min-width: 0; }
 
 /* --- Checkout: espaçamento do bloco de cashback (ex-style inline) --- */
 .checkout-cashback-pad { padding: .8rem 0; }
-
 
 /* ==========================================================
    Ajustes de usabilidade: sidebar mobile e frete/entrega
@@ -4061,11 +3976,6 @@ input, select, textarea { min-width: 0; }
         padding: 10px 22px;
         font-size: 17px;
         line-height: 1.25;
-    }
-
-    .sidebar nav .sidebar-item-desativado {
-        padding: 12px 22px;
-        font-size: 19px;
     }
 
     .sidebar nav .sidebar-conta a.sidebar-conta-link,
@@ -4120,7 +4030,6 @@ input, select, textarea { min-width: 0; }
         margin-bottom: 12px;
     }
 }
-
 
 /* =====================================================================
    7. Área do usuário: sidebar e página Meus pedidos (meus-pedidos.html)
@@ -4263,7 +4172,6 @@ input, select, textarea { min-width: 0; }
     .cartao-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cartao-c-numero, .cartao-c-nome { grid-column: span 2; }
 }
-
 
 /* =====================================================================
    9. Redesign da página de detalhes (galeria lateral + botões vermelhos)
@@ -4426,7 +4334,6 @@ input, select, textarea { min-width: 0; }
     .pg-detalhes .detalhes-info { order: 0; }
 }
 
-
 /* ==========================================================
    Tema noturno — cores por variáveis e componentes específicos
    Evita sobrescrever indiscriminadamente tabelas, cards e containers.
@@ -4506,9 +4413,7 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .upload-card:has(input[name="arquivoImagemGuiaTamanhos"]) .upload-previa img {
   background: #191919;
 }
-:root[data-theme="dark"] .cadastro-btn-excluir {
-  background: #191919;
-}
+
 :root[data-theme="dark"] .login-form input:focus {
   background: #191919;
 }
@@ -4552,9 +4457,7 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .cadastro-form .cadastro-campo .tema-cores input.tema-seletor[type="color"] {
   background: #191919;
 }
-:root[data-theme="dark"] .filtro-grupo select:focus {
-  background: #191919;
-}
+
 :root[data-theme="dark"] .campo-erro {
   color: #e7888f;
 }
@@ -4845,10 +4748,7 @@ input, select, textarea { min-width: 0; }
   background: #1d1d1d;
   border-color: #373737;
 }
-:root[data-theme="dark"] .institucional-pagina .institucional-destaques div {
-  background: #1d1d1d;
-  border: 1px solid #373737;
-}
+
 :root[data-theme="dark"] .pg-carteira .carteira-saldo {
   background: linear-gradient(135deg, #1f1f1f 0%, #252525 100%) !important;
 }
@@ -5309,9 +5209,7 @@ input, select, textarea { min-width: 0; }
   background: #361414;
   border-color: #632c2c;
 }
-:root[data-theme="dark"] .comercial-footnote {
-  color: #a0a0a0;
-}
+
 :root[data-theme="dark"] .carteira-saldo {
   background: linear-gradient(135deg,#202020 0%,#262626 100%);
 }
@@ -5497,7 +5395,6 @@ input, select, textarea { min-width: 0; }
   .pref-gaveta, .pref-aba svg, .pref-sw, .pref-sw::after { transition: none; }
 }
 
-
 /* Revisão global do modo noturno: superfícies e ícones em todas as telas. */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -5543,7 +5440,6 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .el-cart-drawer { background: #151515; color: #f2f2f2; border-color: #383838; }
 :root[data-theme="dark"] .el-cart-drawer :is(button,a,svg) { color: inherit; }
 
-
 /* ==========================================================
    Modo noturno — complementos escritos à mão
    As cores literais de todas as telas são convertidas pela camada gerada
@@ -5556,7 +5452,6 @@ input, select, textarea { min-width: 0; }
 :root[data-theme="dark"] .barra-logo img { filter: brightness(0) invert(1); }
 
 /* Etiqueta de envio é papel: continua branca com texto preto, igual ao que será impresso */
-:root[data-theme="dark"] .etq { background: #fff; color: #111; }
 
 /* Vermelho de ação usado como texto/contorno precisa clarear para ter contraste sobre fundo escuro */
 :root[data-theme="dark"] .pg-detalhes .btn-vermelho-borda {
@@ -5588,7 +5483,6 @@ input, select, textarea { min-width: 0; }
   .tema-previa-btn, .paginacao-item.atual, .mp-filtro-ativo) {
   border-color: var(--primary-line-forte);
 }
-
 
 /* ---------- Acesso negado (mascote Nazo) ----------
    Usa a mesma base das páginas institucionais, mas sem o menu lateral: o bloco "Direção visual editorial"
@@ -5665,7 +5559,6 @@ body.admin-dashboard-page .adm-shell { display: block; }
     body.admin-dashboard-page .adm-brand small { font-size: 11px; }
 
 @media (max-width: 700px) {
-
 
     /* Conteúdo */
     body.admin-dashboard-page .adm-main { padding: 0 16px 28px; }
@@ -5769,7 +5662,6 @@ body.admin-dashboard-page .adm-shell { display: block; }
     .rodape-col + .rodape-col h4 { margin-top: 22px; }
 }
 
-
 /* =====================================================================
    Admin > Usuários: editar os dados do perfil (duplo clique na linha)
    ===================================================================== */
@@ -5805,7 +5697,6 @@ body.admin-dashboard-page .adm-shell { display: block; }
     .adm-dialogo { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; padding: 20px 16px; border: 0; border-radius: 0; }
 }
 
-
 /* =====================================================================
    Perfil > Meus endereços (vários endereços, etiquetas e endereço padrão) e lista no checkout
    ===================================================================== */
@@ -5840,7 +5731,6 @@ body.admin-dashboard-page .adm-shell { display: block; }
     .endereco-item .cartao-salvo-acoes .cartao-btn { width: 100%; }
     .endereco-padrao-campo { padding-bottom: 0; }
 }
-
 
 /* =====================================================================
    Atalho do administrador: botão fixo para voltar ao painel (todas as telas com o menu lateral)
@@ -5920,17 +5810,7 @@ body.admin-dashboard-page .adm-shell { display: block; }
   text-decoration: none;
 }
 :where(.admin-dashboard-page) .adm-brand-logo{ display:block; width:48px; height:48px; object-fit:contain; margin:0 5px 0 0; }
-:where(.admin-dashboard-page) .adm-brand-mark{
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: #a91524;
-  color: #fff;
-  font-size: 26px;
-  font-weight: 700;
-}
+
 :where(.admin-dashboard-page) .adm-brand b{ display: block; color:#f4f4f4; font-size: 14px; letter-spacing: -.25px; }
 :where(.admin-dashboard-page) .adm-brand b span{ color: #a91524; }
 :where(.admin-dashboard-page) .adm-brand small{ display: block; margin-top: 3px; color: #858b95; font-size: 12px; }
@@ -6100,7 +5980,7 @@ body.admin-dashboard-page .adm-shell { display: block; }
 :where(.admin-dashboard-page) .adm-orders tr:last-child td{ border-bottom: 0; }
 :where(.admin-dashboard-page) .adm-order-link{ color: #a91524; font-weight: 600; text-decoration: none; }
 :where(.admin-dashboard-page) .adm-status{ display: inline-block; padding: 4px 7px; border-radius: 4px; background: #f5f0e5; color: #94712c; font-size: 11px; }
-:where(.admin-dashboard-page) .status-pago, :where(.admin-dashboard-page) .status-entregue, :where(.admin-dashboard-page) .status-enviado, :where(.admin-dashboard-page) .status-separado{ background: #eaf5ee; color: #32764c; }
+:where(.admin-dashboard-page) .status-pago, :where(.admin-dashboard-page) .status-entregue{ background: #eaf5ee; color: #32764c; }
 :where(.admin-dashboard-page) .status-cancelado{ background: #faeded; color: #a33b43; }
 :where(.admin-dashboard-page) .status-em_separacao{ background: #edf2f8; color: #496d94; }
 :where(.admin-dashboard-page) .adm-empty{ padding: 24px !important; color: #858c96 !important; text-align: center !important; }
@@ -6199,11 +6079,9 @@ body.admin-dashboard-page .adm-shell { display: block; }
 :root[data-theme="dark"] .admin-dashboard-page .adm-short-icon{ background:#292929; color:#ddd; }
 :root[data-theme="dark"] .admin-dashboard-page .adm-highlight-soft{ background:#151515; }
 
-
 @media (max-width: 700px) {
   :where(.admin-dashboard-page) .adm-nav{ max-height: none; overflow: visible; }
 }
-
 
 /* Complemento do tema escuro para componentes administrativos em todas as páginas. */
 :root[data-theme="dark"] :where(.admin-dashboard-page) .admin-ui :is(.adm-panel,.adm-card,.adm-box,.adm-form-box,
@@ -6322,9 +6200,7 @@ body.admin-dashboard-page .adm-shell { display: block; }
   color: #dcc493;
 }
 :root[data-theme="dark"] :where(.admin-dashboard-page) .status-pago,
-:root[data-theme="dark"] :where(.admin-dashboard-page) .status-entregue,
-:root[data-theme="dark"] :where(.admin-dashboard-page) .status-enviado,
-:root[data-theme="dark"] :where(.admin-dashboard-page) .status-separado{
+:root[data-theme="dark"] :where(.admin-dashboard-page) .status-entregue{
   background: #1d3626;
   color: #9cd3b1;
 }
@@ -6454,7 +6330,6 @@ body.admin-dashboard-page .adm-shell { display: block; }
 
 /* Banners com o(s) personagem(ns) no centro da arte: texto compacto à esquerda, imagem centralizada em telas menores */
 
-
 /* ==========================================================
    Banner da home (carrossel) — identidade neutra da loja
    As fotos já trazem as cores; o banner só escurece o lado do texto (igual nos dois temas, pois o texto
@@ -6465,13 +6340,11 @@ body.admin-dashboard-page .adm-shell { display: block; }
   /* corta-vento dos anos 80 */
      /* grafites do skate park */
 
-
 /* Institucional: faixa de foto com legenda (ex.: "Cuidado em cada etapa" em Frete e Entrega) */
 .inst-foto-faixa { margin: 28px 0 0; }
 .inst-foto-faixa img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .inst-foto-faixa figcaption { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .inst-foto-faixa figcaption strong { color: var(--ink); font-size: 1rem; }
-
 
 /* ==========================================================
    Auditoria modo escuro + mobile
@@ -6479,7 +6352,8 @@ body.admin-dashboard-page .adm-shell { display: block; }
 /* "Voltar para a loja" (acesso negado) herdava texto escuro da página institucional e sumia no botão escuro do tema claro */
 .institucional-pagina .acesso-negado-acoes .btn-comprar:not(.btn-secundario):not(:hover):not(:focus-visible) { color: var(--primary-contrast) !important; }
 
-@media (max-width: 640px) {
+/* Até 767px: cobre também o celular deitado (ex.: 740x360) */
+@media (max-width: 767px) {
     /* Alvos de toque maiores nos links pequenos (mínimo ~40px de altura) */
     .admin-ui a.adm-voltar,
     .admin-ui a.pedido-historico-link,
@@ -6498,8 +6372,11 @@ body.admin-dashboard-page .adm-shell { display: block; }
     /* flex (não inline-flex): cada link do rodapé fica na sua linha; inline-flex juntava "Sobre nós" e "Frete e Entrega" */
     .rodape a:not([aria-label]) { display: flex; align-items: center; min-height: 40px; }
     .rodape-col .rodape-texto { display: flex; align-items: center; min-height: 40px; padding: 0; font-size: 13px; }
-    /* Títulos de grupo da barra lateral eram 9px */
-    .sidebar-conta-titulo, .sidebar-admin-titulo { font-size: 10.5px; }
+    .login-esqueci,
+    .detalhes-voltar .detalhes-voltar-filtro,
+    .sep-codigo { display: inline-flex; align-items: center; min-height: 40px; }
+    /* Títulos de grupo da barra lateral eram 9px; selos de status eram 10px */
+    .sidebar-conta-titulo, .sidebar-admin-titulo, .status-pedido { font-size: 11px; }
 }
 
 /* ==========================================================
@@ -6935,7 +6812,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     @keyframes faixa-colecao-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
 }
 
-
 /* Carrossel "Novidades" da home: trilho com rolagem lateral e encaixe; 2 cards no celular, 3 no tablet, 5 no computador */
 .novidades { margin: 0 0 40px; }
 .novidades-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
@@ -6962,7 +6838,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
   .pref-gaveta:not(.aberta) { transition: transform .3s ease, opacity .2s ease; }
   .fab-recolhido .pref-gaveta:not(.aberta) { opacity: 0; pointer-events: none; }
 }
-
 
 /* Rodapé: a página "rasga" e revela o rodapé (borda fractal, fibras do papel e sombra; emenda sem corte a cada 1200px).
    O desenho tem a cor da página (branco, ou #101010 no tema escuro) e fica por cima do topo do rodapé. */
@@ -7308,7 +7183,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 
 /* Banner da home: botão principal maior e mais fácil de tocar (Fitts) */
 
-
 /* Faixa de confiança abaixo do banner da home (posição serial: o que tranquiliza vem logo no começo) */
 .faixa-confianca {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
@@ -7372,12 +7246,11 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     }
 }
 
-
 /* Ícones da navegação e dos cartões da área do usuário */
 .sidebar nav .sidebar-conta-link .adm-ico { flex:0 0 21px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 
 .sidebar nav .sidebar-conta-link { display:flex; align-items:center; gap:14px; }
-.sidebar nav .sidebar-conta-link .sidebar-link-icone { flex:0 0 21px; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
 .sidebar nav .sidebar-conta-link span { min-width:0; }
 .usuario-secao-titulo { display:flex; align-items:center; gap:11px; }
 .usuario-secao-icone { flex:none; width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -7394,7 +7267,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
   .cartao-salvo-marca { flex-basis:38px; width:38px; height:38px; }
   .carteira-saldo-icone { top:12px; right:12px; }
 }
-
 
 /* Status da busca local no cadastro de produtos: texto legível nos temas claro e escuro. */
 .cadastro-filtro-status { margin: 12px 0; color: var(--ink); font: 500 14px/1.5 var(--font-body); }
@@ -7417,7 +7289,6 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .conta-btn-encerrar { min-height:44px; border:1px solid #b42318; color:#fff; background:#b42318; }
 .conta-btn-encerrar:hover { background:#8f1d14; }
 @media (max-width:600px) { .conta-encerramento-conteudo { padding:0 14px 16px; } .conta-btn-encerrar { width:100%; } }
-
 
 /* Administração de usuários: origem da inativação, distinta de bloqueio administrativo. */
 .status-usuario-cancelado {

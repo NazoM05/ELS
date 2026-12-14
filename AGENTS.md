@@ -1382,3 +1382,23 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   erros JS.
 - Teste novo: `SessaoMatilhaTests` confere que todo filme tem cartaz no disco e que o catálogo não repete os sorteados.
   `./mvnw test` com JDK 25 em 2026-12-14 — 610 testes, 0 falhas.
+
+## Auditoria completa: mobile, segurança e limpeza (2026-12-14)
+- Login: o campo de usuário voltou a `type="text"` (com `inputmode="email"`). Com `type="email"` o navegador barrava
+  logins que não são e-mail, como `admin`. Teste novo: `LimiteTentativasIpTests.campoDeLoginAceitaNomeDeUsuario`.
+- Mobile: o bloco "Auditoria modo escuro + mobile" do site.css passou de `max-width: 640px` para `767px`, cobrindo o
+  celular deitado. Também ganharam alvo de toque de 40px `.login-esqueci`, `.detalhes-voltar-filtro` e `.sep-codigo`.
+  Os títulos da barra lateral e os selos `.status-pedido` foram para 11px.
+- Conferido por um robô Playwright: 224 páginas (anônimo, usuário, separador e admin) em 320×640, 375×667, 412×915 e
+  740×360. Nenhuma página com rolagem lateral.
+- Segurança revisada, sem achados além do login:
+  - `<style th:utext>` só recebe cores `#RRGGBB` validadas;
+  - `esc()` do jshome.js escapa `& < > " '`;
+  - a única query nativa é parametrizada;
+  - os logs não gravam senha, cartão nem token;
+  - o localStorage guarda só tema, acessibilidade, favoritos e carrinho.
+- Código morto: saíram 47 seletores de 33 classes do site.css que não aparecem em nenhum template, JS ou Java. Ficaram
+  as classes montadas por prefixo (`status-pedido-`, `vis-badge-`, `vis-linha-`, `camp-estado-`). Não há JS, template
+  ou função JS sem uso. As imagens de produto ficam, porque o nome delas vem dos dados.
+- CSS `v=20261214-auditoria`.
+- `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas.
