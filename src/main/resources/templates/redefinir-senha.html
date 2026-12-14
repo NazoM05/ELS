@@ -18,12 +18,13 @@
         <section class="login-area">
             <form class="login-form" th:action="@{/redefinir-senha}" method="post">
                 <h2>Redefinir senha</h2>
-                <p class="login-info">Digite o código de 6 dígitos enviado para seu e-mail e escolha uma nova senha.</p>
+                <p class="login-info" th:if="${sucesso}" th:text="${sucesso}" role="status"></p>
+                <p class="login-info" th:unless="${sucesso}">Digite o código de 6 dígitos enviado para seu e-mail e escolha uma nova senha.</p>
                 <p class="login-erro" th:if="${erro}" th:text="${erro}" role="alert"></p>
                 <label for="email">E-mail cadastrado</label>
                 <input type="email" id="email" name="email" th:value="${email}" autocomplete="email" required maxlength="150">
                 <label for="codigo">Código de verificação</label>
-                <input type="text" id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+                <input type="text" id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required th:autofocus="${sucesso != null}">
                 <label for="novaSenha">Nova senha</label>
                 <input type="password" id="novaSenha" name="novaSenha" autocomplete="new-password" minlength="8" maxlength="64" required>
                 <label for="confirmarSenha">Confirmar nova senha</label>

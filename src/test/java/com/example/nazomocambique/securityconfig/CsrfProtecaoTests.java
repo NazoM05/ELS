@@ -88,8 +88,18 @@ class CsrfProtecaoTests {
 
 	@Test
 	void formulariosPublicosComTokenChegamAoControlador() throws Exception {
+		// Sem SMTP nos testes: o envio falha e a página do e-mail continua, com o erro
 		mvc.perform(post("/esqueci-senha").param("email", "ninguem@exemplo.com").with(csrf()))
-				.andExpect(status().isOk()).andExpect(view().name("esqueci-senha"));
+				.andExpect(status().isOk()).andExpect(view().name("esqueci-senha")).andExpect(model().attributeExists("erro"));
+		// Pedido aceito (aqui, um e-mail inválido é ignorado em silêncio): vai direto para a tela do código
+		mvc.perform(post("/esqueci-senha").param("email", "sem-arroba").with(csrf()))
+				.andExpect(redirectedUrl("/redefinir-senha"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash().attribute("email", "sem-arroba"));
+		// A tela do código abre com o e-mail preenchido e uma só mensagem
+		String html = mvc.perform(get("/redefinir-senha").flashAttr("email", "ninguem@exemplo.com").flashAttr("sucesso", "Enviamos um código."))
+				.andExpect(model().attribute("email", "ninguem@exemplo.com")).andReturn().getResponse().getContentAsString();
+		org.junit.jupiter.api.Assertions.assertTrue(html.contains("Enviamos um código."));
+		org.junit.jupiter.api.Assertions.assertFalse(html.contains("Digite o código de 6 dígitos enviado"));
 
 		mvc.perform(post("/redefinir-senha").param("email", "ninguem@exemplo.com").param("codigo", "000000")
 				.param("novaSenha", "Senha1234").param("confirmarSenha", "Senha1234").with(csrf()))
