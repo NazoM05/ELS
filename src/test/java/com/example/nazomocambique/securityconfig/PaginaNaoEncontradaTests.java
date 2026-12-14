@@ -21,6 +21,18 @@ class PaginaNaoEncontradaTests {
 	MockMvc mvc;
 
 	@Test
+	void erro404TemAtalhosParaAsPaginasDaLoja() throws Exception {
+		mvc.perform(get("/error").accept(MediaType.TEXT_HTML)
+				.requestAttr("jakarta.servlet.error.status_code", 404)
+				.requestAttr("jakarta.servlet.error.request_uri", "/pagina-que-nao-existe"))
+				.andExpect(status().isNotFound())
+				.andExpect(content().string(containsString("data-erro-atalhos")))
+				.andExpect(content().string(containsString("href=\"/outlet\" data-termos=\"promoção")))
+				.andExpect(content().string(containsString("href=\"/colecao/tricolor\"")))
+				.andExpect(content().string(containsString("/js/erro-atalhos.js")));
+	}
+
+	@Test
 	void erro404MostraAPaginaDaLoja() throws Exception {
 		// O MockMvc não faz o desvio interno para /error; aqui simulamos o que o Tomcat faz num 404.
 		mvc.perform(get("/error").accept(MediaType.TEXT_HTML)

@@ -6870,6 +6870,14 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .institucional-pagina .pagina-erro .acesso-negado-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 .institucional-pagina .pagina-erro .acesso-negado-acoes .btn-comprar { width: auto; margin: 0; padding: 14px 24px; }
 .pagina-erro .erro-busca { display: flex; align-items: stretch; gap: 8px; max-width: 440px; margin: 14px 0 0; }
+/* Atalhos da página 404: filtrados enquanto a pessoa digita (js/erro-atalhos.js) */
+.pagina-erro .erro-atalhos { max-width: 520px; margin: 12px 0 0; }
+.pagina-erro .erro-atalhos-titulo { margin: 0 0 8px; font: 500 12px/1.5 var(--font-body); color: var(--muted); }
+.pagina-erro .erro-atalhos ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pagina-erro .erro-atalhos li[hidden] { display: none; }
+.pagina-erro .erro-atalhos a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--ink); border-radius: 999px; font: 600 12px var(--font-body); color: var(--ink); text-decoration: none; }
+.pagina-erro .erro-atalhos a:hover, .pagina-erro .erro-atalhos a:focus-visible { background: var(--ink); color: var(--bg); }
+.pagina-erro .erro-atalhos-vazio { margin: 8px 0 0; font: 500 12px var(--font-body); color: var(--muted); }
 .pagina-erro .erro-busca input {
     flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px;
     background: var(--bg); color: var(--ink); font: 400 14px var(--font-body);

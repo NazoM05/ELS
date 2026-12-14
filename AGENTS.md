@@ -1301,3 +1301,10 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Área perigosa (`perfil.html`): lista os pedidos em andamento com o botão desabilitado e mostra o saldo da carteira que
   será perdido (`saldoCarteira`, só aviso; cashback não vira dinheiro).
 - Teste: `ContaServiceTests.encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta`.
+
+## Página 404 com atalhos (2026-12-14, substitui o PR #236)
+- O campo de busca do 404 continua e ganhou atalhos (`.erro-atalhos`): páginas fixas e as coleções no ar (`colecoesMenu`),
+  cada uma com palavras de busca em `data-termos`. `static/js/erro-atalhos.js` filtra enquanto se digita (sem acento,
+  aceita um erro ou duas letras trocadas em palavras de 4+ letras) e, no Enter, vai direto à página quando o termo aponta
+  claramente para um atalho ("outlet" → /outlet, "tricolor" → coleção). Ambíguo ou sem atalho: busca de produtos (/pesquisa).
+- Ao criar página pública nova, acrescente o atalho no `error/404.html`. Teste: `PaginaNaoEncontradaTests`.
