@@ -1418,3 +1418,14 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   o aviso some sem reenvio.
 - `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas. `CsrfProtecaoTests` cobre o redirecionamento, o
   caminho de erro e a tela do código.
+
+## Selo "Inativado por cancelamento" do tamanho dos outros (2026-12-14)
+- `.status-usuario-cancelado` sobrescrevia o display, o padding, a fonte e o `white-space` do `.status-pedido`. Com
+  isso, o selo quebrava em duas linhas, esticava até a largura da coluna e ficava lilás claro também no tema escuro.
+- Agora a regra só define cores, como `.status-usuario-ativo` e `.status-usuario-inativo`, e ganhou uma versão para o
+  tema escuro. Saiu também uma regra de `prefers-reduced-motion` que não tinha efeito, porque o selo não tem
+  transição.
+- CSS `v=20261214-selo-cancelado`.
+- Conferido no Chromium em /admin/usuarios, temas claro e escuro: uma linha, 21px de altura, igual ao "Ativo". Em
+  320px, sem rolagem lateral.
+- `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas.
