@@ -46,6 +46,13 @@
             <p th:if="${pedido.codigoRastreio != null}">
                 Rastreio: <strong th:text="${pedido.codigoRastreio}">AA123456789BR</strong>
             </p>
+            <div class="cadastro-alerta cadastro-alerta-aviso" role="note"
+                 th:if="${pedido.estornoLinkBoleto != null and pedido.estornoStatus != 'CONFIRMADO'}">
+                <p><strong>Reembolso do boleto:</strong> informe a conta bancária de quem pagou (CPF de quem fez a compra) no site do Asaas para receber o valor.</p>
+                <p><a class="adm-btn" th:href="${pedido.estornoLinkBoleto}" target="_blank" rel="noopener noreferrer">Informar conta para reembolso ↗</a></p>
+            </div>
+            <p class="cadastro-alerta cadastro-alerta-ok" role="status"
+               th:if="${pedido.estornoLinkBoleto != null and pedido.estornoStatus == 'CONFIRMADO'}">Reembolso do boleto concluído.</p>
         </section>
 
         <section class="cadastro-form-box checkout-box pedido-pix" id="pix-box"
