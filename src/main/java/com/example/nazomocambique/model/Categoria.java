@@ -61,13 +61,16 @@ public enum Categoria {
 		return null;
 	}
 
-	/** Minúsculas, sem acento e sem o "s" do plural. */
+	/** Minúsculas, sem acento e no singular ("moletons" → "moletom", "calcas" → "calca"). */
 	private static String chave(String texto) {
 		if (texto == null) {
 			return "";
 		}
 		String t = java.text.Normalizer.normalize(texto.trim(), java.text.Normalizer.Form.NFD)
 				.replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
+		if (t.endsWith("ns")) {
+			return t.substring(0, t.length() - 2) + "m";
+		}
 		return t.endsWith("s") ? t.substring(0, t.length() - 1) : t;
 	}
 
