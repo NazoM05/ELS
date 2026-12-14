@@ -1340,3 +1340,10 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - 2026-12-14: atalhos só aparecem enquanto se digita (no máximo 5, `erro-atalhos.js` v2) e sem o visual de cartão das listas
   institucionais. A busca do 404 manda `origem=404`: sem nenhum produto, `PageController.pesquisa` devolve a própria página
   404 (status 404) com "Não encontramos … para “termo”"; com produto, segue para a vitrine como antes.
+
+## Busca pelo nome de uma categoria (2026-12-14)
+- `Categoria.daBusca`: se o termo inteiro é o nome de uma categoria (singular/plural, com ou sem acento, ex.: "calças",
+  "moletons", "shorts", "acessório"), `/home?busca=` e `/pesquisa` (inclusive do 404) redirecionam para
+  `/home?categoria=X` (mantendo gênero e ordem): todas as peças da categoria, com o filtro marcado. Termo com mais
+  palavras ("calça preta") continua busca por nome. Categoria nova entra sozinha (vem do rótulo do enum).
+- Testes: `CategoriaBuscaTests`, `MelhoriasCatalogoTests.buscarONomeDeUmaCategoriaAbreAVitrineComOFiltroMarcado`.
