@@ -123,4 +123,7 @@ public interface GatewayPagamento {
 	 * estorna o parcelamento inteiro. Implementações sem suporte devem falhar explicitamente.
 	 */
 	default void estornar(String paymentId) { throw new PagamentoIndisponivelException("Estorno automático não disponível neste gateway."); }
+
+	/** Encerramento de conta: apaga e-mail, telefone e endereço do cliente com esta referência externa (se existir). */
+	default void apagarContatoDoCliente(String referenciaExterna) { }
 }
