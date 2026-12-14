@@ -7443,31 +7443,70 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
 .institucional-pagina a.inst-feature-card:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (min-width: 761px) { .institucional-pagina .inst-refund-grid:has(> div:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Sessão da Matilha (easter egg da busca "aproveitando o assunto", templates/sessao-matilha.html) */
-.sessao-matilha { width: min(calc(100% - 32px), 760px); margin: 28px auto 48px; color: var(--ink); }
-.sessao-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.sessao-mascote { width: 96px; height: 96px; object-fit: contain; flex: 0 0 auto; }
-.sessao-kicker { margin: 0; font: 600 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.sessao-titulo { margin: 2px 0 4px; font: 400 clamp(2rem, 6vw, 3rem)/1 var(--font-display); text-transform: uppercase; }
-.sessao-sub { margin: 0; font: 500 14px var(--font-body); color: var(--muted); }
-.sessao-lista { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.sessao-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-.sessao-card-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.sessao-filme { margin: 0; font: 700 16px/1.3 var(--font-body); }
-.sessao-patinhas { display: inline-flex; gap: 2px; flex: 0 0 auto; }
-.sessao-pata { width: 16px; height: 16px; fill: var(--line); }
-.sessao-pata.on { fill: var(--ink); }
-.sessao-autor { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; }
-.sessao-avatar { width: 32px; height: 32px; flex: 0 0 auto; }
-.sessao-avatar .fundo { fill: #d9d9d9; }
-.sessao-avatar .busto { fill: #9e9e9e; }
-.sessao-autor-nome { font: 700 13px var(--font-body); }
-.sessao-texto { margin: 0; font: 500 14px/1.6 var(--font-body); }
-.sessao-curiosidade { margin: 18px 0 0; padding: 12px 14px; border: 1px dashed var(--muted); border-radius: 8px; font: 500 13px/1.5 var(--font-body); }
+/* Sessão da Matilha (easter egg da busca "aproveitando o assunto", templates/sessao-matilha.html).
+   Por dentro imita um site de críticas de cinema: paleta própria e escura, igual nos temas claro e escuro. */
+.sessao-matilha {
+    --sm-fundo: #14171c; --sm-card: #1e232b; --sm-linha: #2f3642; --sm-texto: #e9ecef; --sm-suave: #9aa4b1; --sm-destaque: #f0a531;
+    width: min(calc(100% - 32px), 1080px); margin: 24px auto 48px; padding: clamp(18px, 3vw, 32px);
+    background: var(--sm-fundo); color: var(--sm-texto); border-radius: 16px;
+}
+.sessao-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); padding-bottom: 22px; border-bottom: 1px solid var(--sm-linha); }
+.sessao-mascote { width: clamp(110px, 16vw, 170px); height: auto; flex: 0 0 auto; }
+.sessao-kicker { margin: 0; font: 700 11px var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--sm-destaque); }
+.sessao-titulo { margin: 4px 0 6px; font: 400 clamp(2.2rem, 6vw, 3.6rem)/1 var(--font-display); text-transform: uppercase; color: var(--sm-texto); }
+.sessao-sub { margin: 0; font: 500 15px var(--font-body); color: var(--sm-suave); }
+.sessao-numeros { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font: 500 13px var(--font-body); color: var(--sm-suave); }
+.sessao-numeros strong { color: var(--sm-texto); font-weight: 800; }
+.sessao-bloco { margin-top: 26px; }
+.sessao-secao { margin: 0 0 14px; padding-bottom: 8px; font: 700 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--sm-suave); border-bottom: 1px solid var(--sm-linha); }
+.sessao-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.sessao-filme-card { display: grid; grid-template-columns: clamp(96px, 26%, 150px) 1fr; gap: 16px; align-items: start; padding: 14px; background: var(--sm-card); border: 1px solid var(--sm-linha); border-radius: 12px; }
+.sessao-cartaz { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.sessao-filme { margin: 0; font: 400 clamp(1.15rem, 2.2vw, 1.4rem)/1.1 var(--font-display); text-transform: uppercase; color: var(--sm-texto); }
+.sessao-nota { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+.sessao-nota-num { font: 800 13px var(--font-body); color: var(--sm-destaque); }
+.sessao-patinhas { display: inline-flex; gap: 2px; }
+.sessao-pata { width: 17px; height: 17px; fill: var(--sm-linha); }
+.sessao-pata.on { fill: var(--sm-destaque); }
+.sessao-patinhas-p .sessao-pata { width: 13px; height: 13px; }
+/* A crítica da letraA é o destaque de cada filme */
+.sessao-critica { margin: 0; padding: 12px 14px; background: rgba(240, 165, 49, .08); border: 1px solid rgba(240, 165, 49, .35); border-left: 4px solid var(--sm-destaque); border-radius: 8px; }
+.sessao-autor { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.sessao-autor > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.sessao-avatar { width: 34px; height: 34px; flex: 0 0 auto; }
+.sessao-avatar .fundo { fill: #3a4250; }
+.sessao-avatar .busto { fill: #8a94a3; }
+.sessao-selo { flex-basis: 100%; font: 800 10px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--sm-destaque); }
+.sessao-autor-nome { font: 800 14px var(--font-body); color: var(--sm-texto); }
+.sessao-autor-com { font: 500 12px var(--font-body); color: var(--sm-suave); }
+.sessao-texto { margin: 0; font: 500 14px/1.6 var(--font-body); color: var(--sm-texto); }
+.sessao-curtidas { margin: 10px 0 0; font: 600 12px var(--font-body); color: var(--sm-suave); }
+.sessao-curtidas span[aria-hidden] { color: #e5484d; }
+.sessao-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
+.sessao-catalogo li { display: flex; flex-direction: column; gap: 6px; }
+.sessao-catalogo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; border: 1px solid var(--sm-linha); }
+.sessao-catalogo-titulo { font: 700 12px/1.3 var(--font-body); color: var(--sm-texto); }
+.sessao-curiosidade { margin: 26px 0 0; padding: 12px 14px; border: 1px dashed var(--sm-linha); border-radius: 8px; font: 500 13px/1.5 var(--font-body); color: var(--sm-suave); }
+.sessao-curiosidade strong { color: var(--sm-texto); }
 .sessao-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sessao-matilha .btn-comprar { width: auto; padding: 14px 24px; background: var(--sm-destaque); border-color: var(--sm-destaque); color: #14171c; }
+.sessao-matilha .btn-comprar:hover, .sessao-matilha .btn-comprar:focus-visible { background: transparent; color: var(--sm-destaque); }
+.sessao-matilha .btn-comprar.btn-secundario { background: transparent; border-color: var(--sm-linha); color: var(--sm-texto); }
+.sessao-matilha .btn-comprar.btn-secundario:hover, .sessao-matilha .btn-comprar.btn-secundario:focus-visible { border-color: var(--sm-texto); }
+.sessao-matilha a:focus-visible { outline: 2px solid var(--sm-destaque); outline-offset: 2px; }
 @media (max-width: 560px) {
-  .sessao-topo { align-items: flex-start; }
-  .sessao-mascote { width: 64px; height: 64px; }
-  .sessao-card-topo { flex-direction: column; gap: 4px; }
+    .sessao-matilha { width: 100%; margin: 0 0 32px; border-radius: 0; }
+    .sessao-hero { align-items: flex-end; }
+    .sessao-mascote { width: 96px; }
+    /* No celular a crítica ocupa a largura toda, abaixo do cartaz com título e nota ao lado */
+    .sessao-filme-card { grid-template-columns: 96px 1fr; gap: 6px 12px; }
+    .sessao-filme-info { display: contents; }
+    .sessao-cartaz { grid-row: span 2; }
+    .sessao-filme { align-self: end; }
+    .sessao-nota { align-self: start; margin-bottom: 0; }
+    .sessao-critica { grid-column: 1 / -1; margin-top: 8px; }
+    .sessao-acoes .btn-comprar { flex: 1 1 100%; }
+    .sessao-catalogo { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+    .sessao-catalogo-titulo { font-size: 11px; }
 }
 

@@ -58,7 +58,9 @@ public class PageController {
 		// Easter egg: a frase secreta abre a Sessão da Matilha em vez da vitrine
 		if (com.example.nazomocambique.model.SessaoMatilha.ehAFrase(busca)) {
 			java.util.Random sorte = new java.util.Random();
-			model.addAttribute("resenhas", com.example.nazomocambique.model.SessaoMatilha.sortear(sorte));
+			var resenhas = com.example.nazomocambique.model.SessaoMatilha.sortear(sorte);
+			model.addAttribute("resenhas", resenhas);
+			model.addAttribute("outrosFilmes", com.example.nazomocambique.model.SessaoMatilha.outros(resenhas));
 			model.addAttribute("curiosidade", com.example.nazomocambique.model.SessaoMatilha.curiosidade(sorte));
 			model.addAttribute("resenhista", com.example.nazomocambique.model.SessaoMatilha.RESENHISTA);
 			return "sessao-matilha";

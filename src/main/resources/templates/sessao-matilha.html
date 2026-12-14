@@ -19,32 +19,58 @@
         <button th:replace="~{fragments/fragmentos :: botao-carrinho}"></button>
     </div>
 
+    <!-- Por dentro, a página imita um site de críticas de cinema (paleta própria, escura nos dois temas) -->
     <main class="sessao-matilha">
-        <header class="sessao-topo">
-            <img th:src="@{/img/mascote-seguranca.png}" alt="" class="sessao-mascote" width="96" height="96">
-            <div>
+        <header class="sessao-hero">
+            <img th:src="@{/img/sessao/mascote-cinema.webp}" alt="O buldogue segurança da loja filmando com uma câmera e segurando um balde de pipoca" class="sessao-mascote" width="386" height="560">
+            <div class="sessao-hero-texto">
                 <p class="sessao-kicker">Você achou a sessão secreta</p>
                 <h1 class="sessao-titulo">Sessão da Matilha</h1>
                 <p class="sessao-sub">Críticas sinceras de quem assiste filme de moletom.</p>
+                <ul class="sessao-numeros" aria-label="Números da sessão">
+                    <li><strong th:text="${#lists.size(resenhas) + #lists.size(outrosFilmes)}">12</strong> filmes</li>
+                    <li><strong>1</strong> crítica</li>
+                    <li><strong>0</strong> spoilers (mentira)</li>
+                </ul>
             </div>
         </header>
 
-        <ul class="sessao-lista">
-            <li class="sessao-card" th:each="r : ${resenhas}">
-                <div class="sessao-card-topo">
-                    <h2 class="sessao-filme" th:text="${r.titulo()}">O Senhor dos Bonés</h2>
-                    <span class="sessao-patinhas" role="img" th:attr="aria-label=${r.patinhas()} + ' de 5 patinhas'">
-                        <svg th:each="i : ${r.escala}" viewBox="0 0 24 24" aria-hidden="true" class="sessao-pata"
-                             th:classappend="${i <= r.patinhas()} ? 'on'"><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M12 11c-3.2 0-6 3.6-6 6.2 0 2 1.6 2.8 3.2 2.8 1.2 0 1.9-.6 2.8-.6s1.6.6 2.8.6c1.6 0 3.2-.8 3.2-2.8 0-2.6-2.8-6.2-6-6.2z"/></svg>
-                    </span>
-                </div>
-                <div class="sessao-autor">
-                    <svg class="sessao-avatar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" class="fundo"/><circle cx="20" cy="15.5" r="7" class="busto"/><path d="M7 34.5c1.8-6.3 7-9.5 13-9.5s11.2 3.2 13 9.5A19.9 19.9 0 0 1 20 40a19.9 19.9 0 0 1-13-5.5z" class="busto"/></svg>
-                    <span class="sessao-autor-nome" th:text="${resenhista}">letraA</span>
-                </div>
-                <p class="sessao-texto" th:text="${r.texto()}">Aproveitando o assunto, nesse fim de semana eu assisti...</p>
-            </li>
-        </ul>
+        <section class="sessao-bloco" aria-labelledby="sessao-semana">
+            <h2 class="sessao-secao" id="sessao-semana">Críticas da semana</h2>
+            <ul class="sessao-lista">
+                <li class="sessao-filme-card" th:each="r : ${resenhas}">
+                    <img class="sessao-cartaz" th:src="@{'/img/sessao/' + ${r.cartaz()}}" th:alt="|Cartaz de ${r.titulo()}|" width="432" height="576" loading="lazy">
+                    <div class="sessao-filme-info">
+                        <h3 class="sessao-filme" th:text="${r.titulo()}">O Senhor dos Bonés</h3>
+                        <p class="sessao-nota">
+                            <span class="sessao-patinhas" role="img" th:attr="aria-label=|Nota ${r.patinhas()} de 5 patinhas|"><svg viewBox="0 0 24 24" aria-hidden="true" class="sessao-pata" th:classappend="${i <= r.patinhas()} ? 'on'" th:each="i : ${r.escala}"><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M12 11c-3.2 0-6 3.6-6 6.2 0 2 1.6 2.8 3.2 2.8 1.2 0 1.9-.6 2.8-.6s1.6.6 2.8.6c1.6 0 3.2-.8 3.2-2.8 0-2.6-2.8-6.2-6-6.2z"/></svg></span>
+                            <span class="sessao-nota-num" aria-hidden="true" th:text="|${r.patinhas()},0|">4,0</span>
+                        </p>
+                        <figure class="sessao-critica">
+                            <figcaption class="sessao-autor">
+                                <svg class="sessao-avatar" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" class="fundo"/><circle cx="20" cy="15.5" r="7" class="busto"/><path d="M7 34.5c1.8-6.3 7-9.5 13-9.5s11.2 3.2 13 9.5A19.9 19.9 0 0 1 20 40a19.9 19.9 0 0 1-13-5.5z" class="busto"/></svg>
+                                <span><span class="sessao-selo">Crítica em destaque</span>
+                                <span class="sessao-autor-nome" th:text="${resenhista}">letraA</span>
+                                <span class="sessao-autor-com" th:text="|assistiu com ${r.amigo()}|">assistiu com @amigo</span></span>
+                            </figcaption>
+                            <blockquote class="sessao-texto" th:text="${r.texto()}">Aproveitando o assunto, nesse fim de semana eu assisti...</blockquote>
+                            <p class="sessao-curtidas"><span aria-hidden="true">♥</span> <span th:text="|${r.curtidas} curtidas|">342 curtidas</span></p>
+                        </figure>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="sessao-bloco" aria-labelledby="sessao-catalogo" th:unless="${#lists.isEmpty(outrosFilmes)}">
+            <h2 class="sessao-secao" id="sessao-catalogo">Também no catálogo</h2>
+            <ul class="sessao-catalogo">
+                <li th:each="f : ${outrosFilmes}">
+                    <img th:src="@{'/img/sessao/' + ${f.cartaz()}}" th:alt="|Cartaz de ${f.titulo()}|" width="432" height="576" loading="lazy">
+                    <span class="sessao-catalogo-titulo" th:text="${f.titulo()}">Filme</span>
+                    <span class="sessao-patinhas sessao-patinhas-p" role="img" th:attr="aria-label=|Nota ${f.patinhas()} de 5 patinhas|"><svg viewBox="0 0 24 24" aria-hidden="true" class="sessao-pata" th:classappend="${i <= f.patinhas()} ? 'on'" th:each="i : ${f.escala}"><circle cx="5.5" cy="10" r="2.2"/><circle cx="9.5" cy="5.5" r="2.2"/><circle cx="14.5" cy="5.5" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M12 11c-3.2 0-6 3.6-6 6.2 0 2 1.6 2.8 3.2 2.8 1.2 0 1.9-.6 2.8-.6s1.6.6 2.8.6c1.6 0 3.2-.8 3.2-2.8 0-2.6-2.8-6.2-6-6.2z"/></svg></span>
+                </li>
+            </ul>
+        </section>
 
         <p class="sessao-curiosidade"><strong>Curiosidade inútil:</strong> <span th:text="${curiosidade}">Um moletom tem um bolso a mais do que você usa.</span></p>
 

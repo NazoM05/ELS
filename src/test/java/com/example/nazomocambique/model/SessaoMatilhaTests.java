@@ -37,4 +37,17 @@ class SessaoMatilhaTests {
 			}
 		}
 	}
+
+	@Test
+	void todoFilmeTemCartazEOCatalogoTrazOsQueNaoForamSorteados() {
+		for (SessaoMatilha.Filme f : SessaoMatilha.FILMES) {
+			assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/static/img/sessao", f.cartaz())),
+					"falta o cartaz de " + f.titulo());
+		}
+		List<SessaoMatilha.Resenha> r = SessaoMatilha.sortear(new Random(7));
+		List<SessaoMatilha.Filme> outros = SessaoMatilha.outros(r);
+		assertEquals(SessaoMatilha.FILMES.size() - r.size(), outros.size());
+		assertTrue(outros.stream().noneMatch(f -> r.stream().anyMatch(x -> x.titulo().equals(f.titulo()))));
+		assertTrue(r.stream().allMatch(x -> x.cartaz().endsWith(".webp") && x.getCurtidas() >= 120));
+	}
 }
