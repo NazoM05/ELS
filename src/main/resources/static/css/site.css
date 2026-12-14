@@ -6352,7 +6352,8 @@ body.admin-dashboard-page .adm-shell { display: block; }
 /* "Voltar para a loja" (acesso negado) herdava texto escuro da página institucional e sumia no botão escuro do tema claro */
 .institucional-pagina .acesso-negado-acoes .btn-comprar:not(.btn-secundario):not(:hover):not(:focus-visible) { color: var(--primary-contrast) !important; }
 
-@media (max-width: 640px) {
+/* Até 767px: cobre também o celular deitado (ex.: 740x360) */
+@media (max-width: 767px) {
     /* Alvos de toque maiores nos links pequenos (mínimo ~40px de altura) */
     .admin-ui a.adm-voltar,
     .admin-ui a.pedido-historico-link,
@@ -6371,8 +6372,11 @@ body.admin-dashboard-page .adm-shell { display: block; }
     /* flex (não inline-flex): cada link do rodapé fica na sua linha; inline-flex juntava "Sobre nós" e "Frete e Entrega" */
     .rodape a:not([aria-label]) { display: flex; align-items: center; min-height: 40px; }
     .rodape-col .rodape-texto { display: flex; align-items: center; min-height: 40px; padding: 0; font-size: 13px; }
-    /* Títulos de grupo da barra lateral eram 9px */
-    .sidebar-conta-titulo, .sidebar-admin-titulo { font-size: 10.5px; }
+    .login-esqueci,
+    .detalhes-voltar .detalhes-voltar-filtro,
+    .sep-codigo { display: inline-flex; align-items: center; min-height: 40px; }
+    /* Títulos de grupo da barra lateral eram 9px; selos de status eram 10px */
+    .sidebar-conta-titulo, .sidebar-admin-titulo, .status-pedido { font-size: 11px; }
 }
 
 /* ==========================================================
