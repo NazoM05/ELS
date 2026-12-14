@@ -30,10 +30,32 @@
                 <p class="acesso-negado-destaque">Nem o faro do segurança achou esta página.</p>
                 <p>O endereço pode ter sido digitado errado, ou a página mudou de lugar ou saiu do ar.</p>
                 <p>Volte para a loja e siga a trilha a partir de lá: as coleções e as novidades continuam no mesmo lugar.</p>
-                <form class="erro-busca" th:action="@{/pesquisa}" method="get" role="search">
-                    <input type="search" name="p" placeholder="O que você procura?" aria-label="Pesquisar produtos" autocomplete="off">
+                <form class="erro-busca" th:action="@{/pesquisa}" method="get" role="search" data-erro-atalhos>
+                    <input type="search" name="p" placeholder="Página ou produto (ex.: Outlet)" aria-label="Procurar uma página ou um produto"
+                           aria-describedby="erroAtalhosAjuda" autocomplete="off">
                     <button type="submit" class="btn-comprar">Buscar</button>
                 </form>
+                <nav class="erro-atalhos" aria-label="Atalhos para páginas da loja">
+                    <p class="erro-atalhos-titulo" id="erroAtalhosAjuda">Digite o nome de uma página para ir direto a ela, ou de uma peça para buscar nos produtos.</p>
+                    <ul>
+                        <li><a th:href="@{/}" data-termos="inicio home loja vitrine produtos">Início</a></li>
+                        <li><a th:href="@{/outlet}" data-termos="promoção promocao desconto descontos liquidação liquidacao ofertas oferta sale">Outlet</a></li>
+                        <li th:each="c : ${colecoesMenu}"><a th:href="@{${c.link()}}" th:attr="data-termos='coleção colecao ' + ${c.slug().replace('-', ' ')}" th:text="${c.nome()}">Coleção</a></li>
+                        <li><a th:href="@{/favoritos}" data-termos="favorito lista desejos coração coracao">Favoritos</a></li>
+                        <li><a th:href="@{/meus-pedidos}" data-termos="pedido pedidos compras compra rastreio rastreamento acompanhar">Meus pedidos</a></li>
+                        <li><a th:href="@{/perfil}" data-termos="perfil conta dados endereço endereco endereços enderecos">Meu perfil</a></li>
+                        <li><a th:href="@{/carteira}" data-termos="cashback saldo cartões cartoes cartão cartao">Carteira</a></li>
+                        <li><a th:href="@{/login}" data-termos="login entrar acessar">Entrar</a></li>
+                        <li><a th:href="@{/criar-conta}" data-termos="cadastro cadastrar registrar cadastre">Criar conta</a></li>
+                        <li><a th:href="@{/esqueci-senha}" data-termos="senha recuperar redefinir">Esqueci a senha</a></li>
+                        <li><a th:href="@{/frete-e-entrega}" data-termos="frete entrega prazo prazos envio cep">Frete e Entrega</a></li>
+                        <li><a th:href="@{/trocas-e-devolucoes}" data-termos="troca trocar devolução devolucao devolver reembolso arrependimento defeito">Trocas e Devoluções</a></li>
+                        <li><a th:href="@{/sobre}" data-termos="sobre quem somos contato">Sobre nós</a></li>
+                        <li><a th:href="@{/politica-de-privacidade}" data-termos="privacidade lgpd dados cookies">Política de Privacidade</a></li>
+                        <li><a th:href="@{/termos-e-condicoes}" data-termos="termos condições condicoes regras uso">Termos e Condições</a></li>
+                    </ul>
+                    <p class="erro-atalhos-vazio" hidden>Nenhuma página com esse nome. Aperte Buscar para procurar nos produtos.</p>
+                </nav>
                 <div class="acesso-negado-acoes">
                     <a class="btn-comprar" th:href="@{/}">Voltar para a loja</a>
                     <a class="btn-comprar btn-secundario js-voltar" th:href="@{/}">Voltar</a>
@@ -52,5 +74,6 @@
     <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
     <div class="overlay" id="overlay"></div>
     <script th:src="@{/jshome.js(v=14)}"></script>
+    <script th:src="@{/js/erro-atalhos.js(v=1)}" defer></script>
 </body>
 </html>
