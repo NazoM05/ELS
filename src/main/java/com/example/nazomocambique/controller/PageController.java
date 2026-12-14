@@ -235,8 +235,17 @@ public class PageController {
   
 	
   @GetMapping({"/pesquisa"})
-  public String pesquisa(@RequestParam Optional<String> p, RedirectAttributes redirect) {
-    p.filter(termo -> !termo.isBlank()).ifPresent(termo -> redirect.addAttribute("busca", termo));
+  public String pesquisa(@RequestParam Optional<String> p, @RequestParam(required = false) String origem,
+      RedirectAttributes redirect, Model model, jakarta.servlet.http.HttpServletResponse response) {
+    String termo = p.map(String::trim).orElse("");
+    // Vindo da página 404 sem nenhum produto: volta para ela dizendo o que não foi encontrado
+    if ("404".equals(origem) && !termo.isEmpty()
+        && produtoService.buscarCategorias(termo, List.of(), null, null, 0).pagina().isEmpty()) {
+      response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+      model.addAttribute("buscaNaoEncontrada", termo.length() > 80 ? termo.substring(0, 80) : termo);
+      return "error/404";
+    }
+    if (!termo.isEmpty()) redirect.addAttribute("busca", termo);
     return "redirect:/home";
   }
 

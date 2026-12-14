@@ -40,13 +40,19 @@
       .sort(function (a, b) { return b.p - a.p; });
   }
 
+  var caixa = document.querySelector('.erro-atalhos');
+  var MAXIMO = 5; // poucas sugestões: no celular a lista inteira ocupava a tela
+
   function filtrar() {
-    var lista = ordenados();
-    itens.forEach(function (el) { el.parentNode.hidden = lista.every(function (x) { return x.el !== el; }); });
-    if (vazio) vazio.hidden = lista.length > 0;
+    var digitou = norm(campo.value) !== '';
+    var visiveis = digitou ? ordenados().slice(0, MAXIMO) : [];
+    itens.forEach(function (el) { el.parentNode.hidden = visiveis.every(function (x) { return x.el !== el; }); });
+    if (caixa) caixa.hidden = !digitou;
+    if (vazio) vazio.hidden = visiveis.length > 0;
   }
 
   campo.addEventListener('input', filtrar);
+  filtrar();
   form.addEventListener('submit', function (e) {
     if (!norm(campo.value)) return;
     var lista = ordenados();
