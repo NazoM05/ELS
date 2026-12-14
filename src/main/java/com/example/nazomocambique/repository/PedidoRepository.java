@@ -42,6 +42,10 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
 	long countByStatusNotIn(Collection<StatusPedido> status);
 
+	/** Códigos de todos os pedidos da conta (referências dos cadastros de cliente criados no Asaas por pedido). */
+	@Query("select p.codigo from Pedido p where p.usuario.id = :usuarioId")
+	List<String> codigosDaConta(@Param("usuarioId") Long usuarioId);
+
 	/** Pedidos da conta que ainda não terminaram (usado para impedir o encerramento da conta no meio de uma compra). */
 	List<Pedido> findByUsuarioIdAndStatusNotInOrderByIdAsc(Long usuarioId, Collection<StatusPedido> status);
 

@@ -1273,8 +1273,8 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   antes da senha), CPF, nascimento, telefone, endereço do cadastro, endereços salvos, cartões salvos (tokens),
   carrinho salvo, códigos de nova senha, avisos de estoque do e-mail, nome e comentário das avaliações (nota fica).
 - **Preservado** (obrigação legal/fiscal, CDC, defesa de direitos): pedidos (com os dados de entrega da época), notas
-  fiscais, lançamentos da carteira/cashback e o registro de ações do admin. O cliente no Asaas (`NAZO-USR-{id}`) não é
-  apagado pela loja: fica com o Asaas, que tem as próprias obrigações de retenção.
+  fiscais, lançamentos da carteira/cashback e o registro de ações do admin. No Asaas, e-mail, telefone e endereço dos cadastros de
+  cliente são apagados depois do commit (ver "Cliente no Asaas ao encerrar a conta"); nome e CPF ficam.
 - Admin: "Inativado por cancelamento" x "Desativado pelo admin"; conta anonimizada NÃO pode ser reativada
   (`GestaoUsuarioService.alterarAtivo` recusa). Colunas novas em `usuario` precisam de default no `@Column`: o Render
   usa `ddl-auto=update`, não Flyway, e `boolean not null` sem default quebra a subida (#246).
@@ -1319,3 +1319,14 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   regra de prazo reaproveitada de `DevolucaoService.opcoesNoPrazo`).
 - Testes: `ContaServiceTests.encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue`,
   `ContaServiceTests.pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao`.
+
+## Cliente no Asaas ao encerrar a conta (2026-12-14)
+- A loja cria um cliente no Asaas por conta (`NAZO-USR-{id}`, cartão salvo) e um por pedido (`NAZO-{código}`, Pix e
+  cobrança hospedada). `AnonimizacaoContaService` publica `ContaAnonimizadaEvent` com todas essas referências e
+  `AsaasClienteEncerradoListener` (depois do commit, `@Async`) chama `AsaasClient.apagarContatoDoCliente`: PUT
+  `/customers/{id}` com e-mail, telefones, e-mails adicionais e endereço vazios e notificações desligadas. Nome e CPF ficam.
+- Falha do Asaas não afeta o encerramento; vai para o log sem dado pessoal. shortcut: sem nova tentativa automática.
+- A remoção completa (DELETE `/customers/{id}`) NÃO é usada: apaga cobranças pendentes e a doc não garante estorno de
+  cobrança paga de cliente removido. Validar no sandbox antes de mudar.
+- **Validar no sandbox** que o Asaas aceita string vazia para limpar os campos (a doc diz só "envie os campos a alterar").
+- Testes: `AsaasClienteEncerradoListenerTests`, `AnonimizacaoContaServiceTests`.

@@ -155,6 +155,26 @@ public class AsaasClient implements GatewayPagamento {
         }
     }
 
+    /**
+     * PUT /customers/{id} com os campos de contato vazios. Nome e CPF ficam (cobranças pagas dependem deles).
+     * Cliente que não existe no Asaas (pedido nunca cobrado lá) é ignorado.
+     */
+    @Override public void apagarContatoDoCliente(String referenciaExterna) {
+        try {
+            Map<String,Object> cliente = localizarCliente(referenciaExterna);
+            String customerId = text(cliente == null ? null : cliente.get("id"));
+            if (customerId.isBlank()) return;
+            Map<String,Object> corpo = new LinkedHashMap<>();
+            for (String campo : List.of("email", "phone", "mobilePhone", "additionalEmails", "address", "addressNumber",
+                    "complement", "province", "postalCode")) {
+                corpo.put(campo, "");
+            }
+            corpo.put("notificationDisabled", true);
+            http.put().uri("/customers/{id}", customerId).headers(h -> h.set("access_token", props.apiKey()))
+                .contentType(MediaType.APPLICATION_JSON).body(corpo).retrieve().toBodilessEntity();
+        } catch (RestClientException e) { throw new PagamentoIndisponivelException("Não foi possível atualizar o cliente no Asaas.", e); }
+    }
+
     private Map<String,Object> localizarCliente(String externalReference) {
         Map<String,Object> response = http.get().uri(uri -> uri.path("/customers").queryParam("externalReference", externalReference).build())
             .headers(h -> h.set("access_token", props.apiKey())).retrieve().body(MAP);

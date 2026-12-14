@@ -129,4 +129,7 @@ public interface GatewayPagamento {
 	 * bancária para receber. Retorna esse link.
 	 */
 	default String estornarBoleto(String paymentId) { throw new PagamentoIndisponivelException("Estorno de boleto não disponível neste gateway."); }
+
+	/** Encerramento de conta: apaga e-mail, telefone e endereço do cliente com esta referência externa (se existir). */
+	default void apagarContatoDoCliente(String referenciaExterna) { }
 }

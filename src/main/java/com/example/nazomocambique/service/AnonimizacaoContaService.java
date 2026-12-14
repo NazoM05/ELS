@@ -7,6 +7,7 @@ import com.example.nazomocambique.model.Usuario;
 import com.example.nazomocambique.repository.AvaliacaoRepository;
 import com.example.nazomocambique.repository.AvisoEstoqueRepository;
 import com.example.nazomocambique.repository.CarrinhoSalvoRepository;
+import com.example.nazomocambique.repository.PedidoRepository;
 import com.example.nazomocambique.repository.CartaoSalvoRepository;
 import com.example.nazomocambique.repository.CodigoRedefinicaoSenhaRepository;
 import com.example.nazomocambique.repository.EnderecoUsuarioRepository;
@@ -25,11 +26,16 @@ public class AnonimizacaoContaService {
     private final AvaliacaoRepository avaliacaoRepository;
     private final CarrinhoSalvoRepository carrinhoRepository;
     private final CodigoRedefinicaoSenhaRepository codigoRepository;
+    private final PedidoRepository pedidoRepository;
+    private final org.springframework.context.ApplicationEventPublisher eventos;
 
     public AnonimizacaoContaService(EnderecoUsuarioRepository enderecoRepository,
             CartaoSalvoRepository cartaoRepository, AvisoEstoqueRepository avisoEstoqueRepository,
             AvaliacaoRepository avaliacaoRepository, CarrinhoSalvoRepository carrinhoRepository,
-            CodigoRedefinicaoSenhaRepository codigoRepository) {
+            CodigoRedefinicaoSenhaRepository codigoRepository, PedidoRepository pedidoRepository,
+            org.springframework.context.ApplicationEventPublisher eventos) {
+        this.pedidoRepository = pedidoRepository;
+        this.eventos = eventos;
         this.carrinhoRepository = carrinhoRepository;
         this.codigoRepository = codigoRepository;
         this.enderecoRepository = enderecoRepository;
@@ -72,5 +78,11 @@ public class AnonimizacaoContaService {
 
         // Mantém nota/agregados, mas retira nome público e texto livre de avaliação.
         avaliacaoRepository.anonimizarPorUsuarioId(usuario.getId());
+
+        // Cadastros de cliente no Asaas: um da conta (cartão salvo) e um por pedido (Pix e cobrança hospedada).
+        java.util.List<String> referencias = new java.util.ArrayList<>();
+        referencias.add("NAZO-USR-" + usuario.getId());
+        pedidoRepository.codigosDaConta(usuario.getId()).forEach(c -> referencias.add("NAZO-" + c));
+        eventos.publishEvent(new ContaAnonimizadaEvent(usuario.getId(), java.util.List.copyOf(referencias)));
     }
 }
