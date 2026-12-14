@@ -1301,3 +1301,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Área perigosa (`perfil.html`): lista os pedidos em andamento com o botão desabilitado e mostra o saldo da carteira que
   será perdido (`saldoCarteira`, só aviso; cashback não vira dinheiro).
 - Teste: `ContaServiceTests.encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta`.
+
+## Encerramento e prazo de troca (2026-12-14)
+- Troca/devolução ABERTA ou APROVADA também bloqueia o encerramento (`PedidoRepository.codigosComDevolucaoEmAndamento`,
+  somado em `ContaService.pedidosEmAndamento`): a resposta e as instruções de postagem vão para o e-mail da conta.
+- Pedido ENTREGUE ainda no prazo de troca/desistência/defeito NÃO bloqueia (prenderia a conta por até 90 dias), mas a Área
+  perigosa avisa que, depois do encerramento, o pedido só pode ser feito por e-mail (`ContaService.pedidosNoPrazoDeTroca`,
+  regra de prazo reaproveitada de `DevolucaoService.opcoesNoPrazo`).
+- Testes: `ContaServiceTests.encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue`,
+  `ContaServiceTests.pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao`.

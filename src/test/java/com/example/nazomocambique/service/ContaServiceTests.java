@@ -499,6 +499,34 @@ class ContaServiceTests {
 	// ================================================================ encerramento voluntário da conta
 
 	@Test
+	void pedidoEntregueAgoraEntraNoAvisoDePrazoDeTrocaEPedidoAntigoNao() {
+		com.example.nazomocambique.model.Pedido recente = new com.example.nazomocambique.model.Pedido();
+		recente.setCodigo("EL-RECENTE");
+		recente.registrarAlteracao(com.example.nazomocambique.model.StatusPedido.ENVIADO,
+				com.example.nazomocambique.model.StatusPedido.ENTREGUE, false, null, null, "Equipe", null, null);
+		com.example.nazomocambique.model.Pedido antigo = new com.example.nazomocambique.model.Pedido();
+		antigo.setCodigo("EL-ANTIGO");
+		antigo.registrarAlteracao(com.example.nazomocambique.model.StatusPedido.ENVIADO,
+				com.example.nazomocambique.model.StatusPedido.ENTREGUE, false, null, null, "Equipe", null, null);
+		antigo.getHistorico().get(0).setCriadoEm(java.time.LocalDateTime.now().minusDays(120));
+		when(pedidoRepository.findByUsuarioIdAndStatusOrderByIdAsc(10L, com.example.nazomocambique.model.StatusPedido.ENTREGUE))
+				.thenReturn(java.util.List.of(recente, antigo));
+
+		assertEquals(java.util.List.of("EL-RECENTE"), conta.pedidosNoPrazoDeTroca(10L));
+	}
+
+	@Test
+	void encerramentoBloqueadoComTrocaAbertaEmPedidoJaEntregue() {
+		when(pedidoRepository.codigosComDevolucaoEmAndamento(eq(10L), any())).thenReturn(java.util.List.of("EL-261201-TR0C"));
+
+		Map<String, String> erros = conta.encerrarConta(10L, SENHA);
+
+		assertTrue(erros.get("pedidos").contains("EL-261201-TR0C"), erros::toString);
+		assertTrue(usuario.getAtivo());
+		verify(anonimizacao, never()).anonimizarDadosDispensaveis(usuario);
+	}
+
+	@Test
 	void encerramentoBloqueadoComPedidoEmAndamentoNaoTocaNaConta() {
 		com.example.nazomocambique.model.Pedido emAndamento = new com.example.nazomocambique.model.Pedido();
 		emAndamento.setCodigo("EL-261213-AB12");

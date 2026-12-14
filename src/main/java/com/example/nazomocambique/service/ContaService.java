@@ -242,8 +242,25 @@ public class ContaService implements UserDetailsService {
 	 * e o cliente perderia o acesso ao rastreio e ao pedido de troca ou desistência.
 	 */
 	public List<String> pedidosEmAndamento(Long usuarioId) {
-		return pedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc(usuarioId,
-				List.of(StatusPedido.ENTREGUE, StatusPedido.CANCELADO)).stream().map(Pedido::getCodigo).toList();
+		java.util.Set<String> codigos = new java.util.LinkedHashSet<>();
+		pedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc(usuarioId, List.of(StatusPedido.ENTREGUE, StatusPedido.CANCELADO))
+				.forEach(p -> codigos.add(p.getCodigo()));
+		// troca ou devolução aberta: a resposta da equipe e as instruções de postagem vão para o e-mail da conta
+		codigos.addAll(pedidoRepository.codigosComDevolucaoEmAndamento(usuarioId,
+				List.of(com.example.nazomocambique.model.SolicitacaoDevolucao.ABERTA, com.example.nazomocambique.model.SolicitacaoDevolucao.APROVADA)));
+		return List.copyOf(codigos);
+	}
+
+	/**
+	 * Pedidos entregues que ainda estão no prazo de troca, desistência ou defeito. Não impedem o encerramento (seria
+	 * prender a conta por até 90 dias), mas a tela avisa que, depois de encerrar, o pedido só pode ser feito por e-mail.
+	 */
+	@Transactional(readOnly = true)
+	public List<String> pedidosNoPrazoDeTroca(Long usuarioId) {
+		LocalDateTime agora = LocalDateTime.now();
+		return pedidoRepository.findByUsuarioIdAndStatusOrderByIdAsc(usuarioId, StatusPedido.ENTREGUE).stream()
+				.filter(p -> !DevolucaoService.opcoesNoPrazo(DevolucaoService.entregueEm(p), agora).isEmpty())
+				.map(Pedido::getCodigo).toList();
 	}
 
 	@Transactional
@@ -261,8 +278,8 @@ public class ContaService implements UserDetailsService {
 		List<String> emAndamento = pedidosEmAndamento(usuarioId);
 		if (!emAndamento.isEmpty()) {
 			erros.put("pedidos", "Você tem " + (emAndamento.size() == 1 ? "um pedido" : emAndamento.size() + " pedidos")
-					+ " em andamento (" + String.join(", ", emAndamento) + "). Para não perder os avisos de envio, o rastreio e o direito de troca,"
-					+ " a conta só pode ser encerrada depois que " + (emAndamento.size() == 1 ? "ele for entregue ou cancelado." : "eles forem entregues ou cancelados."));
+					+ " em andamento ou com troca aberta (" + String.join(", ", emAndamento) + "). Para não perder os avisos de envio, o rastreio"
+					+ " e as respostas da troca, a conta só pode ser encerrada depois que " + (emAndamento.size() == 1 ? "ele for concluído." : "eles forem concluídos."));
 			return erros;
 		}
 		if (!senhaConfere(senhaAtual, usuario)) {
