@@ -710,8 +710,8 @@ public class PagamentoAsaasService {
 		} else if (atual == StatusPedido.CANCELADO) {
 			// Pedido cancelado não é reaberto; pagamento aprovado após cancelamento é reembolsado.
 			try {
-				gateway.estornar(pg.id());
-				marcarEstornoSolicitado(pedido);
+				String linkBoleto = solicitarEstorno(pg.id(), pedido.getFormaPagamento() == FormaPagamento.BOLETO);
+				marcarEstornoSolicitado(pedido, linkBoleto);
 				pedido.registrarAlteracao(atual, atual, false, null, null, RESPONSAVEL, null,
 						"Pagamento #" + pg.id() + " aprovado após cancelamento; estorno integral solicitado ao Asaas.");
 			} catch (RuntimeException e) {
