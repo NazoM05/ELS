@@ -1337,3 +1337,6 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   aceita um erro ou duas letras trocadas em palavras de 4+ letras) e, no Enter, vai direto à página quando o termo aponta
   claramente para um atalho ("outlet" → /outlet, "tricolor" → coleção). Ambíguo ou sem atalho: busca de produtos (/pesquisa).
 - Ao criar página pública nova, acrescente o atalho no `error/404.html`. Teste: `PaginaNaoEncontradaTests`.
+- 2026-12-14: atalhos só aparecem enquanto se digita (no máximo 5, `erro-atalhos.js` v2) e sem o visual de cartão das listas
+  institucionais. A busca do 404 manda `origem=404`: sem nenhum produto, `PageController.pesquisa` devolve a própria página
+  404 (status 404) com "Não encontramos … para “termo”"; com produto, segue para a vitrine como antes.

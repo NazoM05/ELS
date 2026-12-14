@@ -21,6 +21,18 @@ class PaginaNaoEncontradaTests {
 	MockMvc mvc;
 
 	@Test
+	void buscaDo404SemResultadoVoltaParaAPaginaDizendoQueNaoEncontrou() throws Exception {
+		mvc.perform(get("/pesquisa").param("p", "<b>qwzxkj</b>").param("origem", "404").accept(MediaType.TEXT_HTML))
+				.andExpect(status().isNotFound())
+				.andExpect(content().string(containsString("Não encontramos nenhuma página nem produto")))
+				.andExpect(content().string(containsString("&lt;b&gt;qwzxkj&lt;/b&gt;")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("<b>qwzxkj</b>"))));
+		mvc.perform(get("/pesquisa").param("p", "camiseta").param("origem", "404"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/home?busca=camiseta"));
+	}
+
+	@Test
 	void erro404TemAtalhosParaAsPaginasDaLoja() throws Exception {
 		mvc.perform(get("/error").accept(MediaType.TEXT_HTML)
 				.requestAttr("jakarta.servlet.error.status_code", 404)
