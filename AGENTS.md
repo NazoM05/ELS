@@ -1364,3 +1364,21 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Testes: `SessaoMatilhaTests` confere 50 sorteios: o bordão aparece em 1 resenha só e as 4 aberturas são
   diferentes. `MelhoriasCatalogoTests` segue achando o bordão na página. Conferido no Chromium, sem erros JS.
   `./mvnw test` com JDK 25 em 2026-12-14 — 609 testes, 0 falhas.
+
+## Sessão da Matilha com cara de site de críticas (2026-12-14)
+
+- Por dentro, a página do easter egg imita um site de críticas de cinema, com paleta própria e escura nos dois temas
+  (variáveis `--sm-*` em `.sessao-matilha`):
+  - topo com o mascote de câmera e pipoca (`img/sessao/mascote-cinema.webp`, fundo preto removido);
+  - "Críticas da semana": os 4 filmes sorteados, cada um com cartaz, nota em patinhas e a crítica da letraA em
+    destaque ("Crítica em destaque", "assistiu com @amigo", curtidas de mentira fixas por filme);
+  - "Também no catálogo": os outros 8 cartazes, só com a nota (`SessaoMatilha.outros`).
+- Cartazes em `static/img/sessao/*.webp` (432×576, cerca de 50 KB cada), com o nome do arquivo em `Filme.cartaz`.
+- Três títulos mudaram para bater com os cartazes: "Titanic: Um Iceberg de Descontos", "Astros Wars: A Ameaça do
+  Boleto Vencido" e "Triassic Park: O Parque dos Descontos".
+- No celular, o catálogo fica em 3 colunas e a crítica ocupa a largura toda, abaixo do cartaz.
+- CSS `v=20261214-sessao-cinema`.
+- Conferido no Chromium (1366×900 claro e escuro, Pixel 7): todas as imagens carregam, sem rolagem lateral e sem
+  erros JS.
+- Teste novo: `SessaoMatilhaTests` confere que todo filme tem cartaz no disco e que o catálogo não repete os sorteados.
+  `./mvnw test` com JDK 25 em 2026-12-14 — 610 testes, 0 falhas.
