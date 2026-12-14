@@ -1281,6 +1281,18 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Testes: `ContaServiceTests`, `AnonimizacaoContaServiceTests`, `GestaoUsuarioServiceTests`, `PerfilEUsuariosTelaTests`,
   `EncerramentoContaIntegracaoTests` (H2, ponta a ponta), `EncerramentoContaAtomicoTests` (rollback).
 
+## Revisão das páginas institucionais (2026-12-13)
+- Sobre: categorias conforme o catálogo real; seção "Coleções" com as campanhas no ar (`colecoesMenu`, agora com os
+  marcadores `{parcelas}`/`{freteSul}` já trocados em `AparenciaAdvice`) e seção "O projeto" (curso, ambiente de testes).
+- Frete: rastreio e etapas ficam em Meus pedidos e nos e-mails (não mais "escreva para pedir o rastreio"); abertura fala em CEP.
+- Trocas: pedido pelo próprio pedido entregue (`DevolucaoService`), e-mail como alternativa; reembolso separado em cartão,
+  Pix (volta automática) e boleto (dados bancários do comprador, como o Asaas exige).
+- Termos: encerramento em Meu perfil › Área perigosa. Privacidade: WhatsApp (Meta) entre os terceiros.
+- Pendência de back-end achada: `AsaasClient.estornar` usa `/payments/{id}/refund` também para boleto, mas o Asaas só aceita
+  cartão e Pix nesse endpoint (boleto usa `/payments/{id}/bankSlip/refund`, que devolve um link para o comprador
+  informar a conta). Estorno de pedido pago com boleto vai cair em "estorno manual".
+- Teste: `PaginasInstitucionaisTests`.
+
 ## Encerramento: bloqueio com pedido em andamento e aviso do saldo (2026-12-13)
 - `ContaService.encerrarConta` recusa (erro `pedidos`, sem tocar na conta) enquanto houver pedido que não esteja ENTREGUE
   nem CANCELADO (`pedidosEmAndamento`, `PedidoRepository.findByUsuarioIdAndStatusNotInOrderByIdAsc`). Motivo: os
