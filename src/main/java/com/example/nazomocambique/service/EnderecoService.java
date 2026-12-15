@@ -30,7 +30,7 @@ import com.example.nazomocambique.repository.UsuarioRepository;
 @Service
 public class EnderecoService {
 
-	public static final int LIMITE = 10;
+	public static final int LIMITE = 3;
 
 	private static final Set<String> UFS = Set.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT",
 			"MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");

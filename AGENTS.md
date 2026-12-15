@@ -1439,3 +1439,12 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   Flyway e o `ddl-auto=update` não apaga restrições antigas.
 - Teste novo `cartaoDiferenteComTokenRepetidoPeloAsaasESalvo`; o teste de token repetido agora usa o mesmo cartão.
 - `./mvnw test` com JDK 25 em 2026-12-15: 612 testes, 0 falhas.
+
+## Limite de 3 cartões e 3 endereços (2026-12-15)
+- `CartaoSalvoService.LIMITE` e `EnderecoService.LIMITE` passaram para 3 (eram 5 e 10). Contas que já têm mais
+  continuam com os que salvaram; só não adicionam novos.
+- No limite, somem o "+ Adicionar cartão" (carteira), o "+ Adicionar endereço" (perfil) e, no checkout, as caixas
+  "Salvar este cartão" e "Salvar este endereço". O "Usar outro cartão" do checkout continua: serve para pagar sem salvar.
+- Política de privacidade: "até 3 endereços".
+- Teste novo `comTresEnderecosOBotaoDeAdicionarSome`; o teste de limite de cartões usa a constante.
+- `./mvnw test` com JDK 25 em 2026-12-15: 613 testes, 0 falhas.

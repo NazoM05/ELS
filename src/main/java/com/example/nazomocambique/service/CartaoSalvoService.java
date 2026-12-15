@@ -28,7 +28,7 @@ public class CartaoSalvoService {
 	private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CartaoSalvoService.class);
 
 	/** Máximo de cartões por conta (evita uso da tela para testar cartões em massa). */
-	public static final int LIMITE = 5;
+	public static final int LIMITE = 3;
 
 	private final CartaoSalvoRepository cartoes;
 	private final UsuarioRepository usuarios;
