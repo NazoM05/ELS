@@ -243,7 +243,7 @@ class CartaoSalvoServiceTests {
 	@Test
 	void limiteDeCartoesPorContaEhRespeitadoSemChamarOGateway() {
 		String[] numeros = { "4111 1111 1111 1111", "5555 5555 5555 4444", "3782 822463 10005", "4012 8888 8888 1881", "6011 1111 1111 1117" };
-		for (String n : numeros) {
+		for (String n : java.util.Arrays.copyOf(numeros, CartaoSalvoService.LIMITE)) {
 			servico.adicionar(usuarioId, DadosCartao.deFormulario("Cliente Cartao", n, "12/99", "123"), false, "200.10.10.10");
 		}
 		int chamadas = gateway.tokenizacoes;

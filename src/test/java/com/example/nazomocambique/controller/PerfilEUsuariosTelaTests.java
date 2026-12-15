@@ -109,6 +109,16 @@ class PerfilEUsuariosTelaTests {
 				.andExpect(content().string(containsString("Você ainda não salvou nenhum endereço.")));
 	}
 
+	@Test
+	void comTresEnderecosOBotaoDeAdicionarSome() throws Exception {
+		for (String cep : new String[] { "90010-000", "90020-000", "90030-000" }) {
+			mvc.perform(novoEndereco(cep, ""));
+		}
+		mvc.perform(get("/perfil").with(comoCliente))
+				.andExpect(content().string(containsString("3 de 3")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("id=\"tituloFormEndereco\""))));
+	}
+
 	// ================================================================ Meu perfil minimalista
 
 	@Test

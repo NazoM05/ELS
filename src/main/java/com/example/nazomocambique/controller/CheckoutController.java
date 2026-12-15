@@ -90,6 +90,17 @@ public class CheckoutController {
 				.map(u -> enderecoService.listar(u.getId())).orElse(List.of());
 	}
 
+	/** Com o limite atingido, a caixa "Salvar este endereço" não aparece. */
+	@ModelAttribute("limiteEnderecos")
+	public int limiteEnderecos() {
+		return EnderecoService.LIMITE;
+	}
+
+	@ModelAttribute("cartoesLimite")
+	public int cartoesLimite() {
+		return CartaoSalvoService.LIMITE;
+	}
+
 	@ModelAttribute("ufs")
 	public List<String> ufs() {
 		return List.of("AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB",
