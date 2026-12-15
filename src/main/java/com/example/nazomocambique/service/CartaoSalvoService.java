@@ -127,9 +127,10 @@ public class CartaoSalvoService {
 	}
 
 	private CartaoSalvo gravar(Long usuarioId, Usuario usuario, DadosCartao cartao, CartaoTokenizado t, boolean definirPadrao) {
-		// O Asaas devolve o mesmo token quando o mesmo cartão é tokenizado de novo: sem esta conferência o INSERT
-		// estourava a restrição única (usuario_id, asaas_token) e a tela mostrava erro 500.
-		if (cartoes.existsByUsuarioIdAndAsaasToken(usuarioId, t.token())) {
+		// Mesmo token + mesmo final e validade = o mesmo cartão de novo. O token sozinho não serve: o sandbox do Asaas
+		// repete o token para cartões diferentes do mesmo cliente, e o cartão novo era recusado como repetido.
+		if (cartoes.existsByUsuarioIdAndAsaasTokenAndFinalCartaoAndMesValidadeAndAnoValidade(usuarioId, t.token(),
+				t.finalCartao(), cartao.mesValidade(), cartao.anoValidade())) {
 			throw new CartaoSalvoException("Este cartão já está na sua carteira.");
 		}
 		boolean primeiro = cartoes.countByUsuarioId(usuarioId) == 0;
