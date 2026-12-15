@@ -140,14 +140,26 @@ class CartaoSalvoServiceTests {
 		gateway.tokenFixo = primeiro.getAsaasToken();
 
 		CartaoSalvoException mesmaConta = assertThrows(CartaoSalvoException.class,
-				() -> servico.adicionar(usuarioId, master(), false, "200.10.10.10"));
+				() -> servico.adicionar(usuarioId, visa(), false, "200.10.10.10"));
 		assertTrue(mesmaConta.getMessage().contains("já está na sua carteira"));
 
 		// Sandbox do Asaas: o mesmo cartão devolve o mesmo token em outra conta. Isso não pode impedir a outra conta.
 		Long outraConta = novoUsuario(true);
-		servico.adicionar(outraConta, master(), false, "200.10.10.10");
+		servico.adicionar(outraConta, visa(), false, "200.10.10.10");
 		assertEquals(1, servico.listar(usuarioId).size());
 		assertEquals(1, servico.listar(outraConta).size());
+	}
+
+	@Test
+	void cartaoDiferenteComTokenRepetidoPeloAsaasESalvo() {
+		CartaoSalvo primeiro = servico.adicionar(usuarioId, visa(), false, "200.10.10.10");
+		// Sandbox do Asaas: cartões diferentes do mesmo cliente voltam com o mesmo token
+		gateway.tokenFixo = primeiro.getAsaasToken();
+
+		CartaoSalvo segundo = servico.adicionar(usuarioId, master(), false, "200.10.10.10");
+
+		assertEquals("4444", segundo.getFinalCartao());
+		assertEquals(2, servico.listar(usuarioId).size());
 	}
 
 	@Test

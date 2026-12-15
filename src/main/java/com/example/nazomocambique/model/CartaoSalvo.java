@@ -21,7 +21,8 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "cartao_salvo", indexes = @Index(name = "idx_cartao_salvo_usuario", columnList = "usuario_id"),
-		uniqueConstraints = @jakarta.persistence.UniqueConstraint(name = "uk_cartao_salvo_usuario_token", columnNames = { "usuario_id", "asaas_token" }))
+		uniqueConstraints = @jakarta.persistence.UniqueConstraint(name = "uk_cartao_salvo_usuario_token_cartao",
+				columnNames = { "usuario_id", "asaas_token", "final_cartao", "mes_validade", "ano_validade" }))
 public class CartaoSalvo {
 
 	@Id

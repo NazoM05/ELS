@@ -1429,3 +1429,13 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Conferido no Chromium em /admin/usuarios, temas claro e escuro: uma linha, 21px de altura, igual ao "Ativo". Em
   320px, sem rolagem lateral.
 - `./mvnw test` com JDK 25 em 2026-12-14: 611 testes, 0 falhas.
+
+## Cartão novo recusado como "já está na sua carteira" (2026-12-15, issue #219)
+- O sandbox do Asaas devolve o mesmo `creditCardToken` para cartões diferentes do mesmo cliente. Como o ELS tratava
+  token repetido como cartão repetido, o segundo cartão era recusado.
+- Agora "repetido" é mesmo token + mesmo final + mesma validade. A restrição única passou a ser
+  `uk_cartao_salvo_usuario_token_cartao` (usuario_id, asaas_token, final_cartao, mes_validade, ano_validade).
+- A restrição antiga sai pela V16 (com Flyway) e por `RestricaoCartaoAntiga` ao iniciar, porque o Render roda sem
+  Flyway e o `ddl-auto=update` não apaga restrições antigas.
+- Teste novo `cartaoDiferenteComTokenRepetidoPeloAsaasESalvo`; o teste de token repetido agora usa o mesmo cartão.
+- `./mvnw test` com JDK 25 em 2026-12-15: 612 testes, 0 falhas.
