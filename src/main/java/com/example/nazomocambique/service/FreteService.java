@@ -23,12 +23,14 @@ import com.example.nazomocambique.model.Pacote;
  * - Melhor Envio desligado, sem token, sem CEP de origem ou fora do ar: uma opção "Entrega padrão" com a regra da loja
  *   (frete fixo + prazo por estado), então o checkout nunca fica sem frete.
  * - Frete grátis (R$ 99 no Sul, R$ 250 nas demais regiões) vale para a opção mais barata.
+ * - "Retirar na loja" (ligado em Configurações) entra por último, sem custo, para não virar a escolha padrão.
  */
 @Service
 public class FreteService {
 
 	public static final String CODIGO_PADRAO = "PADRAO";
 	public static final String PREFIXO_MELHOR_ENVIO = "ME-";
+	public static final String CODIGO_RETIRADA = "RETIRADA";
 
 	private static final Logger log = LoggerFactory.getLogger(FreteService.class);
 
@@ -48,10 +50,28 @@ public class FreteService {
 		if (cepNumeros.length() == 8 && subtotal.signum() > 0) {
 			List<OpcaoFrete> transportadoras = consultarMelhorEnvio(cepNumeros, subtotal, pacote);
 			if (!transportadoras.isEmpty()) {
-				return aplicarFreteGratis(transportadoras, subtotal, uf);
+				return comRetirada(aplicarFreteGratis(transportadoras, subtotal, uf));
 			}
 		}
-		return opcaoPadrao(subtotal, uf).map(List::of).orElse(List.of());
+		return comRetirada(opcaoPadrao(subtotal, uf).map(List::of).orElse(List.of()));
+	}
+
+	/** Acrescenta a retirada no fim; sem nenhuma entrega cotada (estado em branco) fica vazia como antes. */
+	private List<OpcaoFrete> comRetirada(List<OpcaoFrete> opcoes) {
+		FreteConfig cfg = config.obter();
+		if (opcoes.isEmpty() || !cfg.retirada() || cfg.enderecoRetirada().isEmpty()) {
+			return opcoes;
+		}
+		List<OpcaoFrete> resultado = new ArrayList<>(opcoes);
+		resultado.add(new OpcaoFrete(CODIGO_RETIRADA, "Retirar na loja", BigDecimal.ZERO.setScale(2),
+				Math.max(1, cfg.diasExtras()), "LOJA", true));
+		return resultado;
+	}
+
+	/** Endereço mostrado na opção de retirada; vazio quando ela está desligada. */
+	public String enderecoRetirada() {
+		FreteConfig cfg = config.obter();
+		return cfg.retirada() ? cfg.enderecoRetirada() : "";
 	}
 
 	/** true quando o checkout cota pelas transportadoras: Melhor Envio ligado, com token, CEP de origem e alguma transportadora. */

@@ -1459,3 +1459,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Frequência: o pulso do ponto verde da separação (usada o dia todo) bate 3 vezes em vez de infinito.
 - Decorativo fica como está (banner/Ken Burns, zoom da faixa, logo do login, destaque de pedido novo). Reduzir movimento
   continua desligando tudo.
+
+## Retirar na loja (2026-12-18)
+- Configurações › Frete e entrega › "Retirar na loja": liga a opção e pede o endereço (obrigatório quando ligada, até 150
+  caracteres). Fica em `frete.properties` (`retirada`, `enderecoRetirada`), como o resto do frete.
+- `FreteService` põe a opção `RETIRADA` (R$ 0, prazo = dias extras, mínimo 1) por último, então nunca vira a escolha padrão;
+  sem estado informado continua sem opções. O checkout mostra "Pronto em N dias úteis · endereço".
+- `FreteConfig` ganhou `retirada` e `enderecoRetirada`; o construtor antigo de 6 campos continua (retirada desligada).
+- Base para um plano mais barato sem transportadora: Melhor Envio desligado + retirada ligada.

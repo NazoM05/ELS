@@ -140,6 +140,20 @@
         </fieldset>
 
         <fieldset class="cfg-bloco">
+            <legend>Retirar na loja</legend>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="fr-retirada">Oferecer retirada na loja</strong><span>O cliente escolhe no checkout e não paga frete. Bom para lojas que vendem só na região.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="retirada" th:checked="${frete.retirada()}" aria-labelledby="fr-retirada"><i aria-hidden="true"></i></label>
+            </div>
+            <div class="frete-campos">
+                <label class="frete-campo">Endereço de retirada
+                    <input type="text" name="enderecoRetirada" maxlength="150" th:value="${frete.enderecoRetirada()}" placeholder="Rua, número, bairro, cidade">
+                    <small>Aparece para o cliente junto com a opção. O prazo usa os dias extras acima (mínimo 1 dia útil).</small>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="cfg-bloco">
             <legend>Frete grátis e frete fixo</legend>
             <div class="frete-campos">
                 <label class="frete-campo">Grátis no Sul a partir de (R$)

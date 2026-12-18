@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.nazomocambique.model.DadosEntrega;
 import com.example.nazomocambique.model.OpcaoFrete;
 import com.example.nazomocambique.model.ResumoCheckout;
+import com.example.nazomocambique.service.FreteService;
 import com.example.nazomocambique.service.PedidoService;
 
 /**
@@ -22,13 +23,15 @@ public class FreteController {
 
 	/** Resposta em JSON. "frete" é null enquanto não há opção (estado em branco). */
 	public record Cotacao(BigDecimal subtotal, List<OpcaoFrete> opcoes, String escolhida, BigDecimal frete,
-			BigDecimal total, BigDecimal faltaParaFreteGratis) {
+			BigDecimal total, BigDecimal faltaParaFreteGratis, String enderecoRetirada) {
 	}
 
 	private final PedidoService pedidoService;
+	private final FreteService freteService;
 
-	public FreteController(PedidoService pedidoService) {
+	public FreteController(PedidoService pedidoService, FreteService freteService) {
 		this.pedidoService = pedidoService;
+		this.freteService = freteService;
 	}
 
 	@GetMapping("/frete/cotar")
@@ -42,6 +45,6 @@ public class FreteController {
 		ResumoCheckout resumo = pedidoService.montarResumo(PedidoService.lerItens(item), dados);
 		OpcaoFrete escolhida = resumo.getFreteEscolhido();
 		return new Cotacao(resumo.getSubtotal(), resumo.getOpcoesFrete(), escolhida == null ? null : escolhida.codigo(),
-				resumo.getFrete(), resumo.getTotal(), resumo.getFaltaParaFreteGratis());
+				resumo.getFrete(), resumo.getTotal(), resumo.getFaltaParaFreteGratis(), freteService.enderecoRetirada());
 	}
 }

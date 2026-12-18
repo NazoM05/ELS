@@ -238,4 +238,39 @@ class FreteMelhorEnvioTests {
 		assertEquals(11, pacote.get("width"));
 		assertEquals(2, pacote.get("height"));
 	}
+
+	@Test
+	void retiradaNaLojaEntraPorUltimoSemCustoENaoViraPadrao() throws IOException {
+		FreteConfig cfg = new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, true, "Rua A, 10 - Centro");
+		FreteService fs = servico(config(cfg), api(false, RESPOSTA));
+		List<OpcaoFrete> o = fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE);
+		assertEquals(List.of("PADRAO", "RETIRADA"), o.stream().map(OpcaoFrete::codigo).toList());
+		assertEquals(0, o.get(1).valor().signum());
+		assertEquals("PADRAO", FreteService.escolher(o, "").orElseThrow().codigo());
+		assertEquals("RETIRADA", FreteService.escolher(o, "RETIRADA").orElseThrow().codigo());
+		assertEquals("Rua A, 10 - Centro", fs.enderecoRetirada());
+		assertTrue(fs.cotar("", "", new BigDecimal("80.00"), PACOTE).isEmpty()); // sem estado: nada, nem retirada
+	}
+
+	@Test
+	void retiradaDesligadaNaoAparece() throws IOException {
+		FreteService fs = servico(config(FreteConfig.padrao()), api(false, RESPOSTA));
+		assertEquals(List.of("PADRAO"), fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE).stream()
+				.map(OpcaoFrete::codigo).toList());
+		assertEquals("", fs.enderecoRetirada());
+	}
+
+	@Test
+	void retiradaExigeEnderecoESobreviveAoReinicio() throws IOException {
+		FreteConfigService s = new FreteConfigService(pasta.resolve("frete.properties"));
+		assertThrows(IllegalArgumentException.class,
+				() -> s.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, true, "  ")));
+		s.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 2, true, "Av. dos Estados, 211"));
+		FreteConfigService relido = new FreteConfigService(pasta.resolve("frete.properties"));
+		relido.carregar();
+		assertTrue(relido.obter().retirada());
+		assertEquals("Av. dos Estados, 211", relido.obter().enderecoRetirada());
+		assertEquals(2, servico(relido, api(false, RESPOSTA)).cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE)
+				.get(1).prazoDias());
+	}
 }
