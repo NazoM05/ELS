@@ -77,6 +77,9 @@ public class InstitucionalController {
 		model.addAttribute("minimoEntregas", PrazoRealService.MINIMO_ENTREGAS);
 		model.addAttribute("ufsSul", String.join(",", PedidoService.UFS_SUL));
 		model.addAttribute("freteTransportadora", freteService.cotaPorTransportadora());
+		boolean soRetirada = !freteService.plano().temEntrega() && !freteService.enderecoRetirada().isEmpty();
+		model.addAttribute("soRetirada", soRetirada);
+		model.addAttribute("enderecoRetirada", freteService.enderecoRetirada());
 		return "institucional/frete-e-entrega";
 	}
 

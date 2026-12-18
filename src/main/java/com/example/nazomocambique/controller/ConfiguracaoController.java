@@ -89,6 +89,9 @@ public class ConfiguracaoController {
 
 	private static final String SECAO_CAMPANHAS = "campanhas";
 
+	@org.springframework.beans.factory.annotation.Value("${loja.plano:completo}")
+	private String planoLoja;
+
 	private final AparenciaService aparenciaService;
 	private final PersonalizacaoService personalizacaoService;
 	private final RecursosService recursosService;
@@ -175,6 +178,7 @@ public class ConfiguracaoController {
 				model.addAttribute("regrasFrete", freteConfigService.regras());
 				model.addAttribute("transportadoras", FreteConfig.TRANSPORTADORAS);
 				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
+				model.addAttribute("plano", com.example.nazomocambique.model.PlanoLoja.de(planoLoja));
 			}
 			case "cupons" -> carregarCupons(model, editar, de, ate);
 			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());

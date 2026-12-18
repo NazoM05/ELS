@@ -273,4 +273,34 @@ class FreteMelhorEnvioTests {
 		assertEquals(2, servico(relido, api(false, RESPOSTA)).cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE)
 				.get(1).prazoDias());
 	}
+
+	@Test
+	void planosLimitamAsFormasDeEntrega() throws IOException {
+		FreteConfigService cfg = config(new FreteConfig(true, "sandbox", "90010000", Set.of("correios", "jadlog"),
+				BigDecimal.ZERO, 0, false, "Rua A, 10"));
+		BigDecimal sub = new BigDecimal("80.00");
+		java.util.function.Function<com.example.nazomocambique.model.PlanoLoja, List<String>> codigos = plano ->
+				new FreteService(new PrazoEntregaService(), cfg, api(true, RESPOSTA), plano)
+						.cotar("01310100", "SP", sub, PACOTE).stream().map(OpcaoFrete::codigo).toList();
+		assertEquals(List.of("ME-3", "ME-1", "ME-2"), codigos.apply(com.example.nazomocambique.model.PlanoLoja.COMPLETO));
+		assertEquals(List.of("PADRAO"), codigos.apply(com.example.nazomocambique.model.PlanoLoja.INTERMEDIARIO));
+		// básico: só retirada, mesmo com a chave desligada
+		assertEquals(List.of("RETIRADA"), codigos.apply(com.example.nazomocambique.model.PlanoLoja.BASICO));
+		assertFalse(new FreteService(new PrazoEntregaService(), cfg, api(true, RESPOSTA),
+				com.example.nazomocambique.model.PlanoLoja.INTERMEDIARIO).cotaPorTransportadora());
+	}
+
+	@Test
+	void planoBasicoSemEnderecoNaoTravaOCheckout() throws IOException {
+		FreteService fs = new FreteService(new PrazoEntregaService(), config(FreteConfig.padrao()), api(false, RESPOSTA),
+				com.example.nazomocambique.model.PlanoLoja.BASICO);
+		assertEquals(List.of("PADRAO"), fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE).stream()
+				.map(OpcaoFrete::codigo).toList());
+	}
+
+	@Test
+	void planoDesconhecidoViraCompleto() {
+		assertEquals(com.example.nazomocambique.model.PlanoLoja.COMPLETO, com.example.nazomocambique.model.PlanoLoja.de("xyz"));
+		assertEquals(com.example.nazomocambique.model.PlanoLoja.BASICO, com.example.nazomocambique.model.PlanoLoja.de(" basico "));
+	}
 }

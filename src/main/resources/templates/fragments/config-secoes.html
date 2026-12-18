@@ -89,9 +89,11 @@
     <h2>Frete e entrega</h2>
     <p class="adm-ajuda config-ajuda-espaco">Com o Melhor Envio ligado, o cliente escolhe entre as transportadoras que você marcar, com preço e prazo calculados na hora. Se a cotação falhar, o checkout usa a entrega padrão e nunca fica sem frete.</p>
 
+    <p class="adm-ajuda" th:text="${'Plano da loja: ' + plano.nome + (plano.temMelhorEnvio() ? ' (todas as formas de entrega).' : (plano.temEntrega() ? ' (entrega padrão e retirada na loja).' : ' (só retirada na loja: preencha o endereço abaixo).'))}">Plano da loja</p>
+
     <form th:action="@{/admin/configuracoes/frete/salvar}" method="post" class="cfg-form" id="formFrete">
 
-        <fieldset class="cfg-bloco">
+        <fieldset class="cfg-bloco" th:if="${plano.temMelhorEnvio()}">
             <legend>Melhor Envio</legend>
             <div class="cfg-linha">
                 <div class="cfg-texto"><strong id="fr-liga">Cotar as transportadoras pelo Melhor Envio</strong><span>Desligado, a loja usa a entrega padrão.</span></div>
@@ -143,7 +145,8 @@
             <legend>Retirar na loja</legend>
             <div class="cfg-linha">
                 <div class="cfg-texto"><strong id="fr-retirada">Oferecer retirada na loja</strong><span>O cliente escolhe no checkout e não paga frete. Bom para lojas que vendem só na região.</span></div>
-                <label class="cfg-sw"><input type="checkbox" name="retirada" th:checked="${frete.retirada()}" aria-labelledby="fr-retirada"><i aria-hidden="true"></i></label>
+                <label class="cfg-sw" th:if="${plano.temEntrega()}"><input type="checkbox" name="retirada" th:checked="${frete.retirada()}" aria-labelledby="fr-retirada"><i aria-hidden="true"></i></label>
+                <input type="hidden" name="retirada" value="on" th:unless="${plano.temEntrega()}">
             </div>
             <div class="frete-campos">
                 <label class="frete-campo">Endereço de retirada
@@ -153,7 +156,7 @@
             </div>
         </fieldset>
 
-        <fieldset class="cfg-bloco">
+        <fieldset class="cfg-bloco" th:if="${plano.temEntrega()}">
             <legend>Frete grátis e frete fixo</legend>
             <div class="frete-campos">
                 <label class="frete-campo">Grátis no Sul a partir de (R$)
