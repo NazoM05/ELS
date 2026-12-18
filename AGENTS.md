@@ -1467,3 +1467,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   sem estado informado continua sem opções. O checkout mostra "Pronto em N dias úteis · endereço".
 - `FreteConfig` ganhou `retirada` e `enderecoRetirada`; o construtor antigo de 6 campos continua (retirada desligada).
 - Base para um plano mais barato sem transportadora: Melhor Envio desligado + retirada ligada.
+
+## Planos da loja: básico, intermediário, completo (2026-12-18)
+- `loja.plano=${LOJA_PLANO:completo}` (`PlanoLoja`). Valor desconhecido vira COMPLETO.
+  - BASICO: só "Retirar na loja" (a chave fica ligada à força; sem endereço, cai na entrega padrão para não travar o checkout).
+    Configurações esconde Melhor Envio e frete fixo; a página Frete e Entrega mostra só a retirada.
+  - INTERMEDIARIO: entrega padrão (valor fixo) + retirada opcional; sem Melhor Envio.
+  - COMPLETO: tudo, como antes. Nota fiscal continua dependendo de FISCAL_ENABLED.
+- Repositórios ELS-Basico, ELS-Intermediario e ELS-Completo são cópias deste com o padrão de `LOJA_PLANO` trocado.
