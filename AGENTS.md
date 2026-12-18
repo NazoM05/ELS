@@ -1448,3 +1448,14 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Política de privacidade: "até 3 endereços".
 - Teste novo `comTresEnderecosOBotaoDeAdicionarSome`; o teste de limite de cartões usa a constante.
 - `./mvnw test` com JDK 25 em 2026-12-15: 613 testes, 0 falhas.
+
+## Regras de movimento (skill "motion", 2026-12-18)
+- Feedback de interação (toque, hover de card, favorito, troca de foto, pulso da sacola, onda, faísca) em até 300 ms;
+  voo da peça até a sacola 400 ms (ação secundária, em arco). Conteúdo para ler aparece em até ~400 ms (Doherty):
+  formulário do login entra com .1s de atraso e .3s de duração; texto das páginas institucionais começa em .2s, escalonado
+  até .17s; títulos com máscara .3–.35s.
+- Squash: `.btn-comprar`/`.js-add-carrinho` achatam no toque (`scale(1.02, .9)`). Pulso de confirmação com recuo antes e
+  assentamento depois (`mo-pulso`); contador da sacola estica ao subir e achata ao cair (`mo-salto`).
+- Frequência: o pulso do ponto verde da separação (usada o dia todo) bate 3 vezes em vez de infinito.
+- Decorativo fica como está (banner/Ken Burns, zoom da faixa, logo do login, destaque de pedido novo). Reduzir movimento
+  continua desligando tudo.

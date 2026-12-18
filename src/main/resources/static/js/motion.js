@@ -70,7 +70,7 @@
         onda.style.top = (e.clientY - r.top - tam / 2) + 'px';
         alvo.classList.add('motion-onda-pai');
         alvo.appendChild(onda);
-        setTimeout(function () { onda.remove(); }, 600);
+        setTimeout(function () { onda.remove(); }, 450);
     }, { passive: true });
 
     // ---------- Adicionar à sacola: pulso, "Adicionado ✓" e a peça voando até o ícone da sacola ----------
@@ -118,7 +118,7 @@
             { transform: 'translate(0, 0) scale(1)', opacity: 1 },
             { transform: 'translate(' + dx * 0.55 + 'px, ' + (dy * 0.55 - 60) + 'px) scale(.55)', opacity: .9, offset: .6 },
             { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.12)', opacity: .2 }
-        ], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)' });
+        ], { duration: 400, easing: 'cubic-bezier(.45,0,.25,1)' });
         anim.onfinish = function () {
             voa.remove();
             reiniciarClasse(sacola, 'motion-pulso');
@@ -147,7 +147,7 @@
             f.style.setProperty('--fx', Math.round(Math.cos(ang) * 24) + 'px');
             f.style.setProperty('--fy', Math.round(Math.sin(ang) * 24) + 'px');
             btn.appendChild(f);
-            (function (el) { setTimeout(function () { el.remove(); }, 650); })(f);
+            (function (el) { setTimeout(function () { el.remove(); }, 450); })(f);
         }
     }
 
