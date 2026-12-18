@@ -493,7 +493,9 @@
                         nome.textContent = o.nome;
                         const prazo = document.createElement('span');
                         prazo.className = 'checkout-frete-prazo';
-                        prazo.textContent = `${o.prazoDias} ${o.prazoDias === 1 ? 'dia útil' : 'dias úteis'}`;
+                        prazo.textContent = o.codigo === 'RETIRADA'
+                            ? `Pronto em ${o.prazoDias} ${o.prazoDias === 1 ? 'dia útil' : 'dias úteis'} · ${dados.enderecoRetirada}`
+                            : `${o.prazoDias} ${o.prazoDias === 1 ? 'dia útil' : 'dias úteis'}`;
                         texto.append(nome, prazo);
                         const preco = document.createElement('strong');
                         preco.textContent = o.valor === 0 ? 'Grátis' : brl(o.valor);

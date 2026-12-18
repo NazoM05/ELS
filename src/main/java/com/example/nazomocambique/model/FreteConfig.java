@@ -15,9 +15,16 @@ import java.util.Set;
  * @param transportadoras ids das transportadoras ligadas (ver {@link #TRANSPORTADORAS})
  * @param acrescimo       valor em R$ somado a cada opção (embalagem, taxa de manuseio)
  * @param diasExtras      dias somados ao prazo de cada opção (tempo para separar e embalar)
+ * @param retirada        true: o checkout oferece "Retirar na loja", sem frete
+ * @param enderecoRetirada onde o cliente busca o pedido (aparece no checkout)
  */
 public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
-		BigDecimal acrescimo, int diasExtras) {
+		BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada) {
+
+	public FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
+			BigDecimal acrescimo, int diasExtras) {
+		this(melhorEnvio, ambiente, cepOrigem, transportadoras, acrescimo, diasExtras, false, "");
+	}
 
 	public record Transportadora(String id, String nome) {
 	}
@@ -37,6 +44,7 @@ public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem
 		transportadoras = transportadoras == null ? Set.of() : Set.copyOf(transportadoras);
 		acrescimo = acrescimo == null || acrescimo.signum() < 0 ? BigDecimal.ZERO.setScale(2) : acrescimo;
 		diasExtras = Math.max(0, diasExtras);
+		enderecoRetirada = enderecoRetirada == null ? "" : enderecoRetirada.strip();
 	}
 
 	/** Tudo desligado: a loja usa a entrega padrão (frete fixo por região). */

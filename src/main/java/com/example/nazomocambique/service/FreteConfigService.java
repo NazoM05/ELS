@@ -30,6 +30,7 @@ public class FreteConfigService {
 
 	static final BigDecimal MAX_ACRESCIMO = new BigDecimal("200");
 	static final int MAX_DIAS_EXTRAS = 30;
+	static final int MAX_ENDERECO_RETIRADA = 150;
 
 	private final Path arquivo;
 	private volatile FreteConfig atual = FreteConfig.padrao();
@@ -61,7 +62,8 @@ public class FreteConfigService {
 			atual = new FreteConfig(Boolean.parseBoolean(p.getProperty("melhorEnvio", "false").trim()),
 					p.getProperty("ambiente"), p.getProperty("cepOrigem"), ids(p.getProperty("transportadoras"), padrao),
 					new BigDecimal(p.getProperty("acrescimo", "0").trim()),
-					Integer.parseInt(p.getProperty("diasExtras", "0").trim()));
+					Integer.parseInt(p.getProperty("diasExtras", "0").trim()),
+					Boolean.parseBoolean(p.getProperty("retirada", "false").trim()), p.getProperty("enderecoRetirada"));
 		} catch (NumberFormatException e) {
 			atual = padrao;
 		}
@@ -122,9 +124,15 @@ public class FreteConfigService {
 		if (novo.diasExtras() > MAX_DIAS_EXTRAS) {
 			throw new IllegalArgumentException("Os dias extras podem ser no máximo " + MAX_DIAS_EXTRAS + ".");
 		}
+		if (novo.retirada() && novo.enderecoRetirada().isEmpty()) {
+			throw new IllegalArgumentException("Informe o endereço onde o cliente retira o pedido.");
+		}
+		if (novo.enderecoRetirada().length() > MAX_ENDERECO_RETIRADA) {
+			throw new IllegalArgumentException("O endereço de retirada pode ter no máximo " + MAX_ENDERECO_RETIRADA + " caracteres.");
+		}
 		FreteConfig limpo = new FreteConfig(novo.melhorEnvio(), novo.ambiente(), novo.cepOrigem(),
 				filtrar(novo.transportadoras()), novo.acrescimo().setScale(2, java.math.RoundingMode.HALF_UP),
-				novo.diasExtras());
+				novo.diasExtras(), novo.retirada(), novo.enderecoRetirada());
 		Properties p = new Properties();
 		p.setProperty("melhorEnvio", String.valueOf(limpo.melhorEnvio()));
 		p.setProperty("ambiente", limpo.ambiente());
@@ -132,6 +140,8 @@ public class FreteConfigService {
 		p.setProperty("transportadoras", String.join(",", limpo.transportadoras().stream().sorted().toList()));
 		p.setProperty("acrescimo", limpo.acrescimo().toPlainString());
 		p.setProperty("diasExtras", String.valueOf(limpo.diasExtras()));
+		p.setProperty("retirada", String.valueOf(limpo.retirada()));
+		p.setProperty("enderecoRetirada", limpo.enderecoRetirada());
 		p.setProperty("gratisSul", regras.gratisSul().toPlainString());
 		p.setProperty("gratisDemais", regras.gratisDemais().toPlainString());
 		p.setProperty("valorPadrao", regras.valorPadrao().toPlainString());
