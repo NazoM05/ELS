@@ -62,6 +62,16 @@ public class InstitucionalController {
 		return PedidoService.regrasFrete().valorPadrao();
 	}
 
+	/** Entrega conforme o plano da loja, para todas as páginas institucionais falarem a mesma coisa. */
+	@org.springframework.web.bind.annotation.ModelAttribute
+	public void entregaDaLoja(Model model) {
+		String endereco = freteService.enderecoRetirada();
+		model.addAttribute("enderecoRetirada", endereco);
+		model.addAttribute("temRetirada", !endereco.isEmpty());
+		model.addAttribute("soRetirada", !freteService.plano().temEntrega() && !endereco.isEmpty());
+		model.addAttribute("planoTransportadora", freteService.plano().temMelhorEnvio());
+	}
+
 	@GetMapping("/sobre")
 	public String sobre(Model model) {
 		model.addAttribute("paginaInstitucional", "sobre");
@@ -77,9 +87,6 @@ public class InstitucionalController {
 		model.addAttribute("minimoEntregas", PrazoRealService.MINIMO_ENTREGAS);
 		model.addAttribute("ufsSul", String.join(",", PedidoService.UFS_SUL));
 		model.addAttribute("freteTransportadora", freteService.cotaPorTransportadora());
-		boolean soRetirada = !freteService.plano().temEntrega() && !freteService.enderecoRetirada().isEmpty();
-		model.addAttribute("soRetirada", soRetirada);
-		model.addAttribute("enderecoRetirada", freteService.enderecoRetirada());
 		return "institucional/frete-e-entrega";
 	}
 

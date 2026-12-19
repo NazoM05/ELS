@@ -1475,3 +1475,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   - INTERMEDIARIO: entrega padrão (valor fixo) + retirada opcional; sem Melhor Envio.
   - COMPLETO: tudo, como antes. Nota fiscal continua dependendo de FISCAL_ENABLED.
 - Repositórios ELS-Basico, ELS-Intermediario e ELS-Completo são cópias deste com o padrão de `LOJA_PLANO` trocado.
+
+## Páginas institucionais seguem o plano (2026-12-19)
+- `InstitucionalController.entregaDaLoja` (@ModelAttribute) põe `soRetirada`, `temRetirada`, `enderecoRetirada` e
+  `planoTransportadora` em todas as páginas institucionais.
+- Termos §05: só retirada (básico), "frete e prazo" (intermediário) ou "frete, transportadora e prazo" (completo), mais a
+  retirada quando ligada. Privacidade só cita Melhor Envio no completo. Frete e Entrega ganhou o bloco "Prefere buscar na
+  loja?" quando a retirada está ligada fora do básico. Trocas usa texto neutro ("devolver a peça"), sem falar em transporte.
+- Teste: `InstitucionalPorPlanoTests` (loja.plano=basico).
