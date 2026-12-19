@@ -33,13 +33,13 @@ class InstitucionalPorPlanoTests {
 	FreteConfig original;
 
 	@BeforeEach
-	void retiradaConfigurada() {
+	void retiradaConfigurada() throws Exception {
 		original = frete.obter();
 		frete.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, true, "Rua Teste, 123 - Centro"));
 	}
 
 	@AfterEach
-	void restaura() {
+	void restaura() throws Exception {
 		frete.salvar(original);
 	}
 
