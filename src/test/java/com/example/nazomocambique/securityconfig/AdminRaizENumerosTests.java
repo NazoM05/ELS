@@ -32,8 +32,8 @@ class AdminRaizENumerosTests {
 
 	@Test
 	void precoComDuasCasasEPercentualSemZerosSobrando() throws Exception {
-		var p = produtos.findAll().stream().filter(x -> x.getPreco() != null).findFirst().orElseThrow();
-		String esperado = p.getPreco().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString();
+		var p = produtos.findAll().get(0);
+		String esperado = new java.math.BigDecimal(Float.toString(p.getPreco())).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString();
 		mvc.perform(get("/admin/produto/editar/" + p.getId()).with(user("admin").roles("ADMIN")))
 				.andExpect(content().string(containsString("value=\"" + esperado + "\"")));
 		mvc.perform(get("/admin/cashback").with(user("admin").roles("ADMIN")))
