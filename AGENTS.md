@@ -1490,3 +1490,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   checkout, Configurações e páginas institucionais mudam assim que salva.
 - Básico exige endereço de retirada (validação em `FreteConfigService.salvar`).
 - Só no ELS: nas cópias ELS-Basico/Intermediario/Completo o lojista poderia trocar o próprio plano, então lá não entrou.
+
+## Plano Vitrine (2026-12-19)
+- Quarta opção do seletor (`PlanoLoja.VITRINE`, `temCheckout()` = false): sem pagamento no site. O botão do carrinho vira
+  "Pedir pelo WhatsApp" e abre `wa.me/<geral.whatsappNumero>` com as peças, tamanhos e total (JS `urlWhatsapp` em
+  fragmentos.html). GET/POST `/checkout` redirecionam para /home.
+- Salvar Vitrine exige o número do WhatsApp em Personalização › Geral. `modoVitrine` é atributo global (AparenciaAdvice).
+- Páginas institucionais: Frete e Entrega mostra só "Pedido pelo WhatsApp"; Termos troca pagamento/entrega por "combinado
+  no WhatsApp"; Privacidade esconde o Asaas. `soRetirada()` agora é só do Básico.

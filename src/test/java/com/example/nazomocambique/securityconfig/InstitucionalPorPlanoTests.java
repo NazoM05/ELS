@@ -57,4 +57,17 @@ class InstitucionalPorPlanoTests {
 		mvc.perform(get("/trocas-e-devolucoes"))
 				.andExpect(content().string(not(containsString("durante o transporte"))));
 	}
+
+	@Test
+	void vitrineTiraOCheckoutEMandaOPedidoProWhatsapp() throws Exception {
+		frete.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, false, "", "vitrine"));
+		mvc.perform(get("/frete-e-entrega"))
+				.andExpect(content().string(containsString("Pedido pelo WhatsApp")))
+				.andExpect(content().string(not(containsString("Retire o seu pedido na loja"))));
+		mvc.perform(get("/politica-de-privacidade"))
+				.andExpect(content().string(not(containsString("Asaas (pagamentos)"))));
+		mvc.perform(get("/home")).andExpect(content().string(containsString("Pedir pelo WhatsApp")));
+		mvc.perform(get("/checkout").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("cliente").roles("USUARIO")))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/home"));
+	}
 }

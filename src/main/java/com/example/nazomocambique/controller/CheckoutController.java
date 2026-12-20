@@ -58,6 +58,7 @@ public class CheckoutController {
 	private final com.example.nazomocambique.service.NotaFiscalService notaFiscalService;
 	private final CartaoSalvoService cartaoSalvoService;
 	private final EnderecoService enderecoService;
+	private final com.example.nazomocambique.service.FreteService freteService;
 
 	@org.springframework.beans.factory.annotation.Autowired(required = false)
 	private com.example.nazomocambique.service.DevolucaoService devolucaoService;
@@ -65,7 +66,8 @@ public class CheckoutController {
 	public CheckoutController(PedidoService pedidoService, ContaService contaService,
 			PagamentoAsaasService pagamentoService, com.example.nazomocambique.service.CarteiraService carteiraService,
 			com.example.nazomocambique.service.NotaFiscalService notaFiscalService, CartaoSalvoService cartaoSalvoService,
-			EnderecoService enderecoService) {
+			EnderecoService enderecoService, com.example.nazomocambique.service.FreteService freteService) {
+		this.freteService = freteService;
 		this.enderecoService = enderecoService;
 		this.pedidoService = pedidoService;
 		this.contaService = contaService;
@@ -110,6 +112,9 @@ public class CheckoutController {
 	@GetMapping("/checkout")
 	public String checkout(@RequestParam(name = "item", required = false) List<String> item,
 			@RequestParam(name = "cupom", required = false) String cupom, Principal principal, Model model) {
+		if (!freteService.plano().temCheckout()) {
+			return "redirect:/home"; // plano Vitrine: o pedido sai pelo WhatsApp, não pelo site
+		}
 		Usuario usuario = usuarioLogado(principal);
 		DadosEntrega dados = new DadosEntrega();
 		dados.setNome(usuario.getNome() == null ? "" : usuario.getNome());
@@ -152,6 +157,9 @@ public class CheckoutController {
 			@RequestParam(name = "salvarEndereco", defaultValue = "false") boolean salvarEndereco,
 			@RequestParam(name = "salvarCartao", defaultValue = "false") boolean salvarCartao,
 			HttpServletRequest request, RedirectAttributes redirect, Principal principal, Model model) {
+		if (!freteService.plano().temCheckout()) {
+			return "redirect:/home";
+		}
 		int vezes = lerParcelas(parcelas);
 		Usuario usuario = usuarioLogado(principal);
 		List<ItemCarrinho> itens = PedidoService.lerItens(item);

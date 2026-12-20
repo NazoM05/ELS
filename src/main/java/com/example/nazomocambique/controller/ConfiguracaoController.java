@@ -356,6 +356,11 @@ public class ConfiguracaoController {
 			var atuais = freteConfigService.regras();
 			var regras = new com.example.nazomocambique.model.RegrasFrete(valor(gratisSul, atuais.gratisSul()),
 					valor(gratisDemais, atuais.gratisDemais()), valor(valorPadrao, atuais.valorPadrao()));
+			if ("vitrine".equalsIgnoreCase(plano.trim()) && com.example.nazomocambique.service.TextosDinamicos
+					.linkWhatsapp(personalizacaoService.texto("geral.whatsappNumero")) == null) {
+				throw new IllegalArgumentException(
+						"No plano Vitrine os pedidos vão para o WhatsApp: preencha o número do WhatsApp em Personalização › Geral antes.");
+			}
 			freteConfigService.salvar(new FreteConfig(melhorEnvio != null, ambiente, cepOrigem,
 					new HashSet<>(transportadoras == null ? List.<String>of() : transportadoras), extra,
 					Integer.parseInt(diasExtras.trim()), retirada != null, enderecoRetirada, plano), regras);

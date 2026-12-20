@@ -156,8 +156,10 @@
                     <strong id="carrinhoSubtotal">R$ 0,00</strong>
                 </div>
                 <a id="btnFinalizarCompra" class="btn-comprar el-cart-checkout-btn" th:href="@{/checkout}"
-                   th:attr="data-base=@{/checkout}" th:text="${txt['geral.carrinhoFinalizar']}" hidden>Finalizar compra</a>
-                <p class="el-cart-aviso-conta" sec:authorize="isAnonymous()">Você entra ou cria sua conta no próximo passo; o carrinho continua salvo.</p>
+                   th:attr="data-base=@{/checkout},data-whatsapp=${modoVitrine and whatsappLink != null ? whatsappLink : ''}"
+                   th:text="${modoVitrine ? 'Pedir pelo WhatsApp' : txt['geral.carrinhoFinalizar']}" hidden>Finalizar compra</a>
+                <p class="el-cart-aviso-conta" th:if="${modoVitrine}">O pedido abre no WhatsApp da loja; pagamento e entrega são combinados na conversa.</p>
+                <p class="el-cart-aviso-conta" sec:authorize="isAnonymous()" th:unless="${modoVitrine}">Você entra ou cria sua conta no próximo passo; o carrinho continua salvo.</p>
                 <button type="button" id="btnLimparCarrinho" class="el-cart-clear-btn" th:text="${txt['geral.carrinhoLimpar']}">Limpar carrinho</button>
             </div>
         </aside>
@@ -242,7 +244,19 @@
                     window.dispatchEvent(new CustomEvent("carrinho:alterado"));
                 }
 
+                // Plano Vitrine: sem checkout, o carrinho vira uma mensagem pronta no WhatsApp da loja.
+                function urlWhatsapp(wa) {
+                    const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+                    const itens = lerCarrinho();
+                    const linhas = itens.map((i) => `- ${i.quantidade}x ${i.nome}${i.tamanho && i.tamanho !== "UNICO" ? ` (${i.tamanho})` : ""}: ${brl(i.preco * i.quantidade)}`);
+                    const total = itens.reduce((s, i) => s + i.preco * i.quantidade, 0);
+                    const texto = `Olá! Quero fazer este pedido:\n${linhas.join("\n")}\nTotal: ${brl(total)}`;
+                    return `${wa}?text=${encodeURIComponent(texto)}`;
+                }
+
                 function urlCheckout() {
+                    const wa = btnFinalizar?.getAttribute("data-whatsapp");
+                    if (wa) return urlWhatsapp(wa);
                     const base = btnFinalizar?.getAttribute("data-base") || "/checkout";
                     const params = new URLSearchParams();
                     lerCarrinho().forEach((item) => {
@@ -393,6 +407,10 @@
                     if (btnFinalizar) {
                         btnFinalizar.hidden = itens.length === 0;
                         btnFinalizar.setAttribute("href", urlCheckout());
+                        if (btnFinalizar.getAttribute("data-whatsapp")) {
+                            btnFinalizar.setAttribute("target", "_blank");
+                            btnFinalizar.setAttribute("rel", "noopener");
+                        }
                     }
 
                     listaEl.replaceChildren();
