@@ -41,6 +41,7 @@
             <section class="inst-section" th:if="${soRetirada and !modoVitrine}"><div class="inst-section-heading"><span class="inst-index">01 / RETIRADA</span><h2>Retire o seu pedido na loja</h2><p>Esta loja não faz entregas: depois que o pagamento é confirmado, o pedido é separado e fica esperando por você, sem custo de frete.</p></div>
                 <div class="inst-two-column"><div class="inst-info-panel"><h3>Onde retirar</h3><p th:text="${enderecoRetirada}">Endereço da loja</p></div><div class="inst-info-panel inst-info-panel-dark"><h3>Quando</h3><p>Acompanhe em <a th:href="@{/meus-pedidos}">Meus pedidos</a>. Leve o código do pedido na hora de retirar.</p></div></div>
             </section>
+            <section class="inst-section" th:if="${temUberFlash}"><div class="inst-section-heading"><span class="inst-index">UBER FLASH</span><h2>Entrega rápida na região</h2><p>No checkout, escolha <strong>Uber Flash (a combinar)</strong>. O pedido sai sem valor de frete e a loja chama você no WhatsApp para combinar o valor da corrida, que depende da distância e é pago à parte.</p></div></section>
             <th:block th:unless="${soRetirada or modoVitrine}">
             <div class="inst-shipping-summary">
                 <div class="inst-summary-card"><span class="inst-summary-label">REGIÃO SUL</span><strong th:text="${'R$ ' + #numbers.formatDecimal(freteGratisSul, 1, 'POINT', 2, 'COMMA')}">R$ 99,00</strong><small>Valor mínimo para frete grátis</small></div>

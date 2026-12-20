@@ -88,7 +88,7 @@
                         </div>
                         <div>
                             <dt th:text="${pedido.servicoFrete != null} ? |Frete (${pedido.servicoFrete})| : 'Frete'">Frete</dt>
-                            <dd th:text="${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</dd>
+                            <dd th:text="${pedido.freteACombinar} ? 'A combinar' : (${pedido.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(pedido.frete, 1, 'POINT', 2, 'COMMA')})">R$ 0,00</dd>
                         </div>
                         <div th:if="${pedido.cashbackUsado != null and pedido.cashbackUsado.signum() > 0}">
                             <dt>Cashback usado</dt>

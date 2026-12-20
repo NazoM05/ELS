@@ -107,7 +107,7 @@ final class EmailPedidoTemplate {
 					.append(i.getTamanho() == null || i.getTamanho().isBlank() ? "" : " (" + i.getTamanho() + ")")
 					.append(" - ").append(dinheiro(i.getTotal())).append("\n");
 		}
-		sb.append("\nFrete: ").append(dinheiro(p.getFrete())).append("\nTotal: ").append(dinheiro(p.getTotal())).append("\n");
+		sb.append("\nFrete: ").append(freteTexto(p)).append("\nTotal: ").append(dinheiro(p.getTotal())).append("\n");
 		if (danfe != null) sb.append(danfeTexto(p, danfe));
 		if (link != null) sb.append("\nVer o pedido: ").append(link).append("\n");
 		sb.append("\nDúvidas? Responda este e-mail.\n\n").append(LOJA);
@@ -165,7 +165,7 @@ final class EmailPedidoTemplate {
 				</body>
 				</html>
 				""".formatted(LOJA, esc(e.titulo()), esc(nome == null ? "Olá," : "Olá, " + nome + ","), esc(e.intro()),
-				esc(p.getCodigo()), blocoRastreio, linhas, esc(dinheiro(p.getFrete())), esc(dinheiro(p.getTotal())), blocoDanfe, botao, LOJA);
+				esc(p.getCodigo()), blocoRastreio, linhas, esc(freteTexto(p)), esc(dinheiro(p.getTotal())), blocoDanfe, botao, LOJA);
 	}
 
 	// ---------------------------------------------------------------- DANFE simplificada
@@ -252,7 +252,11 @@ final class EmailPedidoTemplate {
 				+ "<tr style=\"background:#f3f1ee;\"><td style=\"padding:3px 4px;\">Item</td><td style=\"padding:3px 4px;\">Descrição</td>"
 				+ "<td align=\"right\" style=\"padding:3px 4px;\">Qtd</td><td align=\"right\" style=\"padding:3px 4px;\">Unit.</td>"
 				+ "<td align=\"right\" style=\"padding:3px 4px;\">Total</td></tr>" + itens + "</table>"
-				+ "<p style=\"margin:8px 0 0 0;text-align:right;\">Frete: " + esc(dinheiro(p.getFrete())) + " &middot; <strong>Total: "
+				+ "<p style=\"margin:8px 0 0 0;text-align:right;\">Frete: " + esc(freteTexto(p)) + " &middot; <strong>Total: "
 				+ esc(dinheiro(p.getTotal())) + "</strong></p>" + fiscal + "</td></tr></table></td></tr>";
+	}
+
+	private static String freteTexto(Pedido p) {
+		return p.isFreteACombinar() ? "A combinar (Uber Flash)" : dinheiro(p.getFrete());
 	}
 }

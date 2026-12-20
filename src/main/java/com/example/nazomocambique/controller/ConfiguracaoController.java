@@ -350,6 +350,7 @@ public class ConfiguracaoController {
 			@RequestParam(required = false) String gratisSul, @RequestParam(required = false) String gratisDemais,
 			@RequestParam(required = false) String valorPadrao, @RequestParam(required = false) String retirada,
 			@RequestParam(defaultValue = "") String enderecoRetirada, @RequestParam(defaultValue = "") String plano,
+			@RequestParam(required = false) String uberFlash,
 			RedirectAttributes redirect) {
 		try {
 			BigDecimal extra = new BigDecimal(acrescimo.trim().replace(',', '.'));
@@ -363,7 +364,8 @@ public class ConfiguracaoController {
 			}
 			freteConfigService.salvar(new FreteConfig(melhorEnvio != null, ambiente, cepOrigem,
 					new HashSet<>(transportadoras == null ? List.<String>of() : transportadoras), extra,
-					Integer.parseInt(diasExtras.trim()), retirada != null, enderecoRetirada, plano), regras);
+					Integer.parseInt(diasExtras.trim()), retirada != null, enderecoRetirada, plano,
+					uberFlash != null), regras);
 			redirect.addFlashAttribute("sucesso", "Frete salvo. As opções do checkout já seguem estas escolhas.");
 		} catch (NumberFormatException e) {
 			redirect.addFlashAttribute("erro", "Confira os valores em R$ e os dias extras: use só números.");

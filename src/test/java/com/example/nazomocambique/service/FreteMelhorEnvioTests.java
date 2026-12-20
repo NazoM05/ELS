@@ -320,4 +320,28 @@ class FreteMelhorEnvioTests {
 		relido.carregar();
 		assertEquals("basico", relido.obter().plano());
 	}
+
+	@Test
+	void uberFlashEntraNoFimComValorACombinarEPersiste() throws IOException {
+		FreteConfigService cfg = new FreteConfigService(pasta.resolve("frete-uber.properties"));
+		cfg.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, true, "Rua C, 1", "", true));
+		FreteService fs = servico(cfg, api(false, RESPOSTA));
+		List<OpcaoFrete> o = fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE);
+		assertEquals(List.of("PADRAO", "RETIRADA", "UBER_FLASH"), o.stream().map(OpcaoFrete::codigo).toList());
+		assertEquals(0, o.get(2).valor().signum());
+		assertEquals("PADRAO", FreteService.escolher(o, "").orElseThrow().codigo());
+		assertTrue(fs.uberFlash());
+		FreteConfigService relido = new FreteConfigService(pasta.resolve("frete-uber.properties"));
+		relido.carregar();
+		assertTrue(relido.obter().uberFlash());
+	}
+
+	@Test
+	void pedidoComUberFlashMostraACombinar() {
+		com.example.nazomocambique.model.Pedido p = new com.example.nazomocambique.model.Pedido();
+		p.setServicoFreteCodigo("UBER_FLASH");
+		assertTrue(p.isFreteACombinar());
+		p.setServicoFreteCodigo("PADRAO");
+		assertFalse(p.isFreteACombinar());
+	}
 }

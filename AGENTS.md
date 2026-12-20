@@ -1498,3 +1498,11 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Salvar Vitrine exige o número do WhatsApp em Personalização › Geral. `modoVitrine` é atributo global (AparenciaAdvice).
 - Páginas institucionais: Frete e Entrega mostra só "Pedido pelo WhatsApp"; Termos troca pagamento/entrega por "combinado
   no WhatsApp"; Privacidade esconde o Asaas. `soRetirada()` agora é só do Básico.
+
+## Uber Flash (a combinar) (2026-12-19)
+- Configurações › Frete e entrega › "Retirar na loja e Uber Flash": chave `uberFlash` em `frete.properties`.
+- `FreteService` acrescenta `UBER_FLASH` ("Uber Flash (a combinar)", R$ 0) depois da retirada; nunca é a escolha padrão.
+  Vale em todo plano com checkout (no Básico entra junto com a retirada).
+- O valor da corrida é combinado depois: `Pedido.isFreteACombinar()` / `ResumoCheckout.isFreteACombinar()` fazem checkout,
+  pedido, telas do admin e e-mails mostrarem "A combinar" no lugar de "Grátis".
+- Termos e Frete e Entrega citam o Uber Flash quando ligado (`temUberFlash`).
