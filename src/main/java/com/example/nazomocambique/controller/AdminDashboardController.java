@@ -63,6 +63,12 @@ public class AdminDashboardController {
                 .body(relatorioVendas.pedidosCsv(de, ate));
     }
 
+    /** "/admin" sozinho caía na página de erro: leva ao painel. */
+    @GetMapping({"/admin", "/admin/"})
+    public String raiz() {
+        return "redirect:/admin/dashboard";
+    }
+
     @GetMapping("/admin/dashboard")
     public String dashboard(Model model) {
         // Tudo contado no banco: a tela não carrega mais o histórico inteiro de pedidos

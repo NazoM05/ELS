@@ -46,7 +46,7 @@
             <form class="comercial-form" method="post" th:action="@{/admin/comercial/cashback}">
                 <label class="comercial-check"><input type="checkbox" name="ativo" value="true" th:checked="${cashback.ativo}"> Gerar cashback nas compras. Disponibilizar Minha Carteira aos usuários</label>
                 <div class="comercial-fields-3">
-                    <div class="comercial-field"><label for="percentual">Percentual (%)</label><input id="percentual" type="number" name="percentual" min="0" max="100" step="0.001" required th:value="${cashback.percentual}"></div>
+                    <div class="comercial-field"><label for="percentual">Percentual (%)</label><input id="percentual" type="number" name="percentual" min="0" max="100" step="0.001" required th:value="${cashback.percentual.stripTrailingZeros().toPlainString()}"></div>
                     <div class="comercial-field"><label for="minimoCompra">Compra mínima (R$)</label><input id="minimoCompra" type="number" name="minimoCompra" min="0" step="0.01" required th:value="${cashback.minimoCompra}"></div>
                     <div class="comercial-field"><label for="limitePorCompra">Limite por compra (R$)</label><input id="limitePorCompra" type="number" name="limitePorCompra" min="0" step="0.01" required th:value="${cashback.limitePorCompra}"></div>
                 </div>

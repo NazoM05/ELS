@@ -1516,3 +1516,8 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - Aba "Preferências" no celular: só o ícone, no canto de baixo (antes cobria corações dos cards e botões no meio da tela).
 - Atalho do admin: `body:has(.adm-atalho-painel)` ganha 84px embaixo no celular. Select do plano estilizado (`.frete-campo select`).
 - `spring.web.locale=pt_BR` fixo: `#numbers.formatCurrency` mostrava "¤0.00" para navegador sem pt-BR. site.css v=20261219-mobile.
+
+## /admin e números nos formulários (2026-12-19)
+- `/admin` redireciona para `/admin/dashboard` (antes caía no 404).
+- Edição de produto mostra o preço com duas casas ("54.90", o navegador em pt-BR exibe 54,90) em vez de "54.9".
+- Percentual do cashback sem zeros sobrando ("5" em vez de "5.000", que em pt-BR parecia cinco mil).
