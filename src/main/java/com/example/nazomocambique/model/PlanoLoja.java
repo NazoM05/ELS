@@ -12,12 +12,31 @@ import java.util.Locale;
  * </ul>
  */
 public enum PlanoLoja {
-	VITRINE("Vitrine"), BASICO("Básico"), INTERMEDIARIO("Intermediário"), COMPLETO("Completo");
+	VITRINE("Vitrine", "Catálogo sem pagamento no site: o carrinho vira uma mensagem pronta no WhatsApp da loja.",
+			"Brechó ou boutique que já vende pelo Instagram e fecha tudo na conversa."),
+	BASICO("Básico", "Pagamento pelo site (Pix, cartão ou boleto) e o cliente busca o pedido na loja.",
+			"Loja de bairro que não faz entrega, só separa e entrega no balcão."),
+	INTERMEDIARIO("Intermediário", "Pagamento pelo site e entrega com valor fixo por região, além da retirada.",
+			"Loja que entrega na cidade com motoboy ou Uber Flash por um preço combinado."),
+	COMPLETO("Completo", "Tudo: transportadoras pelo Melhor Envio com frete e prazo calculados, rastreio e nota fiscal.",
+			"Loja que vende para o Brasil todo pelos Correios e Jadlog.");
 
 	private final String nome;
+	private final String descricao;
+	private final String exemplo;
 
-	PlanoLoja(String nome) {
+	PlanoLoja(String nome, String descricao, String exemplo) {
 		this.nome = nome;
+		this.descricao = descricao;
+		this.exemplo = exemplo;
+	}
+
+	public String getDescricao() {
+		return descricao;
+	}
+
+	public String getExemplo() {
+		return exemplo;
 	}
 
 	public String getNome() {

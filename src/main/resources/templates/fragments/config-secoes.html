@@ -99,8 +99,15 @@
                     <select name="plano">
                         <option th:each="p : ${planos}" th:value="${#strings.toLowerCase(p.name())}" th:text="${p.nome}" th:selected="${p == plano}">Completo</option>
                     </select>
-                    <small>Vitrine: sem pagamento no site, o carrinho vira um pedido no WhatsApp da loja (preencha o número em Personalização › Geral). Básico: só retirada na loja. Intermediário: entrega com valor fixo e retirada. Completo: tudo, inclusive transportadoras pelo Melhor Envio. Ao salvar, a tela e o site mudam para o plano escolhido.</small>
+                    <small>Ao salvar, a tela e o site mudam para o plano escolhido. A Vitrine pede o número do WhatsApp em Personalização › Geral.</small>
                 </label>
+                <ul class="cfg-planos">
+                    <li th:each="p : ${planos}" th:classappend="${p == plano} ? 'atual'">
+                        <strong th:text="${p.nome}">Completo</strong>
+                        <span th:text="${p.descricao}">O que o plano faz.</span>
+                        <em th:text="${'Exemplo: ' + p.exemplo}">Exemplo.</em>
+                    </li>
+                </ul>
             </div>
         </fieldset>
 
