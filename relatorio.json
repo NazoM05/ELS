@@ -1,0 +1,2320 @@
+[
+ {
+  "url": "http://localhost:8080/home",
+  "print": "v-home",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/login",
+  "print": "v-login",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/criar-conta",
+  "print": "v-criar-conta",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 20x20",
+   "a 139x16"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/pagina-que-nao-existe",
+  "print": "v-pagina-que-nao-existe",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/",
+  "print": "v-",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/favoritos",
+  "print": "v-favoritos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/colecao/tricolor",
+  "print": "v-colecao-tricolor",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 136x15",
+   "a.produto-titulo 147x15",
+   "a.produto-titulo 151x15",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 176x15",
+   "a.produto-titulo 161x15",
+   "a.produto-titulo 153x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/vice-city",
+  "print": "v-colecao-vice-city",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 137x15",
+   "a.produto-titulo 152x15",
+   "a.produto-titulo 134x15",
+   "a.produto-titulo 170x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 148x15",
+   "a.produto-titulo 172x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture",
+  "print": "v-colecao-urban-culture",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 169x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/detalhes/79",
+  "print": "v-detalhes-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.detalhes-ampliar 103x26",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 157x15"
+  ],
+  "letraMiuda": 5
+ },
+ {
+  "url": "http://localhost:8080/home?pagina=2",
+  "print": "v-home-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 158x15",
+   "a.produto-titulo 154x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/sobre",
+  "print": "v-sobre",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 10
+ },
+ {
+  "url": "http://localhost:8080/frete-e-entrega",
+  "print": "v-frete-e-entrega",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "path 28x16",
+   "path 9x5",
+   "path 36x21",
+   "path 60x21",
+   "path 36x24",
+   "path 33x20",
+   "path 17x19"
+  ],
+  "letraMiuda": 17
+ },
+ {
+  "url": "http://localhost:8080/trocas-e-devolucoes",
+  "print": "v-trocas-e-devolucoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 13
+ },
+ {
+  "url": "http://localhost:8080/politica-de-privacidade",
+  "print": "v-politica-de-privacidade",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/termos-e-condicoes",
+  "print": "v-termos-e-condicoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/outlet",
+  "print": "v-outlet",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 121x15",
+   "a.produto-titulo 130x15",
+   "a.produto-titulo 135x15",
+   "a.produto-titulo 150x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 102x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/checkout",
+  "print": "v-checkout",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/esqueci-senha",
+  "print": "v-esqueci-senha",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/meus-pedidos",
+  "print": "v-meus-pedidos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/perfil",
+  "print": "v-perfil",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/carteira",
+  "print": "v-carteira",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture?pagina=2",
+  "print": "v-colecao-urban-culture-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/home?genero=UNISSEX",
+  "print": "v-home-genero-unissex",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 78x15",
+   "a.produto-titulo 164x15",
+   "a.produto-titulo 169x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/redefinir-senha",
+  "print": "v-redefinir-senha",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/home",
+  "print": "u-home",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/perfil",
+  "print": "u-perfil",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 13x13",
+   "input 18x18"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/meus-pedidos",
+  "print": "u-meus-pedidos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/carteira",
+  "print": "u-carteira",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/checkout",
+  "print": "u-checkout",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/",
+  "print": "u-",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/favoritos",
+  "print": "u-favoritos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/colecao/tricolor",
+  "print": "u-colecao-tricolor",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 136x15",
+   "a.produto-titulo 147x15",
+   "a.produto-titulo 151x15",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 176x15",
+   "a.produto-titulo 161x15",
+   "a.produto-titulo 153x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/vice-city",
+  "print": "u-colecao-vice-city",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 137x15",
+   "a.produto-titulo 152x15",
+   "a.produto-titulo 134x15",
+   "a.produto-titulo 170x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 148x15",
+   "a.produto-titulo 172x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture",
+  "print": "u-colecao-urban-culture",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 169x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/detalhes/79",
+  "print": "u-detalhes-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.detalhes-ampliar 103x26",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 5
+ },
+ {
+  "url": "http://localhost:8080/home?pagina=2",
+  "print": "u-home-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 158x15",
+   "a.produto-titulo 154x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/sobre",
+  "print": "u-sobre",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 10
+ },
+ {
+  "url": "http://localhost:8080/frete-e-entrega",
+  "print": "u-frete-e-entrega",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "path 28x16",
+   "path 9x5",
+   "path 36x21",
+   "path 60x21",
+   "path 36x24",
+   "path 33x20",
+   "path 17x19"
+  ],
+  "letraMiuda": 17
+ },
+ {
+  "url": "http://localhost:8080/trocas-e-devolucoes",
+  "print": "u-trocas-e-devolucoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 13
+ },
+ {
+  "url": "http://localhost:8080/politica-de-privacidade",
+  "print": "u-politica-de-privacidade",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/termos-e-condicoes",
+  "print": "u-termos-e-condicoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/outlet",
+  "print": "u-outlet",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 121x15",
+   "a.produto-titulo 130x15",
+   "a.produto-titulo 135x15",
+   "a.produto-titulo 150x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 102x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture?pagina=2",
+  "print": "u-colecao-urban-culture-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/home?genero=UNISSEX",
+  "print": "u-home-genero-unissex",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 78x15",
+   "a.produto-titulo 164x15",
+   "a.produto-titulo 169x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/admin",
+  "print": "a-admin",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/",
+  "print": "a-",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/outlet",
+  "print": "a-outlet",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 121x15",
+   "a.produto-titulo 130x15",
+   "a.produto-titulo 135x15",
+   "a.produto-titulo 150x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 102x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/tricolor",
+  "print": "a-colecao-tricolor",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 136x15",
+   "a.produto-titulo 147x15",
+   "a.produto-titulo 151x15",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 176x15",
+   "a.produto-titulo 161x15",
+   "a.produto-titulo 153x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/vice-city",
+  "print": "a-colecao-vice-city",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 137x15",
+   "a.produto-titulo 152x15",
+   "a.produto-titulo 134x15",
+   "a.produto-titulo 170x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 148x15",
+   "a.produto-titulo 172x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture",
+  "print": "a-colecao-urban-culture",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 169x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/favoritos",
+  "print": "a-favoritos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/meus-pedidos",
+  "print": "a-meus-pedidos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/perfil",
+  "print": "a-perfil",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 13x13",
+   "input 18x18"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/carteira",
+  "print": "a-carteira",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/login",
+  "print": "a-login",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/criar-conta",
+  "print": "a-criar-conta",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 20x20",
+   "a 139x16"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/esqueci-senha",
+  "print": "a-esqueci-senha",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/frete-e-entrega",
+  "print": "a-frete-e-entrega",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "path 28x16",
+   "path 9x5",
+   "path 36x21",
+   "path 60x21",
+   "path 36x24",
+   "path 33x20",
+   "path 17x19"
+  ],
+  "letraMiuda": 17
+ },
+ {
+  "url": "http://localhost:8080/trocas-e-devolucoes",
+  "print": "a-trocas-e-devolucoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 13
+ },
+ {
+  "url": "http://localhost:8080/sobre",
+  "print": "a-sobre",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 10
+ },
+ {
+  "url": "http://localhost:8080/politica-de-privacidade",
+  "print": "a-politica-de-privacidade",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/termos-e-condicoes",
+  "print": "a-termos-e-condicoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 15
+ },
+ {
+  "url": "http://localhost:8080/home",
+  "print": "a-home",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.hero__dot 56x4",
+   "button.hero__dot 28x4",
+   "input 1x1",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 113x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/admin/dashboard",
+  "print": "a-admin-dashboard",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/detalhes/79",
+  "print": "a-detalhes-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "button.detalhes-ampliar 103x26",
+   "a.produto-titulo 171x15",
+   "a.produto-titulo 156x15"
+  ],
+  "letraMiuda": 5
+ },
+ {
+  "url": "http://localhost:8080/home?pagina=2",
+  "print": "a-home-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 158x15",
+   "a.produto-titulo 154x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/checkout",
+  "print": "a-checkout",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/colecao/urban-culture?pagina=2",
+  "print": "a-colecao-urban-culture-pagina-2",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/redefinir-senha",
+  "print": "a-redefinir-senha",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/pedidos",
+  "print": "a-admin-pedidos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/admin/separacao",
+  "print": "a-admin-separacao",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/admin/produto/listar",
+  "print": "a-admin-produto-listar",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 3
+ },
+ {
+  "url": "http://localhost:8080/admin/usuarios",
+  "print": "a-admin-usuarios",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.listagem-col-nome 128x16",
+   "a.listagem-col-nome 98x16",
+   "a.listagem-col-nome 82x16"
+  ],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/admin/comercial",
+  "print": "a-admin-comercial",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 20x20"
+  ],
+  "letraMiuda": 3
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=cupons",
+  "print": "a-admin-configuracoes-secao-cupons",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 48x28",
+   "input 18x18"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/historico",
+  "print": "a-admin-historico",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 1x1"
+  ],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes",
+  "print": "a-admin-configuracoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/admin/produto/editar/84",
+  "print": "a-admin-produto-editar-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/avaliacoes",
+  "print": "a-admin-avaliacoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/home?genero=UNISSEX",
+  "print": "a-home-genero-unissex",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [
+   "input 1x1",
+   "a.produto-titulo 144x15",
+   "a.produto-titulo 155x15",
+   "a.produto-titulo 145x15",
+   "a.produto-titulo 85x15",
+   "a.produto-titulo 78x15",
+   "a.produto-titulo 164x15",
+   "a.produto-titulo 169x15"
+  ],
+  "letraMiuda": 4
+ },
+ {
+  "url": "http://localhost:8080/admin/produto/cadastrar",
+  "print": "a-admin-produto-cadastrar",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/produto/visualizar/1",
+  "print": "a-admin-produto-visualizar-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 5
+ },
+ {
+  "url": "http://localhost:8080/admin/usuarios/1",
+  "print": "a-admin-usuarios-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=aparencia",
+  "print": "a-admin-configuracoes-secao-aparencia",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 1
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=recursos",
+  "print": "a-admin-configuracoes-secao-recursos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 48x28",
+   "input 18x18"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=campanhas",
+  "print": "a-admin-configuracoes-secao-campanhas",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 18x18",
+   "input 48x28",
+   "input 14x18"
+  ],
+  "letraMiuda": 2
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=frete",
+  "print": "a-admin-configuracoes-secao-frete",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 48x28"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=textos",
+  "print": "a-admin-configuracoes-secao-textos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=paginas",
+  "print": "a-admin-configuracoes-secao-paginas",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/pix",
+  "print": "a-admin-pix",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 175x16",
+   "a 148x16"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/cashback",
+  "print": "a-admin-cashback",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "input 20x20",
+   "a 175x16",
+   "a 99x16",
+   "a 148x16"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/previa-erro/404",
+  "print": "a-admin-previa-erro-n",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px",
+   "button.pref-op.acess-abrir +200px",
+   "em +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/acoes",
+  "print": "a-admin-acoes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=cores",
+  "print": "a-admin-configuracoes-secao-cores",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-inicio",
+  "print": "a-admin-configuracoes-secao-pg-inicio",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-detalhes",
+  "print": "a-admin-configuracoes-secao-pg-detalhes",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-favoritos",
+  "print": "a-admin-configuracoes-secao-pg-favoritos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-checkout",
+  "print": "a-admin-configuracoes-secao-pg-checkout",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-pedido",
+  "print": "a-admin-configuracoes-secao-pg-pedido",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-login",
+  "print": "a-admin-configuracoes-secao-pg-login",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-criarConta",
+  "print": "a-admin-configuracoes-secao-pg-criarconta",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-perfil",
+  "print": "a-admin-configuracoes-secao-pg-perfil",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-sobre",
+  "print": "a-admin-configuracoes-secao-pg-sobre",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-frete",
+  "print": "a-admin-configuracoes-secao-pg-frete",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-trocas",
+  "print": "a-admin-configuracoes-secao-pg-trocas",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-privacidade",
+  "print": "a-admin-configuracoes-secao-pg-privacidade",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminPedidos",
+  "print": "a-admin-configuracoes-secao-pg-adminpedidos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminPedido",
+  "print": "a-admin-configuracoes-secao-pg-adminpedido",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminProdutos",
+  "print": "a-admin-configuracoes-secao-pg-adminprodutos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminCadastrar",
+  "print": "a-admin-configuracoes-secao-pg-admincadastrar",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminEditar",
+  "print": "a-admin-configuracoes-secao-pg-admineditar",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminVisualizar",
+  "print": "a-admin-configuracoes-secao-pg-adminvisualizar",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-adminConfig",
+  "print": "a-admin-configuracoes-secao-pg-adminconfig",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [],
+  "letraMiuda": 0
+ },
+ {
+  "url": "http://localhost:8080/admin/configuracoes?secao=pg-termos",
+  "print": "a-admin-configuracoes-secao-pg-termos",
+  "scroll": 390,
+  "largura": 390,
+  "fora": [
+   "nav.config-menu +2px",
+   "div.pref-gaveta +200px",
+   "div#prefPainel.pref-painel +200px",
+   "p.pref-tit +200px",
+   "button.pref-op.pref-tema +200px",
+   "svg +32px",
+   "span.pref-sw +186px"
+  ],
+  "pequenos": [
+   "a 111x15"
+  ],
+  "letraMiuda": 0
+ }
+]
