@@ -7383,7 +7383,7 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
    No celular ela vira só o ícone, no canto de baixo; o atalho do admin ganha folga para não tapar o fim da página. */
 .frete-campo select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 400 15px var(--font-body); }
 @media (max-width: 640px) {
-  .pref-gaveta { bottom: 16px; }
+  .pref-gaveta { bottom: 16px; align-items: flex-end; }
   .pref-aba { padding: 11px 8px; }
   .pref-aba span, .pref-aba > svg { display: none; }
   .pref-logo { width: 22px; height: 22px; transform: none; }
