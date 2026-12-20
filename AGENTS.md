@@ -1506,3 +1506,13 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
 - O valor da corrida é combinado depois: `Pedido.isFreteACombinar()` / `ResumoCheckout.isFreteACombinar()` fazem checkout,
   pedido, telas do admin e e-mails mostrarem "A combinar" no lugar de "Grátis".
 - Termos e Frete e Entrega citam o Uber Flash quando ligado (`temUberFlash`).
+
+## Planos explicados em Configurações (2026-12-19)
+- `PlanoLoja` ganhou `descricao` e `exemplo`; a tela Frete e entrega lista os quatro planos (`.cfg-planos`) com o atual
+  destacado. site.css v=20261219-planos.
+
+## Revisão mobile (2026-12-19)
+- Varredura das telas em 390px (CI temporário com Playwright): nenhuma tela rola na horizontal.
+- Aba "Preferências" no celular: só o ícone, no canto de baixo (antes cobria corações dos cards e botões no meio da tela).
+- Atalho do admin: `body:has(.adm-atalho-painel)` ganha 84px embaixo no celular. Select do plano estilizado (`.frete-campo select`).
+- `spring.web.locale=pt_BR` fixo: `#numbers.formatCurrency` mostrava "¤0.00" para navegador sem pt-BR. site.css v=20261219-mobile.

@@ -7371,3 +7371,21 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     .sessao-catalogo-titulo { font-size: 11px; }
 }
 
+
+/* Configurações > Frete: explicação de cada plano da loja */
+.cfg-planos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.cfg-planos li { border: 1px solid var(--line, #ddd); padding: 10px 12px; display: grid; gap: 4px; font: 400 13px/1.4 var(--font-body); }
+.cfg-planos li.atual { border-color: currentColor; }
+.cfg-planos strong { font-weight: 700; }
+.cfg-planos em { color: var(--muted); font-style: normal; font-size: 12px; }
+
+/* Revisão mobile (19/12): a aba "Preferências" cobria corações dos cards, botões e campos no meio da tela.
+   No celular ela vira só o ícone, no canto de baixo; o atalho do admin ganha folga para não tapar o fim da página. */
+.frete-campo select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 400 15px var(--font-body); }
+@media (max-width: 640px) {
+  .pref-gaveta { bottom: 16px; }
+  .pref-aba { padding: 11px 8px; }
+  .pref-aba span, .pref-aba > svg { display: none; }
+  .pref-logo { width: 22px; height: 22px; transform: none; }
+  body:has(.adm-atalho-painel) { padding-bottom: 84px; }
+}
