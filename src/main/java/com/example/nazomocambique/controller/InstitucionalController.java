@@ -68,7 +68,7 @@ public class InstitucionalController {
 		String endereco = freteService.enderecoRetirada();
 		model.addAttribute("enderecoRetirada", endereco);
 		model.addAttribute("temRetirada", !endereco.isEmpty());
-		model.addAttribute("soRetirada", !freteService.plano().temEntrega() && !endereco.isEmpty());
+		model.addAttribute("soRetirada", freteService.plano().soRetirada() && !endereco.isEmpty());
 		model.addAttribute("planoTransportadora", freteService.plano().temMelhorEnvio());
 	}
 

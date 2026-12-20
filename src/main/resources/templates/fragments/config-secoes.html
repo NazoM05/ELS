@@ -99,7 +99,7 @@
                     <select name="plano">
                         <option th:each="p : ${planos}" th:value="${#strings.toLowerCase(p.name())}" th:text="${p.nome}" th:selected="${p == plano}">Completo</option>
                     </select>
-                    <small>Básico: só retirada na loja. Intermediário: entrega com valor fixo e retirada. Completo: tudo, inclusive transportadoras pelo Melhor Envio. Ao salvar, a tela e o site mudam para o plano escolhido.</small>
+                    <small>Vitrine: sem pagamento no site, o carrinho vira um pedido no WhatsApp da loja (preencha o número em Personalização › Geral). Básico: só retirada na loja. Intermediário: entrega com valor fixo e retirada. Completo: tudo, inclusive transportadoras pelo Melhor Envio. Ao salvar, a tela e o site mudam para o plano escolhido.</small>
                 </label>
             </div>
         </fieldset>
@@ -152,12 +152,12 @@
             </div>
         </fieldset>
 
-        <fieldset class="cfg-bloco">
+        <fieldset class="cfg-bloco" th:if="${plano.temCheckout()}">
             <legend>Retirar na loja</legend>
             <div class="cfg-linha">
                 <div class="cfg-texto"><strong id="fr-retirada">Oferecer retirada na loja</strong><span>O cliente escolhe no checkout e não paga frete. Bom para lojas que vendem só na região.</span></div>
                 <label class="cfg-sw" th:if="${plano.temEntrega()}"><input type="checkbox" name="retirada" th:checked="${frete.retirada()}" aria-labelledby="fr-retirada"><i aria-hidden="true"></i></label>
-                <input type="hidden" name="retirada" value="on" th:unless="${plano.temEntrega()}">
+                <input type="hidden" name="retirada" value="on" th:if="${plano.soRetirada()}">
             </div>
             <div class="frete-campos">
                 <label class="frete-campo">Endereço de retirada

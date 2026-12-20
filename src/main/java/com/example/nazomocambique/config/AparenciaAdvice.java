@@ -36,8 +36,12 @@ public class AparenciaAdvice {
 	private final RecursosService recursosService;
 	private final CampanhaService campanhaService;
 
+	private final com.example.nazomocambique.service.FreteService freteService;
+
 	public AparenciaAdvice(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService, ConfiguracaoCashbackRepository cashbackRepository,
-			RecursosService recursosService, CampanhaService campanhaService) {
+			RecursosService recursosService, CampanhaService campanhaService,
+			com.example.nazomocambique.service.FreteService freteService) {
+		this.freteService = freteService;
 		this.recursosService = recursosService;
 		this.campanhaService = campanhaService;
 		this.aparenciaService = aparenciaService;
@@ -92,6 +96,11 @@ public class AparenciaAdvice {
 			}
 		}
 		return r;
+	}
+
+	@ModelAttribute("modoVitrine")
+	public boolean modoVitrine() {
+		return !freteService.plano().temCheckout();
 	}
 
 	@ModelAttribute("whatsappLink")

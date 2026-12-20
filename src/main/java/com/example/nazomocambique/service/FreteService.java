@@ -83,11 +83,11 @@ public class FreteService {
 	 */
 	private List<OpcaoFrete> comRetirada(List<OpcaoFrete> opcoes) {
 		FreteConfig cfg = config.obter();
-		boolean ligada = cfg.retirada() || !plano().temEntrega();
+		boolean ligada = cfg.retirada() || plano().soRetirada();
 		if (opcoes.isEmpty() || !ligada || cfg.enderecoRetirada().isEmpty()) {
 			return opcoes;
 		}
-		List<OpcaoFrete> resultado = new ArrayList<>(plano().temEntrega() ? opcoes : List.of());
+		List<OpcaoFrete> resultado = new ArrayList<>(plano().soRetirada() ? List.of() : opcoes);
 		resultado.add(new OpcaoFrete(CODIGO_RETIRADA, "Retirar na loja", BigDecimal.ZERO.setScale(2),
 				Math.max(1, cfg.diasExtras()), "LOJA", true));
 		return resultado;
@@ -96,7 +96,7 @@ public class FreteService {
 	/** Endereço mostrado na opção de retirada; vazio quando ela está desligada. */
 	public String enderecoRetirada() {
 		FreteConfig cfg = config.obter();
-		return cfg.retirada() || !plano().temEntrega() ? cfg.enderecoRetirada() : "";
+		return cfg.retirada() || plano().soRetirada() ? cfg.enderecoRetirada() : "";
 	}
 
 	/** true quando o checkout cota pelas transportadoras: Melhor Envio ligado, com token, CEP de origem e alguma transportadora. */
