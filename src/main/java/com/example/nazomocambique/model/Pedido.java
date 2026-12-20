@@ -307,6 +307,12 @@ public class Pedido {
 		return pixExpiraEm == null ? null : pixExpiraEm.format(FORMATO_DATA);
 	}
 
+	/** Uber Flash: o valor da corrida é combinado depois, então a tela mostra "A combinar" e não "Grátis". */
+	@Transient
+	public boolean isFreteACombinar() {
+		return "UBER_FLASH".equals(servicoFreteCodigo);
+	}
+
 	@Transient
 	public boolean isFreteGratis() {
 		return frete != null && frete.signum() == 0;

@@ -73,6 +73,7 @@ public class ResumoCheckout {
 	public boolean isVazio() { return linhas.isEmpty(); }
 	public boolean isTemErros() { return linhas.stream().anyMatch(l -> l.getErro() != null); }
 	public boolean isFreteGratis() { return frete != null && frete.signum() == 0; }
+	public boolean isFreteACombinar() { return freteEscolhido != null && "UBER_FLASH".equals(freteEscolhido.codigo()); }
 	public boolean isFreteDefinido() { return frete != null; }
 	/** Unidades que entram no subtotal (linhas com problema ficam de fora). */
 	public int getQuantidadeTotal() { return linhas.stream().filter(l -> l.getErro() == null).mapToInt(Linha::getQuantidade).sum(); }

@@ -17,10 +17,16 @@ import java.util.Set;
  * @param diasExtras      dias somados ao prazo de cada opção (tempo para separar e embalar)
  * @param retirada        true: o checkout oferece "Retirar na loja", sem frete
  * @param enderecoRetirada onde o cliente busca o pedido (aparece no checkout)
- * @param plano           "basico", "intermediario", "completo" ou vazio (vazio: vale LOJA_PLANO)
+ * @param plano           "vitrine", "basico", "intermediario", "completo" ou vazio (vazio: vale LOJA_PLANO)
+ * @param uberFlash       true: o checkout oferece "Uber Flash (a combinar)", valor acertado depois com o cliente
  */
 public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
-		BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada, String plano) {
+		BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada, String plano, boolean uberFlash) {
+
+	public FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
+			BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada, String plano) {
+		this(melhorEnvio, ambiente, cepOrigem, transportadoras, acrescimo, diasExtras, retirada, enderecoRetirada, plano, false);
+	}
 
 	public FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
 			BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada) {

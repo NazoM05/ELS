@@ -301,7 +301,7 @@
                     <div>
                         <dt>Frete</dt>
                         <dd id="freteValor"
-                            th:text="${!resumo.freteDefinido} ? 'Informe o estado' : (${resumo.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(resumo.frete, 1, 'POINT', 2, 'COMMA')})">Grátis</dd>
+                            th:text="${!resumo.freteDefinido} ? 'Informe o estado' : (${resumo.freteACombinar} ? 'A combinar' : (${resumo.freteGratis} ? 'Grátis' : ${'R$ ' + #numbers.formatDecimal(resumo.frete, 1, 'POINT', 2, 'COMMA')}))">Grátis</dd>
                     </div>
                     <div class="checkout-frete-progresso" id="freteProgresso">
                         <p class="checkout-frete-dica" id="freteDica"
@@ -459,7 +459,7 @@
 
                 const aplicarOpcao = (dados, opcao) => {
                     campoServico.value = opcao.codigo;
-                    document.getElementById('freteValor').textContent = opcao.valor === 0 ? 'Grátis' : brl(opcao.valor);
+                    document.getElementById('freteValor').textContent = opcao.codigo === 'UBER_FLASH' ? 'A combinar' : (opcao.valor === 0 ? 'Grátis' : brl(opcao.valor));
                     const cb = document.getElementById('usarCashback');
                     const base = dados.subtotal - (num('cupom') || 0) + opcao.valor;
                     const desconto = cb && cb.checked ? Math.min(Number(cb.dataset.saldo || 0), base) : 0;
@@ -493,12 +493,14 @@
                         nome.textContent = o.nome;
                         const prazo = document.createElement('span');
                         prazo.className = 'checkout-frete-prazo';
-                        prazo.textContent = o.codigo === 'RETIRADA'
+                        prazo.textContent = o.codigo === 'UBER_FLASH'
+                            ? 'Entrega rápida na região; a loja combina o valor da corrida com você'
+                            : o.codigo === 'RETIRADA'
                             ? `Pronto em ${o.prazoDias} ${o.prazoDias === 1 ? 'dia útil' : 'dias úteis'} · ${dados.enderecoRetirada}`
                             : `${o.prazoDias} ${o.prazoDias === 1 ? 'dia útil' : 'dias úteis'}`;
                         texto.append(nome, prazo);
                         const preco = document.createElement('strong');
-                        preco.textContent = o.valor === 0 ? 'Grátis' : brl(o.valor);
+                        preco.textContent = o.codigo === 'UBER_FLASH' ? 'A combinar' : (o.valor === 0 ? 'Grátis' : brl(o.valor));
                         rotulo.append(radio, texto, preco);
                         radio.addEventListener('change', () => aplicarOpcao(dados, o));
                         caixa.append(rotulo);

@@ -34,6 +34,7 @@ public class FreteService {
 	public static final String CODIGO_PADRAO = "PADRAO";
 	public static final String PREFIXO_MELHOR_ENVIO = "ME-";
 	public static final String CODIGO_RETIRADA = "RETIRADA";
+	public static final String CODIGO_UBER_FLASH = "UBER_FLASH";
 
 	private static final Logger log = LoggerFactory.getLogger(FreteService.class);
 
@@ -83,14 +84,26 @@ public class FreteService {
 	 */
 	private List<OpcaoFrete> comRetirada(List<OpcaoFrete> opcoes) {
 		FreteConfig cfg = config.obter();
-		boolean ligada = cfg.retirada() || plano().soRetirada();
-		if (opcoes.isEmpty() || !ligada || cfg.enderecoRetirada().isEmpty()) {
+		boolean ligada = (cfg.retirada() || plano().soRetirada()) && !cfg.enderecoRetirada().isEmpty();
+		if (opcoes.isEmpty() || (!ligada && !cfg.uberFlash())) {
 			return opcoes;
 		}
-		List<OpcaoFrete> resultado = new ArrayList<>(plano().soRetirada() ? List.of() : opcoes);
-		resultado.add(new OpcaoFrete(CODIGO_RETIRADA, "Retirar na loja", BigDecimal.ZERO.setScale(2),
-				Math.max(1, cfg.diasExtras()), "LOJA", true));
+		List<OpcaoFrete> resultado = new ArrayList<>(plano().soRetirada() && ligada ? List.of() : opcoes);
+		if (ligada) {
+			resultado.add(new OpcaoFrete(CODIGO_RETIRADA, "Retirar na loja", BigDecimal.ZERO.setScale(2),
+					Math.max(1, cfg.diasExtras()), "LOJA", true));
+		}
+		if (cfg.uberFlash()) {
+			// Valor da corrida varia com a distância: fica R$ 0 no pedido e a loja combina com o cliente pelo WhatsApp.
+			resultado.add(new OpcaoFrete(CODIGO_UBER_FLASH, "Uber Flash (a combinar)", BigDecimal.ZERO.setScale(2),
+					Math.max(1, cfg.diasExtras()), "UBER", true));
+		}
 		return resultado;
+	}
+
+	/** true quando o checkout oferece Uber Flash (a combinar). */
+	public boolean uberFlash() {
+		return plano().temCheckout() && config.obter().uberFlash();
 	}
 
 	/** Endereço mostrado na opção de retirada; vazio quando ela está desligada. */

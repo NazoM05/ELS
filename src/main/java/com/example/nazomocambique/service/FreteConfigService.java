@@ -64,7 +64,7 @@ public class FreteConfigService {
 					new BigDecimal(p.getProperty("acrescimo", "0").trim()),
 					Integer.parseInt(p.getProperty("diasExtras", "0").trim()),
 					Boolean.parseBoolean(p.getProperty("retirada", "false").trim()), p.getProperty("enderecoRetirada"),
-					p.getProperty("plano"));
+					p.getProperty("plano"), Boolean.parseBoolean(p.getProperty("uberFlash", "false").trim()));
 		} catch (NumberFormatException e) {
 			atual = padrao;
 		}
@@ -136,7 +136,7 @@ public class FreteConfigService {
 		}
 		FreteConfig limpo = new FreteConfig(novo.melhorEnvio(), novo.ambiente(), novo.cepOrigem(),
 				filtrar(novo.transportadoras()), novo.acrescimo().setScale(2, java.math.RoundingMode.HALF_UP),
-				novo.diasExtras(), novo.retirada(), novo.enderecoRetirada(), novo.plano());
+				novo.diasExtras(), novo.retirada(), novo.enderecoRetirada(), novo.plano(), novo.uberFlash());
 		Properties p = new Properties();
 		p.setProperty("melhorEnvio", String.valueOf(limpo.melhorEnvio()));
 		p.setProperty("ambiente", limpo.ambiente());
@@ -147,6 +147,7 @@ public class FreteConfigService {
 		p.setProperty("retirada", String.valueOf(limpo.retirada()));
 		p.setProperty("enderecoRetirada", limpo.enderecoRetirada());
 		p.setProperty("plano", limpo.plano());
+		p.setProperty("uberFlash", String.valueOf(limpo.uberFlash()));
 		p.setProperty("gratisSul", regras.gratisSul().toPlainString());
 		p.setProperty("gratisDemais", regras.gratisDemais().toPlainString());
 		p.setProperty("valorPadrao", regras.valorPadrao().toPlainString());

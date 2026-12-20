@@ -70,6 +70,7 @@ public class InstitucionalController {
 		model.addAttribute("temRetirada", !endereco.isEmpty());
 		model.addAttribute("soRetirada", freteService.plano().soRetirada() && !endereco.isEmpty());
 		model.addAttribute("planoTransportadora", freteService.plano().temMelhorEnvio());
+		model.addAttribute("temUberFlash", freteService.uberFlash());
 	}
 
 	@GetMapping("/sobre")

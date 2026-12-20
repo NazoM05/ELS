@@ -153,7 +153,7 @@
         </fieldset>
 
         <fieldset class="cfg-bloco" th:if="${plano.temCheckout()}">
-            <legend>Retirar na loja</legend>
+            <legend>Retirar na loja e Uber Flash</legend>
             <div class="cfg-linha">
                 <div class="cfg-texto"><strong id="fr-retirada">Oferecer retirada na loja</strong><span>O cliente escolhe no checkout e não paga frete. Bom para lojas que vendem só na região.</span></div>
                 <label class="cfg-sw" th:if="${plano.temEntrega()}"><input type="checkbox" name="retirada" th:checked="${frete.retirada()}" aria-labelledby="fr-retirada"><i aria-hidden="true"></i></label>
@@ -164,6 +164,10 @@
                     <input type="text" name="enderecoRetirada" maxlength="150" th:value="${frete.enderecoRetirada()}" placeholder="Rua, número, bairro, cidade">
                     <small>Aparece para o cliente junto com a opção. O prazo usa os dias extras acima (mínimo 1 dia útil).</small>
                 </label>
+            </div>
+            <div class="cfg-linha">
+                <div class="cfg-texto"><strong id="fr-uber">Oferecer Uber Flash (a combinar)</strong><span>Entrega rápida na região. O pedido fica com frete "A combinar" e você acerta o valor da corrida com o cliente pelo WhatsApp.</span></div>
+                <label class="cfg-sw"><input type="checkbox" name="uberFlash" th:checked="${frete.uberFlash()}" aria-labelledby="fr-uber"><i aria-hidden="true"></i></label>
             </div>
         </fieldset>
 
