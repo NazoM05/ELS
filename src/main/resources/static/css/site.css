@@ -7371,3 +7371,10 @@ html[data-sem-favoritos] a[href$="/favoritos"] { display: none !important; }
     .sessao-catalogo-titulo { font-size: 11px; }
 }
 
+
+/* Configurações > Frete: explicação de cada plano da loja */
+.cfg-planos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.cfg-planos li { border: 1px solid var(--line, #ddd); padding: 10px 12px; display: grid; gap: 4px; font: 400 13px/1.4 var(--font-body); }
+.cfg-planos li.atual { border-color: currentColor; }
+.cfg-planos strong { font-weight: 700; }
+.cfg-planos em { color: var(--muted); font-style: normal; font-size: 12px; }
