@@ -17,9 +17,15 @@ import java.util.Set;
  * @param diasExtras      dias somados ao prazo de cada opção (tempo para separar e embalar)
  * @param retirada        true: o checkout oferece "Retirar na loja", sem frete
  * @param enderecoRetirada onde o cliente busca o pedido (aparece no checkout)
+ * @param plano           "basico", "intermediario", "completo" ou vazio (vazio: vale LOJA_PLANO)
  */
 public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
-		BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada) {
+		BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada, String plano) {
+
+	public FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
+			BigDecimal acrescimo, int diasExtras, boolean retirada, String enderecoRetirada) {
+		this(melhorEnvio, ambiente, cepOrigem, transportadoras, acrescimo, diasExtras, retirada, enderecoRetirada, "");
+	}
 
 	public FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem, Set<String> transportadoras,
 			BigDecimal acrescimo, int diasExtras) {
@@ -45,6 +51,7 @@ public record FreteConfig(boolean melhorEnvio, String ambiente, String cepOrigem
 		acrescimo = acrescimo == null || acrescimo.signum() < 0 ? BigDecimal.ZERO.setScale(2) : acrescimo;
 		diasExtras = Math.max(0, diasExtras);
 		enderecoRetirada = enderecoRetirada == null ? "" : enderecoRetirada.strip();
+		plano = plano == null || plano.isBlank() ? "" : PlanoLoja.de(plano).name().toLowerCase(Locale.ROOT);
 	}
 
 	/** Tudo desligado: a loja usa a entrega padrão (frete fixo por região). */

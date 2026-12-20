@@ -40,7 +40,7 @@ public class FreteService {
 	private final PrazoEntregaService prazos;
 	private final FreteConfigService config;
 	private final CotacaoMelhorEnvio melhorEnvio;
-	private final PlanoLoja plano;
+	private final PlanoLoja planoPadrao;
 
 	public FreteService(PrazoEntregaService prazos, FreteConfigService config, CotacaoMelhorEnvio melhorEnvio) {
 		this(prazos, config, melhorEnvio, PlanoLoja.COMPLETO);
@@ -56,11 +56,13 @@ public class FreteService {
 		this.prazos = prazos;
 		this.config = config;
 		this.melhorEnvio = melhorEnvio;
-		this.plano = plano;
+		this.planoPadrao = plano;
 	}
 
+	/** Plano escolhido em Configurações; sem escolha, vale LOJA_PLANO. */
 	public PlanoLoja plano() {
-		return plano;
+		String escolhido = config.obter().plano();
+		return escolhido.isEmpty() ? planoPadrao : PlanoLoja.de(escolhido);
 	}
 
 	/** Opções ordenadas da mais barata para a mais cara. Vazia quando ainda falta o estado. */
@@ -81,11 +83,11 @@ public class FreteService {
 	 */
 	private List<OpcaoFrete> comRetirada(List<OpcaoFrete> opcoes) {
 		FreteConfig cfg = config.obter();
-		boolean ligada = cfg.retirada() || !plano.temEntrega();
+		boolean ligada = cfg.retirada() || !plano().temEntrega();
 		if (opcoes.isEmpty() || !ligada || cfg.enderecoRetirada().isEmpty()) {
 			return opcoes;
 		}
-		List<OpcaoFrete> resultado = new ArrayList<>(plano.temEntrega() ? opcoes : List.of());
+		List<OpcaoFrete> resultado = new ArrayList<>(plano().temEntrega() ? opcoes : List.of());
 		resultado.add(new OpcaoFrete(CODIGO_RETIRADA, "Retirar na loja", BigDecimal.ZERO.setScale(2),
 				Math.max(1, cfg.diasExtras()), "LOJA", true));
 		return resultado;
@@ -94,12 +96,12 @@ public class FreteService {
 	/** Endereço mostrado na opção de retirada; vazio quando ela está desligada. */
 	public String enderecoRetirada() {
 		FreteConfig cfg = config.obter();
-		return cfg.retirada() || !plano.temEntrega() ? cfg.enderecoRetirada() : "";
+		return cfg.retirada() || !plano().temEntrega() ? cfg.enderecoRetirada() : "";
 	}
 
 	/** true quando o checkout cota pelas transportadoras: Melhor Envio ligado, com token, CEP de origem e alguma transportadora. */
 	public boolean cotaPorTransportadora() {
-		if (!plano.temMelhorEnvio() || !melhorEnvio.configurado()) {
+		if (!plano().temMelhorEnvio() || !melhorEnvio.configurado()) {
 			return false;
 		}
 		FreteConfig cfg = config.obter();
@@ -120,7 +122,7 @@ public class FreteService {
 
 	/** Opções das transportadoras ligadas em Configurações. Vazia quando desligado, sem token ou fora do ar. */
 	private List<OpcaoFrete> consultarMelhorEnvio(String cepDestino, BigDecimal subtotal, Pacote pacote) {
-		if (!plano.temMelhorEnvio() || !melhorEnvio.configurado()) {
+		if (!plano().temMelhorEnvio() || !melhorEnvio.configurado()) {
 			return List.of();
 		}
 		FreteConfig cfg = config.obter();

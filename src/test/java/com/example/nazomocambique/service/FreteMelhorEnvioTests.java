@@ -303,4 +303,21 @@ class FreteMelhorEnvioTests {
 		assertEquals(com.example.nazomocambique.model.PlanoLoja.COMPLETO, com.example.nazomocambique.model.PlanoLoja.de("xyz"));
 		assertEquals(com.example.nazomocambique.model.PlanoLoja.BASICO, com.example.nazomocambique.model.PlanoLoja.de(" basico "));
 	}
+
+	@Test
+	void planoEscolhidoNasConfiguracoesVenceOPadraoEPersiste() throws IOException {
+		FreteConfigService cfg = new FreteConfigService(pasta.resolve("frete-plano.properties"));
+		FreteService fs = new FreteService(new PrazoEntregaService(), cfg, api(false, RESPOSTA),
+				com.example.nazomocambique.model.PlanoLoja.COMPLETO);
+		assertEquals(com.example.nazomocambique.model.PlanoLoja.COMPLETO, fs.plano());
+		assertThrows(IllegalArgumentException.class, () -> cfg.salvar(
+				new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, false, "", "basico")));
+		cfg.salvar(new FreteConfig(false, "sandbox", "", Set.of(), BigDecimal.ZERO, 0, false, "Rua B, 5", "basico"));
+		assertEquals(com.example.nazomocambique.model.PlanoLoja.BASICO, fs.plano());
+		assertEquals(List.of("RETIRADA"), fs.cotar("01310100", "SP", new BigDecimal("80.00"), PACOTE).stream()
+				.map(OpcaoFrete::codigo).toList());
+		FreteConfigService relido = new FreteConfigService(pasta.resolve("frete-plano.properties"));
+		relido.carregar();
+		assertEquals("basico", relido.obter().plano());
+	}
 }
