@@ -89,9 +89,20 @@
     <h2>Frete e entrega</h2>
     <p class="adm-ajuda config-ajuda-espaco" th:if="${plano.temMelhorEnvio()}">Com o Melhor Envio ligado, o cliente escolhe entre as transportadoras que você marcar, com preço e prazo calculados na hora. Se a cotação falhar, o checkout usa a entrega padrão e nunca fica sem frete.</p>
 
-    <p class="adm-ajuda" th:text="${'Plano da loja: ' + plano.nome + (plano.temMelhorEnvio() ? ' (todas as formas de entrega).' : (plano.temEntrega() ? ' (entrega padrão e retirada na loja).' : ' (só retirada na loja: preencha o endereço abaixo).'))}">Plano da loja</p>
 
     <form th:action="@{/admin/configuracoes/frete/salvar}" method="post" class="cfg-form" id="formFrete">
+
+        <fieldset class="cfg-bloco">
+            <legend>Plano da loja</legend>
+            <div class="frete-campos">
+                <label class="frete-campo">Plano ativo
+                    <select name="plano">
+                        <option th:each="p : ${planos}" th:value="${#strings.toLowerCase(p.name())}" th:text="${p.nome}" th:selected="${p == plano}">Completo</option>
+                    </select>
+                    <small>Básico: só retirada na loja. Intermediário: entrega com valor fixo e retirada. Completo: tudo, inclusive transportadoras pelo Melhor Envio. Ao salvar, a tela e o site mudam para o plano escolhido.</small>
+                </label>
+            </div>
+        </fieldset>
 
         <fieldset class="cfg-bloco" th:if="${plano.temMelhorEnvio()}">
             <legend>Melhor Envio</legend>

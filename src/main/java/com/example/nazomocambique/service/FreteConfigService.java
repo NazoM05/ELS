@@ -63,7 +63,8 @@ public class FreteConfigService {
 					p.getProperty("ambiente"), p.getProperty("cepOrigem"), ids(p.getProperty("transportadoras"), padrao),
 					new BigDecimal(p.getProperty("acrescimo", "0").trim()),
 					Integer.parseInt(p.getProperty("diasExtras", "0").trim()),
-					Boolean.parseBoolean(p.getProperty("retirada", "false").trim()), p.getProperty("enderecoRetirada"));
+					Boolean.parseBoolean(p.getProperty("retirada", "false").trim()), p.getProperty("enderecoRetirada"),
+					p.getProperty("plano"));
 		} catch (NumberFormatException e) {
 			atual = padrao;
 		}
@@ -124,6 +125,9 @@ public class FreteConfigService {
 		if (novo.diasExtras() > MAX_DIAS_EXTRAS) {
 			throw new IllegalArgumentException("Os dias extras podem ser no máximo " + MAX_DIAS_EXTRAS + ".");
 		}
+		if ("basico".equals(novo.plano()) && novo.enderecoRetirada().isEmpty()) {
+			throw new IllegalArgumentException("No plano Básico a loja só tem retirada: informe o endereço de retirada.");
+		}
 		if (novo.retirada() && novo.enderecoRetirada().isEmpty()) {
 			throw new IllegalArgumentException("Informe o endereço onde o cliente retira o pedido.");
 		}
@@ -132,7 +136,7 @@ public class FreteConfigService {
 		}
 		FreteConfig limpo = new FreteConfig(novo.melhorEnvio(), novo.ambiente(), novo.cepOrigem(),
 				filtrar(novo.transportadoras()), novo.acrescimo().setScale(2, java.math.RoundingMode.HALF_UP),
-				novo.diasExtras(), novo.retirada(), novo.enderecoRetirada());
+				novo.diasExtras(), novo.retirada(), novo.enderecoRetirada(), novo.plano());
 		Properties p = new Properties();
 		p.setProperty("melhorEnvio", String.valueOf(limpo.melhorEnvio()));
 		p.setProperty("ambiente", limpo.ambiente());
@@ -142,6 +146,7 @@ public class FreteConfigService {
 		p.setProperty("diasExtras", String.valueOf(limpo.diasExtras()));
 		p.setProperty("retirada", String.valueOf(limpo.retirada()));
 		p.setProperty("enderecoRetirada", limpo.enderecoRetirada());
+		p.setProperty("plano", limpo.plano());
 		p.setProperty("gratisSul", regras.gratisSul().toPlainString());
 		p.setProperty("gratisDemais", regras.gratisDemais().toPlainString());
 		p.setProperty("valorPadrao", regras.valorPadrao().toPlainString());

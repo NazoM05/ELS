@@ -1483,3 +1483,10 @@ Arquivos: `templates/fragments/{fragmentos,css}.html`, `templates/admin/dashboar
   retirada quando ligada. Privacidade só cita Melhor Envio no completo. Frete e Entrega ganhou o bloco "Prefere buscar na
   loja?" quando a retirada está ligada fora do básico. Trocas usa texto neutro ("devolver a peça"), sem falar em transporte.
 - Teste: `InstitucionalPorPlanoTests` (loja.plano=basico).
+
+## Plano escolhido em Configurações (2026-12-19)
+- Configurações › Frete e entrega › "Plano da loja": seletor Básico / Intermediário / Completo, salvo em
+  `frete.properties` (`plano`). Vazio = vale `LOJA_PLANO`. `FreteService.plano()` lê a configuração a cada chamada, então
+  checkout, Configurações e páginas institucionais mudam assim que salva.
+- Básico exige endereço de retirada (validação em `FreteConfigService.salvar`).
+- Só no ELS: nas cópias ELS-Basico/Intermediario/Completo o lojista poderia trocar o próprio plano, então lá não entrou.

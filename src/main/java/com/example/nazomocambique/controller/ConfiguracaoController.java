@@ -89,9 +89,6 @@ public class ConfiguracaoController {
 
 	private static final String SECAO_CAMPANHAS = "campanhas";
 
-	@org.springframework.beans.factory.annotation.Value("${loja.plano:completo}")
-	private String planoLoja;
-
 	private final AparenciaService aparenciaService;
 	private final PersonalizacaoService personalizacaoService;
 	private final RecursosService recursosService;
@@ -99,10 +96,13 @@ public class ConfiguracaoController {
 	private final ProdutoService produtoService;
 	private final FreteConfigService freteConfigService;
 	private final CotacaoMelhorEnvio cotacaoMelhorEnvio;
+	private final com.example.nazomocambique.service.FreteService freteService;
 
 	public ConfiguracaoController(AparenciaService aparenciaService, PersonalizacaoService personalizacaoService,
 			RecursosService recursosService, CampanhaService campanhaService, ProdutoService produtoService,
-			FreteConfigService freteConfigService, CotacaoMelhorEnvio cotacaoMelhorEnvio) {
+			FreteConfigService freteConfigService, CotacaoMelhorEnvio cotacaoMelhorEnvio,
+			com.example.nazomocambique.service.FreteService freteService) {
+		this.freteService = freteService;
 		this.freteConfigService = freteConfigService;
 		this.cotacaoMelhorEnvio = cotacaoMelhorEnvio;
 		this.aparenciaService = aparenciaService;
@@ -178,7 +178,8 @@ public class ConfiguracaoController {
 				model.addAttribute("regrasFrete", freteConfigService.regras());
 				model.addAttribute("transportadoras", FreteConfig.TRANSPORTADORAS);
 				model.addAttribute("tokenConfigurado", cotacaoMelhorEnvio.configurado());
-				model.addAttribute("plano", com.example.nazomocambique.model.PlanoLoja.de(planoLoja));
+				model.addAttribute("plano", freteService.plano());
+				model.addAttribute("planos", com.example.nazomocambique.model.PlanoLoja.values());
 			}
 			case "cupons" -> carregarCupons(model, editar, de, ate);
 			case "indice" -> model.addAttribute("gruposPaginas", gruposDePaginas());
@@ -348,7 +349,8 @@ public class ConfiguracaoController {
 			@RequestParam(defaultValue = "0") String acrescimo, @RequestParam(defaultValue = "0") String diasExtras,
 			@RequestParam(required = false) String gratisSul, @RequestParam(required = false) String gratisDemais,
 			@RequestParam(required = false) String valorPadrao, @RequestParam(required = false) String retirada,
-			@RequestParam(defaultValue = "") String enderecoRetirada, RedirectAttributes redirect) {
+			@RequestParam(defaultValue = "") String enderecoRetirada, @RequestParam(defaultValue = "") String plano,
+			RedirectAttributes redirect) {
 		try {
 			BigDecimal extra = new BigDecimal(acrescimo.trim().replace(',', '.'));
 			var atuais = freteConfigService.regras();
@@ -356,7 +358,7 @@ public class ConfiguracaoController {
 					valor(gratisDemais, atuais.gratisDemais()), valor(valorPadrao, atuais.valorPadrao()));
 			freteConfigService.salvar(new FreteConfig(melhorEnvio != null, ambiente, cepOrigem,
 					new HashSet<>(transportadoras == null ? List.<String>of() : transportadoras), extra,
-					Integer.parseInt(diasExtras.trim()), retirada != null, enderecoRetirada), regras);
+					Integer.parseInt(diasExtras.trim()), retirada != null, enderecoRetirada, plano), regras);
 			redirect.addFlashAttribute("sucesso", "Frete salvo. As opções do checkout já seguem estas escolhas.");
 		} catch (NumberFormatException e) {
 			redirect.addFlashAttribute("erro", "Confira os valores em R$ e os dias extras: use só números.");
