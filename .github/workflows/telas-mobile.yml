@@ -3,6 +3,8 @@ name: Telas no celular
 on:
   push:
     branches: [ci/telas-mobile]
+permissions:
+  contents: write
 jobs:
   telas:
     runs-on: ubuntu-latest
@@ -21,6 +23,10 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:8080/home > /dev/null && break; sleep 2; done
           mkdir -p prints
           python .github/telas/varrer.py 90 | tee prints/resumo.txt
-      - uses: actions/upload-artifact@v4
+      - name: Guardar prints no branch ci/telas-prints
         if: always()
-        with: { name: telas, path: prints/ }
+        run: |
+          cd prints
+          git init -q -b ci/telas-prints && git config user.name ci && git config user.email ci@local
+          git add -A && git commit -qm "prints $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/telas-prints

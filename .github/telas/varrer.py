@@ -13,15 +13,23 @@ ESTOURO = """() => {
   for (const el of document.querySelectorAll('body *')) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
-    const st = getComputedStyle(el);
-    if (st.position === 'fixed' && (st.visibility === 'hidden' || r.right <= 0 || r.left >= w)) continue;
+    let fixo = el; while (fixo && fixo !== document.body && getComputedStyle(fixo).position !== 'fixed') fixo = fixo.parentElement;
+    if (fixo && fixo !== document.body) { const rf = fixo.getBoundingClientRect(); if (rf.left >= w - 1 || rf.right <= 1 || getComputedStyle(fixo).visibility === 'hidden') continue; }
     if (r.right > w + 1) {
       let p = el.parentElement, cortado = false;
       while (p && p !== document.body) { const s = getComputedStyle(p); if (/(hidden|auto|scroll|clip)/.test(s.overflowX)) { cortado = true; break; } p = p.parentElement; }
       if (!cortado) fora.push((el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0,3).join('.') : '')) + ' +' + Math.round(r.right - w) + 'px');
     }
   }
-  return { scroll: document.documentElement.scrollWidth, largura: w, fora: [...new Set(fora)].slice(0, 12) };
+  const pequenos = [];
+  for (const el of document.querySelectorAll('a, button, input:not([type=hidden]), select, textarea, [role=button]')) {
+    const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
+    if (r.width === 0 || r.height === 0 || st.visibility === 'hidden' || r.left >= w) continue;
+    if (r.height < 30 && r.width < 200 && !el.closest('p, li p, .rodape, footer')) pequenos.push(el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  let letraMiuda = 0;
+  for (const el of document.querySelectorAll('body *')) { if (el.children.length === 0 && el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 11 && el.getBoundingClientRect().width > 0) letraMiuda++; }
+  return { scroll: document.documentElement.scrollWidth, largura: w, fora: [...new Set(fora)].slice(0, 12), pequenos: [...new Set(pequenos)].slice(0, 8), letraMiuda };
 }"""
 
 def varrer(pg, inicio, prefixo, saida):
@@ -66,7 +74,7 @@ with sync_playwright() as p:
     varrer(pg, [BASE + "/admin"], "a-", saida)
     nav.close()
 json.dump(saida, open("prints/relatorio.json", "w"), ensure_ascii=False, indent=1)
-ruins = [s for s in saida if s.get("scroll", 0) > s.get("largura", 9999) or s.get("fora")]
+ruins = [s for s in saida if s.get("scroll", 0) > s.get("largura", 9999) or s.get("fora") or s.get("pequenos") or s.get("letraMiuda")]
 print(f"{len(saida)} telas, {len(ruins)} com estouro")
 for s in ruins:
-    print(s["url"], s.get("scroll"), s.get("fora"))
+    print(s["url"], s.get("print"), "scroll", s.get("scroll"), "fora", s.get("fora"), "toque<30px", s.get("pequenos"), "letra<11px", s.get("letraMiuda"))
