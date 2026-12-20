@@ -1,0 +1,26 @@
+# Temporário: prints das telas em 390px para revisar o mobile. Roda só no branch ci/telas-mobile.
+name: Telas no celular
+on:
+  push:
+    branches: [ci/telas-mobile]
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B -q -DskipTests package
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Subir e varrer
+        run: |
+          JAR=$(ls target/*.jar | grep -v plain | head -1)
+          nohup java -jar "$JAR" > app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8080/home > /dev/null && break; sleep 2; done
+          mkdir -p prints
+          python .github/telas/varrer.py 90 | tee prints/resumo.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: telas, path: prints/ }
