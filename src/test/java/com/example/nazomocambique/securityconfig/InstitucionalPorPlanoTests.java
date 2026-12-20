@@ -67,7 +67,7 @@ class InstitucionalPorPlanoTests {
 		mvc.perform(get("/politica-de-privacidade"))
 				.andExpect(content().string(not(containsString("Asaas (pagamentos)"))));
 		mvc.perform(get("/home")).andExpect(content().string(containsString("Pedir pelo WhatsApp")));
-		mvc.perform(get("/checkout").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("cliente")))
+		mvc.perform(get("/checkout").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("cliente").roles("USUARIO")))
 				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/home"));
 	}
 }
